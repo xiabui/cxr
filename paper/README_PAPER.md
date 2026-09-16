@@ -235,3 +235,17 @@ Lưu ý về `fig_vindr_cases`: ở 600 DPI file TIFF nặng ~58 MB, vượt gi�
 lên của nhiều hệ thống nộp bài. Nếu bị chặn thì hạ xuống `--dpi 400` (~26 MB)
 hoặc nộp bản PDF. Ba hình còn lại ở 600 DPI chỉ 230--430 KB vì chúng không chứa
 ảnh nào.
+
+## Việc bắt buộc làm ngay trước khi nộp
+
+Mục **Code availability** trong bài đã viết thẳng là mã nguồn có sẵn tại
+`https://github.com/xiabui/cxr`, không còn ghi chú nhắc nhở nào. Câu đó chỉ
+đúng khi kho đã ở chế độ công khai.
+
+**Mở kho sang public TRƯỚC khi bấm nộp.** Người phản biện có bấm thử link, và
+một link 404 ở mục này gây thiệt hại lớn hơn nhiều so với việc ngay từ đầu ghi
+"có thể yêu cầu từ tác giả liên hệ".
+
+Nếu tạp chí yêu cầu phản biện kín hai chiều (double-blind), kho GitHub mang tên
+tài khoản sẽ lộ danh tính. Khi đó nộp bản ẩn danh qua Zenodo hoặc Figshare
+(cả hai đều miễn phí và cấp DOI), rồi thay link trong bài cho vòng phản biện.
