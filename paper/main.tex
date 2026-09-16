@@ -456,6 +456,9 @@ addition to colour, so the figure survives greyscale printing.}
 \label{fig:froc}
 \end{figure}
 
+Figure~\ref{fig:froc} plots the three configurations across the full operating
+range, which the single CPM summary compresses to one number per configuration.
+
 \subsection{Stratification Reverses the Ordering}
 
 Table~\ref{tab:strat} tells a different story. The configuration with bone
@@ -495,7 +498,9 @@ the size usually reported as improvements cannot be resolved.}
 \label{fig:strat}
 \end{figure}
 
-We stress what the level-1 column does \emph{not} show. The difference between
+Figure~\ref{fig:strat} shows the same table with its intervals drawn, which is
+the form in which the overlap is hard to overlook. We stress what the level-1
+column does \emph{not} show. The difference between
 8.0\% and 4.0\% is one nodule out of 25. It is not evidence that either
 configuration is better, and we do not interpret it as such.
 
@@ -836,8 +841,8 @@ Frozen (10-fold, 60 ep.)        & 43.3 & 21.2 & $-22.1$ $[-28.2, -16.1]$ \\
 \end{tabular}
 \end{table}
 
-The penalty falls from 22.1 points to 3.1, and the interval on the fine-tuned
-contrast contains zero. The two intervals do not overlap. The prediction holds:
+The penalty falls from 22.1 points to 3.1 (Table~\ref{tab:ft}), and the interval
+on the fine-tuned contrast contains zero. The two intervals do not overlap. The prediction holds:
 most of the damage augmentation does to this system is attributable to the
 backbone being unable to adapt, not to the augmentation itself.
 
@@ -1254,8 +1259,11 @@ integrity.
 % =====================================================================
 \section*{Reproducibility}
 
-Code is available at \url{https://github.com/xiabui/cxr}. Bootstrap and multi-seed tooling
-(\texttt{bootstrap\_ci.py}, \texttt{run\_seeds.py}) is released with the code.
+\begin{sloppypar}
+Code is available at \url{https://github.com/xiabui/cxr}. Bootstrap and
+multi-seed tooling (\texttt{bootstrap\_ci.py}, \texttt{run\_seeds.py}) is
+released with the code.
+\end{sloppypar}
 Per-image raw detection scores are written for every run, so all intervals in
 this paper can be recomputed without retraining.
 
