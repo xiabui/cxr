@@ -58,22 +58,22 @@ theo ảnh quanh trung bình đó. Khả năng tổng quát hoá được đánh
 
 \textbf{Kết quả.} Khử bóng xương --- biện pháp mà một công trình phân tầng trước
 đây đã đề xuất nhưng chưa kiểm chứng --- làm tăng CPM tổng thể một cách tái lập
-được: $+2{,}9$ $[+0{,}7; +5{,}1]$ khi gộp năm hạt giống dưới 10-fold, và
-$+4{,}3$ $[+0{,}7; +8{,}6]$ dưới bỏ-một. \emph{Mức cải thiện đó nằm ở nhóm nào}
+được: $+2{,}9$ $[+0{,\,}7;\,+5{,\,}1]$ khi gộp năm hạt giống dưới 10-fold, và
+$+4{,}3$ $[+0{,\,}7;\,+8{,\,}6]$ dưới bỏ-một. \emph{Mức cải thiện đó nằm ở nhóm nào}
 thì không tái lập --- 10-fold quy cho nhóm dễ thứ nhì, bỏ-một quy cho nhóm khó
 thứ nhì --- và trong hai cách quy kết, chỉ cách của 10-fold sống sót qua hiệu
 chỉnh đa so sánh. Trên ResNet-34 với cùng giao thức, hiệu ứng thậm chí không
-chứng minh được (\mbox{$+0{,}7$ $[-2{,}4; +3{,}9]$}), do nhánh này có độ phân
+chứng minh được (\mbox{$+0{,}7$ $[-2{,\,}4;\,+3{,\,}9]$}), do nhánh này có độ phân
 tán giữa các lần chạy lớn gấp bốn lần nên lẽ ra cần cỡ mười bốn hạt giống chứ
 không phải năm. Bootstrap trên một lần chạy của chính dữ liệu 10-fold đó cho
-$[-0{,}9; +6{,}3]$ và che mất hiệu ứng, vì khoảng bốn điểm CPM dao động do khởi
+$[-0{,\,}9;\,+6{,\,}3]$ và che mất hiệu ứng, vì khoảng bốn điểm CPM dao động do khởi
 tạo bị hấp thụ vào cái mà khoảng đó trình bày như sai số lấy mẫu. Độ nhạy ở nhóm
 khó thấy nhất nằm trong khoảng 0--8\% qua mọi cấu hình và cả hai giao thức, và
 không nhúc nhích ngay cả dưới một tác động làm giảm một nửa năng lực tổng thể.
-Ra tập ngoài, mô hình chỉ đạt $16{,}5\%$ $[14{,}7; 18{,}3]$ so với $43{,}3\%$
+Ra tập ngoài, mô hình chỉ đạt $16{,}5\%$ $[14{,\,}7;\,18{,\,}3]$ so với $43{,}3\%$
 nội bộ, nhưng bản thân thứ tự độ khó thì tái lập trên 1.795 tổn thương:
-$13{,}6\%$ $[11{,}5; 15{,}8]$ ở tổn thương chỉ một trong ba bác sĩ đánh dấu, so
-với $37{,}7\%$ $[30{,}5; 44{,}2]$ ở tổn thương cả ba cùng đánh dấu --- một
+$13{,}6\%$ $[11{,\,}5;\,15{,\,}8]$ ở tổn thương chỉ một trong ba bác sĩ đánh dấu, so
+với $37{,}7\%$ $[30{,\,}5;\,44{,\,}2]$ ở tổn thương cả ba cùng đánh dấu --- một
 gradient sống sót sau khi hiệu chỉnh kích thước tổn thương và dựa trên một chỉ
 số độ khó độc lập với nhãn của JSRT.
 
@@ -362,8 +362,8 @@ không xác lập điều gì.}
 Cấu hình & Kiến trúc & CPM (\%) [KTC 95\%] \\
 \midrule
 \multicolumn{3}{l}{\emph{Có gieo hạt, tính được khoảng tin cậy:}} \\
-3 kênh lặp        & RAD-DINO (đóng băng)          & 40,3 $[34{,}0; 48{,}0]$ \\
-+ khử bóng xương  & RAD-DINO (đóng băng) + U-Net  & 44,6 $[37{,}7; 51{,}3]$ \\
+3 kênh lặp        & RAD-DINO (đóng băng)          & 40,3 $[34{,\,}0;\,48{,\,}0]$ \\
++ khử bóng xương  & RAD-DINO (đóng băng) + U-Net  & 44,6 $[37{,\,}7;\,51{,\,}3]$ \\
 \midrule
 \multicolumn{3}{l}{\emph{Chạy đơn lẻ trước đây, không có khoảng tin cậy:}} \\
 Nền tảng                  & ResNet-34                & 29,5 \\
@@ -372,9 +372,9 @@ Nền tảng                  & ResNet-34                & 29,5 \\
 \end{tabular}
 \end{table}
 
-Dưới kiểm chéo bỏ-một, khử bóng xương cho $+4{,}3$ điểm CPM $[+0{,}7; +8{,}6]$,
+Dưới kiểm chéo bỏ-một, khử bóng xương cho $+4{,}3$ điểm CPM $[+0{,\,}7;\,+8{,\,}6]$,
 một khoảng không chứa số không và nhất quán về dấu lẫn độ lớn với $+2{,}9$
-$[+0{,}7; +5{,}1]$ thu được từ năm hạt giống dưới 10-fold. Hiệu ứng tổng thể tái
+$[+0{,\,}7;\,+5{,\,}1]$ thu được từ năm hạt giống dưới 10-fold. Hiệu ứng tổng thể tái
 lập qua hai giao thức.
 
 \begin{figure}[t]
@@ -383,7 +383,10 @@ lập qua hai giao thức.
 \caption{Đường cong FROC của ba cấu hình RAD-DINO (10-fold). Dải tô là khoảng
 tin cậy bootstrap 95\% theo ảnh. Đường có khử xương và đường 3 kênh chồng lấn
 trên phần lớn dải; cấu hình có tăng cường tách hẳn khỏi cả hai. Kiểu nét và dấu
-mã hoá cấu hình bên cạnh màu, nên hình vẫn đọc được khi in đen trắng.}
+mã hoá cấu hình bên cạnh màu, nên hình vẫn đọc được khi in đen trắng.
+\emph{Điểm rút ra:} khử bóng xương và đường 3 kênh khó tách rời nhau ở mọi điểm
+vận hành, trong khi tăng cường dữ liệu dưới backbone đóng băng tách khỏi cả hai
+trên toàn dải.}
 \label{fig:froc-vi}
 \end{figure}
 
@@ -424,8 +427,8 @@ bình. Cách này khử nhiễu huấn luyện bằng trung bình trong khi vẫ
 định do lấy mẫu.
 
 Áp dụng cho khử bóng xương: hiệu số là $+2{,}9$ điểm CPM với khoảng tin cậy 95\%
-là $[+0{,}7; +5{,}1]$, và dương ở cả năm hạt giống. Đáng chú ý, bootstrap trên
-một hạt giống của chính dữ liệu đó cho $+2{,}8$ với khoảng $[-0{,}9; +6{,}3]$
+là $[+0{,\,}7;\,+5{,\,}1]$, và dương ở cả năm hạt giống. Đáng chú ý, bootstrap trên
+một hạt giống của chính dữ liệu đó cho $+2{,}8$ với khoảng $[-0{,\,}9;\,+6{,\,}3]$
 --- chứa số không. Hiệu ứng không hề vắng mặt trong phân tích đó; nó bị nhiễu
 huấn luyện che khuất, và ước lượng gộp đã loại bỏ được lớp nhiễu ấy.
 
@@ -435,7 +438,9 @@ huấn luyện che khuất, và ước lượng gộp đã loại bỏ được 
 \caption{Độ nhạy tại 1,0 dương tính giả mỗi ảnh theo từng mức độ khó thấy, kèm
 khoảng tin cậy bootstrap 95\% theo ảnh. Các khoảng đều rộng ở mọi mức và chồng
 lấn gần như khắp nơi --- và đó chính là điều đáng nói: với 12--50 nốt mỗi nhóm,
-chênh lệch ở cỡ thường được công bố như cải tiến là không phân giải được.}
+chênh lệch ở cỡ thường được công bố như cải tiến là không phân giải được.
+\emph{Điểm rút ra:} không hiệu số phân tầng theo cặp nào trong hình này phân
+giải được, trừ ở hai mức dễ nhất.}
 \label{fig:strat-vi}
 \end{figure}
 
@@ -457,7 +462,7 @@ hai dòng ResNet trong Bảng~\ref{tab:loocv-vi}, mỗi lần chỉ đổi một
 \caption{Khử bóng xương trên ResNet-34 (bộ mã hoá tiền huấn luyện trên NIH),
 năm hạt giống, kiểm chéo 10-fold, tắt cơ chế chú ý ở cả hai nhánh. Đối chiếu
 với cùng tương phản này trên RAD-DINO ở Mục~\ref{sec:hai-nhieu-vi}, nơi hiệu số
-là $+2{,}9$ $[+0{,}7; +5{,}1]$ và dương ở cả năm hạt giống.}
+là $+2{,}9$ $[+0{,\,}7;\,+5{,\,}1]$ và dương ở cả năm hạt giống.}
 \label{tab:kientruc-vi}
 \begin{tabular}{lccc}
 \toprule
@@ -471,12 +476,12 @@ Hạt giống & Cơ sở & + khử xương & $\Delta$ \\
 \midrule
 Trung bình $\pm$ đlc & $34{,}1 \pm 2{,}6$ & $34{,}8 \pm 1{,}4$ & $+0{,}7 \pm 3{,}8$ \\
 \midrule
-\multicolumn{3}{l}{Gộp, bootstrap theo ảnh [KTC 95\%]} & $+0{,}7$ $[-2{,}4; +3{,}9]$ \\
+\multicolumn{3}{l}{Gộp, bootstrap theo ảnh [KTC 95\%]} & $+0{,}7$ $[-2{,\,}4;\,+3{,\,}9]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Hiệu số là $+0{,}7$ điểm với khoảng $[-2{,}4; +3{,}9]$ và dương ở ba trên năm
+Hiệu số là $+0{,}7$ điểm với khoảng $[-2{,\,}4;\,+3{,\,}9]$ và dương ở ba trên năm
 hạt giống (Bảng~\ref{tab:kientruc-vi}). Trên kiến trúc này, hiệu ứng không
 chứng minh được.
 
@@ -484,8 +489,8 @@ Khoảng cách giữa phát biểu đó và phát biểu ``hiệu ứng không t
 những gì dữ liệu cho phép, và nó nằm ở độ phân tán. Hiệu số theo từng hạt giống
 trên ResNet-34 có độ lệch chuẩn 3,8 điểm so với 1,0 trên RAD-DINO --- kiến trúc
 thứ hai nhiễu gấp gần bốn lần giữa các lần chạy, và từng hạt giống trải từ
-$-4{,}4$ tới $+4{,}2$. Hai khoảng tin cậy gộp, $[+0{,}7; +5{,}1]$ và
-$[-2{,}4; +3{,}9]$, chồng lấn trên phần lớn chiều dài. Không có gì ở đây xác lập
+$-4{,}4$ tới $+4{,}2$. Hai khoảng tin cậy gộp, $[+0{,\,}7;\,+5{,\,}1]$ và
+$[-2{,\,}4;\,+3{,\,}9]$, chồng lấn trên phần lớn chiều dài. Không có gì ở đây xác lập
 rằng hai kiến trúc phản ứng khác nhau; chỉ đơn giản là một thí nghiệm thành công
 ở bên này và thất bại ở bên kia.
 
@@ -532,12 +537,12 @@ thức đồng ý về con số tổng thể nhưng bất đồng về nhóm nà
 Mức độ khó thấy & 10-fold, gộp 5 hạt giống & Bỏ-một, 1 hạt giống \\
 \midrule
 1 --- cực khó thấy   & $-0{,}8$ & $+0{,}0$ \\
-2 --- rất khó thấy   & $+1{,}4$ & $\mathbf{+17{,}2}$ $[+3{,}8; +31{,}0]$ \\
+2 --- rất khó thấy   & $+1{,}4$ & $\mathbf{+17{,}2}$ $[+3{,\,}8;\,+31{,\,}0]$ \\
 3 --- trung bình     & $+1{,}6$ & $+4{,}0$ \\
-4 --- tương đối rõ   & $\mathbf{+6{,}3}$ $[+1{,}9; +11{,}4]$ & $+13{,}2$ $[0{,}0; +24{,}5]$ \\
+4 --- tương đối rõ   & $\mathbf{+6{,}3}$ $[+1{,\,}9;\,+11{,\,}4]$ & $+13{,}2$ $[0{,\,}0;\,+24{,\,}5]$ \\
 5 --- rõ ràng        & $+10{,}0$ & $-16{,}7$ \\
 \midrule
-CPM tổng thể & $\mathbf{+2{,}9}$ $[+0{,}7; +5{,}1]$ & $\mathbf{+4{,}3}$ $[+0{,}7; +8{,}6]$ \\
+CPM tổng thể & $\mathbf{+2{,}9}$ $[+0{,\,}7;\,+5{,\,}1]$ & $\mathbf{+4{,}3}$ $[+0{,\,}7;\,+8{,\,}6]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -551,7 +556,8 @@ CPM tổng thể & $\mathbf{+2{,}9}$ $[+0{,}7; +5{,}1]$ & $\mathbf{+4{,}3}$ $[+0
 lập được dưới bỏ-một, nhưng mẫu hình phân tầng này thì không:
 dưới bỏ-một mức tăng chuyển sang mức 2 và mức 5 trở thành âm
 (Bảng~\ref{tab:batondinh-vi}). Hãy đọc dòng tổng thể như phát hiện, còn các
-dòng phân tầng như kết quả tạm thời.}
+dòng phân tầng như kết quả tạm thời. \emph{Điểm rút ra:} chỉ khoảng tin cậy của
+mức 4 vượt số không, và ước lượng ở mức 1 là âm.}
 \label{fig:forest-vi}
 \end{figure}
 
@@ -620,14 +626,14 @@ cả hai phân tích.
 
 Không phải mọi chênh lệch đều tan trong nhiễu. Tăng cường dữ liệu trong khi
 backbone vẫn đóng băng làm CPM giảm 22,1 điểm, với khoảng tin cậy 95\% là
-$[-28{,}2; -16{,}1]$, và mọi điểm vận hành riêng lẻ đều loại trừ số không. Hiệu
+$[-28{,\,}2;\,-16{,\,}1]$, và mọi điểm vận hành riêng lẻ đều loại trừ số không. Hiệu
 ứng này lớn hơn một bậc so với nhiễu khởi tạo đo được ở mục~\ref{sec:nhieu-vi},
 và chúng tôi báo cáo nó không chút dè dặt.
 
 Các dòng phân tầng mang một quan sát mà chúng tôi không dự đoán trước. Mức suy
 giảm đơn điệu theo độ khó thấy --- những nốt rõ nhất mất nhiều nhất, 41,7 điểm
 --- còn mức 1 hoàn toàn không dịch chuyển: $+0{,}0$ với khoảng
-$[-11{,}5; +11{,}5]$. Một tác động đủ mạnh để làm giảm một nửa năng lực tổng thể
+$[-11{,\,}5;\,+11{,\,}5]$. Một tác động đủ mạnh để làm giảm một nửa năng lực tổng thể
 vẫn để nhóm khó nhất đứng nguyên tại chỗ, bởi ở mức 4\% --- tức một nốt trên 25
 --- gần như không còn gì để mất.
 
@@ -656,8 +662,8 @@ tính.}
 \toprule
 Backbone & Không tăng cường & Có tăng cường & Hiệu số [KTC 95\%] \\
 \midrule
-Đóng băng (10-fold, 60 ep.)       & 43,3 & 21,2 & $-22{,}1$ $[-28{,}2; -16{,}1]$ \\
-Mở 4 khối (5-fold, 20 ep.)        & 42,2 & 39,1 & $\phantom{0}-3{,}1$ $[-8{,}5; +2{,}1]$ \\
+Đóng băng (10-fold, 60 ep.)       & 43,3 & 21,2 & $-22{,}1$ $[-28{,\,}2;\,-16{,\,}1]$ \\
+Mở 4 khối (5-fold, 20 ep.)        & 42,2 & 39,1 & $\phantom{0}-3{,}1$ $[-8{,\,}5;\,+2{,\,}1]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -676,7 +682,7 @@ dao động --- đủ lớn để ảnh hưởng tới một hiệu số 3,1 đi
 22 điểm về gần không thì nằm ngoài mức nhiễu đó rất xa; con số 3,1 còn lại thì
 không.
 
-Tinh chỉnh không cải thiện hiệu năng tổng thể: 42,2\% $[35{,}3; 49{,}3]$ so với
+Tinh chỉnh không cải thiện hiệu năng tổng thể: 42,2\% $[35{,\,}3;\,49{,\,}3]$ so với
 43,3\% của backbone đóng băng có khử xương. Giá trị của nó ở đây là giải thích,
 không phải thực dụng.
 
@@ -711,7 +717,7 @@ Nới biên hộp & Dung sai hiệu dụng & CPM (\%) & Độ nhạy @ 1,0 FP (\
 0 điểm ảnh (chặt) & $\approx$ 7,6 & 13,7 & 15,2 \\
 7 điểm ảnh        & $\approx$ 14,6 & 14,8 & 16,5 \\
 14 điểm ảnh       & $\approx$ 21,6 & 15,7 & 17,4 \\
-21 điểm ảnh       & $\approx$ 28,6 & 16,5 $[14{,}7; 18{,}3]$ & 18,1 $[16{,}0; 20{,}4]$ \\
+21 điểm ảnh       & $\approx$ 28,6 & 16,5 $[14{,\,}7;\,18{,\,}3]$ & 18,1 $[16{,\,}0;\,20{,\,}4]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -767,15 +773,15 @@ tương đương là $\sqrt{wh}$ của hộp đã gộp.}
 Tầng & Số nốt & Độ nhạy (\%) & KTC 95\% \\
 \midrule
 \multicolumn{4}{l}{\emph{Theo số người đọc đã đánh dấu tổn thương}} \\
-1 trên 3 & 1{\kern0.08em}224 & 13,6 & $[11{,}5;\ 15{,}8]$ \\
-2 trên 3 &    361  & 21,6 & $[17{,}3;\ 26{,}7]$ \\
-3 trên 3 &    207  & 37,7 & $[30{,}5;\ 44{,}2]$ \\
+1 trên 3 & 1{\kern0.08em}224 & 13,6 & $[11{,\,}5;\,\ 15{,\,}8]$ \\
+2 trên 3 &    361  & 21,6 & $[17{,\,}3;\,\ 26{,\,}7]$ \\
+3 trên 3 &    207  & 37,7 & $[30{,\,}5;\,\ 44{,\,}2]$ \\
 \midrule
 \multicolumn{4}{l}{\emph{Theo cạnh tương đương, tứ phân vị}} \\
-$<11$ px    & 449 &  4,9 & $[3{,}1;\ 7{,}2]$ \\
-11--17 px   & 448 &  9,8 & $[7{,}0;\ 12{,}9]$ \\
-17--36 px   & 449 & 25,6 & $[21{,}3;\ 30{,}3]$ \\
-$>36$ px    & 449 & 31,8 & $[27{,}7;\ 36{,}1]$ \\
+$<11$ px    & 449 &  4,9 & $[3{,\,}1;\,\ 7{,\,}2]$ \\
+11--17 px   & 448 &  9,8 & $[7{,\,}0;\,\ 12{,\,}9]$ \\
+17--36 px   & 449 & 25,6 & $[21{,\,}3;\,\ 30{,\,}3]$ \\
+$>36$ px    & 449 & 31,8 & $[27{,\,}7;\,\ 36{,\,}1]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -897,7 +903,7 @@ nhầm nguồn nhiễu.
 \paragraph{Kiến trúc thứ hai và hiệu chỉnh đa so sánh đã lấy đi những gì.}
 Hai phép kiểm tra thực hiện sau kết quả chính đều làm nó hẹp lại, theo cùng một
 chiều và vì hai lý do không liên quan đến nhau. Lặp lại tương phản khử bóng
-xương trên ResNet-34 với giao thức y hệt cho $+0{,}7$ $[-2{,}4; +3{,}9]$, nên
+xương trên ResNet-34 với giao thức y hệt cho $+0{,}7$ $[-2{,\,}4;\,+3{,\,}9]$, nên
 hiệu ứng được xác lập trên mô hình nền đóng băng, với bằng chứng hiện có, không
 mở rộng sang cách biểu diễn đầu vào xét tách khỏi mô hình đó. Hiệu chỉnh các so
 sánh phân tầng cho đúng năm phép kiểm định đã sinh ra chúng để lại đúng một
@@ -971,8 +977,8 @@ chính các con số của bài này làm ví dụ.
   \item \textbf{Tách bất định huấn luyện khỏi bất định lấy mẫu.} Báo cáo cả dao
         động qua nhiều hạt giống lẫn khoảng tin cậy theo ảnh, đừng để một cái
         thay mặt cả hai. Bootstrap một lần chạy trên dữ liệu của chúng tôi cho
-        $[-0{,}9; +6{,}3]$, chứa số không; ước lượng trung bình qua hạt giống cho
-        $[+0{,}7; +5{,}1]$, không chứa. Khoảng của một lần chạy không hề thận
+        $[-0{,\,}9;\,+6{,\,}3]$, chứa số không; ước lượng trung bình qua hạt giống cho
+        $[+0{,\,}7;\,+5{,\,}1]$, không chứa. Khoảng của một lần chạy không hề thận
         trọng hơn --- nó đo nhầm thứ.
   \item \textbf{Định ngân sách hạt giống theo phương sai quan sát được, không
         theo hiệu ứng kỳ vọng.} Chạy hai ba hạt giống trước, ước lượng
@@ -1054,7 +1060,7 @@ lấy mẫu. Trên bộ dữ liệu này, khoảng bốn điểm CPM dao động
 tạo ngẫu nhiên --- đủ lớn để một khoảng bootstrap từ một lần chạy vừa thổi phồng
 bất định lấy mẫu, vừa có thể che mất một hiệu ứng có thật. Trung bình qua các hạt
 giống rồi bootstrap ảnh quanh trung bình đó khôi phục được mức tăng $+2{,}9$ điểm
-$[+0{,}7; +5{,}1]$. Chúng tôi khuyến nghị các nghiên cứu trên bộ dữ liệu cỡ này
+$[+0{,\,}7;\,+5{,\,}1]$. Chúng tôi khuyến nghị các nghiên cứu trên bộ dữ liệu cỡ này
 báo cáo đồng thời dao động qua nhiều hạt giống và khoảng tin cậy bootstrap theo
 ảnh, và báo cáo mức cải thiện theo từng nhóm thay vì gộp chung.
 

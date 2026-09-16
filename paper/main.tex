@@ -70,22 +70,22 @@ match-tolerance difference measured and removed.
 
 \textbf{Results.} Bone suppression, proposed but not tested by earlier
 stratified work on this dataset, raised aggregate CPM reproducibly: $+2.9$
-$[+0.7, +5.1]$ across five seeds under ten-fold and $+4.3$ $[+0.7, +8.6]$ under
+$[+0.7,\,+5.1]$ across five seeds under ten-fold and $+4.3$ $[+0.7,\,+8.6]$ under
 leave-one-out. \emph{Which stratum} carried that gain did not replicate ---
 ten-fold attributed it to the second-easiest stratum, leave-one-out to the
 second-hardest --- and of the two attributions only the ten-fold one survived
 multiplicity adjustment. On ResNet-34 under the same protocol the effect was
-not demonstrable at all (\mbox{$+0.7$ $[-2.4, +3.9]$}), that arm having four times the
+not demonstrable at all (\mbox{$+0.7$ $[-2.4,\,+3.9]$}), that arm having four times the
 run-to-run spread and therefore requiring roughly fourteen seeds rather than
-five. A single-run bootstrap of the same ten-fold data gives $[-0.9, +6.3]$ and
+five. A single-run bootstrap of the same ten-fold data gives $[-0.9,\,+6.3]$ and
 conceals the effect, because roughly four CPM points of initialisation spread
 are absorbed into what that interval presents as sampling error. Detection of
 the most subtle stratum remained between 0\% and 8\% under every configuration
 and both protocols, and did not move under a manipulation that halved overall
-performance. Externally the detector reached 16.5\% $[14.7, 18.3]$ against
+performance. Externally the detector reached 16.5\% $[14.7,\,18.3]$ against
 43.3\% internally, but the difficulty ordering itself replicated on 1{,}795
-lesions: 13.6\% $[11.5, 15.8]$ for lesions one of three readers marked against
-37.7\% $[30.5, 44.2]$ for lesions all three marked, a gradient that survived
+lesions: 13.6\% $[11.5,\,15.8]$ for lesions one of three readers marked against
+37.7\% $[30.5,\,44.2]$ for lesions all three marked, a gradient that survived
 adjustment for lesion size and used a difficulty index independent of the JSRT
 annotation.
 
@@ -331,8 +331,7 @@ our knowledge, documented for this class of loss.
         the paired data, plus CBAM attention blocks~\cite{woo2018cbam}.
   \item[Foundation model.] The public \texttt{microsoft/rad-dino} checkpoint
         (87M parameters as reported; 86.6M in the released weights) with all
-        weights frozen, used as a feature extractor. Input channels are $[\text{original}, \text{bone-suppressed},
-        \text{original}]$. A lightweight convolutional decoder is trained on the
+        weights frozen, used as a feature extractor. Input channels are $[\text{original},\,\text{bone-suppressed},\,\text{original}]$. A lightweight convolutional decoder is trained on the
         extracted features.
 \end{description}
 
@@ -433,8 +432,8 @@ suppression.}
 Configuration & Architecture & CPM (\%) [95\% CI] \\
 \midrule
 \multicolumn{3}{l}{\emph{Seeded, intervals computable:}} \\
-3-channel        & RAD-DINO (frozen)          & 40.3 $[34.0, 48.0]$ \\
-+ bone suppression & RAD-DINO (frozen) + U-Net & 44.6 $[37.7, 51.3]$ \\
+3-channel        & RAD-DINO (frozen)          & 40.3 $[34.0,\,48.0]$ \\
++ bone suppression & RAD-DINO (frozen) + U-Net & 44.6 $[37.7,\,51.3]$ \\
 \midrule
 \multicolumn{3}{l}{\emph{Earlier single-seed runs, scores not retained:}} \\
 Baseline                       & ResNet-34                & 29.5 \\
@@ -443,10 +442,10 @@ Baseline                       & ResNet-34                & 29.5 \\
 \end{tabular}
 \end{table}
 
-Under leave-one-out, bone suppression raises CPM from 40.3\% $[34.0, 48.0]$ to
-44.6\% $[37.7, 51.3]$, a paired difference of $+4.3$ CPM points
-$[+0.7, +8.6]$, an interval excluding zero and consistent in sign and rough
-magnitude with the $+2.9$ $[+0.7, +5.1]$ obtained from five seeds under ten-fold
+Under leave-one-out, bone suppression raises CPM from 40.3\% $[34.0,\,48.0]$ to
+44.6\% $[37.7,\,51.3]$, a paired difference of $+4.3$ CPM points
+$[+0.7,\,+8.6]$, an interval excluding zero and consistent in sign and rough
+magnitude with the $+2.9$ $[+0.7,\,+5.1]$ obtained from five seeds under ten-fold
 (Section~\ref{sec:twonoise}). The aggregate effect replicates across protocols.
 
 \begin{figure}[t]
@@ -456,7 +455,7 @@ magnitude with the $+2.9$ $[+0.7, +5.1]$ obtained from five seeds under ten-fold
 are 95\% image-level bootstrap intervals. The bone-suppressed and 3-channel
 curves overlap across most of the range; the augmented configuration is
 separated from both throughout. Line style and marker encode configuration in
-addition to colour, so the figure survives greyscale printing. Takeaway: bone
+addition to colour, so the figure survives greyscale printing. \emph{Takeaway:} bone
 suppression and the 3-channel baseline are hard to separate at any operating
 point, while augmentation under a frozen backbone is separated from both
 throughout.}
@@ -501,7 +500,7 @@ Subtlety level & $n$ & Baseline & ResNet34+U-Net+CBAM & RAD-DINO+U-Net \\
 \caption{Sensitivity at 1.0 FP/image by subtlety level, with 95\% image-level
 bootstrap intervals. The intervals are wide at every level and overlap almost
 everywhere --- which is the point: at 12--50 nodules per stratum, differences of
-the size usually reported as improvements cannot be resolved. Takeaway: no
+the size usually reported as improvements cannot be resolved. \emph{Takeaway:} no
 pairwise stratified difference in this figure is resolvable except at the two
 easiest levels.}
 \label{fig:strat}
@@ -552,7 +551,7 @@ sampling uncertainty.
 Table~\ref{tab:bone} applies this to the bone-suppression contrast. Averaged
 over five seeds the 3-channel configuration reaches 40.4\% CPM and the
 bone-suppressed configuration 43.3\%, a difference of $+2.9$ CPM points with a
-95\% interval of $[+0.7, +5.1]$, positive in all five seeds individually.
+95\% interval of $[+0.7,\,+5.1]$, positive in all five seeds individually.
 
 \begin{table}[t]
 \centering
@@ -572,7 +571,7 @@ Seed & 3-channel & + bone supp. & $\Delta$ \\
 \midrule
 Mean $\pm$ SD & $40.4 \pm 1.0$ & $43.3 \pm 1.4$ & $+2.9 \pm 1.0$ \\
 \midrule
-\multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+2.9$ $[+0.7, +5.1]$ \\
+\multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+2.9$ $[+0.7,\,+5.1]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -581,7 +580,7 @@ Two points follow. First, the effect is real but small. A previously recorded
 figure of $+7.9$ points for this contrast does not reproduce; the reproducible
 effect is roughly $+2.9$, and the remainder is attributable to initialisation
 noise in a single-run comparison. Second, a single-seed bootstrap on these same
-data gives $+2.8$ with an interval of $[-0.9, +6.3]$, which contains zero. The
+data gives $+2.8$ with an interval of $[-0.9,\,+6.3]$, which contains zero. The
 effect is not absent in that analysis --- it is obscured by training noise that
 the pooled estimator removes.
 
@@ -613,14 +612,14 @@ Seed & Baseline & + bone supp. & $\Delta$ \\
 \midrule
 Mean $\pm$ SD & $34.1 \pm 2.6$ & $34.8 \pm 1.4$ & $+0.7 \pm 3.8$ \\
 \midrule
-\multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+0.7$ $[-2.4, +3.9]$ \\
+\multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+0.7$ $[-2.4,\,+3.9]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Averaged over five seeds the baseline reaches 34.1\% CPM and the
 bone-suppressed arm 34.8\%, a difference of $+0.7$ points with an interval of
-$[-2.4, +3.9]$, positive in three of five seeds (Table~\ref{tab:arch}). On this architecture the
+$[-2.4,\,+3.9]$, positive in three of five seeds (Table~\ref{tab:arch}). On this architecture the
 effect is not demonstrable.
 
 The distinction between that statement and ``the effect is absent'' is the
@@ -628,7 +627,7 @@ whole of what the data support, and it turns on the spread. Per-seed
 differences on ResNet-34 have a standard deviation of 3.8 points against 1.0 on
 RAD-DINO --- the second architecture is nearly four times noisier run to run,
 and its individual seeds range from $-4.4$ to $+4.2$. The two pooled intervals,
-$[+0.7, +5.1]$ and $[-2.4, +3.9]$, overlap across most of their length. Nothing
+$[+0.7,\,+5.1]$ and $[-2.4,\,+3.9]$, overlap across most of their length. Nothing
 here establishes that the architectures respond differently; a single
 experiment merely succeeded on one and failed on the other.
 
@@ -673,11 +672,11 @@ over five seeds with image-level bootstrap intervals.}
 \toprule
 Subtlety level & $\Delta$ (points) & 95\% CI \\
 \midrule
-1 --- extremely subtle & $-0.8$ & $[-8.6, +7.5]$ \\
-2 --- very subtle      & $+1.4$ & $[-5.8, +8.5]$ \\
-3 --- moderate         & $+1.6$ & $[-4.5, +8.0]$ \\
-4 --- fairly obvious   & $+6.3$ & $[+1.9, +11.4]$ \\
-5 --- obvious          & $+10.0$ & $[-1.4, +20.0]$ \\
+1 --- extremely subtle & $-0.8$ & $[-8.6,\,+7.5]$ \\
+2 --- very subtle      & $+1.4$ & $[-5.8,\,+8.5]$ \\
+3 --- moderate         & $+1.6$ & $[-4.5,\,+8.0]$ \\
+4 --- fairly obvious   & $+6.3$ & $[+1.9,\,+11.4]$ \\
+5 --- obvious          & $+10.0$ & $[-1.4,\,+20.0]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -691,7 +690,7 @@ intervals; intervals excluding zero are drawn in colour. The aggregate gain is
 real and replicates under leave-one-out, but this per-stratum pattern does not:
 under leave-one-out the gain moves to level 2 and level 5 turns negative
 (Table~\ref{tab:unstable}). Read the aggregate row as the finding and the
-per-stratum rows as provisional. Takeaway: only the level-4 interval clears
+per-stratum rows as provisional. \emph{Takeaway:} only the level-4 interval clears
 zero, and the level-1 estimate is negative.}
 \label{fig:forest}
 \end{figure}
@@ -727,12 +726,12 @@ aggregate but disagree on which stratum carries it.}
 Subtlety level & Ten-fold, 5 seeds pooled & Leave-one-out, 1 seed \\
 \midrule
 1 --- extremely subtle & $-0.8$ & $+0.0$ \\
-2 --- very subtle      & $+1.4$ & $\mathbf{+17.2}$ $[+3.8, +31.0]$ \\
+2 --- very subtle      & $+1.4$ & $\mathbf{+17.2}$ $[+3.8,\,+31.0]$ \\
 3 --- moderate         & $+1.6$ & $+4.0$ \\
-4 --- fairly obvious   & $\mathbf{+6.3}$ $[+1.9, +11.4]$ & $+13.2$ $[0.0, +24.5]$ \\
+4 --- fairly obvious   & $\mathbf{+6.3}$ $[+1.9,\,+11.4]$ & $+13.2$ $[0.0,\,+24.5]$ \\
 5 --- obvious          & $+10.0$ & $-16.7$ \\
 \midrule
-Aggregate CPM & $\mathbf{+2.9}$ $[+0.7, +5.1]$ & $\mathbf{+4.3}$ $[+0.7, +8.6]$ \\
+Aggregate CPM & $\mathbf{+2.9}$ $[+0.7,\,+5.1]$ & $\mathbf{+4.3}$ $[+0.7,\,+8.6]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -802,7 +801,7 @@ analysis.
 
 Not every difference is lost in noise. Table~\ref{tab:aug} reports the effect of
 augmenting the training data while the backbone stays frozen. CPM falls by 22.1
-points, with a 95\% interval of $[-28.2, -16.1]$, and every individual operating
+points, with a 95\% interval of $[-28.2,\,-16.1]$, and every individual operating
 point excludes zero. This effect is an order of magnitude larger than the
 initialisation noise quantified in Section~\ref{sec:noise}, and we report it
 without reservation.
@@ -817,13 +816,13 @@ per image. $\Delta$ is with-augmentation minus without.}
 \toprule
 Metric & No aug. & + augmentation & $\Delta$ [95\% CI] \\
 \midrule
-CPM                     & 43.3 & 21.2 & $-22.1$ $[-28.2, -16.1]$ \\
-Sens @ 1.0 FP/image     & 46.1 & 24.0 & $-22.1$ $[-30.4, -14.2]$ \\
+CPM                     & 43.3 & 21.2 & $-22.1$ $[-28.2,\,-16.1]$ \\
+Sens @ 1.0 FP/image     & 46.1 & 24.0 & $-22.1$ $[-30.4,\,-14.2]$ \\
 \midrule
 \multicolumn{4}{l}{\emph{By subtlety, at 1.0 FP/image:}} \\
-Level 1 (most subtle)   &  4.0 &  4.0 & $+0.0$ $[-11.5, +11.5]$ \\
-Level 3                 & 46.0 & 20.0 & $-26.0$ $[-39.2, -12.2]$ \\
-Level 5 (obvious)       & 83.3 & 41.7 & $-41.7$ $[-71.4, -11.8]$ \\
+Level 1 (most subtle)   &  4.0 &  4.0 & $+0.0$ $[-11.5,\,+11.5]$ \\
+Level 3                 & 46.0 & 20.0 & $-26.0$ $[-39.2,\,-12.2]$ \\
+Level 5 (obvious)       & 83.3 & 41.7 & $-41.7$ $[-71.4,\,-11.8]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -860,8 +859,8 @@ qualitatively.}
 \toprule
 Backbone & No aug. & + augmentation & $\Delta$ [95\% CI] \\
 \midrule
-Frozen (10-fold, 60 ep.)        & 43.3 & 21.2 & $-22.1$ $[-28.2, -16.1]$ \\
-4 blocks unfrozen (5-fold, 20 ep.) & 42.2 & 39.1 & $\phantom{0}-3.1$ $[-8.5, +2.1]$ \\
+Frozen (10-fold, 60 ep.)        & 43.3 & 21.2 & $-22.1$ $[-28.2,\,-16.1]$ \\
+4 blocks unfrozen (5-fold, 20 ep.) & 42.2 & 39.1 & $\phantom{0}-3.1$ $[-8.5,\,+2.1]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -880,7 +879,7 @@ run-to-run spread of roughly four CPM points --- large enough to matter for a
 difference of 3.1. The qualitative collapse from 22 points to near zero is far
 outside that noise; the residual 3.1 is not.
 
-Fine-tuning did not improve aggregate performance: 42.2\% $[35.3, 49.3]$ against
+Fine-tuning did not improve aggregate performance: 42.2\% $[35.3,\,49.3]$ against
 43.3\% for the frozen backbone with bone suppression. Its value here is
 explanatory rather than practical.
 
@@ -915,7 +914,7 @@ Box margin & Effective tolerance & CPM (\%) & Sens @ 1.0 FP (\%) \\
 0 px (strict) & $\approx$ 7.6 px  & 13.7 & 15.2 \\
 7 px          & $\approx$ 14.6 px & 14.8 & 16.5 \\
 14 px         & $\approx$ 21.6 px & 15.7 & 17.4 \\
-21 px         & $\approx$ 28.6 px & 16.5 $[14.7, 18.3]$ & 18.1 $[16.0, 20.4]$ \\
+21 px         & $\approx$ 28.6 px & 16.5 $[14.7,\,18.3]$ & 18.1 $[16.0,\,20.4]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -971,15 +970,15 @@ margin 21\,px. Equivalent side is $\sqrt{wh}$ of the merged box.}
 Stratum & Nodules & Sensitivity (\%) & 95\% CI \\
 \midrule
 \multicolumn{4}{l}{\emph{By number of readers who marked the lesion}} \\
-1 of 3   & 1{,}224 & 13.6 & $[11.5, 15.8]$ \\
-2 of 3   &    361  & 21.6 & $[17.3, 26.7]$ \\
-3 of 3   &    207  & 37.7 & $[30.5, 44.2]$ \\
+1 of 3   & 1{,}224 & 13.6 & $[11.5,\,15.8]$ \\
+2 of 3   &    361  & 21.6 & $[17.3,\,26.7]$ \\
+3 of 3   &    207  & 37.7 & $[30.5,\,44.2]$ \\
 \midrule
 \multicolumn{4}{l}{\emph{By equivalent side, quartiles}} \\
-$<11$ px    & 449 &  4.9 & $[3.1, 7.2]$ \\
-11--17 px   & 448 &  9.8 & $[7.0, 12.9]$ \\
-17--36 px   & 449 & 25.6 & $[21.3, 30.3]$ \\
-$>36$ px    & 449 & 31.8 & $[27.7, 36.1]$ \\
+$<11$ px    & 449 &  4.9 & $[3.1,\,7.2]$ \\
+11--17 px   & 448 &  9.8 & $[7.0,\,12.9]$ \\
+17--36 px   & 449 & 25.6 & $[21.3,\,30.3]$ \\
+$>36$ px    & 449 & 31.8 & $[27.7,\,36.1]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1110,7 +1109,7 @@ measured.
 \paragraph{What a second architecture and a multiplicity correction each removed.}
 Two checks applied after the main result narrowed it, in the same direction and
 for unrelated reasons. Repeating the bone-suppression contrast on ResNet-34
-under the identical protocol produced $+0.7$ $[-2.4, +3.9]$, so the effect
+under the identical protocol produced $+0.7$ $[-2.4,\,+3.9]$, so the effect
 established on the frozen foundation model does not extend, on this evidence,
 to the input representation considered apart from that model. Adjusting the
 stratified comparisons for the five tests that produced them left exactly one
@@ -1124,7 +1123,7 @@ supported, which is the outcome the method is for.
 
 \paragraph{Frozen backbones and augmentation.}
 Augmenting the training data while the backbone remained frozen reduced CPM by
-22.1 points $[-28.2, -16.1]$. The natural account --- that a frozen backbone
+22.1 points $[-28.2,\,-16.1]$. The natural account --- that a frozen backbone
 cannot adapt to transformed inputs, so augmented images fall outside the
 distribution its features were learned on --- makes a falsifiable prediction, and
 Section~\ref{sec:ft} tests it. Unfreezing four transformer blocks reduces the
@@ -1158,7 +1157,7 @@ we claim no priority.
 
 \paragraph{External validation.}
 Section~\ref{sec:external} reports the external result: CPM falls from 43.3\%
-internally to 16.5\% $[14.7, 18.3]$ on VinDr-CXR even under a match tolerance
+internally to 16.5\% $[14.7,\,18.3]$ on VinDr-CXR even under a match tolerance
 more generous than the internal one. We note that the hit criterion on
 VinDr-CXR~\cite{nguyen2022vindr} differs from that used on JSRT: VinDr annotations are bounding boxes
 and DICOM pixel spacing varies across images, so a millimetre-based radius is
@@ -1207,8 +1206,8 @@ paper as worked examples.
         alone does not distinguish that from a uniform improvement.
   \item \textbf{Separate training from sampling uncertainty.} Report a
         multi-seed spread and an image-level interval, not one standing in for
-        both. A single-run bootstrap of our data returns $[-0.9, +6.3]$, which
-        contains zero; the seed-averaged estimator returns $[+0.7, +5.1]$, which
+        both. A single-run bootstrap of our data returns $[-0.9,\,+6.3]$, which
+        contains zero; the seed-averaged estimator returns $[+0.7,\,+5.1]$, which
         does not. The single-run interval was not conservative --- it was
         measuring the wrong thing.
   \item \textbf{Set the seed budget from observed variance, not from the
@@ -1296,7 +1295,7 @@ sampling noise. On this dataset a run-to-run spread of roughly four CPM points
 arises from random initialisation alone, large enough that a single-run
 bootstrap interval both overstates sampling uncertainty and can conceal a real
 effect. Averaging over seeds and bootstrapping images around that average
-recovers a bone-suppression gain of $+2.9$ points $[+0.7, +5.1]$ --- and shows
+recovers a bone-suppression gain of $+2.9$ points $[+0.7,\,+5.1]$ --- and shows
 that the gain sits on the easy strata. We recommend that studies on datasets of
 this size report multi-seed variability and image-level bootstrap intervals
 together, and that they report gains per stratum rather than in aggregate.
