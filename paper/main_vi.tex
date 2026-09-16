@@ -849,6 +849,21 @@ tại; gộp qua các hạt giống thì hiệu ứng là thật. Khoảng rộn
 bằng chứng của việc không có hiệu ứng --- nó có thể là bằng chứng rằng ta đã đo
 nhầm nguồn nhiễu.
 
+\paragraph{Kiến trúc thứ hai và hiệu chỉnh đa so sánh đã lấy đi những gì.}
+Hai phép kiểm tra thực hiện sau kết quả chính đều làm nó hẹp lại, theo cùng một
+chiều và vì hai lý do không liên quan đến nhau. Lặp lại tương phản khử bóng
+xương trên ResNet-34 với giao thức y hệt cho $+0{,}7$ $[-2{,}4; +3{,}9]$, nên
+hiệu ứng được xác lập trên mô hình nền đóng băng, với bằng chứng hiện có, không
+mở rộng sang cách biểu diễn đầu vào xét tách khỏi mô hình đó. Hiệu chỉnh các so
+sánh phân tầng cho đúng năm phép kiểm định đã sinh ra chúng để lại đúng một
+khẳng định phân tầng còn đứng --- kết quả mức 4 của 10-fold, vốn sống sót cả qua
+Bonferroni --- và loại bỏ cách quy kết cạnh tranh của bỏ-một. Không phép kiểm tra
+nào được chạy với kỳ vọng thu về kết quả rỗng. Việc báo cáo cả hai chính là thứ
+giữ cho các khẳng định còn lại diễn giải được: người đọc thấy được kết quả nào đã
+bị đưa qua một phép thử có thể loại bỏ nó, và kết quả nào thì chưa. Cái giá là
+bài này kết thúc với ít kết luận khẳng định hơn so với những gì các con số tổng
+thể của nó lẽ ra đã chống đỡ được --- mà đó đúng là điều phương pháp này nhắm tới.
+
 \paragraph{Nhóm khó nhất, và điều chính tác giả backbone đã biết.}
 Thất bại của chúng tôi ở mức 1 không phải kết quả bất thường từ một quy trình lạ.
 Nhóm tác giả RAD-DINO báo cáo trong phụ lục của chính họ rằng hiệu năng suy giảm
@@ -938,6 +953,13 @@ giao thức, và không dịch chuyển ngay cả dưới một tác động đ�
 nửa năng lực tổng thể. Nhóm khó nhất và có giá trị lâm sàng cao nhất không được
 giải quyết bởi bất kỳ phương pháp nào được khảo sát ở đây, và quy mô tiền huấn
 luyện cũng không giải quyết được nó.
+
+Hai phép kiểm tra của bài trả về kết quả rỗng, và cả hai đều được báo cáo. Hiệu
+ứng khử bóng xương không chứng minh được trên kiến trúc thứ hai, nhánh có độ phân
+tán giữa các lần chạy lớn gấp bốn lần nhánh nó được đem ra so; và trong hai cách
+quy kết phân tầng cạnh tranh nhau, chỉ một cách sống sót qua hiệu chỉnh đa so
+sánh. Một nghiên cứu báo cáo cả những phép kiểm tra mà nó không vượt qua thì cho
+người đọc một cách để cân nhắc những khẳng định mà nó đưa ra.
 
 Ở những chỗ có sẵn một lời giải thích để kiểm chứng, chúng tôi đã kiểm chứng. Nhận
 định rằng tăng cường dữ liệu gây hại cho bộ phát hiện dùng backbone đóng băng vì

@@ -1051,6 +1051,21 @@ over seeds, the effect is real. Wide intervals are not automatically evidence
 of no effect --- they may be evidence that the wrong noise source was
 measured.
 
+\paragraph{What a second architecture and a multiplicity correction each removed.}
+Two checks applied after the main result narrowed it, in the same direction and
+for unrelated reasons. Repeating the bone-suppression contrast on ResNet-34
+under the identical protocol produced $+0.7$ $[-2.4, +3.9]$, so the effect
+established on the frozen foundation model does not extend, on this evidence,
+to the input representation considered apart from that model. Adjusting the
+stratified comparisons for the five tests that produced them left exactly one
+stratified claim standing --- the ten-fold level-4 result, which survives
+Bonferroni --- and removed the competing leave-one-out attribution. Neither
+check was run in the expectation of a null. Reporting both is what keeps the
+surviving claims interpretable: a reader can see which results were exposed to
+a test that could have removed them, and which were not. The cost is that this
+paper ends with fewer positive claims than its aggregate numbers would have
+supported, which is the outcome the method is for.
+
 \paragraph{Frozen backbones and augmentation.}
 Augmenting the training data while the backbone remained frozen reduced CPM by
 22.1 points $[-28.2, -16.1]$. The natural account --- that a frozen backbone
@@ -1173,6 +1188,13 @@ built on a large-scale chest-radiograph foundation model, and it does not move
 even under a manipulation severe enough to halve overall performance. The
 hardest and most clinically valuable stratum is not addressed by any method
 examined here, and scale of pre-training does not address it either.
+
+Two of the paper's checks returned nothing, and both are reported. The
+bone-suppression effect could not be demonstrated on a second architecture,
+whose run-to-run spread was four times larger than the arm it was compared
+against; and of the two competing stratified attributions, only one survived
+adjustment for multiplicity. A study that reports the checks it failed gives
+its reader a way to weigh the claims it makes.
 
 Where an explanation was available to test, we tested it. The claim that
 augmentation harms a frozen-backbone detector because the backbone cannot adapt
