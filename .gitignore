@@ -27,3 +27,6 @@ runs/
 
 # docx xuat ra de quet trung lap, tai tao duoc bang lenh trong README_PAPER.md
 paper/*.docx
+
+# goi nop duoc dung lai bang ./make_submission.sh
+submission/
