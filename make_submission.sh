@@ -214,11 +214,32 @@ cp $PAPER/main_blinded.pdf      $OUT/upload_to_editorial_manager/2_manuscript_bl
 cp $PAPER/cover_letter.md       $OUT/upload_to_editorial_manager/3_cover_letter.md 2>/dev/null
 cp $PAPER/fig/*.pdf             $OUT/figures_vector/   2>/dev/null
 cp $PAPER/fig/*.tif             $OUT/figures_tiff/     2>/dev/null
-cp $PAPER/main.tex $PAPER/refs.bib $PAPER/main.bbl $OUT/latex_source/ 2>/dev/null
+cp $PAPER/main.tex $PAPER/refs.bib $PAPER/main.bbl $PAPER/declarations.tex $OUT/latex_source/ 2>/dev/null
 mkdir -p $OUT/latex_source/fig && cp $PAPER/fig/*.pdf $OUT/latex_source/fig/ 2>/dev/null
+
+# Editorial Manager doi MOI FILE CUNG MOT CAP THU MUC va khong co ky tu ngoai
+# ASCII. Goi phang nay cung boc sach chu thich — chu thich trong ma nguon cua ta
+# la ghi chep lam viec bang tieng Viet, khong phai thu de gui cho nha xuat ban.
+python3 flatten_source.py
 cp $PAPER/CXR_paper_*.docx      $OUT/for_plagiarism_scan/ 2>/dev/null
 cp $PAPER/SUBMISSION_CHECKLIST.md $OUT/ 2>/dev/null
 cp $PAPER/cover_letter.md         $OUT/ 2>/dev/null
+
+echo
+echo "=============================================="
+echo " 7b. Kiểm gói mã nguồn phẳng"
+echo "=============================================="
+( cd $OUT/latex_source_flat
+  pdflatex -interaction=nonstopmode main.tex >/dev/null 2>&1
+  bibtex main >/dev/null 2>&1
+  pdflatex -interaction=nonstopmode main.tex >/dev/null 2>&1
+  pdflatex -interaction=nonstopmode main.tex >/dev/null 2>&1 )
+FL=$OUT/latex_source_flat
+gate "gói phẳng dựng sạch"       "$(grep -cE '^! ' $FL/main.log 2>/dev/null)" 0
+gate "gói phẳng không ref treo"  "$(grep -c undefined $FL/main.log 2>/dev/null)" 0
+gate "gói phẳng không thư mục con" "$(find $FL -mindepth 1 -type d | wc -l | tr -d ' ')" 0
+rm -f $FL/*.aux $FL/*.log $FL/*.out $FL/*.blg $FL/main.pdf
+if [ $FAIL -ne 0 ]; then red " GÓI PHẲNG HỎNG — dừng."; exit 1; fi
 
 big=$(find $OUT -type f -size +25M | wc -l | tr -d ' ')
 if [ "$big" -gt 0 ]; then
