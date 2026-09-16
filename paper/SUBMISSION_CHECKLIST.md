@@ -58,12 +58,31 @@ Link GitHub mang tên tài khoản `xiabui` sẽ lộ danh tính ngay.
 - [ ] Đồng tác giả đã đọc và **đồng ý** với bản cuối. Mục Author contributions
       đã viết là "cả hai tác giả đã đọc và duyệt bản thảo cuối" — phải đúng.
 
-### 1.2 Thư gửi ban biên tập
+### 1.2 Khai báo sử dụng AI — đọc kỹ trước khi nộp
+
+Bản thảo **đã có** mục "Use of generative artificial intelligence" trong
+Declarations, nằm trên trang bìa. Nó mô tả đúng bốn việc: viết mã thống kê và mã
+vẽ hình, chạy thí nghiệm dưới điều hành của tác giả, chuẩn bị hình, và soạn thảo
+một phần văn bản.
+
+- [ ] **Đọc lại mục đó và xác nhận nó đúng sự thật.** Bạn là người biết rõ, tôi
+      thì không thể tự xác nhận thay. Nếu có phần nào mô tả thừa hoặc thiếu,
+      sửa `paper/declarations.tex` — nó dùng chung cho cả bản thảo lẫn trang bìa.
+- [ ] Đối chiếu với Instructions for Authors: tạp chí có thể yêu cầu tiêu đề
+      mục khác, hoặc đặt ở chỗ khác.
+- [ ] **Đừng rút gọn thành "dùng để chỉnh sửa ngôn ngữ".** Mức độ tham gia trong
+      dự án này lớn hơn thế, và kho mã công khai có 47 commit mang dòng
+      `Co-Authored-By: Claude` — một bản khai nhẹ hơn thực tế là thứ đối chiếu
+      được và sẽ thành vấn đề nếu bị phát hiện sau.
+- [ ] **Không xoá các dòng `Co-Authored-By` trong lịch sử git.** Viết lại lịch
+      sử để giấu là che giấu, và tệ hơn nhiều so với việc khai báo rõ ràng.
+
+### 1.3 Thư gửi ban biên tập
 
 - [ ] Sửa `cover_letter.md`: điền tên tạp chí, tên Tổng biên tập, ngày tháng
 - [ ] Đọc lại xem có câu nào nói quá so với bài không
 
-### 1.3 Quét trùng lặp
+### 1.4 Quét trùng lặp
 
 - [ ] Quét `for_plagiarism_scan/CXR_paper_EN.docx`
 - [ ] Nếu tỉ lệ cao, xem nó rơi vào đâu trước khi lo. Phần mô tả bộ dữ liệu và

@@ -153,7 +153,7 @@ gate "bản ẩn danh không lộ danh tính" "$leak" 0
 # (10) trang bìa phải mang ĐỦ phần Declarations, vì bản thảo đã bỏ nó đi
 miss=0
 for t in "Funding" "Conflicts of interest" "Ethics approval" "Data availability" \
-         "Code availability" "Author contributions"; do
+         "Code availability" "Author contributions" "generative artificial intelligence"; do
   n=$(pdftotext $PAPER/title_page.pdf - 2>/dev/null | grep -ic "$t")
   if [ "$n" -eq 0 ]; then red "    THIẾU trên trang bìa: $t"; miss=$((miss+1)); fi
 done
