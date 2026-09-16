@@ -113,6 +113,9 @@ for f in main main_vi; do
   gate "khoảng tin cậy đủ khoảng cách" \
        "$(grep -cE '\$\[[^]]*[0-9][,;] ?[+-]' $PAPER/$f.tex)" 0
 
+  # (7b) dau hoi trich dan chua giai
+  gate "không có [?] trong bản in" "$(pdftotext "$P" - | grep -c '\[?\]')" 0
+
   # (7) mọi file hình được gọi đều tồn tại
   miss=0
   for g in $(grep -o '{fig/[^}]*}' $PAPER/$f.tex | tr -d '{}'); do
@@ -141,6 +144,13 @@ gate "thư mục tài liệu không lẫn tiếng Việt" "$vn" 0
 # (9) BẢN ẨN DANH KHÔNG ĐƯỢC LỘ GÌ. Cổng này quan trọng nhất trong cả script:
 #     lộ danh tính ở bản gửi phản biện là lỗi KHÔNG rút lại được — người phản
 #     biện đã đọc rồi. Kiểm trên BẢN IN, không phải file nguồn.
+# Trang bìa dựng bằng file .tex RIÊNG nên có log riêng. Bỏ quên nó là cách
+# tôi để lọt ba dấu [?] vào bản đã gửi cho tác giả.
+echo "--- trang bìa ---"
+gate "trang bìa không lỗi biên dịch" "$(grep -cE '^! ' $PAPER/title_page.log)" 0
+gate "trang bìa không ref treo"      "$(grep -c undefined $PAPER/title_page.log)" 0
+gate "trang bìa không có [?]"        "$(pdftotext $PAPER/title_page.pdf - | grep -c '\[?\]')" 0
+
 echo "--- bản thảo ẩn danh ---"
 leak=0
 for t in "Bui Van Xia" "Tran Thi Quynh Nga" "Thu Dau Mot" "buivanxia10" \

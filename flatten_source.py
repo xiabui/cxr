@@ -61,12 +61,17 @@ def main():
     # gỡ macro tự định nghĩa không còn dùng tới
     tex = re.sub(r"\\newcommand\{\\todo\}.*\n", "", tex)
     tex = re.sub(r"\\newcommand\{\\pending\}.*\n", "", tex)
+    # Editorial Manager nói rõ "do not use own macros". \dcite chỉ tồn tại để
+    # declarations.tex dùng được ở cả hai ngữ cảnh; trong gói nộp thì khai triển
+    # thẳng thành \cite và bỏ hẳn phần khai báo.
+    tex = re.sub(r"\\providecommand\{\\dcite\}.*\n", "", tex)
 
     # gạch dài Unicode -> mã TeX
     tex = tex.replace("\u2014", "---").replace("\u2013", "--")
 
     dec = strip_comments(io.open(os.path.join(SRC, "declarations.tex"),
                                  encoding="utf-8").read())
+    dec = re.sub(r"\\dcite\{([^}]*)\}\{[^}]*\}", r"\\cite{\1}", dec)
     dec = dec.replace("\u2014", "---").replace("\u2013", "--")
 
     bib = strip_bib_comments(io.open(os.path.join(SRC, "refs.bib"),
