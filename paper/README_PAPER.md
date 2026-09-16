@@ -4,7 +4,8 @@
 
 | | |
 |---|---|
-| **Nộp bài (Editorial Manager)** | <https://www.editorialmanager.com/jdim/default2.aspx> |
+| **Tạp chí mục tiêu** | Journal of Imaging Informatics in Medicine (Springer), tên cũ Journal of Digital Imaging |
+| **Nộp bài (Editorial Manager)** | <https://www.editorialmanager.com/jdim/default2.aspx> — nếu hỏng thì vào trang tạp chí trên link.springer.com |
 | Hướng dẫn cho tác giả | <https://link.springer.com/journal/10278/submission-guidelines> |
 | Trang tạp chí | <https://link.springer.com/journal/10278> |
 

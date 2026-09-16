@@ -1,0 +1,58 @@
+% title_page.tex — TRANG BÌA RỜI cho hệ thống nộp bài của Springer.
+%
+% Nhiều tạp chí y khoa yêu cầu tách riêng file này để bản thảo gửi phản biện
+% không mang danh tính tác giả. Phần Declarations được lấy từ declarations.tex,
+% CÙNG một nguồn với bản thảo đầy đủ — sửa ở đó là sửa cả hai.
+%
+% Dựng:  pdflatex title_page.tex  (chạy hai lần nếu thêm trích dẫn)
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Subtlety-Stratified Evaluation of Nodule Detection in\\[2pt]
+Chest Radiographs: Aggregate Gains Replicate, Their\\[2pt]
+Stratified Attribution Does Not\par}
+\end{center}
+
+\vspace{1.5em}
+
+\noindent\textbf{Authors}
+
+\medskip
+\noindent Bui Van Xia\textsuperscript{1}\ \ (corresponding author)\\
+Tran Thi Quynh Nga\textsuperscript{1}
+
+\medskip
+\noindent\textsuperscript{1}Thu Dau Mot University, Vietnam
+% ĐIỀN THÊM nếu form yêu cầu địa chỉ đầy đủ: số nhà, phường, thành phố, mã bưu chính.
+
+\medskip
+\noindent\textbf{Corresponding author.}\\
+Bui Van Xia\\
+Thu Dau Mot University, Vietnam\\
+\texttt{buivanxia10@gmail.com}
+% ORCID: ĐIỀN SAU KHI ĐĂNG KÝ tại orcid.org — nhiều tạp chí Springer bắt buộc
+% với tác giả liên hệ. Miễn phí, mất năm phút.
+
+\vspace{1em}
+\noindent\textbf{Article type.} Original Research
+
+\medskip
+\noindent\textbf{Keywords.} chest radiography, nodule detection, subtlety
+stratification, FROC analysis, bootstrap confidence intervals, reproducibility
+
+\vspace{1.5em}
+\hrule
+\vspace{1.5em}
+
+\input{declarations.tex}
+
+\end{document}

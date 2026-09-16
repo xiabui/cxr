@@ -75,7 +75,31 @@ Link GitHub mang tên tài khoản `xiabui` sẽ lộ danh tính ngay.
 
 ## GIAI ĐOẠN 2 — điền form nộp bài
 
+Tạp chí: **Journal of Imaging Informatics in Medicine** (Springer) — tên cũ là
+Journal of Digital Imaging, đã đổi tên.
+
 Hệ thống: `https://www.editorialmanager.com/jdim/default2.aspx`
+Mã ngắn `jdim` thường được giữ sau khi tạp chí đổi tên, nhưng nếu link hỏng thì
+vào trang tạp chí trên link.springer.com rồi bấm "Submit manuscript".
+
+### 2.0 Bộ file tải lên
+
+`make_submission.sh` đã gom sẵn ở `submission/upload_to_editorial_manager/`:
+
+| File | Nội dung |
+|---|---|
+| `1_title_page.pdf` | Tiêu đề, tác giả, đơn vị công tác, email, **và toàn bộ Declarations** |
+| `2_manuscript_blinded.pdf` | Bản thảo đã gỡ tên tác giả, đơn vị, email, link GitHub và Declarations |
+| `3_cover_letter.md` | Thư gửi ban biên tập (chuyển sang PDF hoặc dán vào ô web) |
+
+Hai file đầu lấy phần Declarations từ **cùng một** `declarations.tex`, nên không
+có nguy cơ hai bản lệch nhau.
+
+- [ ] Nếu tạp chí **không** phản biện kín hai chiều, có thể nộp
+      `manuscript/manuscript_full.pdf` thay cho bản ẩn danh. Kiểm
+      Instructions for Authors ở bước 0.1 để biết.
+- [ ] Hình đang **nhúng sẵn trong bản thảo** — Springer cho phép ở vòng nộp đầu
+      và người phản biện dễ đọc hơn. Chỉ tải hình rời khi form bắt buộc.
 
 - [ ] **Chọn mô hình subscription, KHÔNG chọn open access.** Đây là chỗ quyết
       định bạn trả 0 đồng hay gần 5.000 USD. Hệ thống thường hỏi ở bước gần
@@ -102,11 +126,29 @@ Hệ thống: `https://www.editorialmanager.com/jdim/default2.aspx`
 
 ---
 
+## Nếu bị trả lại hoặc từ chối — ba tình huống khác hẳn nhau
+
+**Trả lại ở vòng sàng lọc kỹ thuật** (*Sent back to Author*). Thư ký toà soạn
+kiểm hồ sơ trước khi bài tới Tổng biên tập: thiếu file, sai định dạng, thiếu
+Declarations, hình không đủ độ phân giải. **Sửa rồi nộp tiếp ngay được.** Đây là
+tình huống mà mười cổng trong `make_submission.sh` sinh ra để phòng.
+
+**Từ chối ngay ở vòng biên tập** (*Desk Reject*). Tổng biên tập đánh giá bài
+không hợp phạm vi tạp chí hoặc sai phương pháp nghiêm trọng, loại mà không gửi
+phản biện. **Không nộp lại được**, trừ khi thư từ chối ghi rõ *"Reject with
+option to resubmit"*. Phải tìm tạp chí khác.
+
+**Từ chối sau phản biện** (*Rejected after Peer-Review*). **Không nộp lại được**
+trừ khi có lời mời đích danh. Hệ thống thường khoá bản thảo đối với tạp chí đó.
+
+Trong hai trường hợp sau, đừng nộp lại cùng tạp chí bằng tiêu đề khác — các toà
+soạn có kiểm tra chéo, và việc đó bị coi là vi phạm đạo đức xuất bản.
+
 ## Nếu bị từ chối
 
 Hai kết quả âm và phần hiệu chỉnh đa so sánh trong bài **là điểm mạnh**, đừng gỡ
 chúng ra để bài trông đẹp hơn. Nếu người phản biện đòi gỡ, đó là dấu hiệu bài
 không hợp tạp chí đó chứ không phải bài có vấn đề.
 
-Thứ tự hạ dần gợi ý: Journal of Digital Imaging → Scientific Reports (có phí) →
+Thứ tự hạ dần gợi ý: Journal of Imaging Informatics in Medicine → Scientific Reports (có phí) →
 Computers in Biology and Medicine → workshop của MICCAI hoặc IEEE EMBC.

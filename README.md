@@ -79,7 +79,13 @@ tmux new -s run
 | Bản thảo tiếng Việt | `paper/main_vi.tex` → `paper/main_vi.pdf` |
 | Việc còn lại + hướng dẫn | `paper/README_PAPER.md` |
 
+**Tạp chí mục tiêu:** Journal of Imaging Informatics in Medicine (Springer) —
+tên cũ là Journal of Digital Imaging, đã đổi tên.
 **Nộp bài:** <https://www.editorialmanager.com/jdim/default2.aspx>
+(mã ngắn `jdim` có thể vẫn giữ sau khi đổi tên; nếu link hỏng, vào trang tạp chí
+trên link.springer.com rồi bấm "Submit manuscript")
+**Chọn mô hình subscription, KHÔNG chọn open access** — đó là chỗ quyết định
+0 đồng hay gần 5.000 USD.
 (Journal of Imaging Informatics in Medicine, Springer, Q1)
 
 Khi hệ thống hỏi mô hình xuất bản, **chọn subscription** — miễn phí. Chọn open

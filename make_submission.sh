@@ -62,7 +62,24 @@ grn "  main_vi.pdf: $(pdfinfo $PAPER/main_vi.pdf | awk '/Pages/{print $2}') tran
 
 echo
 echo "=============================================="
-echo " 4. BẢY CỔNG KIỂM TRA"
+echo " 3b. Trang bìa rời + bản thảo ẩn danh"
+echo "=============================================="
+# Springer tách trang bìa ra file riêng để bản gửi phản biện không mang danh
+# tính. Cả hai lấy phần Declarations từ CÙNG declarations.tex.
+( cd $PAPER
+  pdflatex -interaction=nonstopmode title_page.tex >/dev/null 2>&1
+  pdflatex -interaction=nonstopmode title_page.tex >/dev/null 2>&1
+  for k in 1 2; do
+    pdflatex -interaction=nonstopmode -jobname=main_blinded "\\def\\blind{}\\input{main.tex}" >/dev/null 2>&1
+    [ $k -eq 1 ] && bibtex main_blinded >/dev/null 2>&1
+  done
+  pdflatex -interaction=nonstopmode -jobname=main_blinded "\\def\\blind{}\\input{main.tex}" >/dev/null 2>&1 )
+grn "  title_page.pdf: $(pdfinfo $PAPER/title_page.pdf 2>/dev/null | awk '/Pages/{print $2}') trang"
+grn "  main_blinded.pdf: $(pdfinfo $PAPER/main_blinded.pdf 2>/dev/null | awk '/Pages/{print $2}') trang"
+
+echo
+echo "=============================================="
+echo " 4. CÁC CỔNG KIỂM TRA"
 echo "=============================================="
 for f in main main_vi; do
   echo "--- $f ---"
@@ -121,6 +138,27 @@ print(sum(1 for line in t.splitlines() if VN & set(line)))
 ")
 gate "thư mục tài liệu không lẫn tiếng Việt" "$vn" 0
 
+# (9) BẢN ẨN DANH KHÔNG ĐƯỢC LỘ GÌ. Cổng này quan trọng nhất trong cả script:
+#     lộ danh tính ở bản gửi phản biện là lỗi KHÔNG rút lại được — người phản
+#     biện đã đọc rồi. Kiểm trên BẢN IN, không phải file nguồn.
+echo "--- bản thảo ẩn danh ---"
+leak=0
+for t in "Bui Van Xia" "Tran Thi Quynh Nga" "Thu Dau Mot" "buivanxia10" \
+         "github.com/xiabui" "B.V.X." "T.T.Q.N." "Declarations"; do
+  n=$(pdftotext $PAPER/main_blinded.pdf - 2>/dev/null | grep -ic "$t")
+  if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" xuất hiện $n lần"; leak=$((leak+1)); fi
+done
+gate "bản ẩn danh không lộ danh tính" "$leak" 0
+
+# (10) trang bìa phải mang ĐỦ phần Declarations, vì bản thảo đã bỏ nó đi
+miss=0
+for t in "Funding" "Conflicts of interest" "Ethics approval" "Data availability" \
+         "Code availability" "Author contributions"; do
+  n=$(pdftotext $PAPER/title_page.pdf - 2>/dev/null | grep -ic "$t")
+  if [ "$n" -eq 0 ]; then red "    THIẾU trên trang bìa: $t"; miss=$((miss+1)); fi
+done
+gate "trang bìa đủ mục khai báo" "$miss" 0
+
 if [ $FAIL -ne 0 ]; then
   echo; red "=============================================="
   red " CÓ CỔNG KHÔNG ĐẠT — DỪNG. Sửa rồi chạy lại."
@@ -167,8 +205,13 @@ echo "=============================================="
 echo " 7. Gom gói nộp"
 echo "=============================================="
 mkdir -p $OUT/manuscript $OUT/figures_vector $OUT/figures_tiff $OUT/latex_source $OUT/for_plagiarism_scan
-cp $PAPER/main.pdf              $OUT/manuscript/manuscript.pdf
+cp $PAPER/main.pdf              $OUT/manuscript/manuscript_full.pdf
 cp $PAPER/main_vi.pdf           $OUT/manuscript/manuscript_vietnamese.pdf
+# Ba file dưới đây là BỘ TẢI LÊN theo cấu trúc Springer yêu cầu.
+mkdir -p $OUT/upload_to_editorial_manager
+cp $PAPER/title_page.pdf        $OUT/upload_to_editorial_manager/1_title_page.pdf
+cp $PAPER/main_blinded.pdf      $OUT/upload_to_editorial_manager/2_manuscript_blinded.pdf
+cp $PAPER/cover_letter.md       $OUT/upload_to_editorial_manager/3_cover_letter.md 2>/dev/null
 cp $PAPER/fig/*.pdf             $OUT/figures_vector/   2>/dev/null
 cp $PAPER/fig/*.tif             $OUT/figures_tiff/     2>/dev/null
 cp $PAPER/main.tex $PAPER/refs.bib $PAPER/main.bbl $OUT/latex_source/ 2>/dev/null
