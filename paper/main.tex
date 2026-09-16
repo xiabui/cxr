@@ -825,7 +825,8 @@ Both gradients are monotone and both span a factor of roughly three to six
 (Table~\ref{tab:extstrat}). Lesions all three readers marked are detected
 $2.8\times$ as often as lesions only one reader marked, and the intervals for
 those two strata are disjoint. The size gradient is steeper still: the smallest
-quartile is detected 4.9\% of the time.
+quartile is detected 4.9\% of the time. Figure~\ref{fig:vindrcases} shows what
+these strata look like case by case.
 
 The two axes are correlated --- median equivalent side rises from 14.9\,px at
 one reader to 18.0\,px at two and 31.4\,px at three --- so the obvious objection
@@ -844,6 +845,23 @@ not derive from the JSRT annotation at all. What replicates externally is
 therefore not the attribution of any particular gain, but the ordering itself:
 detection sensitivity falls with conspicuity, steeply, and the cohort-level
 figure is a weighted average over a composition that the reader never sees.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_vindr_cases.pdf}
+\caption{Representative VinDr-CXR cases at the 1.0 FP/image operating point
+(threshold 0.05). Each panel's target lesion is drawn solid; other annotations
+in the same image are dotted. Peaks are assigned to the first annotation they
+fall inside, matching the evaluation code, so a peak lying on a different
+lesion is marked separately and does not count for the target. Rows one and two
+contrast lesions all three readers marked against lesions only one marked; in
+both, the score at the target lesion is at or below 0.02 against a threshold of
+0.05, so these are not narrow misses but complete failures to respond. The
+bottom row shows the highest-scoring false positives on images with no
+annotated lesion, at 0.92 to 0.98 --- higher than the model's score on any
+missed lesion above it.}
+\label{fig:vindrcases}
+\end{figure*}
 
 Three caveats bound this. The merge step assigns four or more readers to three
 of the 1{,}795 lesions, which is impossible with three annotators and reflects

@@ -31,20 +31,25 @@ from src.froc import extract_peaks
 C_GT      = "#0072B2"   # xanh dương  — hộp thật
 C_HIT     = "#009E73"   # xanh lục    — đỉnh trúng
 C_FP      = "#D55E00"   # cam đỏ      — dương tính giả trên ngưỡng
+C_OTHER   = "#767676"   # xám         — đỉnh khớp một nhãn KHÁC trong ảnh
 
 T = {
  "en": {"miss_3rad": "Missed, all 3 readers marked it",
         "miss_1rad": "Missed, only 1 of 3 readers marked it",
         "hit": "Detected",
         "fp_on_normal": "False positive, no annotated lesion",
-        "cap": "peak score {:.2f} / threshold {:.2f}",
-        "gt": "annotation", "hit_l": "detected peak", "fp_l": "false positive"},
+        "cap_n": "nodule score {:.2f} / threshold {:.2f}",
+        "cap_f": "top false positive {:.2f} / threshold {:.2f}",
+        "gt": "annotation", "hit_l": "peak on this lesion",
+        "other_l": "peak on another lesion", "fp_l": "false positive"},
  "vi": {"miss_3rad": "Bỏ sót, cả 3 bác sĩ đều đánh dấu",
         "miss_1rad": "Bỏ sót, chỉ 1 trên 3 bác sĩ đánh dấu",
         "hit": "Phát hiện được",
         "fp_on_normal": "Dương tính giả, ảnh không có tổn thương",
-        "cap": "điểm đỉnh {:.2f} / ngưỡng {:.2f}",
-        "gt": "nhãn thật", "hit_l": "đỉnh trúng", "fp_l": "dương tính giả"},
+        "cap_n": "điểm tại nốt {:.2f} / ngưỡng {:.2f}",
+        "cap_f": "dương tính giả cao nhất {:.2f} / ngưỡng {:.2f}",
+        "gt": "nhãn thật", "hit_l": "đỉnh trúng nốt này",
+        "other_l": "đỉnh trúng nốt khác", "fp_l": "dương tính giả"},
 }
 ORDER = ["miss_3rad", "miss_1rad", "hit", "fp_on_normal"]
 
@@ -78,6 +83,10 @@ def main(a):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     cases = json.load(open(a.cases))
     thr = cases["threshold"]
+    # điểm thô theo từng ảnh: cần để ghi ĐÚNG điểm của nốt mục tiêu vào chú
+    # thích. Lấy max điểm đỉnh toàn ảnh là sai — một ảnh bỏ sót nốt khó vẫn có
+    # thể có đỉnh 0,78 ở chỗ khác, và chú thích sẽ tự mâu thuẫn với nhãn hàng.
+    SC = {r["image"]: r for r in json.load(open(cases["scores"]))["images"]}
     gt = json.load(open(os.path.join(a.vindr_dir, "vindr_gt.json")))
     size, GT = gt["size"], gt["gt"]
     img_dir = os.path.join(a.vindr_dir, "images")
@@ -119,10 +128,6 @@ def main(a):
                      for x in extract_peaks(pred, a.peak_dist)]
 
             ax.imshow(u8, cmap="gray", vmin=0, vmax=255)
-            hm = cv2.resize(pred, (size, size), interpolation=cv2.INTER_CUBIC)
-            ax.imshow(np.ma.masked_less(hm, thr), cmap="inferno",
-                      alpha=0.45, vmin=thr, vmax=max(thr * 4, float(hm.max())))
-
             boxes = GT.get(iid, [])
             for bi, nd in enumerate(boxes):
                 x1, y1, x2, y2 = nd["box"]
@@ -131,29 +136,53 @@ def main(a):
                                        edgecolor=C_GT, linewidth=lw,
                                        linestyle="-" if bi == idx else ":"))
 
-            top = 0.0
+            # external_vindr.py gán mỗi đỉnh cho hộp ĐẦU TIÊN nó rơi vào rồi
+            # dừng. Phải lặp lại y hệt: nếu đánh dấu "trúng" cho mọi hộp chứa
+            # đỉnh thì một ảnh có hộp chồng nhau sẽ hiện dấu cộng nằm trong ô
+            # đang được dán nhãn "bỏ sót" — hình tự mâu thuẫn với chính nó.
+            top_fp = 0.0
             for px, py, sc in peaks:
                 if sc < thr:
                     continue
                 ax_, ay_ = px * stride, py * stride
-                inside = any((nd["box"][0] - a.margin) <= ax_ <= (nd["box"][2] + a.margin)
-                             and (nd["box"][1] - a.margin) <= ay_ <= (nd["box"][3] + a.margin)
-                             for nd in boxes)
-                ax.plot(ax_, ay_, marker="+" if inside else "x", markersize=8,
-                        markeredgewidth=1.8,
-                        color=C_HIT if inside else C_FP)
-                top = max(top, sc)
+                owner = -1
+                for gi, nd in enumerate(boxes):
+                    x1, y1, x2, y2 = nd["box"]
+                    m = a.margin
+                    if (x1 - m) <= ax_ <= (x2 + m) and (y1 - m) <= ay_ <= (y2 + m):
+                        owner = gi
+                        break
+                if owner < 0:
+                    ax.plot(ax_, ay_, marker="x", markersize=8,
+                            markeredgewidth=1.8, color=C_FP)
+                    top_fp = max(top_fp, sc)
+                elif owner == idx:
+                    ax.plot(ax_, ay_, marker="+", markersize=9,
+                            markeredgewidth=2.0, color=C_HIT)
+                else:
+                    # Đỉnh này khớp một nhãn KHÁC của cùng ảnh. Vẽ nó cùng màu
+                    # với đỉnh trúng sẽ làm hàng "bỏ sót" trông như có dấu cộng
+                    # nằm trong ô — hình tự phản bác chú thích của nó.
+                    ax.plot(ax_, ay_, marker="1", markersize=9,
+                            markeredgewidth=1.6, color=C_OTHER)
 
-            ax.set_xlabel(L["cap"].format(top, thr), fontsize=7.5)
+            rec = SC.get(iid)
+            if idx >= 0 and rec and idx < len(rec["nodules"]):
+                cap = L["cap_n"].format(rec["nodules"][idx]["score"], thr)
+            else:
+                cap = L["cap_f"].format(top_fp, thr)
+            ax.set_xlabel(cap, fontsize=7.5)
             if c == 0:
                 ax.set_ylabel(L[key], fontsize=8.5, wrap=True)
 
     handles = [plt.Line2D([], [], color=C_GT, lw=2, label=L["gt"]),
                plt.Line2D([], [], color=C_HIT, marker="+", lw=0,
-                          markeredgewidth=1.8, markersize=8, label=L["hit_l"]),
+                          markeredgewidth=2.0, markersize=9, label=L["hit_l"]),
+               plt.Line2D([], [], color=C_OTHER, marker="1", lw=0,
+                          markeredgewidth=1.6, markersize=9, label=L["other_l"]),
                plt.Line2D([], [], color=C_FP, marker="x", lw=0,
                           markeredgewidth=1.8, markersize=8, label=L["fp_l"])]
-    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False,
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
                fontsize=9, bbox_to_anchor=(0.5, -0.005))
     fig.tight_layout(rect=(0, 0.035, 1, 1))
 

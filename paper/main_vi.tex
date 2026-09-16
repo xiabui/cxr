@@ -642,6 +642,7 @@ Cả hai gradient đều đơn điệu và đều trải rộng khoảng ba tớ
 phát hiện với tần suất gấp $2{,}8$ lần tổn thương chỉ một người đánh dấu, và
 khoảng tin cậy của hai tầng đó rời nhau. Gradient kích thước còn dốc hơn: tứ
 phân vị nhỏ nhất chỉ được phát hiện 4,9\% số lần.
+Hình~\ref{fig:vindrcases-vi} cho thấy các tầng này trông ra sao ở từng ca.
 
 Hai trục này có tương quan --- trung vị cạnh tương đương tăng từ 14,9\,px ở một
 người đọc lên 18,0\,px ở hai và 31,4\,px ở ba --- nên phản bác hiển nhiên là mức
@@ -659,6 +660,22 @@ không dẫn xuất từ nhãn của JSRT. Thứ tái lập được ra ngoài d
 quy kết một mức tăng cụ thể nào, mà chính là thứ tự: độ nhạy phát hiện giảm theo
 độ dễ thấy, giảm dốc, và con số ở mức nhóm dữ liệu là một trung bình có trọng số
 trên một thành phần cấu tạo mà người đọc bài không nhìn thấy.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_vindr_cases_vi.pdf}
+\caption{Các ca đại diện trên VinDr-CXR tại điểm vận hành 1,0 FP/ảnh (ngưỡng
+0,05). Nốt mục tiêu của mỗi ô được vẽ nét liền; các nhãn khác trong cùng ảnh vẽ
+nét chấm. Mỗi đỉnh được gán cho nhãn ĐẦU TIÊN nó rơi vào, đúng như mã đánh giá,
+nên một đỉnh nằm trên nốt khác được đánh dấu riêng và không được tính cho nốt
+mục tiêu. Hàng một và hàng hai đối chiếu nốt được cả ba người đọc đánh dấu với
+nốt chỉ một người đánh dấu; ở cả hai, điểm tại nốt mục tiêu bằng hoặc dưới 0,02
+so với ngưỡng 0,05, nên đây không phải những lần trượt trong gang tấc mà là
+hoàn toàn không đáp ứng. Hàng cuối là những dương tính giả điểm cao nhất trên
+ảnh không có tổn thương nào được gán nhãn, từ 0,92 đến 0,98 --- cao hơn điểm mà
+mô hình gán cho bất kỳ nốt bị bỏ sót nào ở phía trên.}
+\label{fig:vindrcases-vi}
+\end{figure*}
 
 Ba điểm giới hạn phải nêu. Bước gộp gán bốn người đọc trở lên cho ba trên
 1{\kern0.08em}795 tổn thương, điều bất khả với ba người gán nhãn và phản ánh
