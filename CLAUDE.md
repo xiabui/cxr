@@ -476,12 +476,15 @@ tinh chỉnh, và hiệu năng còn dưới các công bố khác trên cùng JS
 
 ### BÀI HỌC VẬN HÀNH 16/09/2026 — hai cái bẫy trong một đêm
 
-**1. `unattended-upgrades` nâng driver NVIDIA giữa chừng.** Kernel còn nạp
-595.84, thư viện người dùng đã thành 595.91 → `nvidia-smi` báo
-"Driver/library version mismatch". Tiến trình ĐANG chạy vẫn sống vì nó giữ
-sẵn handle `/dev/nvidia0`; nhưng MỌI tiến trình CUDA mới đều chết ngay. Phải
-khởi động lại máy. Khi chạy hàng dài nhiều giờ, kiểm tra
-`/var/log/apt/history.log` nếu thấy job đột nhiên gãy.
+**1. `nvidia-smi` chết KHÔNG có nghĩa là CUDA chết.** `unattended-upgrades`
+nâng driver 595.84 → 595.91 lúc 07:21 ngày 16/09. Kernel vẫn nạp module cũ nên
+`nvidia-smi` báo "Driver/library version mismatch". Tôi suy ra là mọi tiến
+trình CUDA mới sẽ chết và đòi khởi động lại máy. SAI. Chỉ tầng NVML (tầng giám
+sát) lệch; đường tính toán CUDA vẫn nguyên. Đã kiểm chứng bằng
+`torch.randn(...).cuda()` — chạy tốt, chỉ cảnh báo "Can't initialize NVML".
+
+Quy tắc: khi `nvidia-smi` hỏng, KIỂM CHỨNG bằng một phép nhân ma trận thật
+trước khi kết luận. Đừng đòi khởi động lại máy dựa trên một công cụ giám sát.
 
 **2. `pgrep -af "train.py"` KHÔNG bắt được `python -m src.train`.** Dòng lệnh
 không chứa chuỗi "train.py". Suýt kết luận nhầm là job đã chết trong khi nó
