@@ -473,3 +473,22 @@ Không được tuyên bố là người đầu tiên làm bất cứ điều g�
 
 Hạn chế phải nêu rõ: dữ liệu nhỏ, một nguồn duy nhất, backbone đóng băng chứ chưa
 tinh chỉnh, và hiệu năng còn dưới các công bố khác trên cùng JSRT.
+
+### BÀI HỌC VẬN HÀNH 16/09/2026 — hai cái bẫy trong một đêm
+
+**1. `unattended-upgrades` nâng driver NVIDIA giữa chừng.** Kernel còn nạp
+595.84, thư viện người dùng đã thành 595.91 → `nvidia-smi` báo
+"Driver/library version mismatch". Tiến trình ĐANG chạy vẫn sống vì nó giữ
+sẵn handle `/dev/nvidia0`; nhưng MỌI tiến trình CUDA mới đều chết ngay. Phải
+khởi động lại máy. Khi chạy hàng dài nhiều giờ, kiểm tra
+`/var/log/apt/history.log` nếu thấy job đột nhiên gãy.
+
+**2. `pgrep -af "train.py"` KHÔNG bắt được `python -m src.train`.** Dòng lệnh
+không chứa chuỗi "train.py". Suýt kết luận nhầm là job đã chết trong khi nó
+vẫn chạy bình thường. Dùng `pgrep -af "src.train"` hoặc khớp theo `--tag`.
+
+**3. Sửa `src/froc.py` lúc 07:14 không cứu được tiến trình khởi động lúc 05:39.**
+Python nạp module một lần lúc khởi động. Lần chạy `resnet_bs_s3` vẫn dùng bản
+lỗi và lại chết trước bước ghi file. Đã khôi phục từ pickle, CPM khớp log
+(35,6%). Quy tắc: vá xong thì mọi lần chạy đang dang dở vẫn phải coi là chạy
+bản cũ.
