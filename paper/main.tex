@@ -71,7 +71,12 @@ sampling error.
 Detection of the most subtle stratum stays between 0\% and 8\% under every
 configuration and both protocols, and does not move even under a manipulation
 that halves overall performance. Applied unchanged to 1{,}426 VinDr-CXR images,
-the detector reaches 16.5\% $[14.7, 18.3]$ against 43.3\% internally.
+the detector reaches 16.5\% $[14.7, 18.3]$ against 43.3\% internally. On that
+external cohort the difficulty ordering itself replicates on 1{,}795 lesions:
+sensitivity is 13.6\% $[11.5, 15.8]$ for lesions one of three readers marked
+against 37.7\% $[30.5, 44.2]$ for lesions all three marked, a gradient that
+survives adjustment for lesion size and uses a difficulty index independent of
+the JSRT annotation.
 
 This is a study of evaluation methodology, not a proposed clinical system, with
 JSRT as its case study. We claim no novelty for stratified evaluation or for the
@@ -153,6 +158,10 @@ Our contributions:
   \item External validation on VinDr-CXR with the match-tolerance difference
         measured and removed, so that the drop is attributed to generalisation
         rather than to a change of criterion.
+  \item A replication of the difficulty gradient on that external cohort, using
+        inter-reader agreement as a conspicuity index constructed independently
+        of the JSRT subtlety scale, on two orders of magnitude more lesions than
+        the internal strata contain.
 \end{enumerate}
 
 Every configuration we draw a conclusion from was run with a fixed seed and
@@ -771,6 +780,79 @@ post-processing all differ. We present this as evidence that the system does not
 transfer, not as a calibrated estimate of how well it would transfer to a cohort
 matched to JSRT.
 
+\subsection{The Difficulty Gradient Replicates on the External Cohort}
+\label{sec:extstrat}
+
+The transfer result above is a statement about an aggregate, and this paper's
+whole argument is that aggregates conceal their own composition. VinDr permits
+the same decomposition we applied to JSRT, using a difficulty proxy that is
+internal to the cohort and was produced by a different group of readers.
+
+Each image in the VinDr training split was annotated independently by three
+radiologists. We have so far treated that redundancy as a nuisance to be merged
+away. It is also a measurement: a lesion marked by only one of three readers is
+a lesion the other two did not see. Reader agreement is not the JSRT subtlety
+scale --- it is coarser, has three levels rather than five, and was never
+validated against a psychophysical study --- but it is an ordinal index of
+conspicuity constructed without reference to any model.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity at 1.0 FP/image on VinDr-CXR, stratified two ways.
+Intervals are BCa, resampled by image with the operating threshold recomputed
+inside each replicate, so all strata share one threshold per replicate. Box
+margin 21\,px. Equivalent side is $\sqrt{wh}$ of the merged box.}
+\label{tab:extstrat}
+\begin{tabular}{lrcc}
+\toprule
+Stratum & Nodules & Sensitivity (\%) & 95\% CI \\
+\midrule
+\multicolumn{4}{l}{\emph{By number of readers who marked the lesion}} \\
+1 of 3   & 1{,}224 & 13.6 & $[11.5, 15.8]$ \\
+2 of 3   &    361  & 21.6 & $[17.3, 26.7]$ \\
+3 of 3   &    207  & 37.7 & $[30.5, 44.2]$ \\
+\midrule
+\multicolumn{4}{l}{\emph{By equivalent side, quartiles}} \\
+$<11$ px    & 449 &  4.9 & $[3.1, 7.2]$ \\
+11--17 px   & 448 &  9.8 & $[7.0, 12.9]$ \\
+17--36 px   & 449 & 25.6 & $[21.3, 30.3]$ \\
+$>36$ px    & 449 & 31.8 & $[27.7, 36.1]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both gradients are monotone and both span a factor of roughly three to six
+(Table~\ref{tab:extstrat}). Lesions all three readers marked are detected
+$2.8\times$ as often as lesions only one reader marked, and the intervals for
+those two strata are disjoint. The size gradient is steeper still: the smallest
+quartile is detected 4.9\% of the time.
+
+The two axes are correlated --- median equivalent side rises from 14.9\,px at
+one reader to 18.0\,px at two and 31.4\,px at three --- so the obvious objection
+is that reader agreement is simply size wearing a disguise. It is not. Within
+each size band the agreement gradient persists (4.4\%, 10.0\%, 18.8\% among
+lesions below 12\,px; 11.2\%, 24.4\%, 32.4\% between 12 and 26\,px), and within
+each agreement band the size gradient persists. Neither index reduces to the
+other.
+
+This matters for the claim we are entitled to make. The stratified analysis on
+JSRT rests on 12 to 50 nodules per level, and Section~\ref{sec:unstable} showed
+that its per-stratum attribution does not survive a change of protocol. The
+external gradient rests on 1{,}224 nodules in its hardest stratum alone, was
+measured on a cohort the model never saw, and uses a difficulty index that does
+not derive from the JSRT annotation at all. What replicates externally is
+therefore not the attribution of any particular gain, but the ordering itself:
+detection sensitivity falls with conspicuity, steeply, and the cohort-level
+figure is a weighted average over a composition that the reader never sees.
+
+Three caveats bound this. The merge step assigns four or more readers to three
+of the 1{,}795 lesions, which is impossible with three annotators and reflects
+one reader drawing two overlapping boxes; we report those lesions in no stratum.
+Reader agreement confounds conspicuity with genuine diagnostic disagreement
+about whether a finding is a nodule at all. And the \texttt{Nodule/Mass} class
+merges two lesion types, which is part of why the largest quartile extends well
+beyond anything in JSRT.
+
 \subsection{The Most Subtle Stratum Resists Every Configuration}
 \label{sec:floor}
 
@@ -786,7 +868,9 @@ costs 22 CPM points overall and 42 points on the most obvious nodules, yet
 leaves level 1 unchanged. The stratum behaves as a floor that our methods
 neither raise nor lower.
 
-See Section~\ref{sec:external}.
+The external cohort shows the same floor from a different direction: the
+smallest quartile of VinDr lesions is detected 4.9\% of the time
+(Section~\ref{sec:extstrat}), on 449 lesions rather than 25.
 
 % =====================================================================
 \section{Discussion}

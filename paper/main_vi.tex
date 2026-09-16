@@ -595,6 +595,79 @@ quần thể bệnh nhân lẫn hậu xử lý đều khác nhau. Chúng tôi tr
 chứng rằng hệ thống không chuyển giao được, chứ không phải một ước lượng đã hiệu
 chuẩn về mức độ nó sẽ chuyển giao sang một nhóm dữ liệu tương đồng với JSRT.
 
+\subsection{Gradient độ khó tái lập trên nhóm dữ liệu ngoài}
+\label{sec:ngoaiphantang-vi}
+
+Kết quả chuyển giao ở trên là một phát biểu về chỉ số tổng thể, mà toàn bộ lập
+luận của bài này là chỉ số tổng thể che giấu chính thành phần cấu tạo nên nó.
+VinDr cho phép thực hiện đúng phép phân rã đã áp dụng cho JSRT, bằng một chỉ báo
+độ khó nội tại của chính nhóm dữ liệu đó và do một nhóm người đọc khác tạo ra.
+
+Mỗi ảnh trong phân vùng huấn luyện của VinDr được ba bác sĩ chẩn đoán hình ảnh
+gán nhãn độc lập. Cho tới nay chúng tôi coi sự dư thừa đó là phiền toái cần gộp
+bỏ. Nó đồng thời là một phép đo: một tổn thương chỉ được một trong ba người đọc
+đánh dấu là tổn thương hai người còn lại không nhìn ra. Mức đồng thuận giữa
+người đọc không phải thang subtlety của JSRT --- nó thô hơn, có ba mức thay vì
+năm, và chưa từng được kiểm chứng bằng một nghiên cứu tâm vật lý --- nhưng nó là
+một chỉ số thứ bậc về độ dễ thấy, được dựng lên mà không tham chiếu tới bất kỳ
+mô hình nào.
+
+\begin{table}[t]
+\centering
+\caption{Độ nhạy tại 1,0 FP/ảnh trên VinDr-CXR, phân tầng theo hai cách. Khoảng
+tin cậy BCa, lấy mẫu lại theo ảnh và tính lại ngưỡng vận hành bên trong từng lần
+lấy mẫu, nên mọi tầng dùng chung một ngưỡng trong mỗi lần. Biên hộp 21\,px. Cạnh
+tương đương là $\sqrt{wh}$ của hộp đã gộp.}
+\label{tab:ngoaiphantang-vi}
+\begin{tabular}{lrcc}
+\toprule
+Tầng & Số nốt & Độ nhạy (\%) & KTC 95\% \\
+\midrule
+\multicolumn{4}{l}{\emph{Theo số người đọc đã đánh dấu tổn thương}} \\
+1 trên 3 & 1{\kern0.08em}224 & 13,6 & $[11{,}5;\ 15{,}8]$ \\
+2 trên 3 &    361  & 21,6 & $[17{,}3;\ 26{,}7]$ \\
+3 trên 3 &    207  & 37,7 & $[30{,}5;\ 44{,}2]$ \\
+\midrule
+\multicolumn{4}{l}{\emph{Theo cạnh tương đương, tứ phân vị}} \\
+$<11$ px    & 449 &  4,9 & $[3{,}1;\ 7{,}2]$ \\
+11--17 px   & 448 &  9,8 & $[7{,}0;\ 12{,}9]$ \\
+17--36 px   & 449 & 25,6 & $[21{,}3;\ 30{,}3]$ \\
+$>36$ px    & 449 & 31,8 & $[27{,}7;\ 36{,}1]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cả hai gradient đều đơn điệu và đều trải rộng khoảng ba tới sáu lần
+(Bảng~\ref{tab:ngoaiphantang-vi}). Tổn thương được cả ba người đọc đánh dấu bị
+phát hiện với tần suất gấp $2{,}8$ lần tổn thương chỉ một người đánh dấu, và
+khoảng tin cậy của hai tầng đó rời nhau. Gradient kích thước còn dốc hơn: tứ
+phân vị nhỏ nhất chỉ được phát hiện 4,9\% số lần.
+
+Hai trục này có tương quan --- trung vị cạnh tương đương tăng từ 14,9\,px ở một
+người đọc lên 18,0\,px ở hai và 31,4\,px ở ba --- nên phản bác hiển nhiên là mức
+đồng thuận chẳng qua là kích thước đội lốt. Không phải vậy. Trong từng dải kích
+thước, gradient đồng thuận vẫn còn (4,4\%, 10,0\%, 18,8\% ở tổn thương dưới
+12\,px; 11,2\%, 24,4\%, 32,4\% ở khoảng 12 đến 26\,px), và trong từng dải đồng
+thuận, gradient kích thước vẫn còn. Không chỉ số nào quy được về chỉ số kia.
+
+Điều này quyết định phát biểu mà chúng tôi được phép đưa ra. Phân tích phân tầng
+trên JSRT dựa trên 12 đến 50 nốt mỗi mức, và Mục~\ref{sec:batondinh-vi} đã cho
+thấy việc quy kết theo từng tầng không sống sót qua một thay đổi giao thức.
+Gradient ngoại dựa trên riêng tầng khó nhất đã có 1{\kern0.08em}224 nốt, được đo
+trên nhóm dữ liệu mô hình chưa từng thấy, và dùng một chỉ số độ khó hoàn toàn
+không dẫn xuất từ nhãn của JSRT. Thứ tái lập được ra ngoài do đó không phải việc
+quy kết một mức tăng cụ thể nào, mà chính là thứ tự: độ nhạy phát hiện giảm theo
+độ dễ thấy, giảm dốc, và con số ở mức nhóm dữ liệu là một trung bình có trọng số
+trên một thành phần cấu tạo mà người đọc bài không nhìn thấy.
+
+Ba điểm giới hạn phải nêu. Bước gộp gán bốn người đọc trở lên cho ba trên
+1{\kern0.08em}795 tổn thương, điều bất khả với ba người gán nhãn và phản ánh
+việc một người vẽ hai hộp chồng nhau; chúng tôi không xếp ba tổn thương đó vào
+tầng nào. Mức đồng thuận trộn lẫn độ dễ thấy với bất đồng chẩn đoán thực sự về
+việc một dấu hiệu có phải nốt hay không. Và lớp \texttt{Nodule/Mass} gộp hai
+loại tổn thương, đó là một phần lý do tứ phân vị lớn nhất vượt xa mọi thứ có
+trong JSRT.
+
 \subsection{Nhóm khó thấy nhất kháng lại mọi cấu hình}
 \label{sec:san-vi}
 
