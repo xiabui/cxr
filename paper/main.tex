@@ -47,44 +47,54 @@ Radiographs: Aggregate Gains Replicate, Their Stratified Attribution Does Not}}
 % =====================================================================
 \begin{abstract}
 \noindent
-Pulmonary nodule detection on chest radiographs is usually summarised by one
-aggregate figure such as the competition performance metric (CPM). Because easy
-nodules outnumber hard ones, that figure is dominated by cases a radiologist
-would already have seen. We evaluate detection on JSRT (247 images, 154 nodules)
-stratified by the five-level radiologist subtlety rating, with an image-level
-cluster bootstrap interval on every figure.
+\textbf{Background.} Pulmonary nodule detection on chest radiographs is
+customarily summarised by one aggregate figure such as the competition
+performance metric (CPM). Because easy nodules outnumber hard ones, that figure
+is dominated by cases a radiologist would already have seen, and it is not
+known how much of a reported improvement reaches the cases that motivate
+computer-aided detection.
 
-Bone suppression, proposed but not tested by earlier stratified work on this
-dataset, raises aggregate CPM reproducibly: $+2.9$ $[+0.7, +5.1]$ across five
-seeds under ten-fold, and $+4.3$ $[+0.7, +8.6]$ under leave-one-out. \emph{Where}
-that gain sits does not replicate --- ten-fold attributes it to the
-second-easiest stratum, leave-one-out to the second-hardest. We report this
-rather than resolve it: at 12--50 nodules per stratum, a per-stratum estimate
-cannot carry a mechanistic claim. Repeated on a second architecture under the
-same five-seed protocol, the effect is not demonstrable at all: $+0.7$
-$[-2.4, +3.9]$ on ResNet-34, whose run-to-run spread is four times larger, so
-that arm would have needed roughly fourteen seeds rather than five. We report
-the negative result and the design error that produced it.
+\textbf{Methods.} Detection was evaluated on JSRT (247 images, 154 nodules)
+stratified by the five-level radiologist subtlety rating, under both
+leave-one-out and ten-fold cross-validation, with two backbones (a frozen
+RAD-DINO foundation model and an NIH-pre-trained ResNet-34) and with bone
+suppression as the intervention. Every figure carries an image-level cluster
+bootstrap interval in which the operating threshold is recomputed within each
+resample. Training uncertainty was separated from sampling uncertainty by
+averaging over five seeds before bootstrapping images around that average.
+Generalisation was assessed on 1{,}426 VinDr-CXR images with the
+match-tolerance difference measured and removed.
 
-Establishing even that aggregate effect required separating training from
-sampling uncertainty, which are routinely conflated: a single-run bootstrap gives
-$[-0.9, +6.3]$ and hides it, because roughly four CPM points of run-to-run spread
-from random initialisation are absorbed into what that interval presents as
-sampling error.
+\textbf{Results.} Bone suppression, proposed but not tested by earlier
+stratified work on this dataset, raised aggregate CPM reproducibly: $+2.9$
+$[+0.7, +5.1]$ across five seeds under ten-fold and $+4.3$ $[+0.7, +8.6]$ under
+leave-one-out. \emph{Which stratum} carried that gain did not replicate ---
+ten-fold attributed it to the second-easiest stratum, leave-one-out to the
+second-hardest --- and of the two attributions only the ten-fold one survived
+multiplicity adjustment. On ResNet-34 under the same protocol the effect was
+not demonstrable at all (\mbox{$+0.7$ $[-2.4, +3.9]$}), that arm having four times the
+run-to-run spread and therefore requiring roughly fourteen seeds rather than
+five. A single-run bootstrap of the same ten-fold data gives $[-0.9, +6.3]$ and
+conceals the effect, because roughly four CPM points of initialisation spread
+are absorbed into what that interval presents as sampling error. Detection of
+the most subtle stratum remained between 0\% and 8\% under every configuration
+and both protocols, and did not move under a manipulation that halved overall
+performance. Externally the detector reached 16.5\% $[14.7, 18.3]$ against
+43.3\% internally, but the difficulty ordering itself replicated on 1{,}795
+lesions: 13.6\% $[11.5, 15.8]$ for lesions one of three readers marked against
+37.7\% $[30.5, 44.2]$ for lesions all three marked, a gradient that survived
+adjustment for lesion size and used a difficulty index independent of the JSRT
+annotation.
 
-Detection of the most subtle stratum stays between 0\% and 8\% under every
-configuration and both protocols, and does not move even under a manipulation
-that halves overall performance. Applied unchanged to 1{,}426 VinDr-CXR images,
-the detector reaches 16.5\% $[14.7, 18.3]$ against 43.3\% internally. On that
-external cohort the difficulty ordering itself replicates on 1{,}795 lesions:
-sensitivity is 13.6\% $[11.5, 15.8]$ for lesions one of three readers marked
-against 37.7\% $[30.5, 44.2]$ for lesions all three marked, a gradient that
-survives adjustment for lesion size and uses a difficulty index independent of
-the JSRT annotation.
-
-This is a study of evaluation methodology, not a proposed clinical system, with
-JSRT as its case study. We claim no novelty for stratified evaluation or for the
-frozen-backbone observation, both reported previously.
+\textbf{Conclusions.} An aggregate detection metric can improve reproducibly
+while the improvement is confined to cases of least clinical interest, and the
+stratified attribution of such a gain is unstable at the sample sizes these
+datasets provide, even where the aggregate effect is not. Reporting practice
+should carry stratified figures with intervals, should separate training from
+sampling uncertainty, and should treat a per-stratum attribution as a claim
+requiring its own replication. This is a study of evaluation methodology, not a
+proposed clinical system; no novelty is claimed for stratified evaluation or
+for the frozen-backbone observation, both reported previously.
 
 \medskip
 \noindent\textbf{Keywords:} chest radiography, nodule detection, subtlety
@@ -334,7 +344,9 @@ Stratified sensitivity uses \emph{the same operating thresholds} as the
 aggregate FROC curve. This point is easy to get wrong: computing stratified
 sensitivity by counting all detections without applying the FROC threshold
 inflates the figures substantially and destroys their monotonicity with respect
-to subtlety. We made this error twice during development before catching it.
+to subtlety. The failure is silent: it raises every stratified figure without
+raising the aggregate, so it is not caught by any consistency check against the
+FROC curve.
 
 The primary protocol is leave-one-out cross-validation, which maximises
 training data on a small dataset. Ten-fold cross-validation is used for the
@@ -377,9 +389,14 @@ evaluated on the same 247 images, so most of the variance is shared and
 cancels. An unpaired comparison discards this and produces an interval much
 wider than necessary.
 
-Because the stratified comparisons involve five strata at several operating
-points, we make no multiplicity correction and treat those results as
-exploratory.
+The stratified comparisons involve five strata, so multiplicity applies. We
+report uncorrected intervals as the primary result, because the interval width
+rather than a threshold crossing carries the argument here, and additionally
+report Benjamini--Hochberg and Bonferroni adjustments across the five strata of
+each protocol (Table~\ref{tab:multi}). The correction is consequential and it
+is not symmetric between the two protocols, so it is reported in
+Section~\ref{sec:unstable} where those protocols are compared rather than
+buried here.
 
 Two limitations of the procedure should be stated. The BCa acceleration is
 estimated by a jackknife over images, which assumes the statistic behaves
@@ -599,20 +616,20 @@ $[+0.7, +5.1]$ and $[-2.4, +3.9]$, overlap across most of their length. Nothing
 here establishes that the architectures respond differently; a single
 experiment merely succeeded on one and failed on the other.
 
-The design was underpowered, and by an amount worth stating. Detecting an
-effect of 2.9 points against a per-seed spread of 3.8 at conventional levels
-requires on the order of fourteen seeds. We ran five, the same number that
-sufficed on RAD-DINO, because we budgeted seeds by the effect we were looking
-for and not by the noise of the arm we were looking in. That is the error, and
-it is the same error in a different guise as the one this paper is about:
-choosing the size of an experiment from a number that an aggregate made look
-stable.
+The design was underpowered, by a quantifiable amount. Detecting an effect of
+2.9 points against a per-seed spread of 3.8 at conventional levels requires on
+the order of fourteen seeds; five were run, matching the number that sufficed
+on RAD-DINO. The seed budget was set from the size of the expected effect
+rather than from the run-to-run variance of the arm being tested --- a variance
+that was not known until the arm had been run. This is the paper's own thesis
+applied to its experimental design: a quantity estimated on one configuration
+was assumed to transfer to another.
 
-We report the negative result rather than omit it. Omitting it would leave the
-bone-suppression finding resting on one backbone while implying more, and the
-cost of reporting it is precisely the claim we are no longer entitled to make
---- that the benefit belongs to the bone-suppressed input rather than to its
-interaction with a particular frozen encoder.
+The consequence for the paper's claims is a narrowing. The bone-suppression
+result is established on one backbone, and the evidence does not extend it to
+the input representation independently of that backbone. What the data support
+is an interaction between the bone-suppressed channel and a particular frozen
+encoder, not a property of the channel alone.
 
 \subsection{Where the Gain Actually Falls}
 \label{sec:where}
@@ -695,9 +712,50 @@ level 5 gains 10 points; under leave-one-out with a single seed, level 2 clears
 zero with a 17-point gain while level 5 \emph{loses} 17. Both analyses use the
 same images, the same model and the same bone-suppression channel.
 
+Multiplicity adjustment separates the two protocols further, and in the same
+direction. Applying Benjamini--Hochberg across the five strata of each protocol
+(Table~\ref{tab:multi}), the ten-fold level-4 result holds at $q = 0.025$ and
+survives even Bonferroni, whose adjusted $p$ is also 0.025. The leave-one-out
+level-2 result does not hold under either: $q = 0.090$, and Bonferroni gives
+0.090 as well. Neither protocol's remaining strata approach significance under
+any correction, and none of the five ResNet-34 strata does either.
+
+\begin{table}[t]
+\centering
+\caption{Multiplicity adjustment across the five subtlety strata of each
+protocol, at 1.0 FP/image. $q$ is Benjamini--Hochberg; the last column is
+Bonferroni-adjusted $p$. Only the ten-fold level-4 result survives, and it
+survives the stricter of the two corrections.}
+\label{tab:multi}
+\begin{tabular}{llccc}
+\toprule
+Protocol & Stratum & $p$ & BH $q$ & Bonf. $p$ \\
+\midrule
+Ten-fold, 5 seeds & 4 --- fairly obvious & 0.005 & \textbf{0.025} & \textbf{0.025} \\
+                  & 5 --- obvious        & 0.124 & 0.310 & 0.620 \\
+                  & 3 --- moderate       & 0.578 & 0.877 & 1.000 \\
+                  & 2 --- very subtle    & 0.702 & 0.877 & 1.000 \\
+                  & 1 --- extremely subtle & 0.926 & 0.926 & 1.000 \\
+\midrule
+Leave-one-out, 1 seed & 2 --- very subtle    & 0.018 & 0.090 & 0.090 \\
+                      & 4 --- fairly obvious & 0.054 & 0.135 & 0.270 \\
+                      & 5 --- obvious        & 0.333 & 0.527 & 1.000 \\
+                      & 3 --- moderate       & 0.422 & 0.527 & 1.000 \\
+                      & 1 --- extremely subtle & 1.000 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This matters for how the disagreement should be read. The two protocols do not
+simply point at different strata with equal authority: one of the two claims
+withstands correction for the five tests that produced it and the other does
+not. That is an argument for preferring the ten-fold attribution which is
+independent of the seed-averaging argument, and the two agree.
+
 We take the pooled ten-fold estimate as the more reliable of the two, because it
 averages over five seeds and Section~\ref{sec:noise} measured roughly four CPM
-points of run-to-run spread that a single run cannot remove. But we do not think
+points of run-to-run spread that a single run cannot remove, and because it is
+the only stratified claim in the paper that survives multiplicity adjustment. But we do not think
 the disagreement should be explained away. It is the paper's own thesis turned on
 its own results: with 12 to 50 nodules per stratum, a per-stratum estimate is not
 stable enough to support a claim about \emph{where} a method helps, even when the
@@ -1076,9 +1134,13 @@ generalisation.
         normalise it per image, but 9 of 1{,}426 images (0.6\%, carrying 3 of
         1{,}795 nodules) sit close to the decision boundary and may be
         normalised the wrong way.
-  \item \textbf{Exploratory stratified statistics.} The stratified comparisons
-        involve multiple strata and operating points without multiplicity
-        correction.
+  \item \textbf{Stratified statistics carry a multiplicity burden.} The
+        stratified comparisons span five strata per protocol. Primary intervals
+        are uncorrected; Benjamini--Hochberg and Bonferroni adjustments are
+        reported alongside them (Table~\ref{tab:multi}), and exactly one
+        stratified claim in this paper survives them. Comparisons across
+        operating points other than 1.0 FP/image are additional tests and are
+        not adjusted at all; they are descriptive.
 \end{enumerate}
 
 % =====================================================================

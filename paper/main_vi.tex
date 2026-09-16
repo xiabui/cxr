@@ -40,42 +40,54 @@ nhưng việc quy nó cho nhóm nào thì không}}
 % =====================================================================
 \begin{abstract}
 \noindent
-Phát hiện nốt phổi trên X-quang ngực thường được tóm lại bằng một chỉ số trung
-bình duy nhất, chẳng hạn CPM. Vì nốt dễ thấy chiếm đa số, chỉ số đó chủ yếu
-phản ánh năng lực trên những ca mà bác sĩ vốn đã nhìn ra. Chúng tôi đánh giá
-phát hiện nốt trên bộ JSRT (247 ảnh, 154 nốt) theo từng mức trong thang độ khó
-thấy năm bậc do bác sĩ gán, và gắn khoảng tin cậy bootstrap cho mọi con số.
+\textbf{Bối cảnh.} Phát hiện nốt phổi trên X-quang ngực theo lệ thường được tóm
+lại bằng một chỉ số trung bình duy nhất, chẳng hạn CPM. Vì nốt dễ thấy chiếm đa
+số, chỉ số đó chủ yếu phản ánh năng lực trên những ca mà bác sĩ vốn đã nhìn ra,
+và không rõ bao nhiêu phần của một mức cải thiện được công bố thực sự đến được
+những ca vốn là lý do tồn tại của hệ trợ giúp chẩn đoán.
 
-Khử bóng xương --- biện pháp mà một công trình phân tầng trước đây đã đề xuất
-nhưng chưa kiểm chứng --- làm tăng CPM tổng thể một cách tái lập được:
-$+2{,}9$ điểm $[+0{,}7; +5{,}1]$ khi gộp năm hạt giống dưới kiểm chéo 10-fold,
-và $+4{,}3$ $[+0{,}7; +8{,}6]$ dưới kiểm chéo bỏ-một. Nhưng \emph{mức cải thiện
-đó nằm ở nhóm nào} thì không tái lập: 10-fold quy cho nhóm dễ thứ nhì, bỏ-một
-quy cho nhóm khó thứ nhì. Chúng tôi báo cáo bất đồng này thay vì giải quyết nó,
-bởi với 12--50 nốt mỗi nhóm, một ước lượng phân tầng không đủ vững để chống đỡ
-một lập luận về cơ chế. Lặp lại trên kiến trúc thứ hai với cùng giao thức năm
-hạt giống, hiệu ứng thậm chí không chứng minh được: $+0{,}7$ $[-2{,}4; +3{,}9]$
-trên ResNet-34, nhánh có độ phân tán giữa các lần chạy lớn gấp bốn lần, nên
-nhánh đó lẽ ra cần cỡ mười bốn hạt giống chứ không phải năm. Chúng tôi báo cáo
-cả kết quả âm lẫn sai lầm thiết kế đã tạo ra nó.
+\textbf{Phương pháp.} Chúng tôi đánh giá phát hiện nốt trên bộ JSRT (247 ảnh,
+154 nốt) theo từng mức trong thang độ khó thấy năm bậc do bác sĩ gán, dưới cả
+kiểm chéo bỏ-một lẫn 10-fold, với hai backbone (mô hình nền RAD-DINO đóng băng
+và ResNet-34 tiền huấn luyện trên NIH), lấy khử bóng xương làm can thiệp. Mọi
+con số đều kèm khoảng tin cậy bootstrap theo cụm ảnh, trong đó ngưỡng vận hành
+được tính lại bên trong từng lần lấy mẫu. Bất định huấn luyện được tách khỏi bất
+định lấy mẫu bằng cách trung bình qua năm hạt giống trước, rồi mới bootstrap
+theo ảnh quanh trung bình đó. Khả năng tổng quát hoá được đánh giá trên 1.426
+ảnh VinDr-CXR sau khi đã đo và bù phần chênh lệch về dung sai đối sánh.
 
-Ngay cả việc xác lập hiệu ứng tổng thể cũng đòi hỏi tách hai nguồn bất định
-thường bị gộp làm một: bootstrap trên một lần chạy cho khoảng $[-0{,}9; +6{,}3]$
-và che mất hiệu ứng, vì khoảng bốn điểm CPM dao động do khởi tạo ngẫu nhiên bị
-hấp thụ vào cái mà khoảng đó trình bày như sai số lấy mẫu.
+\textbf{Kết quả.} Khử bóng xương --- biện pháp mà một công trình phân tầng trước
+đây đã đề xuất nhưng chưa kiểm chứng --- làm tăng CPM tổng thể một cách tái lập
+được: $+2{,}9$ $[+0{,}7; +5{,}1]$ khi gộp năm hạt giống dưới 10-fold, và
+$+4{,}3$ $[+0{,}7; +8{,}6]$ dưới bỏ-một. \emph{Mức cải thiện đó nằm ở nhóm nào}
+thì không tái lập --- 10-fold quy cho nhóm dễ thứ nhì, bỏ-một quy cho nhóm khó
+thứ nhì --- và trong hai cách quy kết, chỉ cách của 10-fold sống sót qua hiệu
+chỉnh đa so sánh. Trên ResNet-34 với cùng giao thức, hiệu ứng thậm chí không
+chứng minh được (\mbox{$+0{,}7$ $[-2{,}4; +3{,}9]$}), do nhánh này có độ phân
+tán giữa các lần chạy lớn gấp bốn lần nên lẽ ra cần cỡ mười bốn hạt giống chứ
+không phải năm. Bootstrap trên một lần chạy của chính dữ liệu 10-fold đó cho
+$[-0{,}9; +6{,}3]$ và che mất hiệu ứng, vì khoảng bốn điểm CPM dao động do khởi
+tạo bị hấp thụ vào cái mà khoảng đó trình bày như sai số lấy mẫu. Độ nhạy ở nhóm
+khó thấy nhất nằm trong khoảng 0--8\% qua mọi cấu hình và cả hai giao thức, và
+không nhúc nhích ngay cả dưới một tác động làm giảm một nửa năng lực tổng thể.
+Ra tập ngoài, mô hình chỉ đạt $16{,}5\%$ $[14{,}7; 18{,}3]$ so với $43{,}3\%$
+nội bộ, nhưng bản thân thứ tự độ khó thì tái lập trên 1.795 tổn thương:
+$13{,}6\%$ $[11{,}5; 15{,}8]$ ở tổn thương chỉ một trong ba bác sĩ đánh dấu, so
+với $37{,}7\%$ $[30{,}5; 44{,}2]$ ở tổn thương cả ba cùng đánh dấu --- một
+gradient sống sót sau khi hiệu chỉnh kích thước tổn thương và dựa trên một chỉ
+số độ khó độc lập với nhãn của JSRT.
 
-Độ nhạy ở nhóm khó thấy nhất nằm trong khoảng 0--8\% qua mọi cấu hình và cả hai
-giao thức, và không nhúc nhích ngay cả dưới một tác động làm giảm một nửa năng
-lực tổng thể. Khi đem nguyên mô hình sang 1.426 ảnh VinDr-CXR, CPM chỉ đạt
-$16{,}5\%$ $[14{,}7; 18{,}3]$ so với $43{,}3\%$ nội bộ, ngay cả khi dung sai
-đối sánh được nới rộng hơn mức dùng nội bộ.
+\textbf{Kết luận.} Một chỉ số phát hiện tổng thể có thể cải thiện một cách tái
+lập được trong khi mức cải thiện đó chỉ khu trú ở những ca ít giá trị lâm sàng
+nhất, và việc quy kết mức tăng ấy cho từng nhóm độ khó là không ổn định ở cỡ mẫu
+mà các bộ dữ liệu này cung cấp, ngay cả khi hiệu ứng tổng thể thì ổn định. Thực
+hành báo cáo nên kèm số liệu phân tầng có khoảng tin cậy, nên tách bất định huấn
+luyện khỏi bất định lấy mẫu, và nên coi mỗi cách quy kết theo nhóm là một khẳng
+định cần được tái lập riêng. Đây là một nghiên cứu về phương pháp đánh giá,
+không phải một hệ thống lâm sàng được đề xuất; chúng tôi không nhận bất kỳ tính
+mới nào cho việc đánh giá phân tầng, cũng như cho quan sát về mô hình nền đóng
+băng --- cả hai đều đã được công bố trước.
 
-Chúng tôi không nhận bất kỳ tính mới nào cho việc đánh giá phân tầng, cũng như
-cho quan sát về mô hình nền đóng băng; cả hai đều đã được công bố trước.
-
-\medskip
-\noindent\textbf{Từ khoá:} X-quang ngực, phát hiện nốt phổi, phân tầng theo độ
-khó thấy, phân tích FROC, khoảng tin cậy bootstrap, khả năng tái lập
 \end{abstract}
 
 % =====================================================================
@@ -281,8 +293,9 @@ tại các mức 0,125; 0,25; 0,5; 1,0; 2,0 và 4,0 dương tính giả mỗi �
 Độ nhạy phân tầng dùng \emph{cùng các ngưỡng vận hành} với đường cong FROC tổng
 thể. Điểm này rất dễ làm sai: tính độ nhạy phân tầng bằng cách đếm mọi phát hiện
 mà không áp ngưỡng FROC sẽ thổi phồng các con số đáng kể và phá vỡ tính đơn điệu
-của chúng theo độ khó thấy. Chúng tôi đã mắc lỗi này hai lần trong quá trình phát
-triển trước khi phát hiện ra.
+của chúng theo độ khó thấy. Sai sót này diễn ra âm thầm: nó nâng mọi con số phân
+tầng mà không nâng chỉ số tổng thể, nên không phép kiểm tra nhất quán nào với
+đường cong FROC bắt được.
 
 Giao thức chính là kiểm chéo 10-fold với hạt giống cố định; kiểm chéo bỏ-một được
 dùng để đối chứng. Các fold được chia \emph{theo ảnh}, sao cho mọi biến thể tăng
@@ -317,8 +330,13 @@ Khi so sánh hai cấu hình, chúng tôi lấy lại cùng một tập chỉ s�
 lập khoảng tin cậy trên \emph{hiệu số}. Cả hai cấu hình được đánh giá trên cùng
 247 ảnh, nên phần lớn phương sai là chung và triệt tiêu lẫn nhau.
 
-Vì các so sánh phân tầng liên quan năm nhóm tại nhiều điểm vận hành, chúng tôi
-không hiệu chỉnh đa so sánh và coi các kết quả đó là mang tính thăm dò.
+Các so sánh phân tầng trải trên năm nhóm, nên vấn đề đa so sánh có hiệu lực.
+Khoảng tin cậy không hiệu chỉnh được dùng làm kết quả chính, vì ở đây chính bề
+rộng khoảng chứ không phải việc vượt một ngưỡng mới mang luận điểm; đồng thời
+chúng tôi báo cáo thêm hiệu chỉnh Benjamini--Hochberg và Bonferroni trên năm
+nhóm của từng giao thức (Bảng~\ref{tab:daso-vi}). Hiệu chỉnh này có hệ quả thực
+sự và KHÔNG đối xứng giữa hai giao thức, nên được trình bày ở
+Mục~\ref{sec:batondinh-vi}, nơi hai giao thức được đối chiếu.
 
 Hai hạn chế của chính quy trình cần được nêu rõ. Hệ số gia tốc BCa được ước lượng
 bằng jackknife qua các ảnh, vốn giả định thống kê biến thiên trơn khi xoá bỏ từng
@@ -465,19 +483,20 @@ $[-2{,}4; +3{,}9]$, chồng lấn trên phần lớn chiều dài. Không có g�
 rằng hai kiến trúc phản ứng khác nhau; chỉ đơn giản là một thí nghiệm thành công
 ở bên này và thất bại ở bên kia.
 
-Thiết kế thí nghiệm thiếu lực, và thiếu một lượng đáng nêu ra. Để phát hiện một
-hiệu ứng 2,9 điểm trước độ phân tán 3,8 điểm ở mức ý nghĩa thông thường cần cỡ
-mười bốn hạt giống. Chúng tôi chạy năm, đúng bằng số đã đủ cho RAD-DINO, vì
-chúng tôi định liệu số hạt giống theo hiệu ứng muốn tìm chứ không theo độ nhiễu
-của nhánh đang tìm trong đó. Đó là sai lầm, và nó chính là sai lầm mà bài này
-nói tới, chỉ khoác một hình dạng khác: chọn quy mô thí nghiệm dựa trên một con
-số mà chỉ số tổng thể làm cho trông có vẻ ổn định.
+Thiết kế thí nghiệm thiếu lực, ở một mức định lượng được. Để phát hiện một hiệu
+ứng 2,9 điểm trước độ phân tán 3,8 điểm ở mức ý nghĩa thông thường cần cỡ mười
+bốn hạt giống; năm hạt giống đã được chạy, đúng bằng số đã đủ cho RAD-DINO. Ngân
+sách hạt giống được định theo độ lớn của hiệu ứng kỳ vọng chứ không theo phương
+sai giữa các lần chạy của nhánh đang được kiểm định --- một đại lượng chưa biết
+cho tới khi nhánh đó đã chạy xong. Đây chính là luận điểm của bài áp dụng cho
+thiết kế thí nghiệm của bài: một đại lượng ước lượng trên một cấu hình đã được
+mặc nhiên coi là chuyển giao được sang cấu hình khác.
 
-Chúng tôi báo cáo kết quả âm này thay vì bỏ nó đi. Bỏ đi sẽ để phát hiện về khử
-xương đứng trên một backbone duy nhất trong khi ngụ ý nhiều hơn thế, còn cái giá
-của việc báo cáo đúng bằng khẳng định mà chúng tôi không còn quyền đưa ra ---
-rằng lợi ích thuộc về đầu vào đã khử xương, chứ không phải thuộc về tương tác
-của nó với một bộ mã hoá đóng băng cụ thể.
+Hệ quả đối với các khẳng định của bài là một sự thu hẹp. Kết quả về khử xương
+được xác lập trên một backbone, và bằng chứng không mở rộng nó sang cách biểu
+diễn đầu vào một cách độc lập với backbone đó. Thứ dữ liệu ủng hộ là một tương
+tác giữa kênh đã khử xương và một bộ mã hoá đóng băng cụ thể, chứ không phải một
+thuộc tính của riêng kênh đó.
 
 \subsection{Nhóm nào hưởng lợi thì không ổn định qua các giao thức}
 \label{sec:batondinh-vi}
@@ -523,9 +542,50 @@ Dưới 10-fold gộp hạt giống, nhóm duy nhất vượt số không là m�
 trong khi mức 5 \emph{mất} 17 điểm. Cả hai phân tích dùng cùng ảnh, cùng mô hình
 và cùng kênh khử xương.
 
+Hiệu chỉnh đa so sánh tách hai giao thức xa thêm một bước, và tách theo cùng
+chiều. Áp dụng Benjamini--Hochberg trên năm nhóm của từng giao thức
+(Bảng~\ref{tab:daso-vi}), kết quả mức 4 của 10-fold đứng vững ở $q = 0{,}025$ và
+sống sót cả qua Bonferroni, vốn cho $p$ hiệu chỉnh cũng bằng 0,025. Kết quả mức 2
+của bỏ-một không đứng vững qua cách nào: $q = 0{,}090$, và Bonferroni cũng cho
+0,090. Các nhóm còn lại của cả hai giao thức đều không tiệm cận mức ý nghĩa dưới
+bất kỳ hiệu chỉnh nào, và cả năm nhóm của ResNet-34 cũng vậy.
+
+\begin{table}[t]
+\centering
+\caption{Hiệu chỉnh đa so sánh trên năm nhóm độ khó thấy của từng giao thức, tại
+1,0 FP/ảnh. $q$ là Benjamini--Hochberg; cột cuối là $p$ đã hiệu chỉnh Bonferroni.
+Chỉ kết quả mức 4 của 10-fold sống sót, và nó sống sót qua cách hiệu chỉnh khắt
+khe hơn trong hai cách.}
+\label{tab:daso-vi}
+\begin{tabular}{llccc}
+\toprule
+Giao thức & Nhóm & $p$ & BH $q$ & Bonf. $p$ \\
+\midrule
+10-fold, 5 hạt giống & 4 --- tương đối rõ & 0,005 & \textbf{0,025} & \textbf{0,025} \\
+                     & 5 --- rõ ràng      & 0,124 & 0,310 & 0,620 \\
+                     & 3 --- trung bình   & 0,578 & 0,877 & 1,000 \\
+                     & 2 --- rất khó thấy & 0,702 & 0,877 & 1,000 \\
+                     & 1 --- cực khó thấy & 0,926 & 0,926 & 1,000 \\
+\midrule
+Bỏ-một, 1 hạt giống & 2 --- rất khó thấy & 0,018 & 0,090 & 0,090 \\
+                    & 4 --- tương đối rõ & 0,054 & 0,135 & 0,270 \\
+                    & 5 --- rõ ràng      & 0,333 & 0,527 & 1,000 \\
+                    & 3 --- trung bình   & 0,422 & 0,527 & 1,000 \\
+                    & 1 --- cực khó thấy & 1,000 & 1,000 & 1,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Điều này quyết định cách đọc bất đồng giữa hai giao thức. Chúng không đơn thuần
+chỉ vào hai nhóm khác nhau với thẩm quyền ngang nhau: một trong hai khẳng định
+chịu được hiệu chỉnh cho đúng số phép kiểm định đã sinh ra nó, khẳng định kia thì
+không. Đó là một lập luận ủng hộ việc quy kết theo 10-fold, độc lập với lập luận
+trung bình hạt giống, và hai lập luận đồng thuận với nhau.
+
 Chúng tôi coi ước lượng 10-fold gộp hạt giống là đáng tin hơn, vì nó trung bình
 qua năm hạt giống trong khi mục~\ref{sec:nhieu-vi} đã đo được khoảng bốn điểm CPM
-dao động mà một lần chạy đơn lẻ không thể khử. Nhưng chúng tôi không cho rằng nên
+dao động mà một lần chạy đơn lẻ không thể khử, và vì đó là khẳng định phân tầng
+duy nhất trong bài sống sót qua hiệu chỉnh đa so sánh. Nhưng chúng tôi không cho rằng nên
 gạt bất đồng này sang một bên. Đó chính là luận điểm của bài quay lại áp dụng cho
 chính kết quả của bài: với 12 đến 50 nốt mỗi nhóm, một ước lượng phân tầng không
 đủ ổn định để chống đỡ một khẳng định về \emph{nơi} một phương pháp phát huy tác
@@ -840,8 +900,13 @@ phong.
         dựng sẵn với quy ước độ sáng không đồng nhất; chúng tôi phát hiện và
         chuẩn hoá theo từng ảnh, nhưng 9 trên 1.426 ảnh (0,6\%, mang 3 trên 1.795
         nốt) nằm sát ranh giới quyết định và có thể bị chuẩn hoá sai chiều.
-  \item \textbf{Thống kê phân tầng mang tính thăm dò.} Các so sánh phân tầng liên
-        quan nhiều nhóm và nhiều điểm vận hành mà không hiệu chỉnh đa so sánh.
+  \item \textbf{Thống kê phân tầng mang gánh nặng đa so sánh.} Các so sánh phân
+        tầng trải trên năm nhóm ở mỗi giao thức. Khoảng tin cậy chính không hiệu
+        chỉnh; hiệu chỉnh Benjamini--Hochberg và Bonferroni được báo cáo kèm
+        (Bảng~\ref{tab:daso-vi}), và đúng MỘT khẳng định phân tầng trong bài
+        sống sót qua chúng. Các so sánh ở những điểm vận hành khác 1,0 FP/ảnh là
+        những phép kiểm định bổ sung và hoàn toàn không được hiệu chỉnh; chúng
+        chỉ mang tính mô tả.
 \end{enumerate}
 
 % =====================================================================

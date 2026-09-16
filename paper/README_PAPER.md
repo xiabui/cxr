@@ -216,3 +216,22 @@ Bài hiện **không có hình nào**. Tối thiểu nên có hai:
 
 Cả hai vẽ được từ `runs/scores_*.json` mà không phải huấn luyện lại. Bảo mình
 khi cần.
+
+## Xuất hình theo guideline nhà xuất bản
+
+Mặc định là **PDF vector** cho cả bốn hình. Vector sắc nét ở mọi mức phóng và
+được Springer/Elsevier chấp nhận — nó **tốt hơn** raster 300 DPI chứ không phải
+kém hơn. Chỉ xuất TIFF/EPS khi guideline cụ thể của tạp chí bắt buộc raster:
+
+```bash
+# ba hình thống kê (thuần vector)
+python plot_figures.py --lang en --out paper/fig --formats pdf,tiff,eps --dpi 600
+
+# hình lưới ca VinDr (CÓ ảnh X-quang bên trong nên raster là thật)
+python vindr_render.py --lang en --out paper/fig --formats tiff --dpi 600
+```
+
+Lưu ý về `fig_vindr_cases`: ở 600 DPI file TIFF nặng ~58 MB, vượt giới hạn tải
+lên của nhiều hệ thống nộp bài. Nếu bị chặn thì hạ xuống `--dpi 400` (~26 MB)
+hoặc nộp bản PDF. Ba hình còn lại ở 600 DPI chỉ 230--430 KB vì chúng không chứa
+ảnh nào.

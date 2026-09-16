@@ -188,9 +188,15 @@ def main(a):
 
     os.makedirs(a.out, exist_ok=True)
     suf = "" if a.lang == "en" else "_vi"
-    for ext in ("pdf", "png"):
+    for ext in [x.strip().lower() for x in a.formats.split(",") if x.strip()]:
         p = os.path.join(a.out, f"fig_vindr_cases{suf}.{ext}")
-        fig.savefig(p, dpi=200, bbox_inches="tight")
+        kw = {"bbox_inches": "tight"}
+        # Hình này CÓ ảnh X-quang bên trong nên là raster thật; DPI có ý nghĩa
+        # ở đây, khác ba hình còn lại vốn thuần vector.
+        kw["dpi"] = a.dpi
+        if ext in ("tif", "tiff"):
+            kw["pil_kwargs"] = {"compression": "tiff_lzw"}
+        fig.savefig(p, **kw)
         print("Đã lưu", p)
 
 
@@ -206,4 +212,6 @@ if __name__ == "__main__":
     p.add_argument("--ncol", type=int, default=4)
     p.add_argument("--lang", default="en", choices=["en", "vi"])
     p.add_argument("--out", default="paper/fig")
+    p.add_argument("--formats", default="pdf,png")
+    p.add_argument("--dpi", type=int, default=400)
     main(p.parse_args())

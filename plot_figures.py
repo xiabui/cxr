@@ -112,9 +112,27 @@ def fig_froc(runs, out, B, seed, L):
     ax.set_ylim(0, 80)
     ax.legend(loc="upper left", fontsize=7)
     fig.tight_layout(pad=0.3)
-    p = os.path.join(out, "fig_froc" + ("_vi" if L["fp"].startswith("D") else "") + ".pdf")
-    fig.savefig(p); plt.close(fig)
-    print("  ", p)
+    _save(fig, out, "fig_froc", L)
+
+
+# Định dạng hình khi xuất. PDF là vector nên luôn sắc nét ở mọi mức phóng, và
+# Springer/Elsevier đều nhận vector — nó TỐT HƠN raster 300 DPI, không phải kém
+# hơn. TIFF/EPS chỉ thêm vào khi guideline cụ thể của tạp chí bắt buộc raster.
+FORMATS = ["pdf"]
+DPI = 600
+
+
+def _save(fig, out, name, L):
+    import matplotlib.pyplot as plt
+    suf = "_vi" if L["fp"].startswith("D") else ""
+    for ext in FORMATS:
+        p = os.path.join(out, f"{name}{suf}.{ext}")
+        kw = {"dpi": DPI} if ext in ("tif", "tiff", "png") else {}
+        if ext in ("tif", "tiff"):
+            kw["pil_kwargs"] = {"compression": "tiff_lzw"}
+        fig.savefig(p, **kw)
+        print("  ", p)
+    plt.close(fig)
 
 
 # ------------------------------------------------------------------ hình 2
@@ -139,9 +157,7 @@ def fig_strat(runs, out, B, seed, L):
     ax.set_ylim(-5, 105)
     ax.legend(loc="upper left", fontsize=7)
     fig.tight_layout(pad=0.3)
-    p = os.path.join(out, "fig_strat" + ("_vi" if L["fp"].startswith("D") else "") + ".pdf")
-    fig.savefig(p); plt.close(fig)
-    print("  ", p)
+    _save(fig, out, "fig_strat", L)
 
 
 # ------------------------------------------------------------------ hình 3
@@ -192,9 +208,7 @@ def fig_forest(pairs, out, B, seed, L):
     ax.set_xlabel(L["delta"])
     ax.grid(axis="y", visible=False)
     fig.tight_layout(pad=0.3)
-    p = os.path.join(out, "fig_forest" + ("_vi" if L["fp"].startswith("D") else "") + ".pdf")
-    fig.savefig(p); plt.close(fig)
-    print("  ", p)
+    _save(fig, out, "fig_forest", L)
     for k, l in zip(keys, labels):
         lo, hi = band(bt[k])
         print(f"     {l:<20} {100*obs[k]:+6.1f}  [{100*lo:+6.1f}, {100*hi:+6.1f}]")
@@ -229,4 +243,11 @@ if __name__ == "__main__":
     p.add_argument("--B", type=int, default=1000)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--lang", choices=["en", "vi"], default="en")
-    main(p.parse_args())
+    p.add_argument("--formats", default="pdf",
+                   help="danh sách ngăn cách bằng dấu phẩy: pdf,eps,tiff,png. PDF vector là mặc định và là lựa chọn tốt nhất; chỉ thêm tiff/eps khi tạp chí bắt buộc.")
+    p.add_argument("--dpi", type=int, default=600)
+    a = p.parse_args()
+    globals()["FORMATS"] = [x.strip().lower()
+                            for x in a.formats.split(",") if x.strip()]
+    globals()["DPI"] = a.dpi
+    main(a)
