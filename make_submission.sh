@@ -204,7 +204,7 @@ echo
 echo "=============================================="
 echo " 7. Gom gói nộp"
 echo "=============================================="
-mkdir -p $OUT/manuscript $OUT/figures_vector $OUT/figures_tiff $OUT/latex_source $OUT/for_plagiarism_scan
+mkdir -p $OUT/manuscript $OUT/figures_vector $OUT/figures_tiff $OUT/for_plagiarism_scan
 cp $PAPER/main.pdf              $OUT/manuscript/manuscript_full.pdf
 cp $PAPER/main_vi.pdf           $OUT/manuscript/manuscript_vietnamese.pdf
 # Ba file dưới đây là BỘ TẢI LÊN theo cấu trúc Springer yêu cầu.
@@ -212,11 +212,17 @@ mkdir -p $OUT/upload_to_editorial_manager
 cp $PAPER/title_page.pdf        $OUT/upload_to_editorial_manager/1_title_page.pdf
 cp $PAPER/main_blinded.pdf      $OUT/upload_to_editorial_manager/2_manuscript_blinded.pdf
 cp $PAPER/cover_letter.md       $OUT/upload_to_editorial_manager/3_cover_letter.md 2>/dev/null
-cp $PAPER/fig/*.pdf             $OUT/figures_vector/   2>/dev/null
-cp $PAPER/fig/*.tif             $OUT/figures_tiff/     2>/dev/null
-cp $PAPER/main.tex $PAPER/refs.bib $PAPER/main.bbl $PAPER/declarations.tex $OUT/latex_source/ 2>/dev/null
-mkdir -p $OUT/latex_source/fig && cp $PAPER/fig/*.pdf $OUT/latex_source/fig/ 2>/dev/null
-
+# CHI hinh ban tieng Anh moi duoc vao thu muc tai len. Hinh _vi co nhan truc
+# bang tieng Viet — tai nham len Springer la nguoi phan bien nhan duoc hinh ho
+# khong doc duoc, va loi do khong nhin ra khi luot danh sach file.
+for g in fig_froc fig_strat fig_forest fig_vindr_cases; do
+  cp $PAPER/fig/$g.pdf $OUT/figures_vector/ 2>/dev/null
+  cp $PAPER/fig/$g.tif $OUT/figures_tiff/   2>/dev/null
+done
+# Ban tieng Viet di kem ban thao tieng Viet, de rieng cho khoi lan.
+mkdir -p $OUT/vietnamese_version/figures
+cp $PAPER/fig/*_vi.pdf $OUT/vietnamese_version/figures/ 2>/dev/null
+mv $OUT/manuscript/manuscript_vietnamese.pdf $OUT/vietnamese_version/ 2>/dev/null
 # Editorial Manager doi MOI FILE CUNG MOT CAP THU MUC va khong co ky tu ngoai
 # ASCII. Goi phang nay cung boc sach chu thich — chu thich trong ma nguon cua ta
 # la ghi chep lam viec bang tieng Viet, khong phai thu de gui cho nha xuat ban.
@@ -240,6 +246,10 @@ gate "gói phẳng không ref treo"  "$(grep -c undefined $FL/main.log 2>/dev/nu
 gate "gói phẳng không thư mục con" "$(find $FL -mindepth 1 -type d | wc -l | tr -d ' ')" 0
 rm -f $FL/*.aux $FL/*.log $FL/*.out $FL/*.blg $FL/main.pdf
 if [ $FAIL -ne 0 ]; then red " GÓI PHẲNG HỎNG — dừng."; exit 1; fi
+
+vi_leak=$(ls $OUT/figures_vector $OUT/figures_tiff $OUT/latex_source_flat 2>/dev/null | grep -c '_vi\.' || true)
+gate "thư mục tải lên không lẫn hình tiếng Việt" "$vi_leak" 0
+if [ $FAIL -ne 0 ]; then red " CÓ HÌNH TIẾNG VIỆT LẪN VÀO GÓI TẢI LÊN — dừng."; exit 1; fi
 
 big=$(find $OUT -type f -size +25M | wc -l | tr -d ' ')
 if [ "$big" -gt 0 ]; then
