@@ -71,9 +71,12 @@ We would be grateful for your consideration.
 
 Yours sincerely,
 
-Bui Van Xia (corresponding author)  
-Thu Dau Mot University, Vietnam  
-buivanxia10@gmail.com
+Bui Van Xia  
+Corresponding Author  
+Thu Dau Mot University  
+No. 06 Tran Van On Street, Phu Hoa Ward, Thu Dau Mot City, Binh Duong Province, Vietnam  
+Email: buivanxia10@gmail.com  
+Phone: +84 989 242 781
 
 Tran Thi Quynh Nga  
 Thu Dau Mot University, Vietnam

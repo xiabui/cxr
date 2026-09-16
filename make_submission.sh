@@ -154,7 +154,8 @@ gate "trang bìa không có [?]"        "$(pdftotext $PAPER/title_page.pdf - | g
 echo "--- bản thảo ẩn danh ---"
 leak=0
 for t in "Bui Van Xia" "Tran Thi Quynh Nga" "Thu Dau Mot" "buivanxia10" \
-         "github.com/xiabui" "B.V.X." "T.T.Q.N." "Declarations"; do
+         "github.com/xiabui" "B.V.X." "T.T.Q.N." "Declarations" \
+         "Tran Van On" "Phu Hoa" "Binh Duong" "989" "+84"; do
   n=$(pdftotext $PAPER/main_blinded.pdf - 2>/dev/null | grep -ic "$t")
   if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" xuất hiện $n lần"; leak=$((leak+1)); fi
 done
