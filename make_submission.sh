@@ -205,7 +205,10 @@ if command -v pandoc >/dev/null 2>&1; then
     pandoc main_vi_docx.tex -o CXR_paper_VI.docx --citeproc --bibliography=refs.bib \
            --resource-path=.:fig --metadata reference-section-title="Tài liệu tham khảo" 2>/dev/null
     rm -f main_docx.tex main_vi_docx.tex )
-  grn "  CXR_paper_EN.docx, CXR_paper_VI.docx"
+  # Editorial Manager khong nhan .md — thu phai la PDF hoac Word.
+  ( cd $PAPER && pandoc cover_letter.md -o cover_letter.pdf \
+      -V geometry:margin=2.5cm -V fontsize=11pt --pdf-engine=pdflatex 2>/dev/null )
+  grn "  CXR_paper_EN.docx, CXR_paper_VI.docx, cover_letter.pdf"
 else
   ylw "  BỎ QUA: chưa cài pandoc  (brew install pandoc)"
 fi
@@ -221,7 +224,7 @@ cp $PAPER/main_vi.pdf           $OUT/manuscript/manuscript_vietnamese.pdf
 mkdir -p $OUT/upload_to_editorial_manager
 cp $PAPER/title_page.pdf        $OUT/upload_to_editorial_manager/1_title_page.pdf
 cp $PAPER/main_blinded.pdf      $OUT/upload_to_editorial_manager/2_manuscript_blinded.pdf
-cp $PAPER/cover_letter.md       $OUT/upload_to_editorial_manager/3_cover_letter.md 2>/dev/null
+cp $PAPER/cover_letter.pdf      $OUT/upload_to_editorial_manager/3_cover_letter.pdf 2>/dev/null
 # CHI hinh ban tieng Anh moi duoc vao thu muc tai len. Hinh _vi co nhan truc
 # bang tieng Viet — tai nham len Springer la nguoi phan bien nhan duoc hinh ho
 # khong doc duoc, va loi do khong nhin ra khi luot danh sach file.
@@ -239,7 +242,7 @@ mv $OUT/manuscript/manuscript_vietnamese.pdf $OUT/vietnamese_version/ 2>/dev/nul
 python3 flatten_source.py
 cp $PAPER/CXR_paper_*.docx      $OUT/for_plagiarism_scan/ 2>/dev/null
 cp $PAPER/SUBMISSION_CHECKLIST.md $OUT/ 2>/dev/null
-cp $PAPER/cover_letter.md         $OUT/ 2>/dev/null
+cp $PAPER/cover_letter.pdf        $OUT/ 2>/dev/null
 
 echo
 echo "=============================================="
@@ -256,6 +259,14 @@ gate "gói phẳng không ref treo"  "$(grep -c undefined $FL/main.log 2>/dev/nu
 gate "gói phẳng không thư mục con" "$(find $FL -mindepth 1 -type d | wc -l | tr -d ' ')" 0
 rm -f $FL/*.aux $FL/*.log $FL/*.out $FL/*.blg $FL/main.pdf
 if [ $FAIL -ne 0 ]; then red " GÓI PHẲNG HỎNG — dừng."; exit 1; fi
+
+cl=$OUT/upload_to_editorial_manager/3_cover_letter.pdf
+if [ -f "$cl" ]; then
+  gate "thư không còn chỗ trống phải điền" \
+       "$(pdftotext "$cl" - | grep -cE '\[(NGÀY|TẠP CHÍ|TỔNG BIÊN TẬP|DATE|JOURNAL)\]')" 0
+else
+  ylw "  CẢNH BÁO: chưa dựng được cover_letter.pdf"
+fi
 
 vi_leak=$(ls $OUT/figures_vector $OUT/figures_tiff $OUT/latex_source_flat 2>/dev/null | grep -c '_vi\.' || true)
 gate "thư mục tải lên không lẫn hình tiếng Việt" "$vi_leak" 0

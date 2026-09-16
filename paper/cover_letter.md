@@ -1,17 +1,9 @@
-<!--
-BẢN NHÁP — phải sửa trước khi gửi:
-  [TẠP CHÍ]       tên tạp chí
-  [TỔNG BIÊN TẬP] tên Tổng biên tập, hoặc để "Dear Editor" nếu không tra được
-  [NGÀY]          ngày nộp
-Đọc lại toàn bộ xem có câu nào nói quá so với bài không.
--->
+16 September 2026
 
-[NGÀY]
+To the Editor-in-Chief  
+Journal of Imaging Informatics in Medicine
 
-To the Editor-in-Chief
-[TẠP CHÍ]
-
-Dear [TỔNG BIÊN TẬP],
+Dear Editor,
 
 We submit for your consideration the manuscript "Subtlety-Stratified Evaluation
 of Nodule Detection in Chest Radiographs: Aggregate Gains Replicate, Their
@@ -66,13 +58,22 @@ submitted version. We declare no competing interests and received no funding.
 The study used only publicly available, fully de-identified imaging datasets
 and involved no human participants.
 
+We believe the work fits the Scientific Imaging Informatics section of the
+journal. Its subject is not a new detection architecture but the evidentiary
+standard by which such architectures are judged: what an aggregate metric
+conceals about which cases improved, how much of a reported gain is
+initialisation noise, and what a per-stratum attribution is worth at the sample
+sizes these datasets provide. Those questions bear on how the journal's readers
+should read every detection paper they encounter, including ones with better
+absolute numbers than ours.
+
 We would be grateful for your consideration.
 
 Yours sincerely,
 
-Bui Van Xia (corresponding author)
-Thu Dau Mot University, Vietnam
+Bui Van Xia (corresponding author)  
+Thu Dau Mot University, Vietnam  
 buivanxia10@gmail.com
 
-Tran Thi Quynh Nga
+Tran Thi Quynh Nga  
 Thu Dau Mot University, Vietnam
