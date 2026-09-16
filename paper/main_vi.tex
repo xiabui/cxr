@@ -489,9 +489,21 @@ $[-2{,}4; +3{,}9]$, chồng lấn trên phần lớn chiều dài. Không có g�
 rằng hai kiến trúc phản ứng khác nhau; chỉ đơn giản là một thí nghiệm thành công
 ở bên này và thất bại ở bên kia.
 
-Thiết kế thí nghiệm thiếu lực, ở một mức định lượng được. Để phát hiện một hiệu
-ứng 2,9 điểm trước độ phân tán 3,8 điểm ở mức ý nghĩa thông thường cần cỡ mười
-bốn hạt giống; năm hạt giống đã được chạy, đúng bằng số đã đủ cho RAD-DINO. Ngân
+Thiết kế thí nghiệm thiếu lực, ở một mức định lượng được. Coi các hiệu số theo
+hạt giống như một bài toán một mẫu, số hạt giống cần để phát hiện một hiệu số
+$\delta$ trước độ lệch chuẩn theo hạt giống $\sigma_d$ xấp xỉ bằng
+%
+\begin{equation}
+n \;\approx\; \frac{(z_{1-\alpha/2} + z_{1-\beta})^{2}\,\sigma_d^{2}}{\delta^{2}},
+\label{eq:hatgiong-vi}
+\end{equation}
+%
+với $\alpha = 0{,}05$, $\beta = 0{,}2$, $\sigma_d = 3{,}8$ và $\delta = 2{,}9$
+cho $n \approx 14$. Năm hạt giống đã được chạy, đúng bằng số đã đủ cho RAD-DINO,
+nơi $\sigma_d = 1{,}0$ và cùng phép tính trả về $n \approx 1$. Công thức này là
+xấp xỉ chuẩn và bỏ qua phần bất định thêm vào do ước lượng $\sigma_d$ trên năm
+điểm; nó được đưa ra như một quy tắc lập kế hoạch, không phải một phép tính lực
+kiểm định chính xác. Ngân
 sách hạt giống được định theo độ lớn của hiệu ứng kỳ vọng chứ không theo phương
 sai giữa các lần chạy của nhánh đang được kiểm định --- một đại lượng chưa biết
 cho tới khi nhánh đó đã chạy xong. Đây chính là luận điểm của bài áp dụng cho
@@ -780,7 +792,34 @@ người đọc lên 18,0\,px ở hai và 31,4\,px ở ba --- nên phản bác h
 đồng thuận chẳng qua là kích thước đội lốt. Không phải vậy. Trong từng dải kích
 thước, gradient đồng thuận vẫn còn (4,4\%, 10,0\%, 18,8\% ở tổn thương dưới
 12\,px; 11,2\%, 24,4\%, 32,4\% ở khoảng 12 đến 26\,px), và trong từng dải đồng
-thuận, gradient kích thước vẫn còn. Không chỉ số nào quy được về chỉ số kia.
+thuận, gradient kích thước vẫn còn (Bảng~\ref{tab:ngoaicheo-vi}). Không chỉ số
+nào quy được về chỉ số kia.
+
+\begin{table}[t]
+\centering
+\caption{Độ nhạy tại 1,0 FP/ảnh trên VinDr-CXR xét đồng thời theo kích thước tổn
+thương và mức đồng thuận giữa người đọc, số tổn thương trong ngoặc. Dải kích
+thước chia theo tam phân vị. Gradient đồng thuận sống sót khi điều kiện hoá theo
+kích thước và gradient kích thước sống sót khi điều kiện hoá theo đồng thuận,
+nên hai chỉ số có tương quan nhưng không thừa nhau.}
+\label{tab:ngoaicheo-vi}
+\begin{tabular}{lccc}
+\toprule
+Cạnh tương đương & 1 trên 3 & 2 trên 3 & 3 trên 3 \\
+\midrule
+$<12$ px    &  4,4\% (477) & 10,0\% (100) & 18,8\% \phantom{0}(16) \\
+12--26 px   & 11,2\% (403) & 24,4\% (135) & 32,4\% \phantom{0}(71) \\
+$>26$ px    & 29,4\% (344) & 27,8\% (126) & 43,3\% (120) \\
+\midrule
+Trung vị kích thước & 14,9 px & 18,0 px & 31,4 px \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Chỗ duy nhất lệch khỏi tính đơn điệu --- tổn thương lớn được hai người đọc đánh
+dấu không được phát hiện nhiều hơn tổn thương lớn chỉ một người đánh dấu --- rơi
+vào dải mà mô hình làm tốt nhất và mức đồng thuận ít nói lên điều gì nhất về độ
+dễ thấy.
 
 Điều này quyết định phát biểu mà chúng tôi được phép đưa ra. Phân tích phân tầng
 trên JSRT dựa trên 12 đến 50 nốt mỗi mức, và Mục~\ref{sec:batondinh-vi} đã cho
@@ -889,6 +928,72 @@ thương nhỏ tái lập một kết quả đã được công bố độc
 lập~\cite{muthyala2026frozen}. Chúng tôi coi sự đồng thuận của hai nghiên cứu độc
 lập là thông tin giá trị hơn từng nghiên cứu riêng lẻ, và không nhận tính tiên
 phong.
+
+\paragraph{Bộ phát hiện này dùng để làm gì.}
+Bộ phát hiện được đánh giá ở đây cố ý không cạnh tranh. Backbone đóng băng, bộ
+giải mã nhỏ, 247 ảnh huấn luyện và không tìm kiếm kiến trúc đặt nó thấp hơn hẳn
+các hệ thống đã công bố trên cùng bộ dữ liệu. Đó là chủ đích: đối tượng nghiên
+cứu là cách đánh giá, và một bộ phát hiện vừa phải nhưng đủ để làm lộ ra các
+hiện tượng là một công cụ tốt hơn một hệ thống đã tinh chỉnh, bởi hệ thống đã
+tinh chỉnh mời người đọc đem số của nó ra so với bảng xếp hạng. Không một con số
+tuyệt đối nào trong bài --- nội bộ hay ngoại --- được đọc như ước lượng về năng
+lực lâm sàng, và không cấu hình nào ở đây được đề xuất để sử dụng.
+
+\paragraph{Các kết luận này vươn tới đâu.}
+Bằng chứng ở đây có tính đặc thù, và cần nói thẳng điều đó. Toàn bộ kết quả nội
+bộ đến từ một bộ dữ liệu nhỏ, một trung tâm, mỗi ảnh dương tính chỉ một nốt, kèm
+một thang độ khó thấy năm bậc đã được kiểm chứng; cả hai bộ phát hiện đều là mô
+hình hồi quy bản đồ nhiệt đặt trên một bộ mã hoá đã tiền huấn luyện; và nhóm dữ
+liệu ngoài khác nhóm nội bộ cả về định nghĩa tổn thương lẫn điều kiện thu nhận.
+
+Trong phạm vi đó, ba khẳng định là thực nghiệm: một mức tăng tổng thể tái lập
+được có thể nằm trọn ở các nhóm dễ hơn; việc quy mức tăng ấy cho từng nhóm có thể
+không tái lập qua các giao thức kiểm chéo trong khi chỉ số tổng thể thì tái lập;
+và phương sai do khởi tạo có thể vượt quá chính hiệu ứng đang nghiên cứu, đồng
+thời chênh nhau vài lần giữa các kiến trúc. Ngoài phạm vi đó, các khuyến nghị của
+chúng tôi là suy rộng có lập luận. Chúng tôi cho rằng chúng đúng ở bất cứ đâu độ
+khó thay đổi theo từng ca và bộ dữ liệu đủ nhỏ để số tổn thương mỗi nhóm xuống
+dưới khoảng một trăm --- điều bao trùm phần lớn bài toán phát hiện tổn thương
+trên X-quang; chúng tôi chưa kiểm chứng trên nhóm dữ liệu nhiều tổn thương mỗi
+ảnh, trên phương thức chẩn đoán hình ảnh khác, hay trên các bộ phát hiện đầu
+cuối, và người đọc áp dụng chúng ở đó là đang nới rộng lập luận chứ không phải
+đi theo bằng chứng.
+
+\paragraph{Khuyến nghị thực hành.}
+Phát biểu dưới dạng những quy tắc có thể đem ra đối chiếu với một nghiên cứu, lấy
+chính các con số của bài này làm ví dụ.
+
+\begin{enumerate}
+  \item \textbf{Báo cáo năng lực phân tầng kèm khoảng tin cậy ở bất cứ đâu có
+        thang độ khó.} CPM tổng thể ở đây tăng 2,9 điểm trong khi ước lượng điểm
+        của nhóm khó nhất dịch chuyển $-0{,}8$. Riêng chỉ số tổng thể không phân
+        biệt được điều đó với một cải thiện đồng đều.
+  \item \textbf{Tách bất định huấn luyện khỏi bất định lấy mẫu.} Báo cáo cả dao
+        động qua nhiều hạt giống lẫn khoảng tin cậy theo ảnh, đừng để một cái
+        thay mặt cả hai. Bootstrap một lần chạy trên dữ liệu của chúng tôi cho
+        $[-0{,}9; +6{,}3]$, chứa số không; ước lượng trung bình qua hạt giống cho
+        $[+0{,}7; +5{,}1]$, không chứa. Khoảng của một lần chạy không hề thận
+        trọng hơn --- nó đo nhầm thứ.
+  \item \textbf{Định ngân sách hạt giống theo phương sai quan sát được, không
+        theo hiệu ứng kỳ vọng.} Chạy hai ba hạt giống trước, ước lượng
+        $\sigma_d$, rồi áp Công thức~\ref{eq:hatgiong-vi}. Hai nhánh của chúng
+        tôi cần $n \approx 1$ và $n \approx 14$ cho cùng một hiệu ứng mục tiêu.
+        Bê nguyên ngân sách từ nhánh này sang nhánh kia chính là cách chế tạo ra
+        một kết quả rỗng.
+  \item \textbf{Coi mỗi cách quy kết theo nhóm là một khẳng định riêng cần được
+        tái lập riêng.} Cách quy kết của chúng tôi đảo chiều giữa hai giao thức
+        trên cùng tập ảnh, và chỉ một trong hai sống sót qua hiệu chỉnh đa so
+        sánh. Dưới khoảng 50 tổn thương mỗi nhóm, chúng tôi sẽ không dựng bất kỳ
+        lập luận cơ chế nào trên mẫu hình đó.
+  \item \textbf{Giữ lại điểm thô theo từng ảnh.} Mọi khoảng tin cậy trong bài
+        đều được tính lại về sau từ điểm đã lưu; hai lần chạy trước đây của chính
+        chúng tôi không thể có khoảng tin cậy vì điểm thô đã bị bỏ, mà chạy lại
+        thì tốn kém hơn nhiều so với việc lưu vài megabyte.
+  \item \textbf{Báo cáo cả những phép kiểm tra trả về kết quả rỗng.} Hai phép của
+        chúng tôi đã như vậy. Người đọc không thể cân nhắc những khẳng định còn
+        lại nếu không biết kết quả nào đã bị đưa qua một phép thử có thể loại bỏ
+        nó.
+\end{enumerate}
 
 % =====================================================================
 \section{Hạn chế}
