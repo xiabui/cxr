@@ -495,3 +495,72 @@ Python nạp module một lần lúc khởi động. Lần chạy `resnet_bs_s3`
 lỗi và lại chết trước bước ghi file. Đã khôi phục từ pickle, CPM khớp log
 (35,6%). Quy tắc: vá xong thì mọi lần chạy đang dang dở vẫn phải coi là chạy
 bản cũ.
+
+### CẬP NHẬT 16/09/2026 — 5 SEED ResNet XONG: KHỬ XƯƠNG **KHÔNG** TÁI LẬP SANG KIẾN TRÚC THỨ HAI
+
+ResNet-34 (backbone NIH), 10-fold, 5 hạt giống, đổi ĐÚNG một yếu tố
+(`in_channels`), CBAM TẮT ở cả hai nhánh:
+
+| Hạt giống | Cơ sở | + khử xương | Hiệu |
+|---|---|---|---|
+| 0 | 31,5 | 35,5 | +4,0 |
+| 1 | 34,4 | 36,3 | +1,8 |
+| 2 | 37,1 | 32,7 | **−4,4** |
+| 3 | 31,4 | 35,6 | +4,2 |
+| 4 | 36,3 | 34,1 | **−2,2** |
+| **TB ± đlc** | 34,1 ± 2,6 | 34,8 ± 1,4 | **+0,7 ± 3,8** |
+
+Bootstrap gộp theo ảnh: **+0,7 [−2,4; +3,9]**, p = 0,651. Dương ở 3/5.
+
+**Phân biệt bắt buộc giữ đúng khi viết:** đây là "KHÔNG CHỨNG MINH ĐƯỢC", KHÔNG
+phải "KHÔNG TỒN TẠI". Hai khoảng gộp — RAD-DINO [+0,7; +5,1] và ResNet
+[−2,4; +3,9] — CHỒNG LẤN gần hết. Không được viết là hai kiến trúc phản ứng
+khác nhau.
+
+**Sai lầm thiết kế phải tự nêu:** độ lệch chuẩn theo hạt giống của ResNet là
+3,8 điểm, gấp gần 4 lần RAD-DINO (1,0). Để bắt hiệu ứng 2,9 điểm trước độ phân
+tán 3,8 cần **~14 hạt giống**, không phải 5. Tôi định liệu số hạt giống theo
+hiệu ứng muốn tìm chứ không theo độ nhiễu của nhánh đang tìm trong đó. Đây đúng
+là sai lầm mà bài báo đang phê phán, chỉ khác hình dạng.
+
+Đã viết thành Mục "The Effect Is Not Demonstrable on a Second Architecture"
+(sec:arch) ở bản Anh và "Hiệu ứng không chứng minh được trên kiến trúc thứ hai"
+(sec:kientruc-vi) ở bản Việt, kèm sửa tóm tắt và danh mục đóng góp.
+
+Hai dòng ResNet trong Bảng LOOCV nay có ghi chú: chúng đổi HAI yếu tố cùng lúc
+(khử xương + CBAM) và bị mục mới thay thế cho mọi khẳng định về khử xương.
+
+### CẬP NHẬT 16/09/2026 — VinDr có sẵn một thang độ khó mà ta bỏ quên
+
+Số bác sĩ (trong 3 người) đã đánh dấu một nốt CHÍNH LÀ chỉ báo độ dễ thấy,
+tương đương subtlety nhưng do nhóm bác sĩ khác gán, trên 1.795 nốt:
+
+| Số bác sĩ | Số nốt | Độ nhạy @1,0 FP | KTC 95% |
+|---|---|---|---|
+| 1/3 | 1.224 | 13,6% | [11,5; 15,8] |
+| 2/3 | 361 | 21,6% | [17,3; 26,7] |
+| 3/3 | 207 | 37,7% | [30,5; 44,2] |
+
+Theo kích thước (cạnh tương đương √(wh), tứ phân vị): 4,9% / 9,8% / 25,6% /
+31,8%.
+
+**Hai trục KHÔNG quy về nhau.** Trung vị kích thước có tăng theo đồng thuận
+(14,9 → 18,0 → 31,4 px), nhưng lập bảng chéo thì gradient đồng thuận vẫn còn
+trong TỪNG dải kích thước (nhỏ: 4,4/10,0/18,8; vừa: 11,2/24,4/32,4) và ngược
+lại.
+
+Ý nghĩa: hạn chế "12–50 nốt mỗi tầng" của phân tích trên JSRT nay được bù bằng
+1.224 nốt ở tầng khó nhất của tập ngoài. Thứ tái lập ra ngoài là **thứ tự**,
+không phải việc quy kết mức tăng.
+
+Ghi chú phải nêu: 3/1.795 nốt bị gộp thành n_rad ≥ 4 (bất khả với 3 người gán),
+là tạo tác khi một bác sĩ vẽ hai hộp chồng nhau. Không xếp vào tầng nào.
+
+Công cụ: `vindr_failures.py` (phân tầng + chọn ca), `vindr_strat_ci.py` (BCa),
+`vindr_render.py` (vẽ lưới 16 ca — CHẠY ĐƯỢC TRÊN CPU, không cần chiếm GPU).
+
+**Bẫy khi vẽ hình, đã mắc và đã sửa:** `external_vindr.py` gán mỗi đỉnh cho hộp
+ĐẦU TIÊN nó rơi vào rồi dừng. Nếu khi vẽ lại đánh dấu "trúng" cho mọi hộp chứa
+đỉnh thì ảnh có hộp chồng nhau sẽ hiện dấu cộng nằm trong ô đang dán nhãn "bỏ
+sót" — hình tự phản bác chú thích. Phải lặp lại y hệt quy tắc gán của mã đánh
+giá, và cần một loại dấu thứ ba cho "đỉnh trúng nốt khác".

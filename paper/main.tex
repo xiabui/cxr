@@ -60,7 +60,11 @@ seeds under ten-fold, and $+4.3$ $[+0.7, +8.6]$ under leave-one-out. \emph{Where
 that gain sits does not replicate --- ten-fold attributes it to the
 second-easiest stratum, leave-one-out to the second-hardest. We report this
 rather than resolve it: at 12--50 nodules per stratum, a per-stratum estimate
-cannot carry a mechanistic claim.
+cannot carry a mechanistic claim. Repeated on a second architecture under the
+same five-seed protocol, the effect is not demonstrable at all: $+0.7$
+$[-2.4, +3.9]$ on ResNet-34, whose run-to-run spread is four times larger, so
+that arm would have needed roughly fourteen seeds rather than five. We report
+the negative result and the design error that produced it.
 
 Establishing even that aggregate effect required separating training from
 sampling uncertainty, which are routinely conflated: a single-run bootstrap gives
@@ -149,7 +153,14 @@ Our contributions:
         single-run interval conceals a real effect.
   \item A measurement of run-to-run variability due to random initialisation,
         which we find comparable in magnitude to the architectural effects
-        under study.
+        under study, and which differs by a factor of four between the two
+        architectures we test --- enough that a seed budget adequate for one is
+        badly inadequate for the other.
+  \item A negative result: the bone-suppression effect established on the
+        frozen foundation model is not demonstrable on ResNet-34 under the same
+        protocol. We report the failure, and separate it from the stronger
+        claim that the architectures genuinely differ, which our intervals do
+        not support.
   \item Evidence that the most subtle stratum resists every configuration
         tested, and does not move even under a manipulation that halves
         aggregate performance.
@@ -392,7 +403,10 @@ increases across the three configurations.
 \caption{Leave-one-out cross-validation on JSRT. The two RAD-DINO rows are
 seeded runs with per-image scores retained, so intervals are computable; the
 ResNet-34 rows come from earlier single-seed runs whose per-image scores were not
-kept, so no interval can be computed for them retrospectively.}
+kept, so no interval can be computed for them retrospectively. They also vary
+two factors at once. Section~\ref{sec:arch} reports a seeded, single-factor
+ResNet-34 experiment that supersedes them for any claim about bone
+suppression.}
 \label{tab:loocv}
 \begin{tabular}{llc}
 \toprule
@@ -538,6 +552,67 @@ noise in a single-run comparison. Second, a single-seed bootstrap on these same
 data gives $+2.8$ with an interval of $[-0.9, +6.3]$, which contains zero. The
 effect is not absent in that analysis --- it is obscured by training noise that
 the pooled estimator removes.
+
+\subsection{The Effect Is Not Demonstrable on a Second Architecture}
+\label{sec:arch}
+
+An effect that holds for one backbone may be a property of that backbone rather
+than of the input representation. We therefore repeated the contrast on
+ResNet-34 under the same protocol: ten-fold cross-validation, five seeds,
+per-image scores retained, and exactly one factor varied --- the second input
+channel. Attention was disabled in both arms, so that this comparison, unlike
+the ResNet rows of Table~\ref{tab:loocv}, changes one thing at a time.
+
+\begin{table}[t]
+\centering
+\caption{Bone suppression on ResNet-34 (NIH-pre-trained encoder), five seeds,
+ten-fold cross-validation, attention disabled in both arms. Compare
+Table~\ref{tab:bone}, which is the same contrast on RAD-DINO.}
+\label{tab:arch}
+\begin{tabular}{lccc}
+\toprule
+Seed & Baseline & + bone supp. & $\Delta$ \\
+\midrule
+0 & 31.5 & 35.5 & $+4.0$ \\
+1 & 34.4 & 36.3 & $+1.8$ \\
+2 & 37.1 & 32.7 & $-4.4$ \\
+3 & 31.4 & 35.6 & $+4.2$ \\
+4 & 36.3 & 34.1 & $-2.2$ \\
+\midrule
+Mean $\pm$ SD & $34.1 \pm 2.6$ & $34.8 \pm 1.4$ & $+0.7 \pm 3.8$ \\
+\midrule
+\multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+0.7$ $[-2.4, +3.9]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The difference is $+0.7$ points with an interval of $[-2.4, +3.9]$ and is
+positive in three of five seeds (Table~\ref{tab:arch}). On this architecture the
+effect is not demonstrable.
+
+The distinction between that statement and ``the effect is absent'' is the
+whole of what the data support, and it turns on the spread. Per-seed
+differences on ResNet-34 have a standard deviation of 3.8 points against 1.0 on
+RAD-DINO --- the second architecture is nearly four times noisier run to run,
+and its individual seeds range from $-4.4$ to $+4.2$. The two pooled intervals,
+$[+0.7, +5.1]$ and $[-2.4, +3.9]$, overlap across most of their length. Nothing
+here establishes that the architectures respond differently; a single
+experiment merely succeeded on one and failed on the other.
+
+The design was underpowered, and by an amount worth stating. Detecting an
+effect of 2.9 points against a per-seed spread of 3.8 at conventional levels
+requires on the order of fourteen seeds. We ran five, the same number that
+sufficed on RAD-DINO, because we budgeted seeds by the effect we were looking
+for and not by the noise of the arm we were looking in. That is the error, and
+it is the same error in a different guise as the one this paper is about:
+choosing the size of an experiment from a number that an aggregate made look
+stable.
+
+We report the negative result rather than omit it. Omitting it would leave the
+bone-suppression finding resting on one backbone while implying more, and the
+cost of reporting it is precisely the claim we are no longer entitled to make
+--- that the benefit belongs to the bone-suppressed input rather than to its
+interaction with a particular frozen encoder.
 
 \subsection{Where the Gain Actually Falls}
 \label{sec:where}

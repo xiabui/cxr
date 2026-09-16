@@ -53,7 +53,11 @@ và $+4{,}3$ $[+0{,}7; +8{,}6]$ dưới kiểm chéo bỏ-một. Nhưng \emph{m�
 đó nằm ở nhóm nào} thì không tái lập: 10-fold quy cho nhóm dễ thứ nhì, bỏ-một
 quy cho nhóm khó thứ nhì. Chúng tôi báo cáo bất đồng này thay vì giải quyết nó,
 bởi với 12--50 nốt mỗi nhóm, một ước lượng phân tầng không đủ vững để chống đỡ
-một lập luận về cơ chế.
+một lập luận về cơ chế. Lặp lại trên kiến trúc thứ hai với cùng giao thức năm
+hạt giống, hiệu ứng thậm chí không chứng minh được: $+0{,}7$ $[-2{,}4; +3{,}9]$
+trên ResNet-34, nhánh có độ phân tán giữa các lần chạy lớn gấp bốn lần, nên
+nhánh đó lẽ ra cần cỡ mười bốn hạt giống chứ không phải năm. Chúng tôi báo cáo
+cả kết quả âm lẫn sai lầm thiết kế đã tạo ra nó.
 
 Ngay cả việc xác lập hiệu ứng tổng thể cũng đòi hỏi tách hai nguồn bất định
 thường bị gộp làm một: bootstrap trên một lần chạy cho khoảng $[-0{,}9; +6{,}3]$
@@ -413,6 +417,67 @@ lấn gần như khắp nơi --- và đó chính là điều đáng nói: với 
 chênh lệch ở cỡ thường được công bố như cải tiến là không phân giải được.}
 \label{fig:strat-vi}
 \end{figure}
+
+\subsection{Hiệu ứng không chứng minh được trên kiến trúc thứ hai}
+\label{sec:kientruc-vi}
+
+Một hiệu ứng đứng vững với một backbone có thể là thuộc tính của chính backbone
+đó chứ không phải của cách biểu diễn đầu vào. Vì vậy chúng tôi lặp lại đúng
+tương phản này trên ResNet-34 với cùng giao thức: kiểm chéo 10-fold, năm hạt
+giống, lưu điểm thô theo từng ảnh, và thay đổi đúng MỘT yếu tố --- kênh đầu vào
+thứ hai. Cơ chế chú ý được tắt ở cả hai nhánh, nên phép so sánh này, khác với
+hai dòng ResNet trong Bảng~\ref{tab:loocv-vi}, mỗi lần chỉ đổi một thứ.
+
+\begin{table}[t]
+\centering
+\caption{Khử bóng xương trên ResNet-34 (bộ mã hoá tiền huấn luyện trên NIH),
+năm hạt giống, kiểm chéo 10-fold, tắt cơ chế chú ý ở cả hai nhánh. Đối chiếu
+với cùng tương phản này trên RAD-DINO ở Mục~\ref{sec:hai-nhieu-vi}, nơi hiệu số
+là $+2{,}9$ $[+0{,}7; +5{,}1]$ và dương ở cả năm hạt giống.}
+\label{tab:kientruc-vi}
+\begin{tabular}{lccc}
+\toprule
+Hạt giống & Cơ sở & + khử xương & $\Delta$ \\
+\midrule
+0 & 31,5 & 35,5 & $+4{,}0$ \\
+1 & 34,4 & 36,3 & $+1{,}8$ \\
+2 & 37,1 & 32,7 & $-4{,}4$ \\
+3 & 31,4 & 35,6 & $+4{,}2$ \\
+4 & 36,3 & 34,1 & $-2{,}2$ \\
+\midrule
+Trung bình $\pm$ đlc & $34{,}1 \pm 2{,}6$ & $34{,}8 \pm 1{,}4$ & $+0{,}7 \pm 3{,}8$ \\
+\midrule
+\multicolumn{3}{l}{Gộp, bootstrap theo ảnh [KTC 95\%]} & $+0{,}7$ $[-2{,}4; +3{,}9]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hiệu số là $+0{,}7$ điểm với khoảng $[-2{,}4; +3{,}9]$ và dương ở ba trên năm
+hạt giống (Bảng~\ref{tab:kientruc-vi}). Trên kiến trúc này, hiệu ứng không
+chứng minh được.
+
+Khoảng cách giữa phát biểu đó và phát biểu ``hiệu ứng không tồn tại'' là toàn bộ
+những gì dữ liệu cho phép, và nó nằm ở độ phân tán. Hiệu số theo từng hạt giống
+trên ResNet-34 có độ lệch chuẩn 3,8 điểm so với 1,0 trên RAD-DINO --- kiến trúc
+thứ hai nhiễu gấp gần bốn lần giữa các lần chạy, và từng hạt giống trải từ
+$-4{,}4$ tới $+4{,}2$. Hai khoảng tin cậy gộp, $[+0{,}7; +5{,}1]$ và
+$[-2{,}4; +3{,}9]$, chồng lấn trên phần lớn chiều dài. Không có gì ở đây xác lập
+rằng hai kiến trúc phản ứng khác nhau; chỉ đơn giản là một thí nghiệm thành công
+ở bên này và thất bại ở bên kia.
+
+Thiết kế thí nghiệm thiếu lực, và thiếu một lượng đáng nêu ra. Để phát hiện một
+hiệu ứng 2,9 điểm trước độ phân tán 3,8 điểm ở mức ý nghĩa thông thường cần cỡ
+mười bốn hạt giống. Chúng tôi chạy năm, đúng bằng số đã đủ cho RAD-DINO, vì
+chúng tôi định liệu số hạt giống theo hiệu ứng muốn tìm chứ không theo độ nhiễu
+của nhánh đang tìm trong đó. Đó là sai lầm, và nó chính là sai lầm mà bài này
+nói tới, chỉ khoác một hình dạng khác: chọn quy mô thí nghiệm dựa trên một con
+số mà chỉ số tổng thể làm cho trông có vẻ ổn định.
+
+Chúng tôi báo cáo kết quả âm này thay vì bỏ nó đi. Bỏ đi sẽ để phát hiện về khử
+xương đứng trên một backbone duy nhất trong khi ngụ ý nhiều hơn thế, còn cái giá
+của việc báo cáo đúng bằng khẳng định mà chúng tôi không còn quyền đưa ra ---
+rằng lợi ích thuộc về đầu vào đã khử xương, chứ không phải thuộc về tương tác
+của nó với một bộ mã hoá đóng băng cụ thể.
 
 \subsection{Nhóm nào hưởng lợi thì không ổn định qua các giao thức}
 \label{sec:batondinh-vi}
