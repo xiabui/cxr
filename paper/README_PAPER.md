@@ -249,3 +249,31 @@ một link 404 ở mục này gây thiệt hại lớn hơn nhiều so với vi�
 Nếu tạp chí yêu cầu phản biện kín hai chiều (double-blind), kho GitHub mang tên
 tài khoản sẽ lộ danh tính. Khi đó nộp bản ẩn danh qua Zenodo hoặc Figshare
 (cả hai đều miễn phí và cấp DOI), rồi thay link trong bài cho vòng phản biện.
+
+## Xuất bản .docx (để quét trùng lặp)
+
+```bash
+brew install pandoc          # chỉ lần đầu
+
+cd paper
+# hình phải là PNG: Word không hiển thị được hình PDF nhúng
+for f in fig_froc fig_strat fig_forest fig_froc_vi fig_strat_vi fig_forest_vi; do
+  pdftoppm -png -r 300 -singlefile fig/$f.pdf fig/$f
+done
+pdftoppm -png -r 200 -singlefile fig/fig_vindr_cases_vi.pdf fig/fig_vindr_cases_vi
+
+# trỏ hình sang PNG rồi chuyển
+sed 's|\(fig/[a-z_]*\)\.pdf}|\1.png}|g' main.tex    > main_docx.tex
+sed 's|\(fig/[a-z_]*\)\.pdf}|\1.png}|g' main_vi.tex > main_vi_docx.tex
+
+pandoc main_docx.tex    -o CXR_paper_EN.docx --citeproc --bibliography=refs.bib \
+       --resource-path=.:fig --metadata reference-section-title="References"
+pandoc main_vi_docx.tex -o CXR_paper_VI.docx --citeproc --bibliography=refs.bib \
+       --resource-path=.:fig --metadata reference-section-title="Tài liệu tham khảo"
+
+rm main_docx.tex main_vi_docx.tex
+```
+
+Lưu ý: bản .docx dùng kiểu trích dẫn tác-giả–năm (mặc định của pandoc) chứ không
+phải kiểu đánh số như bản PDF. Không ảnh hưởng tới việc quét trùng lặp. **Bản
+nộp cho tạp chí là PDF dựng từ LaTeX**, không phải file .docx này.

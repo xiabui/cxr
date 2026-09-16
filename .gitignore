@@ -24,3 +24,6 @@ paper/*.out
 paper/*.pdf
 paper/fig/*.png
 runs/
+
+# docx xuat ra de quet trung lap, tai tao duoc bang lenh trong README_PAPER.md
+paper/*.docx
