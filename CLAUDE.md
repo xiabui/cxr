@@ -564,3 +564,32 @@ Công cụ: `vindr_failures.py` (phân tầng + chọn ca), `vindr_strat_ci.py` 
 đỉnh thì ảnh có hộp chồng nhau sẽ hiện dấu cộng nằm trong ô đang dán nhãn "bỏ
 sót" — hình tự phản bác chú thích. Phải lặp lại y hệt quy tắc gán của mã đánh
 giá, và cần một loại dấu thứ ba cho "đỉnh trúng nốt khác".
+
+---
+
+## 10. TRẠNG THÁI NỘP BÀI
+
+**Journal of Imaging Informatics in Medicine** (Springer, tên cũ Journal of
+Digital Imaging). Mô hình **subscription**, không mất phí.
+
+| Mốc | Ngày |
+|---|---|
+| Mã bản thảo | **JDIM-S-26-05248** |
+| Nộp lần đầu | 16/09/2026 |
+| Reviewers Assigned | 24/09/2026 |
+
+Article Type: Original Paper · Section: Scientific Imaging Informatics
+
+Tên tác giả **đã chốt dạng `Xia Bui Van` / `Nga Tran Thi Quynh`** cho khớp
+metadata của hệ thống, vì dòng tác giả trên bài xuất bản lấy từ hệ thống chứ
+không lấy từ file. Trích dẫn sẽ thành *Bui Van, X.* — **dùng đúng dạng này cho
+mọi bài sau**, nếu không hồ sơ Scopus bị tách thành nhiều người.
+
+Bản tiếng Việt (`main_vi.tex`) giữ thứ tự tiếng Việt: Bùi Văn Xía.
+
+Dựng lại gói nộp: `./make_submission.sh` — 18 cổng kiểm tra, dừng nếu có cổng
+nào không đạt. Đọc `paper/SUBMISSION_CHECKLIST.md` cho phần việc làm tay.
+
+**Bài học cho lần nộp sau:** thư gửi ban biên tập KHÔNG nên tải lên dưới dạng
+*Supplementary Material* — loại file đó người phản biện xem được, mà cuối thư có
+tên, địa chỉ và số điện thoại tác giả. Dùng ô nhập thư riêng trong luồng nộp bài.
