@@ -565,14 +565,21 @@ throughout.}
 Figure~\ref{fig:froc} plots the three configurations across the full operating
 range, which the single CPM summary compresses to one number per configuration.
 
-\subsection{Stratification Reverses the Ordering}
+\subsection{An Illustration, Without Inference}
 
-Table~\ref{tab:strat} tells a different story. The configuration with bone
+Table~\ref{tab:strat} is what first motivated this study, and we keep it for
+that reason alone. In these early single-seed runs the configuration with bone
 suppression and attention improves the two hardest strata over baseline
 (0.0\%~$\rightarrow$~8.0\% and 6.9\%~$\rightarrow$~20.7\%) while
 \emph{losing} ground on the two easiest (68.4\%~$\rightarrow$~57.9\% and
-83.3\%~$\rightarrow$~58.3\%). Aggregate CPM, which rose from 29.5 to 34.2,
-conceals this trade entirely.
+83.3\%~$\rightarrow$~58.3\%), with aggregate CPM rising from 29.5 to 34.2.
+
+No part of the paper's argument rests on this. The runs are single-seed, their
+per-image scores were not retained so no interval can be recovered, and the two
+ResNet-34 configurations differ in two factors at once. The seeded experiments
+that follow do \emph{not} reproduce this easy-for-hard trade: there the gain
+falls, if anywhere, on the easier strata (Table~\ref{tab:bonestrat}). We say
+so explicitly because an earlier draft implied the opposite.
 
 \begin{table}[t]
 \centering
@@ -607,9 +614,11 @@ level; the augmented configuration separates from both at levels 3, 4 and 5
 \label{fig:strat}
 \end{figure}
 
-Figure~\ref{fig:strat} shows the same table with its intervals drawn, which is
-the form in which the overlap is hard to overlook. We stress what the level-1
-column does \emph{not} show. The difference between
+Figure~\ref{fig:strat} is the stratified view of a different set of runs --- the
+three seeded RAD-DINO configurations, not the configurations of
+Table~\ref{tab:strat} --- and it is included here because it is the form in
+which the width of the intervals is hard to overlook. We stress what the
+level-1 column of Table~\ref{tab:strat} does \emph{not} show. The difference between
 8.0\% and 4.0\% is one nodule out of 25. It is not evidence that either
 configuration is better, and we do not interpret it as such.
 
@@ -1275,33 +1284,65 @@ beyond anything in JSRT.
 \label{sec:floor}
 
 Across every configuration tested, sensitivity on subtlety level 1 --- the
-extremely subtle stratum, 25 of the 154 nodules --- ranges from 0\% to 8\% --- between zero and two nodules out of 25. This includes the
-RAD-DINO configuration. Scale of pre-training does not, by itself, solve the
-hardest detection problem in this dataset.
+extremely subtle stratum, 25 of the 154 nodules --- ranges from 0\% to 8\%, that
+is, between zero and two detections out of 25. This includes the RAD-DINO
+configuration.
 
-Table~\ref{tab:aug} sharpens the point from the opposite direction. Level 1 is
-not merely unresponsive to changes that \emph{help}; it is equally unresponsive
-to a change that severely \emph{hurts}. Augmentation under a frozen backbone
-costs 22 CPM points overall and 42 points on the most obvious nodules, yet
-leaves level 1 unchanged. The stratum behaves as a floor that our methods
-neither raise nor lower.
+What that does \emph{not} establish is worth stating first, because an earlier
+draft of this paper overstated it. With 25 nodules, an exact 95\% interval on a
+single detection runs from 0.1\% to 20.4\%, and on two detections from 1.0\% to
+26.0\%. The paired difference for bone suppression on this stratum is $-0.8$
+$[-8.6, +7.5]$ under the pooled ten-fold estimator, and $[-12.0, +11.5]$ under
+the two-level bootstrap of Section~\ref{sec:twolevel}. These data are
+compatible with no change and equally compatible with a moderate improvement.
+The correct reading is an absence of evidence that any configuration we tried
+raises this stratum, not evidence that the stratum resists intervention.
 
-The external cohort shows the same floor from a different direction: the
-smallest quartile of VinDr lesions is detected 4.9\% of the time
-(Section~\ref{sec:extstrat}), on 449 lesions rather than 25.
+The non-response to augmentation (Table~\ref{tab:aug}) should be read the same
+way. Augmentation costs 22 CPM points overall and 42 points on the most obvious
+nodules while leaving level 1 unchanged --- but level 1 is already at one
+detection in 25, so there is almost nothing there to lose. That is a floor
+effect in the arithmetic sense and not an argument about robustness.
+
+Two explanations for the floor are available and we can separate neither with
+the present design. The first is that these lesions are intrinsically beyond
+the representation. The second is simply resolution. JSRT images are digitised
+at 0.175\,mm and we work at $512 \times 512$, which is 0.70\,mm per pixel; a
+5\,mm nodule then spans about 7 pixels and a 10\,mm nodule about 14. RAD-DINO
+uses $14 \times 14$ patches, so the smallest lesions in this stratum occupy
+roughly half a patch to one patch. The authors of RAD-DINO report in their own
+appendix that performance on subtle findings degrades at low resolution and
+emphasise the need for high resolution to detect fine signs. Resolution is
+therefore the simpler of the two explanations, and we have not tested it: a
+tiled or higher-resolution variant would be the experiment, and it is beyond
+what we ran.
+
+Accordingly we do not claim that scale of pre-training fails to address the
+hardest stratum. We claim only that the configurations tested here, all at
+$512 \times 512$, leave it at a level indistinguishable from chance detection,
+and that we cannot say whether representation or resolution is responsible.
+
+The external cohort is consistent with this: the smallest quartile of VinDr
+lesions is detected 4.9\% of the time (Section~\ref{sec:extstrat}), on 449
+lesions rather than 25, so there at least the estimate is precise even if the
+explanation is not.
 
 % =====================================================================
 \section{Discussion}
 
 \paragraph{What stratification buys.}
-The pattern is visible in Tables~\ref{tab:loocv} and~\ref{tab:strat} read
-together. Aggregate CPM rises monotonically across the three configurations, and
-on that evidence one would recommend the third. The stratified table shows the
-second configuration trading easy-nodule sensitivity for hard-nodule sensitivity
---- a trade that may well be desirable clinically, and one that aggregate
-reporting renders invisible in either direction. Those two tables include single-seed runs without intervals, from which we
-draw no inference; the same phenomenon appears in
-the seeded experiments below, where it can be quantified.
+The case for stratified reporting does not depend on any single result here,
+which is fortunate, because the result that first suggested it does not
+survive. Tables~\ref{tab:loocv} and~\ref{tab:strat} show aggregate CPM rising
+across three configurations while the stratified view shows one of them trading
+easy-nodule sensitivity for hard-nodule sensitivity --- but those are
+single-seed runs without intervals, and the seeded experiments do not reproduce
+that trade. What the seeded experiments show instead is a gain of $+2.9$ CPM
+points whose location cannot be identified at all (Section~\ref{sec:unstable}).
+
+Both outcomes make the same point. In the first, an aggregate number conceals a
+trade between strata; in the second, it conceals the fact that nothing can be
+said about strata. Either way the aggregate alone is not a sufficient report.
 
 \paragraph{What confidence intervals take away.}
 Having argued that stratification reveals structure hidden by aggregation, we

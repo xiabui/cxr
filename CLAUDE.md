@@ -1068,3 +1068,34 @@ Bài: **25 trang**, 0 lỗi, 0 tham chiếu treo, 0 float mồ côi.
 Tag `resnet2_*` để GIỮ NGUYÊN kết quả cũ `resnet_*` cho so sánh trước–sau.
 Phóng 20:26, 10 lần chạy, dự kiến ~20 giờ. Có kiểm tra thất bại từng bước
 (mã thoát + sự tồn tại của `runs/scores_<tag>.json`), không lọc traceback.
+
+### 28/11/2026 — MỤC 8 VÀ 12 CỦA REVIEWER #3 ĐÃ XỬ LÝ
+
+**Mục 8 — nhóm sàn.** Viết lại hoàn toàn. Số học của reviewer kiểm lại chính xác:
+
+| Số nốt phát hiện | Độ nhạy | Clopper-Pearson 95% |
+|---|---|---|
+| 0/25 | 0,0% | [0,0; 13,7] |
+| 1/25 | 4,0% | **[0,1; 20,4]** |
+| 2/25 | 8,0% | [1,0; 26,0] |
+
+Dữ liệu **không loại trừ được** một cải thiện vừa phải. Đổi từ "kháng lại mọi
+cấu hình" sang **"không có bằng chứng về cải thiện"**.
+
+Và nêu thẳng lời giải thích thứ hai mà bài chưa kiểm — **độ phân giải**. Kiểm
+lại số: ảnh gốc 2048 px @ 0,175 mm → trường nhìn 358,4 mm; thu về 512 px thành
+**0,70 mm/px**. Nốt 5 mm = 7,1 px, nốt 10 mm = 14,3 px. RAD-DINO dùng patch
+14×14, nên nốt nhỏ nhất chiếm **nửa patch tới một patch**. Reviewer đúng từng
+con số. Bài nay **rút lại** khẳng định "quy mô tiền huấn luyện không giải quyết
+được", chỉ nói: ở 512×512 nhóm này ở mức không phân biệt được với ngẫu nhiên,
+và ta KHÔNG biết là do biểu diễn hay do độ phân giải.
+
+**Mục 12 — hai bảng chạy đơn.** Đổi tiêu đề mục 4.2 từ "Stratification Reverses
+the Ordering" thành **"An Illustration, Without Inference"**. Nêu rõ các thí
+nghiệm có gieo hạt **KHÔNG tái lập** sự đánh đổi dễ-lấy-khó đó — reviewer tìm
+không thấy và họ đúng. Viết lại đoạn Thảo luận "What stratification buys" cho
+khớp: cả hai kết cục đều dẫn tới cùng một kết luận, chỉ số tổng thể một mình
+không đủ để báo cáo.
+
+Sửa luôn câu tôi tự thêm hồi tháng 9 nói Hình 2 "vẽ lại chính bảng đó" — sai,
+Hình 2 vẽ ba cấu hình RAD-DINO có gieo hạt, không phải cấu hình của Bảng 2.
