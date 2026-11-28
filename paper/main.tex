@@ -494,12 +494,11 @@ wider than necessary.
 
 The stratified comparisons involve five strata, so multiplicity applies. We
 report uncorrected intervals as the primary result, because the interval width
-rather than a threshold crossing carries the argument here, and additionally
-report Benjamini--Hochberg and Bonferroni adjustments across the five strata of
-each protocol (Table~\ref{tab:multi}). The correction is consequential and it
-is not symmetric between the two protocols, so it is reported in
-Section~\ref{sec:unstable} where those protocols are compared rather than
-buried here.
+rather than a threshold crossing carries the argument here, and report
+Benjamini--Hochberg adjustments where a nominal threshold crossing is at issue
+(Section~\ref{sec:unstable}). No stratified claim in this paper rests on a
+corrected $p$-value, because none survives correction; the corrections are
+reported to show that.
 
 Two limitations of the procedure should be stated. The BCa acceleration is
 estimated by a jackknife over images, which assumes the statistic behaves
@@ -769,6 +768,124 @@ the input representation independently of that backbone. What the data support
 is an interaction between the bone-suppressed channel and a particular frozen
 encoder, not a property of the channel alone.
 
+\subsection{What the Pooled Interval Leaves Out}
+\label{sec:twolevel}
+
+The estimator of Section~\ref{sec:twonoise} resamples images around the mean of
+five seeds. It therefore carries sampling uncertainty but not the uncertainty
+of having estimated that mean from five runs rather than infinitely many. A
+reviewer of an earlier draft pointed this out, and it is worth being precise
+about what each interval answers.
+
+A bootstrap over images with the seeds held fixed answers: would this
+seed-averaged difference hold on another sample of 247 images? A bootstrap over
+seeds with the images held fixed answers: would it hold on another five
+training runs? Resampling both answers the question actually of interest, and
+is the one we now report alongside the others.
+
+\begin{table}[t]
+\centering
+\caption{Bone-suppression difference under three resampling schemes, percentile
+intervals at $B = 2000$ so that the three are directly comparable. The
+right-hand column is the ratio of the two-level interval width to the
+image-only width.}
+\label{tab:twolevel}
+\begin{tabular}{lcccc}
+\toprule
+Metric & $\Delta$ & Images only & Both levels & Widening \\
+\midrule
+CPM                  & $+2.9$ & $[+0.7,\,+5.0]$ & $[+0.1,\,+5.5]$ & $\times 1.25$ \\
+Level 1              & $-0.8$ & $[-8.8,\,+7.8]$ & $[-12.0,\,+11.5]$ & $\times 1.42$ \\
+Level 2              & $+1.4$ & $[-6.2,\,+8.1]$ & $[-9.6,\,+12.2]$ & $\times 1.52$ \\
+Level 3              & $+1.6$ & $[-4.4,\,+8.4]$ & $[-5.7,\,+10.2]$ & $\times 1.24$ \\
+Level 4              & $+6.3$ & $[+1.9,\,+11.8]$ & $[-0.0,\,+14.1]$ & $\times 1.43$ \\
+Level 5              & $+10.0$ & $[-1.7,\,+21.2]$ & $[-6.7,\,+30.0]$ & $\times 1.60$ \\
+\midrule
+\multicolumn{3}{l}{Seeds only, images fixed (CPM)} & $[+2.1,\,+3.8]$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Intervals widen by a quarter to three fifths (Table~\ref{tab:twolevel}). The
+aggregate effect survives: at $B = 5000$ and three independent resampling
+seeds the two-level interval for CPM is $[+0.11, +5.54]$, $[+0.07, +5.50]$ and
+$[+0.02, +5.57]$, with a bootstrap $p$ of about 0.02. The level-4 result does
+not survive; its lower bound sits on zero. We checked that at $B = 5000$ as
+well, where it ranges from $-0.47$ to $+0.00$ across resampling seeds.
+
+The seeds-only row is instructive in the other direction: holding images fixed,
+the interval is $[+2.1, +3.8]$, much narrower than either of the others. On
+this dataset most of the uncertainty is in which 247 images one has, not in
+which five training runs. That is the opposite of the impression an earlier
+draft gave when it described a single figure for run-to-run spread as the
+dominant difficulty.
+
+\subsection{The Gain Is Not an Artefact of Leakage Through the Bone-Suppression Network}
+\label{sec:leak}
+
+The bone-suppression U-Net is trained on 241 JSRT/BSE-JSRT pairs, and those are
+the same images on which detection is evaluated. The network never sees nodule
+labels, but it does learn to reproduce the bone-suppressed counterpart of these
+particular patients --- images derived from dual-energy acquisition. A network
+that has partly memorised them will reconstruct real anatomical detail more
+faithfully than it could on an unseen case, so information from a
+higher-quality modality could reach the second input channel for exactly the
+evaluation images. If so, the contrast at the centre of this paper would be
+inflated.
+
+The obvious test, retraining the U-Net inside each cross-validation fold, has a
+flaw: a fold-internal network sees fewer pairs than the original, so a drop in
+CPM would confound the removal of leakage with a weaker suppression network. We
+therefore split the 241 pairs into two disjoint halves and trained one U-Net on
+each. Every JSRT image can then be given two bone-suppressed channels: one from
+the network that trained on it, and one from the network that did not. Both
+channels come from networks trained on the same amount of data, so the
+difference isolates leakage. The six JSRT images with no BSE-JSRT counterpart
+are unseen by both networks and are excluded from the contrast.
+
+\begin{table}[t]
+\centering
+\caption{Bone-suppression channel generated by a network that did, or did not,
+train on the image in question. Both networks were trained on 120 or 121 pairs,
+so the two columns differ only in leakage. The final column compares each
+against the 3-channel baseline of Table~\ref{tab:bone}.}
+\label{tab:leak}
+\begin{tabular}{lccc}
+\toprule
+Seed & Seen by U-Net & Unseen by U-Net & $\Delta$ (seen $-$ unseen) \\
+\midrule
+0 & 43.6 & 41.8 & $+1.8$ \\
+1 & 45.9 & 44.8 & $+1.1$ \\
+2 & 41.9 & 42.1 & $-0.2$ \\
+3 & 41.8 & 42.6 & $-0.9$ \\
+4 & 42.9 & 45.1 & $-2.3$ \\
+\midrule
+Mean $\pm$ SD & $43.2 \pm 1.7$ & $43.3 \pm 1.6$ & $-0.1 \pm 1.6$ \\
+\midrule
+\multicolumn{3}{l}{Leakage effect, image bootstrap [95\% CI]}
+  & $-0.1$ $[-1.7,\,+1.2]$ \\
+\multicolumn{3}{l}{Bone-suppression gain over baseline}
+  & $+2.8$ / $+2.9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The leakage effect is $-0.1$ points with an interval of $[-1.7, +1.2]$
+($p = 0.82$), positive in two of five seeds (Table~\ref{tab:leak}). Measured
+against the 3-channel baseline, the leaky channel yields $+2.8$
+$[+0.7, +4.5]$ and the leakage-free channel $+2.9$ $[+0.9, +4.8]$. The clean
+channel gives, if anything, the slightly larger gain, and reproduces the
+original estimate of $+2.9$ exactly. Leakage through the bone-suppression
+network does not account for the effect.
+
+Two further points fall out of this experiment. Both channels were produced by
+networks trained on half the pairs, and both still deliver the same gain as the
+original network trained on all 241, so the suppression network's training-set
+size is not a sensitive parameter here either. And the per-seed differences
+range from $+1.8$ to $-2.3$: a reader who had run only the first seed would
+have concluded that leakage accounted for well over half the effect. We note
+this because it is the paper's own argument applied to the paper's own process.
+
 \subsection{Where the Gain Actually Falls}
 \label{sec:where}
 
@@ -799,14 +916,16 @@ Subtlety level & $\Delta$ (points) & 95\% CI \\
 cross-validation, averaged over five seeds, with 95\% image-level bootstrap
 intervals; intervals excluding zero are drawn in colour. The aggregate gain is
 real and replicates under leave-one-out, but this per-stratum pattern does not:
-under leave-one-out the gain moves to level 2 and level 5 turns negative
-(Table~\ref{tab:unstable}). Read the aggregate row as the finding and the
-per-stratum rows as provisional. \emph{Takeaway:} only the level-4 interval clears
-zero, and the level-1 estimate is negative.}
+a single change of seed moves the largest gain across three different strata
+(Table~\ref{tab:perseed}). Read the aggregate row as the finding and the
+per-stratum rows as illustration only. \emph{Takeaway:} the level-4 interval is
+the only one clearing zero here, and it does not survive the two-level
+bootstrap of Section~\ref{sec:twolevel}.}
 \label{fig:forest}
 \end{figure}
 
-The only stratum with an interval excluding zero is level 4 (fairly obvious),
+Under this single-level bootstrap the only stratum with an interval excluding
+zero is level 4 (fairly obvious),
 the second-easiest. The point estimate on level 1 (extremely subtle) is
 negative. The aggregate gain of 2.9 CPM points
 is therefore driven by nodules that were already fairly visible, and there is no
@@ -824,88 +943,65 @@ you which cases improved.
 \subsection{Which Stratum Benefits Is Not Stable Across Protocols}
 \label{sec:unstable}
 
-The aggregate effect replicates. The stratified attribution does not.
+The aggregate effect replicates. No per-stratum attribution of it does.
+
+An earlier version of this paper framed that instability as a difference
+between cross-validation protocols: ten-fold placed the gain on the
+second-easiest stratum, leave-one-out on the second-hardest. Three analyses
+have since convinced us that the framing was wrong, and that the honest
+statement is simpler and stronger.
+
+\paragraph{The instability is reproduced within one protocol.}
+We hold five ten-fold runs that differ only in seed. Taken separately
+(Table~\ref{tab:perseed}), the stratum with the largest gain moves across three
+different levels, and the two strata that the protocol comparison singled out
+swing by 20.7 and 33.3 points from seed alone. One seed even places the largest
+gain on level 1, the stratum we elsewhere describe as unresponsive. Changing
+the protocol is not required to move the apparent winner; changing one seed
+suffices.
 
 \begin{table}[t]
 \centering
-\caption{Bone-suppression gain per subtlety level at 1.0 FP/image under two
-protocols. Bold marks intervals excluding zero. The protocols agree on the
-aggregate but disagree on which stratum carries it.}
-\label{tab:unstable}
-\begin{tabular}{lcc}
+\caption{Bone-suppression gain per stratum at 1.0 FP/image, for each ten-fold
+seed separately. The protocol comparison that an earlier draft built on is
+reproduced here within a single protocol.}
+\label{tab:perseed}
+\begin{tabular}{lrrrrrr}
 \toprule
-Subtlety level & Ten-fold, 5 seeds pooled & Leave-one-out, 1 seed \\
+Subtlety level & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 & Range \\
 \midrule
-1 --- extremely subtle & $-0.8$ & $+0.0$ \\
-2 --- very subtle      & $+1.4$ & $\mathbf{+17.2}$ $[+3.8,\,+31.0]$ \\
-3 --- moderate         & $+1.6$ & $+4.0$ \\
-4 --- fairly obvious   & $\mathbf{+6.3}$ $[+1.9,\,+11.4]$ & $+13.2$ $[0.0,\,+24.5]$ \\
-5 --- obvious          & $+10.0$ & $-16.7$ \\
-\midrule
-Aggregate CPM & $\mathbf{+2.9}$ $[+0.7,\,+5.1]$ & $\mathbf{+4.3}$ $[+0.7,\,+8.6]$ \\
+1 --- extremely subtle & $+0.0$ & $-16.0$ & $+4.0$ & $+12.0$ & $-4.0$ & 28.0 \\
+2 --- very subtle      & $+6.9$ & $+6.9$ & $-13.8$ & $+0.0$ & $+6.9$ & 20.7 \\
+3 --- moderate         & $+2.0$ & $+0.0$ & $+0.0$ & $+6.0$ & $+0.0$ & \phantom{0}6.0 \\
+4 --- fairly obvious   & $+2.6$ & $+7.9$ & $+10.5$ & $+7.9$ & $+2.6$ & \phantom{0}7.9 \\
+5 --- obvious          & $+8.3$ & $-8.3$ & $+25.0$ & $+0.0$ & $+25.0$ & 33.3 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Under ten-fold with seeds pooled, the only stratum clearing zero is level 4 and
-level 5 gains 10 points; under leave-one-out with a single seed, level 2 clears
-zero with a 17-point gain while level 5 \emph{loses} 17. Both analyses use the
-same images, the same model and the same bone-suppression channel.
+\paragraph{The protocol gaps are not larger than seed noise.}
+Testing the difference of differences directly --- the same image indices
+applied to all twelve runs, thresholds recomputed within each resample --- the
+protocols agree on aggregate CPM ($-1.4$ $[-5.5, +1.8]$, $p = 0.32$). Two
+strata show nominal gaps (level 2, $p = 0.016$; level 5, $p = 0.029$), but
+neither survives Benjamini--Hochberg across the five strata ($q = 0.073$ for
+both), and every gap lies inside the range that seed alone produces in
+Table~\ref{tab:perseed}.
 
-Multiplicity adjustment separates the two protocols further, and in the same
-direction. Applying Benjamini--Hochberg across the five strata of each protocol
-(Table~\ref{tab:multi}), the ten-fold level-4 result holds at $q = 0.025$ and
-survives even Bonferroni, whose adjusted $p$ is also 0.025. The leave-one-out
-level-2 result does not hold under either: $q = 0.090$, and Bonferroni gives
-0.090 as well. Neither protocol's remaining strata approach significance under
-any correction, and none of the five ResNet-34 strata does either.
+\paragraph{Nor does any stratified claim survive a two-level bootstrap.}
+The pooled intervals of Section~\ref{sec:twonoise} resample images around the
+five-seed mean but leave out the uncertainty of estimating that mean from five
+runs. Resampling both levels (Section~\ref{sec:twolevel}) widens the intervals
+by factors of 1.2 to 1.6, and the level-4 result --- the one stratified claim
+an earlier draft defended --- then includes zero,
+$[-0.0, +14.1]$. The aggregate effect survives, at $[+0.1, +5.5]$.
 
-\begin{table}[t]
-\centering
-\caption{Multiplicity adjustment across the five subtlety strata of each
-protocol, at 1.0 FP/image. $q$ is Benjamini--Hochberg; the last column is
-Bonferroni-adjusted $p$. Only the ten-fold level-4 result survives, and it
-survives the stricter of the two corrections.}
-\label{tab:multi}
-\begin{tabular}{llccc}
-\toprule
-Protocol & Stratum & $p$ & BH $q$ & Bonf. $p$ \\
-\midrule
-Ten-fold, 5 seeds & 4 --- fairly obvious & 0.005 & \textbf{0.025} & \textbf{0.025} \\
-                  & 5 --- obvious        & 0.124 & 0.310 & 0.620 \\
-                  & 3 --- moderate       & 0.578 & 0.877 & 1.000 \\
-                  & 2 --- very subtle    & 0.702 & 0.877 & 1.000 \\
-                  & 1 --- extremely subtle & 0.926 & 0.926 & 1.000 \\
-\midrule
-Leave-one-out, 1 seed & 2 --- very subtle    & 0.018 & 0.090 & 0.090 \\
-                      & 4 --- fairly obvious & 0.054 & 0.135 & 0.270 \\
-                      & 5 --- obvious        & 0.333 & 0.527 & 1.000 \\
-                      & 3 --- moderate       & 0.422 & 0.527 & 1.000 \\
-                      & 1 --- extremely subtle & 1.000 & 1.000 & 1.000 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-This matters for how the disagreement should be read. The two protocols do not
-simply point at different strata with equal authority: one of the two claims
-withstands correction for the five tests that produced it and the other does
-not. That is an argument for preferring the ten-fold attribution which is
-independent of the seed-averaging argument, and the two agree.
-
-We take the pooled ten-fold estimate as the more reliable of the two, because it
-averages over five seeds and Section~\ref{sec:noise} measured roughly four CPM
-points of run-to-run spread that a single run cannot remove, and because it is
-the only stratified claim in the paper that survives multiplicity adjustment. But we do not think
-the disagreement should be explained away. It is the paper's own thesis turned on
-its own results: with 12 to 50 nodules per stratum, a per-stratum estimate is not
-stable enough to support a claim about \emph{where} a method helps, even when the
-aggregate effect it produces is solid. Readers --- ourselves included --- should
-resist the temptation to build a mechanistic story on top of a stratified
-pattern at this sample size.
-
-What survives both protocols is narrower and, we think, more trustworthy: bone
-suppression improves aggregate CPM by a few points, and level 1 moves in neither
-analysis.
+We therefore withdraw the preference between the two attributions, and with it
+the multiplicity argument that an earlier draft used to support one of them.
+The surviving statement is that bone suppression raises aggregate CPM by a few
+points and that nothing in these data identifies which cases improved. That is
+not a weaker claim than the one it replaces; it is the same claim with the part
+we could not support removed.
 
 \subsection{One Contrast Does Survive: Augmentation Under a Frozen Backbone}
 \label{sec:aug}
@@ -1386,13 +1482,14 @@ paper as worked examples.
         normalise it per image, but 9 of 1{,}426 images (0.6\%, carrying 3 of
         1{,}795 nodules) sit close to the decision boundary and may be
         normalised the wrong way.
-  \item \textbf{Stratified statistics carry a multiplicity burden.} The
-        stratified comparisons span five strata per protocol. Primary intervals
-        are uncorrected; Benjamini--Hochberg and Bonferroni adjustments are
-        reported alongside them (Table~\ref{tab:multi}), and exactly one
-        stratified claim in this paper survives them. Comparisons across
-        operating points other than 1.0 FP/image are additional tests and are
-        not adjusted at all; they are descriptive.
+  \item \textbf{No stratified claim is supported.} The stratified comparisons
+        span five strata per protocol. Primary intervals are uncorrected; under
+        Benjamini--Hochberg, and under the two-level bootstrap of
+        Section~\ref{sec:twolevel}, no per-stratum result for bone suppression
+        excludes zero. We report the stratified numbers because the pattern of
+        their instability is the paper's subject, not because any one of them
+        is established. Comparisons at operating points other than 1.0
+        FP/image are further unadjusted tests and are descriptive only.
 \end{enumerate}
 
 % =====================================================================

@@ -1037,3 +1037,34 @@ luận điểm của bài áp vào chính quy trình làm việc của tôi.
 
 Một mục phân tầng vượt 0 (mức 1: +4,0 [+0,7; +9,5], p=0,041) nhưng đó là 1 trong
 5 phép so sánh không hiệu chỉnh, và mức 1 chỉ có 25 nốt — không diễn giải.
+
+### 28/11/2026 — ĐÃ VIẾT LẠI PHẦN QUY KẾT PHÂN TẦNG (mục 5, 6, 8 của Reviewer #3)
+
+Bản thảo nay **rút lại hoàn toàn** việc ưu tiên một cách quy kết theo nhóm.
+Ba mục mới trong phần Kết quả:
+
+- `sec:twolevel` — bootstrap hai tầng, kèm bảng ba cách lấy mẫu và tỉ lệ nới
+  rộng. Nêu luôn dòng "chỉ lấy mẫu hạt giống" ([+2,1; +3,8]) để chỉ ra phần lớn
+  bất định đến từ MẪU ẢNH chứ không từ huấn luyện — ngược với ấn tượng mà con số
+  "four points" cũ tạo ra.
+- `sec:leak` — thí nghiệm rò rỉ U-Net, bảng 5 hạt giống, kết quả âm.
+- `sec:unstable` viết lại — bảng `tab:perseed` cho hiệu số từng nhóm theo từng
+  hạt giống, rồi ba lập luận: bất ổn định tái hiện trong MỘT giao thức; chênh
+  lệch giữa hai giao thức không vượt nhiễu hạt giống và không sống sót BH; và
+  không khẳng định phân tầng nào sống sót bootstrap hai tầng.
+
+**Đã XOÁ `tab:multi`** (bảng hiệu chỉnh đa so sánh) cùng toàn bộ lập luận dựa
+trên nó — vì lập luận đó vòng tròn: p của 10-fold nhỏ hơn phần lớn là DO trung
+bình hạt giống, đúng như Reviewer #3 chỉ ra ở mục 6. Hai chỗ khác tham chiếu tới
+nó (Methods và Hạn chế) đã sửa theo.
+
+Câu chốt mới: *"That is not a weaker claim than the one it replaces; it is the
+same claim with the part we could not support removed."*
+
+Bài: **25 trang**, 0 lỗi, 0 tham chiếu treo, 0 float mồ côi.
+
+### Đang chạy: `resnetrun2.sh`
+
+Tag `resnet2_*` để GIỮ NGUYÊN kết quả cũ `resnet_*` cho so sánh trước–sau.
+Phóng 20:26, 10 lần chạy, dự kiến ~20 giờ. Có kiểm tra thất bại từng bước
+(mã thoát + sự tồn tại của `runs/scores_<tag>.json`), không lọc traceback.
