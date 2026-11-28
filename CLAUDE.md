@@ -677,3 +677,32 @@ Số n≈14 cũng dựa trên SD=3,84 bị thổi phồng do mất bắt cặp.
 
 Cách sửa: gieo lại hạt giống NGAY TRƯỚC khi tạo decoder/head, và nội suy conv1
 NIH sang 2 kênh (chia đôi hoặc lặp) thay vì bỏ qua.
+
+### 28/11/2026 — PHÉP KIỂM CỦA REVIEWER #3 (mục 5) ĐÃ CHẠY: họ đoán đúng
+
+`perseed_strat.py` — không cần GPU, đọc thẳng `runs/ci_compare_plain_s*_vs_unet_s*.json`.
+
+Hiệu số khử xương @1,0 FP theo TỪNG hạt giống, chỉ trong giao thức 10-fold:
+
+| Nhóm | nhỏ nhất | lớn nhất | **biên độ** | gộp 5 hạt | bỏ-một |
+|---|---|---|---|---|---|
+| 1 cực khó | −16,0 | +12,0 | **28,0** | −0,8 | 0,0 |
+| 2 rất khó | −13,8 | +6,9 | **20,7** | +1,4 | +17,2 |
+| 3 trung bình | 0,0 | +6,0 | 6,0 | +1,6 | +4,0 |
+| 4 tương đối rõ | +2,6 | +10,5 | 7,9 | +6,3 | +13,2 |
+| 5 rõ ràng | −8,3 | +25,0 | **33,3** | +10,0 | −16,7 |
+
+**Nhóm "thắng" nhảy qua BA mức khác nhau (1, 4, 5) chỉ do đổi hạt giống.**
+Hạt 3 còn đặt mức tăng lớn nhất vào **mức 1** (+12,0) — đúng nhóm mà bài gọi là
+"kháng lại mọi cấu hình".
+
+**Hệ quả cho bài — luận điểm MẠNH LÊN, không yếu đi:**
+
+Bài hiện quy bất đồng về cách quy kết cho **giao thức** (10-fold so với bỏ-một).
+Sai. Bất đồng đó tái hiện đầy đủ **bên trong riêng 10-fold** khi chỉ đổi hạt
+giống. Vậy nó là hiện tượng của **cỡ mẫu**, không phải của giao thức. Khung cũ
+còn bị lẫn vì hai nhánh khác nhau cả giao thức lẫn số hạt giống.
+
+Đồng thời điều này hậu thuẫn mục 8 của Reviewer #3: mức 1 dao động 28 điểm chỉ
+do hạt giống, nên "kháng lại mọi cấu hình" phải đổi thành "không có bằng chứng
+về cải thiện".
