@@ -845,3 +845,25 @@ cho thấy bản sửa loại bỏ được nó.
 0.20.1+cu121. Truy cập: `sshpass -e ssh -p 2222 bvxia@192.168.1.66`.
 **Lưu ý vận hành:** SSH hay từ chối khi gọi liên tiếp nhanh (giới hạn số lần
 thử). Phải chèn `sleep` giữa các lần và thử lại vài vòng.
+
+### 28/11/2026 — Sửa ba lỗi thực tế, và MỘT LẦN TÔI SUÝT TỰ TẠO LỖI MỚI
+
+1. **Mâu thuẫn số cơ sở JSRT.** Dòng 290 ghi 14 cơ sở (ĐÚNG). Hai chỗ khác ghi
+   "single-centre" và "one institution" (SAI) — tệ hơn là chúng nằm trong phần
+   Hạn chế, tức bài tự nhận một hạn chế không có thật. Đã sửa thành: nhiều cơ sở
+   về nguồn gốc nhưng phân phối như MỘT bộ cố định, nên khoảng tin cậy mô tả việc
+   lấy mẫu lại bên trong bộ đó chứ không phải giữa các cơ sở.
+
+2. **Bảng margin VinDr.** Dung sai JSRT là 21,4px → dòng khớp là **14px
+   (≈21,6px)** cho CPM 15,7%, không phải 21px (≈28,6px). Nay nêu cả hai: tiêu
+   chí giải thích **2,0 điểm** ở mức khớp, **nhiều nhất 2,8 điểm** ở mức rộng hơn.
+
+3. **`B` không thống nhất — và suýt sửa sai chiều.** Tôi đổi Bảng 8 từ 3000
+   xuống 2000 cho khớp Methods, rồi mới nghĩ ra là phải TRA lại. Kiểm
+   `runs/ci_compare_*.json`: nhánh tăng cường và nhánh LOOCV **thật sự dùng
+   B=3000**, chỉ nhánh 5 hạt giống dùng 2000. Vậy bảng đúng, Methods sai. Đã
+   hoàn lại và sửa Methods.
+
+   **Bài học:** khi người phản biện báo "hai chỗ không khớp", đừng chọn bừa một
+   bên làm chuẩn. Phải tra xem lần chạy thật dùng số nào. Hợp nhất nhầm chiều
+   là biến một lỗi trình bày thành một lỗi số liệu.

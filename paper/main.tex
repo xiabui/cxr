@@ -370,7 +370,9 @@ training data into the test fold.
 \label{sec:bootstrap}
 
 Every figure we report carries a 95\% bias-corrected and accelerated (BCa)
-bootstrap confidence interval over $B = 2000$ resamples with a fixed resampling
+bootstrap confidence interval over $B = 2000$ resamples --- $B = 3000$ for the
+augmentation and leave-one-out contrasts, as noted in the relevant captions ---
+with a fixed resampling
 seed, so the intervals are exactly reproducible; different resampling seeds move
 interval endpoints by a few tenths of a point. Three design choices
 matter, and getting any of them wrong produces intervals that are too narrow.
@@ -912,9 +914,10 @@ We therefore swept a margin that dilates each box before matching
 
 \begin{table}[t]
 \centering
-\caption{External validation on VinDr-CXR under increasing match tolerance. A
-margin of 21 px makes the effective tolerance more generous than the 21.4 px
-used on JSRT, so the last row removes the criterion difference entirely.}
+\caption{External validation on VinDr-CXR under increasing match tolerance. The
+JSRT criterion corresponds to 21.4 px at this resolution, so the 14 px row
+($\approx$ 21.6 px) is the matched comparison; the 21 px row is more generous
+than JSRT and bounds the effect of the criterion from above.}
 \label{tab:margin}
 \begin{tabular}{lccc}
 \toprule
@@ -928,8 +931,10 @@ Box margin & Effective tolerance & CPM (\%) & Sens @ 1.0 FP (\%) \\
 \end{tabular}
 \end{table}
 
-Relaxing the criterion from stricter-than-JSRT to more-generous-than-JSRT moves
-CPM by 2.8 points, from 13.7\% to 16.5\%. The internal figure for the same
+At the matched tolerance (14 px, $\approx$ 21.6 px against JSRT's 21.4 px) CPM
+is 15.7\%; relaxing further, to a tolerance more generous than JSRT's, reaches
+16.5\%. The criterion therefore accounts for at most 2.8 points, and for 2.0
+points at the matched setting. The internal figure for the same
 configuration is 43.3\%. The measurement difference therefore explains roughly a
 tenth of the gap; the remaining $\approx26$ points are a genuine failure to
 transfer.
@@ -1187,8 +1192,9 @@ and none of the configurations is proposed for use.
 
 \paragraph{How far these conclusions reach.}
 The evidence here is specific in ways worth stating plainly. All internal
-results come from one small single-centre dataset with one nodule per positive
-image and a validated five-level subtlety scale; both detectors are
+results come from one small dataset --- multi-centre in origin but single-source
+as we use it, assembled two decades ago --- with one nodule per positive image
+and a validated five-level subtlety scale; both detectors are
 heatmap-regression models over a pre-trained encoder; and the external cohort
 differs from the internal one in lesion definition as well as in acquisition.
 
@@ -1242,8 +1248,10 @@ paper as worked examples.
 \section{Limitations}
 
 \begin{enumerate}
-  \item \textbf{Small, single-source dataset.} 247 images from one institution,
-        with 154 nodules. Every confidence interval in this paper is wide as a
+  \item \textbf{Small, single-source dataset.} 247 images and 154 nodules,
+        drawn from 14 centres but distributed as one fixed collection, so the
+        intervals here describe resampling within that collection and not
+        across institutions. Every confidence interval in this paper is wide as a
         direct consequence, and the stratified intervals are very wide.
   \item \textbf{One nodule per image.} JSRT contains a single nodule per
         positive case, which does not reflect clinical reality.
