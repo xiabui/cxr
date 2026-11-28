@@ -35,8 +35,15 @@ for s in 0 1 2 3 4; do
     [ -f runs/scores_$T.json ] && { echo "### $T da co, bo qua"; continue; }
     echo "### $T  $(date +%H:%M:%S)"
     python raddino_train3.py --config configs/jsrt_10fold.yaml --epochs 60 \
-        --seed $s --max-variants 1 --feat-dir features_$SET --tag $T 2>&1 \
-        | grep -E "CPM|Seed:"
+        --seed $s --max-variants 1 --feat-dir features_$SET --tag $T \
+        > train_$T.log 2>&1
+    rc=$?
+    grep -E "CPM|Seed:" train_$T.log
+    if [ $rc -ne 0 ] || [ ! -f runs/scores_$T.json ]; then
+        echo "### HONG: $T that bai (rc=$rc)"
+        tail -15 train_$T.log
+        exit 1
+    fi
   done
 done
 

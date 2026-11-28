@@ -923,3 +923,27 @@ của Bảng 8 là một lần chạy đơn lẻ chứ không phải trung bình
 43,3 trùng với trung bình 5 hạt giống. Đúng là một lần chạy đơn (hạt giống 42,
 `unet_kfold`) — và 43,3 **trùng ngẫu nhiên** với trung bình 5 hạt giống. Phải
 nói rõ chỗ trùng hợp này, nếu không nó trông như lỗi.
+
+### 28/11/2026 — LẠI MẮC ĐÚNG LỖI ĐÃ GHI TRONG CHÍNH FILE NÀY
+
+Giai đoạn 3 "chạy xong" trong **32 giây** và không sinh ra một file nào. Tôi đã
+viết `leakrun.sh` với `2>&1 | grep -E "CPM|Seed:"` và `| tail -3` — y hệt sai
+lầm ở mục `resnetrun.sh` tháng 9, đã ghi vào đây rồi mà vẫn lặp lại.
+
+**Nguyên nhân thật:** `pip install transformers` kéo về **5.20.2**, bản này đòi
+torch ≥ 2.6 còn môi trường có 2.5.1+cu121. `is_torch_available()` trả về False
+nên `AutoModel` ném ImportError. Toàn bộ traceback bị grep nuốt.
+
+**Cách xử lý:** hạ `transformers==4.46.3`, **KHÔNG nâng torch** — nâng torch sẽ
+làm lệch số so với lần chạy gốc, mà tái lập đúng lần gốc mới là mục đích.
+
+**Đã sửa `leakrun.sh` cho đúng cách:** ghi toàn bộ đầu ra ra file log riêng, chỉ
+tóm tắt ra màn hình, rồi **KIỂM TRA kết quả có thật**: mã thoát khác 0, hoặc
+dưới 200 file `.npy`, hoặc thiếu `runs/scores_<tag>.json` → in 15 dòng cuối log
+và `exit 1`.
+
+**Quy tắc rút ra, lần này viết cho rõ:** không bao giờ đưa `| grep` hay `| tail`
+vào đường ống chính của một lệnh chạy dài. Ghi log đầy đủ ra file, lọc khi ĐỌC,
+và luôn kiểm tra sản phẩm đầu ra tồn tại thay vì tin vào việc lệnh "đã chạy".
+
+Trích xuất đặc trưng sau khi sửa: **35 giây cho 247 ảnh**, 247 file npy.
