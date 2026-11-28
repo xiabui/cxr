@@ -768,3 +768,48 @@ theo nhóm không ổn định" — đúng điều Reviewer #3 đề nghị, và
 Hồi quy thay bảng chéo VinDr (Reviewer #3 mục 11) **chưa chạy được**: máy này
 chỉ còn `runs/vindr_strat_ci.json` (bản tóm tắt), thiếu `scores_vindr_m21.json`
 và `data/vindr/vindr_gt.json`. Cần khôi phục từ ổ backup.
+
+### 28/11/2026 — HỒI QUY VinDr (Reviewer #3 mục 11): phát hiện ngoại ĐỨNG VỮNG
+
+`vindr_regression.py`. Dùng hồi quy logistic + **bootstrap cụm theo ảnh** thay
+vì GEE như reviewer gợi ý, vì biến phụ thuộc "có phát hiện được không" phụ thuộc
+NGƯỠNG, mà ngưỡng là hàm của toàn mẫu; GEE coi biến phụ thuộc cố định nên không
+mô tả được bất định đó, còn bootstrap cụm thì tính lại ngưỡng trong từng lần.
+
+| Hiệp biến | Tỉ số chênh | KTC 95% |
+|---|---|---|
+| Số bác sĩ đánh dấu (+1 người) | **1,61** | [1,37; 1,91] |
+| log cạnh tương đương (+1) | **2,05** | [1,80; 2,33] |
+
+Hai hiệp biến trong CÙNG mô hình nên mỗi hệ số đã hiệu chỉnh cho cái kia. Cả hai
+khoảng đều không chứa 1 → **hai trục độc lập thật**, không phải một trục đội lốt
+hai. Mạnh hơn hẳn bảng chéo 3×3 cũ.
+
+Bảng chéo nay có khoảng tin cậy (Reviewer đòi cho Bảng 12). Ô n=16 cho
+[0,0; 44,5] — đúng như họ cảnh báo, **không được dựa vào ô đó**.
+
+### Ba lỗi thực tế đã xác minh trong bản thảo
+
+1. **JSRT**: dòng 290 ghi "14 medical centres", dòng 1190 ghi "single-centre",
+   dòng 1245 ghi "one institution". JSRT đúng là từ 14 cơ sở → hai chỗ sau SAI.
+2. **Bảng margin**: dung sai JSRT là 21,4px. Dòng khớp là **14px (≈21,6px)**,
+   không phải 21px (≈28,6px) như bài viết. Giữ 21px được nhưng phải gọi là
+   cận thận trọng, không gọi là "khớp tiêu chí".
+3. **B**: Methods ghi 2000, Bảng 8 ghi 3000. Phải thống nhất.
+
+### Máy chủ đã dựng lại — WSL2, truy cập được
+
+```
+ssh -p 2222 bvxia@192.168.1.66      # WSL2 Ubuntu, env conda ten "ai"
+/usr/lib/wsl/lib/nvidia-smi          # RTX 3060 6GB, driver 621.24
+torch 2.5.1+cu121, cuda: True
+```
+
+**Backup còn NGUYÊN** ở `/mnt/d/homeserver-20261017/`:
+- `03-files/cxr_nodule-results.tar.gz` (4,2 GB) — code, configs, runs/, và
+  **checkpoints đầy đủ**: bone_suppression_unet.pt, nih_backbone_resnet34.pt,
+  raddino_head.pt
+- `06-tier2/cxr_nodule-data.tar.gz` (7,8 GB) — jsrt/, **bone_shadow/ (BSE_JSRT)**,
+  vindr/
+
+Nghĩa là KHÔNG phải bỏ NIH; cả hai thí nghiệm GPU đều chạy lại được đầy đủ.
