@@ -277,6 +277,8 @@ def main(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/jsrt_10fold.yaml")
+    ap.add_argument("--feat-dir", default=None,
+                    help="thu muc dac trung; mac dinh features_aug")
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--max-variants", type=int, default=99)
@@ -284,4 +286,7 @@ if __name__ == "__main__":
                     help="ghi đè seed trong config, dùng khi chạy nhiều seed")
     ap.add_argument("--tag", default=None,
                     help="hậu tố tên file kết quả; mặc định suy ra từ protocol+seed")
-    main(ap.parse_args())
+    _a = ap.parse_args()
+    if _a.feat_dir:
+        FEAT_DIR = _a.feat_dir
+    main(_a)

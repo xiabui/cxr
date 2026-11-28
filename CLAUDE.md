@@ -867,3 +867,26 @@ thử). Phải chèn `sleep` giữa các lần và thử lại vài vòng.
    **Bài học:** khi người phản biện báo "hai chỗ không khớp", đừng chọn bừa một
    bên làm chuẩn. Phải tra xem lần chạy thật dùng số nào. Hợp nhất nhầm chiều
    là biến một lỗi trình bày thành một lỗi số liệu.
+
+### 28/11/2026 — CÔNG THỨC TÁI LẬP CHÍNH XÁC (lấy từ `seedrun.sh` trong backup)
+
+```
+nhánh A (plain): raddino_train2.py --config jsrt_10fold.yaml --epochs 60 --seed $s
+nhánh B (unet) : raddino_train3.py --config jsrt_10fold.yaml --epochs 60 --seed $s \
+                                   --max-variants 1
+```
+
+**`--max-variants 1`** — đây là chỗ quan trọng mà file kết quả KHÔNG ghi lại.
+`results_*.json` ghi `"variants": 8` nhưng đó là số variant CÓ SẴN trong thư mục
+đặc trưng, không phải số được DÙNG (`min(K, max_variants)`). Thiếu ghi nhận này
+chính là một trong các lỗ hổng tái lập Reviewer #3 nêu ở mục 13 — phải bổ sung
+vào Methods và vào phần ghi kết quả.
+
+Hai nhánh dùng HAI script trích xuất khác nhau: `raddino_extract.py` (3 kênh lặp,
+cho nhánh A) và `raddino_extract2.py` (có kênh khử xương, cho nhánh B). Vì vậy
+**nhánh A không phụ thuộc kênh khử xương** → thí nghiệm rò rỉ chỉ phải chạy lại
+nhánh B, tái dùng `runs/scores_plain_s*.json`. Giảm một nửa khối lượng.
+
+Đã thêm `--bs-dir` và `--out-dir` cho `raddino_extract2.py`, `--feat-dir` cho
+`raddino_train3.py` (mặc định giữ nguyên hành vi cũ). `leakrun.sh` chạy giai
+đoạn 3.

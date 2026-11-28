@@ -103,7 +103,8 @@ def main(args):
     cfg = yaml.safe_load(open(args.config))
     proc_dir = cfg["data"]["processed_dir"]
     img_dir = os.path.join(proc_dir, "images")
-    bs_dir = os.path.join(proc_dir, "images_bs")
+    # Cho phep tro sang mot bo kenh khu xuong KHAC (thi nghiem ro ri U-Net).
+    bs_dir = args.bs_dir or os.path.join(proc_dir, "images_bs")
     size = cfg["data"]["image_size"]
 
     files = sorted(glob.glob(os.path.join(img_dir, "*.png")))
@@ -206,4 +207,11 @@ if __name__ == "__main__":
     ap.add_argument("--variants", type=int, default=8,
                     help="số biến thể mỗi ảnh (biến thể 0 là bản gốc)")
     ap.add_argument("--check", action="store_true")
-    main(ap.parse_args())
+    ap.add_argument("--bs-dir", default=None,
+                    help="thu muc kenh khu xuong; mac dinh <processed_dir>/images_bs")
+    ap.add_argument("--out-dir", default=None,
+                    help="thu muc dac trung dau ra; mac dinh features_aug")
+    _a = ap.parse_args()
+    if _a.out_dir:
+        OUT_DIR = _a.out_dir
+    main(_a)
