@@ -1099,3 +1099,25 @@ không đủ để báo cáo.
 
 Sửa luôn câu tôi tự thêm hồi tháng 9 nói Hình 2 "vẽ lại chính bảng đó" — sai,
 Hình 2 vẽ ba cấu hình RAD-DINO có gieo hạt, không phải cấu hình của Bảng 2.
+
+### 28/11/2026 — MỤC 14 XONG, VÀ TÔI LẶP LẠI ĐÚNG "FATAL FLAW" CŨ
+
+Thêm bốn đoạn vào Related Work: hidden stratification, phương sai trong đo chuẩn
+ML, phương pháp luận FROC/JAFROC, và một đoạn **định vị lại đóng góp** của bài
+theo đúng đề nghị của Reviewer #3 — không phải phương pháp mới cũng không phải
+mô hình đánh giá mới, mà là **một nghiên cứu trường hợp được ghi chép kỹ**, kể
+cả những phân tích thất bại và những lỗi tìm thấy trong chính mã của mình.
+
+Ba trích dẫn để **khung TODO** cho tác giả tự tra: Oakden-Rayner CHIL 2020,
+Bouthillier MLSys 2021, Chakraborty JAFROC.
+
+**LỖI LẶP LẠI:** tôi đặt ghi chú tiếng Việt vào trường `note={}` của BibTeX.
+pdflatex ném 15 lỗi Unicode, và nếu nó không ném lỗi thì các dòng đó đã **in
+thẳng vào thư mục tài liệu** — đúng cái mà vòng phản biện ngoài đầu tiên gọi là
+"Fatal Flaw", đã ghi vào file này từ tháng 9.
+
+Đã chuyển hết sang comment `%`. Kiểm lại: 0 dòng ngoài ASCII không phải comment,
+0 chữ TODO hiện trong bản in, 0 ký tự tiếng Việt trong thư mục tài liệu.
+
+**Quy tắc:** trong `refs.bib`, mọi ghi chú cho người Việt đọc PHẢI là comment
+`%`. Trường `note={}` là nội dung in ra, không phải chỗ ghi chú công việc.

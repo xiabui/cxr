@@ -287,6 +287,53 @@ standard benchmark for nodule detection on chest radiographs. Results on JSRT
 therefore cannot be compared directly against models that have seen NODE21
 training data, and we make no such comparison.
 
+\paragraph{Hidden stratification.}
+The general form of the problem this paper examines is known as hidden
+stratification: an aggregate metric computed over a population that contains
+clinically distinct subgroups can be high while performance on one of those
+subgroups is unacceptable, and nothing in the aggregate reveals
+it~\cite{TODO-oakdenrayner-chil2020}. That work frames the issue in terms of
+subgroups that are not labelled at all, and proposes schema completion,
+algorithmic measurement and clustering as ways to surface them. Our setting is
+the easier one, in which the subgroup labels already exist: JSRT ships a
+per-nodule difficulty rating, so the strata do not have to be discovered. What
+we add is what happens next --- that having the labels is not sufficient,
+because at these sample sizes the per-stratum estimates are themselves too
+unstable to act on.
+
+\paragraph{Variance in machine-learning benchmarks.}
+The practice of reporting a single run, and the magnitude of what that
+conceals, has been examined systematically outside medical
+imaging~\cite{TODO-bouthillier-mlsys2021}. That work decomposes benchmark
+variance into its sources --- initialisation, data order, data splits,
+hyperparameter choice --- and shows that accounting for them changes which
+methods appear to differ. Our measurements are consistent with it on a much
+smaller dataset, and our experience bears out its practical recommendation:
+the cheapest useful change is to run several seeds before believing a
+difference.
+
+\paragraph{FROC methodology.}
+The free-response paradigm has a substantial methodological literature of its
+own, including significance testing procedures for comparing modalities and
+readers that are considerably more developed than the bootstrap we
+use~\cite{TODO-chakraborty-jafroc}. We do not adopt JAFROC here because our
+comparisons are between algorithms on a fixed case set rather than between
+readers, and because our central difficulty --- that per-stratum estimates on
+12 to 50 lesions are unstable --- is a sample-size problem that a more
+sophisticated test would not remove. A study comparing a candidate system
+against radiologists would need that machinery.
+
+\paragraph{What this paper is.}
+Taken together with the positioning above, the contribution is a careful case
+study rather than a new method or a new evaluation paradigm. Stratified
+analysis of this dataset has been done; frozen-backbone limitations on small
+lesions have been reported; variance in benchmarking has been quantified
+elsewhere. What we offer is a worked example in one medical imaging setting in
+which all of these interact, documented closely enough --- including the
+analyses that failed and the defects we found in our own code --- that a reader
+can judge each step. We think that is worth reporting, and we do not claim more
+for it.
+
 % =====================================================================
 \section{Materials and Methods}
 
