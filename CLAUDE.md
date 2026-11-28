@@ -736,3 +736,35 @@ quy kết nào nên được diễn giải**.
 
 Chỉ lấy mẫu hạt giống (cố định ảnh): CPM [+2,1; +3,8] — hẹp, cho thấy phần lớn
 bất định đến từ mẫu ảnh chứ không từ huấn luyện.
+
+### 28/11/2026 — KIỂM ĐỊNH BẤT ĐỒNG GIỮA HAI GIAO THỨC (Reviewer #3 mục 6)
+
+`protocol_heterogeneity.py` — bootstrap bắt cặp trên HIỆU CỦA HIỆU, cùng tập
+chỉ số ảnh cho cả 12 lần chạy, ngưỡng tính lại trong từng lần. Không cần GPU.
+
+| Chỉ số | 10-fold | bỏ-một | chênh | KTC 95% | p | BH q |
+|---|---|---|---|---|---|---|
+| CPM | +2,9 | +4,3 | −1,4 | [−5,5; +1,8] | 0,322 | — |
+| mức 1 | −0,8 | +0,0 | −0,8 | [−7,0; +5,8] | 0,898 | 0,898 |
+| mức 2 | +1,4 | +17,2 | **−15,9** | [−29,0; −3,0] | 0,016 | 0,073 |
+| mức 3 | +1,6 | +4,0 | −2,4 | [−16,4; +8,1] | 0,478 | 0,598 |
+| mức 4 | +6,3 | +13,2 | −6,8 | [−17,7; +4,6] | 0,374 | 0,598 |
+| mức 5 | +10,0 | −16,7 | **+26,7** | [+3,6; +53,0] | 0,029 | 0,073 |
+
+**Hai giao thức ĐỒNG Ý về chỉ số tổng thể** (p=0,32) — củng cố phát hiện chính.
+
+Mức 2 và 5 thoạt nhìn bất đồng thật, nhưng **không mục nào sống sót BH**
+(q = 0,073). Và quan trọng hơn: **mọi chênh lệch giữa hai giao thức đều nằm
+GỌN trong biên độ mà riêng việc đổi hạt giống tạo ra bên trong 10-fold** —
+mức 2 chênh 15,9 so với biên độ hạt giống 20,7; mức 5 chênh 26,7 so với 33,3.
+
+**Kết luận cho bài:** không cần đổi giao thức mới tạo ra được chênh lệch cỡ đó;
+đổi một hạt giống là đủ. Vậy quy bất đồng cho GIAO THỨC là không có cơ sở. Phải
+bỏ hẳn khung "hai giao thức bất đồng" và thay bằng khung "ở cỡ mẫu này, quy kết
+theo nhóm không ổn định" — đúng điều Reviewer #3 đề nghị, và gọn hơn khung cũ.
+
+### Phân tích còn lại cần ổ backup
+
+Hồi quy thay bảng chéo VinDr (Reviewer #3 mục 11) **chưa chạy được**: máy này
+chỉ còn `runs/vindr_strat_ci.json` (bản tóm tắt), thiếu `scores_vindr_m21.json`
+và `data/vindr/vindr_gt.json`. Cần khôi phục từ ổ backup.
