@@ -86,9 +86,10 @@ second-hardest --- and of the two attributions only the ten-fold one survived
 multiplicity adjustment. On ResNet-34 under the same protocol the effect was
 not demonstrable at all (\mbox{$+0.7$ $[-2.4,\,+3.9]$}), that arm having four times the
 run-to-run spread and therefore requiring roughly fourteen seeds rather than
-five. A single-run bootstrap of the same ten-fold data gives $[-0.9,\,+6.3]$ and
-conceals the effect, because roughly four CPM points of initialisation spread
-are absorbed into what that interval presents as sampling error. Detection of
+five. A single-run bootstrap of the same ten-fold data gives $[-0.9,\,+6.3]$,
+an interval for a different estimand --- the effect of one trained model rather
+than the expected effect over training randomness --- and correspondingly less
+powerful. Detection of
 the most subtle stratum remained between 0\% and 8\% under every configuration
 and both protocols, and did not move under a manipulation that halved overall
 performance. Externally the detector reached 16.5\% $[14.7,\,18.3]$ against
@@ -159,7 +160,8 @@ valid, at this sample size.
 The second step turns out to matter more than the first. Stratifying 154
 nodules into five levels leaves 25 nodules in the hardest stratum and 12 in the
 easiest. At those counts a single nodule changing state moves the reported
-sensitivity by four to eight percentage points. Differences of that size are
+sensitivity by two to eight percentage points, depending on the level --- 2.0
+at level 3, which holds 50 nodules, and 8.3 at level 5, which holds 12. Differences of that size are
 routinely reported as improvements. We show they should not be.
 
 Our contributions:
@@ -511,9 +513,10 @@ Subtlety level & $n$ & Baseline & ResNet34+U-Net+CBAM & RAD-DINO+U-Net \\
 \caption{Sensitivity at 1.0 FP/image by subtlety level, with 95\% image-level
 bootstrap intervals. The intervals are wide at every level and overlap almost
 everywhere --- which is the point: at 12--50 nodules per stratum, differences of
-the size usually reported as improvements cannot be resolved. \emph{Takeaway:} no
-pairwise stratified difference in this figure is resolvable except at the two
-easiest levels.}
+the size usually reported as improvements cannot be resolved. \emph{Takeaway:}
+the 3-channel and bone-suppressed configurations are not separable at any
+level; the augmented configuration separates from both at levels 3, 4 and 5
+(Table~\ref{tab:aug}).}
 \label{fig:strat}
 \end{figure}
 
@@ -533,10 +536,19 @@ applied to the weight initialisation of the detection head. Across five seeds
 the 3-channel configuration scores $40.4 \pm 1.0$ and the bone-suppressed
 configuration $43.3 \pm 1.4$ CPM.
 
-This matters for how the remaining results must be read. A four-point spread
-from initialisation alone is comparable to the effect sizes commonly reported
-as improvements on this benchmark, so a single training run cannot establish
-one.
+This matters for how the remaining results must be read, and the magnitude
+differs sharply by architecture. Across five seeds the two RAD-DINO arms have
+standard deviations of 1.0 and 1.4 CPM points (observed ranges 2.6 and 2.8),
+while the ResNet-34 baseline arm has a standard deviation of 2.6 and a range of
+5.7. Even the smaller of these is comparable to the effect sizes commonly
+reported as improvements on this benchmark, so a single training run cannot
+establish one; on the noisier architecture a single run says almost nothing.
+
+An earlier draft of this work quoted a single figure of ``roughly four points''
+for initialisation spread. That figure came from one pair of runs (36.5 against
+40.5) made before the seeding defect of Section~\ref{sec:noise} was found, so it
+mixed a code change with initialisation and is not reproduced by the five-seed
+data. We report the per-arm standard deviations instead.
 
 \subsection{Separating Training Noise from Sampling Noise}
 \label{sec:twonoise}
@@ -832,7 +844,9 @@ Sens @ 1.0 FP/image     & 46.1 & 24.0 & $-22.1$ $[-30.4,\,-14.2]$ \\
 \midrule
 \multicolumn{4}{l}{\emph{By subtlety, at 1.0 FP/image:}} \\
 Level 1 (most subtle)   &  4.0 &  4.0 & $+0.0$ $[-11.5,\,+11.5]$ \\
+Level 2                 & 31.0 & 10.3 & $-20.7$ $[-39.4,\,\phantom{0}+0.0]$ \\
 Level 3                 & 46.0 & 20.0 & $-26.0$ $[-39.2,\,-12.2]$ \\
+Level 4                 & 73.7 & 47.4 & $-26.3$ $[-45.9,\,-10.0]$ \\
 Level 5 (obvious)       & 83.3 & 41.7 & $-41.7$ $[-71.4,\,-11.8]$ \\
 \bottomrule
 \end{tabular}
@@ -886,8 +900,8 @@ epochs against the frozen runs' ten folds and 60, so comparing the two
 \emph{differences} is a comparison across protocols rather than a single
 controlled experiment; within each row the comparison is controlled. And the
 fine-tuned arms are single runs, where Section~\ref{sec:noise} measured a
-run-to-run spread of roughly four CPM points --- large enough to matter for a
-difference of 3.1. The qualitative collapse from 22 points to near zero is far
+per-seed standard deviation of 1.0 to 1.4 points on the comparable frozen
+RAD-DINO arms --- large enough to matter for a difference of 3.1. The qualitative collapse from 22 points to near zero is far
 outside that noise; the residual 3.1 is not.
 
 Fine-tuning did not improve aggregate performance: 42.2\% $[35.3,\,49.3]$ against
@@ -1308,9 +1322,10 @@ stratum, per-stratum attribution is not stable enough to carry a mechanistic
 claim, even when the aggregate effect behind it is solid.
 
 Quantifying uncertainty properly requires separating training noise from
-sampling noise. On this dataset a run-to-run spread of roughly four CPM points
-arises from random initialisation alone, large enough that a single-run
-bootstrap interval both overstates sampling uncertainty and can conceal a real
+sampling noise. On this dataset random initialisation alone produces per-seed
+standard deviations of 1.0 to 2.6 CPM points depending on the architecture,
+large enough that a single-run bootstrap interval answers a narrower question
+than the one usually intended and can fail to resolve a real
 effect. Averaging over seeds and bootstrapping images around that average
 recovers a bone-suppression gain of $+2.9$ points $[+0.7,\,+5.1]$ --- and shows
 that the gain sits on the easy strata. We recommend that studies on datasets of

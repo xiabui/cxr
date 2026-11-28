@@ -890,3 +890,36 @@ nhánh B, tái dùng `runs/scores_plain_s*.json`. Giảm một nửa khối lư�
 Đã thêm `--bs-dir` và `--out-dir` cho `raddino_extract2.py`, `--feat-dir` cho
 `raddino_train3.py` (mặc định giữ nguyên hành vi cũ). `leakrun.sh` chạy giai
 đoạn 3.
+
+### 28/11/2026 — Sửa tiếp bốn mục văn bản (không phụ thuộc kết quả thí nghiệm)
+
+**1. Bỏ hẳn con số "four CPM points"** ở cả bốn chỗ (tóm tắt, mục 4.3, mục 4.9,
+kết luận). Thay bằng số đo thật theo từng nhánh: RAD-DINO SD 1,0 và 1,4 (biên độ
+2,6 và 2,8); ResNet cơ sở SD 2,6 (biên độ 5,7). Thêm một đoạn **tự khai** rằng
+con số 4 cũ đến từ một cặp chạy 36,5 so với 40,5 thực hiện TRƯỚC khi phát hiện
+lỗi gieo hạt, nên nó trộn thay đổi mã vào nhiễu khởi tạo. Khai ra thì mất ít hơn
+là để người phản biện tự tìm thấy lần hai.
+
+**2. Bảng 8 nay đủ NĂM mức.** Trước chỉ có 1, 3, 5. Số bổ sung lấy từ
+`runs/ci_compare_unet_kfold_vs_unetaug_kfold.json`:
+
+| Mức | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Hiệu | 0,0 | −20,7 | −26,0 ✱ | −26,3 ✱ | −41,7 ✱ |
+
+Hiển thị đủ lại **củng cố** luận điểm: suy giảm đơn điệu theo độ dễ thấy, và
+BA mức vượt 0 chứ không phải hai.
+
+**3. Chú thích Hình 2 sai.** Nó nói "không hiệu số phân tầng nào phân giải được
+trừ hai mức dễ nhất" — mâu thuẫn Bảng 8, nơi mức 3 và 4 cũng vượt 0. Đây là dòng
+"Takeaway" chính tôi thêm hồi tháng 9. Đã viết lại cho đúng.
+
+**4. Intro "four to eight percentage points" sai.** Một nốt đổi trạng thái dịch
+độ nhạy 100/n điểm: mức 3 có 50 nốt → **2,0 điểm**, mức 5 có 12 nốt → 8,3 điểm.
+Đã sửa thành "hai đến tám" kèm giải thích.
+
+**Điểm cần làm rõ trong thư phản hồi:** Reviewer #4 ngờ nhánh không-tăng-cường
+của Bảng 8 là một lần chạy đơn lẻ chứ không phải trung bình 5 hạt giống, vì CPM
+43,3 trùng với trung bình 5 hạt giống. Đúng là một lần chạy đơn (hạt giống 42,
+`unet_kfold`) — và 43,3 **trùng ngẫu nhiên** với trung bình 5 hạt giống. Phải
+nói rõ chỗ trùng hợp này, nếu không nó trông như lỗi.
