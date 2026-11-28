@@ -967,3 +967,35 @@ Ba mục còn lại đã sửa dứt điểm:
   thành "Every seeded result carries...".
 - Bảng 11: biên khoảng chồng nhau (11–17 và 17–36) → viết thành nửa mở
   $[11,17)$, $[17,36)$.
+
+### 28/11/2026 — PHÁT HIỆN LỚN: hạt giống đổi CẢ cách chia fold
+
+Khi viết mục Methods bổ sung, tôi gõ câu "hạt giống KHÔNG đổi cách chia fold"
+rồi mới đi kiểm. **Sai.** `raddino_train3.py` dòng 192:
+
+```python
+np.random.RandomState(seed).shuffle(idx)
+parts = np.array_split(idx, k)
+```
+
+Hạt giống **xáo lại chỉ số ảnh rồi mới chia 10 fold**. Nghĩa là mọi con số
+"dao động do khởi tạo ngẫu nhiên" trong bài thực chất là **phương sai GỘP của
+khởi tạo mạng VÀ cách chia fold**. Reviewer #3 hỏi đúng điều này ở mục 2 và họ
+đã đoán trúng.
+
+Riêng bỏ-một thì phân hoạch là tất định (mỗi ảnh một fold), nên ở đó hạt giống
+chỉ tác động tới khởi tạo và thứ tự dữ liệu.
+
+**Đã sửa toàn bộ cách gọi tên**: bỏ "initialisation noise/variance/spread" ở
+năm chỗ, thay bằng "run-to-run variance" và nói rõ nó gộp hai nguồn. Mục
+Methods mới nêu thẳng rằng thiết kế hiện tại KHÔNG tách được hai thành phần, và
+muốn tách thì phải giữ cố định phân hoạch qua các hạt giống — việc ta chưa làm.
+
+**Ý nghĩa thực ra có lợi:** người đọc hỏi "chạy lại nghiên cứu này thì sao" cần
+đúng đại lượng gộp, vì chạy lại thì cũng chia lại fold. Chỉ người hỏi "hạt
+giống mạng ảnh hưởng bao nhiêu" mới cần thành phần riêng. Nhưng phải gọi đúng
+tên, và trước đây bài gọi sai.
+
+**Bài học lặp lại lần thứ hai hôm nay:** tôi suýt viết vào bản thảo một khẳng
+định về chính mã nguồn của mình mà chưa đọc mã. Lần trước là chuyện `B=3000`.
+Cả hai lần đều do người phản biện hỏi đúng chỗ.
