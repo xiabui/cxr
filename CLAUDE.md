@@ -947,3 +947,23 @@ vào đường ống chính của một lệnh chạy dài. Ghi log đầy đủ
 và luôn kiểm tra sản phẩm đầu ra tồn tại thay vì tin vào việc lệnh "đã chạy".
 
 Trích xuất đặc trưng sau khi sửa: **35 giây cho 247 ảnh**, 247 file npy.
+
+### 28/11/2026 — Bốn mục nhỏ nữa, và MỘT ĐIỂM PHẢI TỰ TRA
+
+**r = 0,999.** Reviewer #3 ngờ hệ số này tính trên **năm trung bình nhóm** chứ
+không phải trên từng nốt, và yêu cầu nêu rõ đã tương quan cái gì. Suy luận của
+họ gần như chắc đúng — r = 0,999 trên 154 nốt riêng lẻ là bất khả. Nhưng tôi
+KHÔNG có bài Shiraishi 2000 trong tay nên đã viết theo lối "chúng tôi đọc nó
+là..." thay vì khẳng định.
+
+**VIỆC CHO TÁC GIẢ:** mở bài Shiraishi 2000 xác minh r = 0,999 tính trên cái gì,
+rồi sửa câu đó thành khẳng định chắc chắn. Đây là khẳng định về công trình của
+người khác nên không được đoán.
+
+Ba mục còn lại đã sửa dứt điểm:
+- Đóng góp 8: "two orders of magnitude" → "one to two" (1.795 so với 12–50 là
+  36 đến 150 lần).
+- Tóm tắt: "Every figure carries an interval" không đúng với Bảng 1–2 → đổi
+  thành "Every seeded result carries...".
+- Bảng 11: biên khoảng chồng nhau (11–17 và 17–36) → viết thành nửa mở
+  $[11,17)$, $[17,36)$.

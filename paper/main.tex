@@ -70,7 +70,7 @@ computer-aided detection.
 stratified by the five-level radiologist subtlety rating, under both
 leave-one-out and ten-fold cross-validation, with two backbones (a frozen
 RAD-DINO foundation model and an NIH-pre-trained ResNet-34) and with bone
-suppression as the intervention. Every figure carries an image-level cluster
+suppression as the intervention. Every seeded result carries an image-level cluster
 bootstrap interval in which the operating threshold is recomputed within each
 resample. Training uncertainty was separated from sampling uncertainty by
 averaging over five seeds before bootstrapping images around that average.
@@ -138,13 +138,16 @@ the subtle stratum.
 
 The JSRT dataset is unusual in permitting a direct test, because each nodule
 carries a subtlety rating from 1 (extremely subtle) to 5 (obvious) assigned by
-three independent chest radiologists. That scale is not merely an expert
-impression: in the database's own observer study, the mean confidence score of
-20 radiologists reading the same cases correlates with the assigned subtlety
-degree at $r = 0.999$~\cite{shiraishi2000jsrt}. The stratification axis we use
-is therefore anchored to measured human detection difficulty, which is what
-makes a per-stratum result clinically interpretable rather than an arbitrary
-partition. This paper uses that rating in two ways. We report
+three independent chest radiologists. The scale carries some external support:
+in the database's own observer study, the mean confidence score of 20
+radiologists reading the same cases correlates with the assigned subtlety
+degree at $r = 0.999$~\cite{shiraishi2000jsrt}. A coefficient that high is
+only plausible for an aggregate quantity, and we read it as a correlation
+across the five category means rather than across individual nodules. On that
+reading it shows that the five levels are ordered as intended and well
+separated on average, but not that any one nodule is correctly placed. With that caveat, the
+stratification axis is anchored to measured human detection difficulty rather
+than being an arbitrary partition. This paper uses that rating in two ways. We report
 sensitivity per stratum rather than in aggregate, and, more importantly, we
 attach a confidence interval to every stratified figure.
 
@@ -195,8 +198,9 @@ Our contributions:
         rather than to a change of criterion.
   \item A replication of the difficulty gradient on that external cohort, using
         inter-reader agreement as a conspicuity index constructed independently
-        of the JSRT subtlety scale, on two orders of magnitude more lesions than
-        the internal strata contain.
+        of the JSRT subtlety scale, on one to two orders of magnitude more
+        lesions than the internal strata contain (1{,}795 against 12--50 per
+        stratum, a factor of 36 to 150).
 \end{enumerate}
 
 Every configuration we draw a conclusion from was run with a fixed seed and
@@ -1003,10 +1007,10 @@ Stratum & Nodules & Sensitivity (\%) & 95\% CI \\
 3 of 3   &    207  & 37.7 & $[30.5,\,44.2]$ \\
 \midrule
 \multicolumn{4}{l}{\emph{By equivalent side, quartiles}} \\
-$<11$ px    & 449 &  4.9 & $[3.1,\,7.2]$ \\
-11--17 px   & 448 &  9.8 & $[7.0,\,12.9]$ \\
-17--36 px   & 449 & 25.6 & $[21.3,\,30.3]$ \\
-$>36$ px    & 449 & 31.8 & $[27.7,\,36.1]$ \\
+$[0, 11)$ px   & 449 &  4.9 & $[3.1,\,7.2]$ \\
+$[11, 17)$ px  & 448 &  9.8 & $[7.0,\,12.9]$ \\
+$[17, 36)$ px  & 449 & 25.6 & $[21.3,\,30.3]$ \\
+$[36, \infty)$ px & 449 & 31.8 & $[27.7,\,36.1]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
