@@ -813,3 +813,35 @@ torch 2.5.1+cu121, cuda: True
   vindr/
 
 Nghĩa là KHÔNG phải bỏ NIH; cả hai thí nghiệm GPU đều chạy lại được đầy đủ.
+
+### 28/11/2026 — ĐÃ SỬA HAI LỖI TRONG `src/model.py`, có phép kiểm chứng minh
+
+**Lỗi 1 — dòng RNG lệch theo số kênh đầu vào.** Lưu `torch.get_rng_state()`
+trước khi tạo `conv1` rồi khôi phục ngay sau. Phần sau của dòng ngẫu nhiên —
+decoder và head — nay không còn phụ thuộc `in_channels`.
+
+**Lỗi 2 — conv1 của checkpoint NIH bị bỏ ở nhánh 2 kênh.** Thêm `adapt_conv1()`
+trải nhân 1 kênh ra đủ số kênh (chia cho `in_channels` để giữ độ lớn kích hoạt;
+bn1 đứng ngay sau nên vốn hấp thụ tỉ lệ, phép chia chỉ để bỏ một chênh lệch tuỳ
+tiện). `load_pretrained_backbone` nay trải thay vì bỏ qua. Dùng chung hàm đó cho
+cả đường ImageNet, nên hai đường nhất quán.
+
+`test_pairing_fix.py` — chạy CPU, không cần dữ liệu. Kết quả trên máy chủ:
+
+```
+LỖI 1: hạt giống 0/1/2 — ĐẠT, 0 tham số lệch
+LỖI 2: (64,1,7,7) -> (64,2,7,7), hai kênh giống nhau ĐẠT, tổng giữ nguyên ĐẠT
+ĐỐI CHỨNG (tái hiện cơ chế cũ):
+  nhánh 1 kênh: [0.3563, 0.4976, 0.2214]
+  nhánh 2 kênh: [-0.3944, -0.3433, 1.8322]   -> KHÁC NHAU
+```
+
+Đối chứng là thứ đáng đưa vào thư phản hồi: nó tái hiện đúng cơ chế gây lỗi và
+cho thấy bản sửa loại bỏ được nó.
+
+### Máy chủ: khôi phục XONG
+
+13 GB đã giải nén về `~/workspace/cancer-detection/cxr_nodule`. torchvision
+0.20.1+cu121. Truy cập: `sshpass -e ssh -p 2222 bvxia@192.168.1.66`.
+**Lưu ý vận hành:** SSH hay từ chối khi gọi liên tiếp nhanh (giới hạn số lần
+thử). Phải chèn `sleep` giữa các lần và thử lại vài vòng.

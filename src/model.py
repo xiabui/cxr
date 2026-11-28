@@ -8,15 +8,39 @@ import torch.nn.functional as F
 import torchvision
 
 
+def adapt_conv1(w1, in_channels):
+    """Trải một nhân conv1 MỘT kênh [64,1,7,7] ra in_channels kênh.
+
+    Chia cho in_channels để giữ nguyên độ lớn kích hoạt kỳ vọng khi các kênh
+    đầu vào tương quan cao — mà ở đây đúng là vậy, kênh 2 là bản đã khử xương
+    của kênh 1. Thực ra bn1 đứng ngay sau conv1 nên nó hấp thụ hết tỉ lệ; phép
+    chia này chỉ để loại bỏ một chênh lệch tuỳ tiện giữa hai nhánh.
+    """
+    return w1.repeat(1, in_channels, 1, 1) / float(in_channels)
+
+
 def make_backbone(name="resnet34", pretrained=True, in_channels=1):
     weights = "DEFAULT" if pretrained else None
     net = getattr(torchvision.models, name)(weights=weights)
     # nhận in_channels kênh: khởi tạo conv1 mới, sao chép trọng số RGB trung bình
     w = net.conv1.weight.data  # [64,3,7,7]
+
+    # LỖI ĐÃ SỬA (28/11/2026) — nn.Conv2d rút số ngẫu nhiên theo KÍCH THƯỚC nhân:
+    # 64*1*7*7 = 3.136 giá trị với 1 kênh, 64*2*7*7 = 6.272 với 2 kênh. Dòng RNG
+    # vì thế lệch đi, và MỌI thứ khởi tạo sau đó — decoder, head — khác nhau giữa
+    # hai nhánh dù cùng hạt giống. Thiết kế "bắt cặp theo hạt giống" của nhánh
+    # ResNet đã hỏng vì lý do này: hai nhánh thực chất là hai lần chạy độc lập.
+    # Reviewer #3 phát hiện qua tương quan giữa hai nhánh: +0,66 ở RAD-DINO
+    # (head cùng kích thước nên dòng RNG không lệch) nhưng −0,75 ở ResNet.
+    # Cách sửa: lưu trạng thái RNG trước khi tạo conv1 rồi khôi phục ngay sau,
+    # để phần sau của dòng ngẫu nhiên không phụ thuộc vào in_channels.
+    rng_state = torch.get_rng_state()
     net.conv1 = nn.Conv2d(in_channels, 64, 7, 2, 3, bias=False)
+    torch.set_rng_state(rng_state)
+
     mean_w = w.mean(dim=1, keepdim=True)  # [64,1,7,7]
     # mỗi kênh đầu vào khởi tạo bằng trọng số trung bình -> giữ pretrained hữu ích
-    net.conv1.weight.data = mean_w.repeat(1, in_channels, 1, 1)
+    net.conv1.weight.data = adapt_conv1(mean_w, in_channels)
     layers = nn.Sequential(net.conv1, net.bn1, net.relu, net.maxpool,
                            net.layer1, net.layer2, net.layer3, net.layer4)
     feat_ch = 512 if name in ("resnet18", "resnet34") else 2048
@@ -89,13 +113,31 @@ class HeatmapDetector(nn.Module):
         # xử lý lệch kênh conv1: checkpoint NIH là 1 kênh, detector có thể 2 kênh
         own = self.backbone.state_dict()
         filtered = {}
+        adapted = []
         for k, v in state.items():
-            if k in own and own[k].shape == v.shape:
+            if k not in own:
+                continue
+            if own[k].shape == v.shape:
                 filtered[k] = v
+                continue
+            # LỖI ĐÃ SỬA (28/11/2026) — trước đây mọi key lệch shape đều bị BỎ,
+            # nên conv1 [64,2,7,7] của nhánh 2 kênh không nhận được trọng số
+            # NIH [64,1,7,7]: nhánh cơ sở có conv1 đã tinh chỉnh trên 112.120 ảnh
+            # NIH còn nhánh khử xương thì không. Đó là một chênh lệch có hệ thống
+            # BẤT LỢI cho nhánh khử xương, đúng chiều với kết quả rỗng đã quan sát.
+            # Nay trải nhân 1 kênh ra đủ số kênh thay vì bỏ qua.
+            if (v.dim() == 4 and own[k].dim() == 4 and v.shape[1] == 1
+                    and v.shape[0] == own[k].shape[0]
+                    and v.shape[2:] == own[k].shape[2:]):
+                filtered[k] = adapt_conv1(v, own[k].shape[1])
+                adapted.append(k)
         missing, unexpected = self.backbone.load_state_dict(filtered, strict=False)
         if verbose:
             print(f"Đã nạp backbone từ {ckpt_path}"
                   + (f" (val AUC {ckpt['val_auc']:.4f})" if "val_auc" in ckpt else ""))
+            if adapted:
+                print(f"  đã trải {len(adapted)} key 1 kênh ra {self.in_channels} "
+                      f"kênh (conv1) thay vì bỏ qua")
             skipped = [k for k in state if k not in filtered]
             if skipped:
                 print(f"  bỏ qua {len(skipped)} key lệch shape "
