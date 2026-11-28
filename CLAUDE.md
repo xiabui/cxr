@@ -646,3 +646,34 @@ thì loại trừ được rò rỉ; nếu sụp thì đó là phát hiện lớ
 với luận điểm của bài. Cả hai kết quả đều công bố được.
 
 **CÒN THIẾU:** tài liệu đính kèm chi tiết của Reviewer #3 — chưa tải về.
+
+### 28/11/2026 — HAI LỖI THẬT tìm ra khi xử lý review của Reviewer #3
+
+Reviewer #3 quan sát thấy tương quan giữa hai nhánh qua các hạt giống là
+**+0,66 ở RAD-DINO nhưng −0,75 ở ResNet**, và độ lệch chuẩn của hiệu số ResNet
+(3,84) **vượt quá** căn bậc hai tổng bình phương hai nhánh (3,01) — điều chỉ xảy
+ra khi tương quan âm. Họ hỏi tại sao. Đã kiểm lại số: khớp chính xác.
+
+Truy vào `src/model.py` thì ra **HAI khiếm khuyết**, không phải một:
+
+**1. Bắt cặp theo hạt giống bị hỏng ở nhánh ResNet.**
+`make_backbone` tạo `nn.Conv2d(in_channels, 64, 7, 2, 3)` TRƯỚC khi tạo decoder
+và head. Với `in_channels=1` nó rút 3.136 số ngẫu nhiên, với `in_channels=2` rút
+6.272. Dòng RNG lệch đi, nên **decoder và head của hai nhánh được khởi tạo khác
+nhau dù cùng hạt giống**. Hai nhánh ResNet thực chất là hai lần chạy ĐỘC LẬP,
+không bắt cặp. Với n=5, r=−0,75 chỉ là nhiễu quanh 0.
+
+**2. Nhánh 2 kênh KHÔNG nhận trọng số conv1 tiền huấn luyện trên NIH.**
+`load_pretrained_backbone` lọc theo `own[k].shape == v.shape`. conv1 của mô hình
+2 kênh là [64,2,7,7], của checkpoint NIH là [64,1,7,7] → **bị bỏ qua**. Nhánh cơ
+sở nhận conv1 đã tinh chỉnh trên NIH; nhánh khử xương giữ khởi tạo ImageNet lặp
+kênh. Đây là một chênh lệch có hệ thống **bất lợi cho nhánh khử xương** — đúng
+chiều với kết quả rỗng đã quan sát.
+
+**Hệ quả:** kết luận "khử xương không chứng minh được trên kiến trúc thứ hai"
+hiện KHÔNG đứng vững — nó có thể là tạo tác của hai lỗi trên. Phải chạy lại
+nhánh ResNet sau khi sửa cả hai, trước khi giữ hay bỏ kết luận đó.
+Số n≈14 cũng dựa trên SD=3,84 bị thổi phồng do mất bắt cặp.
+
+Cách sửa: gieo lại hạt giống NGAY TRƯỚC khi tạo decoder/head, và nội suy conv1
+NIH sang 2 kênh (chia đôi hoặc lặp) thay vì bỏ qua.
