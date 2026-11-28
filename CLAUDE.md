@@ -706,3 +706,33 @@ còn bị lẫn vì hai nhánh khác nhau cả giao thức lẫn số hạt gi�
 Đồng thời điều này hậu thuẫn mục 8 của Reviewer #3: mức 1 dao động 28 điểm chỉ
 do hạt giống, nên "kháng lại mọi cấu hình" phải đổi thành "không có bằng chứng
 về cải thiện".
+
+### 28/11/2026 — BOOTSTRAP HAI TẦNG (Reviewer #3 mục 1): hiệu ứng chính sống sót, nhưng sát mép
+
+`twolevel_ci.py` — lấy mẫu lại CẢ hạt giống LẪN ảnh trong mỗi lần bootstrap,
+giữ nguyên ba quy tắc cũ (theo ảnh, tính lại ngưỡng, cùng chỉ số cho mọi lần
+chạy). Không cần GPU.
+
+| Chỉ số | Ước lượng | Chỉ lấy mẫu ảnh | **Hai tầng** | Rộng thêm |
+|---|---|---|---|---|
+| CPM | +2,9 | [+0,7; +5,0] | **[+0,1; +5,5]** | ×1,25 |
+| mức 1 | −0,8 | [−8,8; +7,8] | [−12,0; +11,5] | ×1,42 |
+| mức 2 | +1,4 | [−6,2; +8,1] | [−9,6; +12,2] | ×1,52 |
+| mức 3 | +1,6 | [−4,4; +8,4] | [−5,7; +10,2] | ×1,24 |
+| mức 4 | +6,3 | [+1,9; +11,8] | **[−0,0; +14,1]** | ×1,43 |
+| mức 5 | +10,0 | [−1,7; +21,2] | [−6,7; +30,0] | ×1,60 |
+
+Chạy lại B=5000 với ba hạt giống RNG khác nhau cho CPM: [+0,11; +5,54],
+[+0,07; +5,50], [+0,02; +5,57], p ≈ 0,02. **Ổn định, và vẫn dương.**
+
+**Kết luận:** hiệu ứng tổng thể +2,9 **đứng vững** qua phân tích đúng hơn, chỉ
+là cận dưới tụt từ +0,7 xuống ≈ +0,1 và p từ 0,012 lên ≈ 0,02.
+
+**Nhưng mức 4 — khẳng định phân tầng DUY NHẤT của bài — chạm số không.**
+Cộng với kết quả per-seed (nhóm thắng nhảy qua ba mức), bài không còn giữ được
+bất kỳ cách quy kết theo nhóm nào. Đó đúng là điều Reviewer #3 mục 6 đề nghị:
+bỏ hẳn việc ưu tiên một cách quy kết, giữ thông điệp chặt hơn là **không cách
+quy kết nào nên được diễn giải**.
+
+Chỉ lấy mẫu hạt giống (cố định ảnh): CPM [+2,1; +3,8] — hẹp, cho thấy phần lớn
+bất định đến từ mẫu ảnh chứ không từ huấn luyện.
