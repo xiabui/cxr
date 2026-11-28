@@ -999,3 +999,41 @@ tên, và trước đây bài gọi sai.
 **Bài học lặp lại lần thứ hai hôm nay:** tôi suýt viết vào bản thảo một khẳng
 định về chính mã nguồn của mình mà chưa đọc mã. Lần trước là chuyện `B=3000`.
 Cả hai lần đều do người phản biện hỏi đúng chỗ.
+
+### 28/11/2026 — THÍ NGHIỆM RÒ RỈ U-NET XONG: **KHÔNG CÓ RÒ RỈ ĐÁNG KỂ**
+
+Trả lời dứt điểm mục 7 của Reviewer #3.
+
+| Hạt giống | `thay` (có rò rỉ) | `chuathay` (sạch) | Chênh |
+|---|---|---|---|
+| 0 | 43,6 | 41,8 | +1,8 |
+| 1 | 45,9 | 44,8 | +1,1 |
+| 2 | 41,9 | 42,1 | −0,2 |
+| 3 | 41,8 | 42,6 | −0,9 |
+| 4 | 42,9 | 45,1 | **−2,3** |
+| **TB ± đlc** | 43,2 ± 1,7 | 43,3 ± 1,6 | **−0,1 ± 1,6** |
+
+**Hiệu ứng rò rỉ: −0,1 [−1,7; +1,2], p = 0,817.** Dương ở 2/5. Bằng không.
+
+Mức tăng do khử xương, so với `scores_plain_s*.json` cũ:
+
+| Kênh | Mức tăng | KTC 95% | p |
+|---|---|---|---|
+| Có rò rỉ | +2,8 | [+0,7; +4,5] | 0,009 |
+| **Không rò rỉ** | **+2,9** | **[+0,9; +4,8]** | **0,007** |
+
+Kênh sạch cho mức tăng **bằng, thậm chí nhỉnh hơn**, và trùng khớp con số +2,9
+gốc. **Phát hiện khử xương KHÔNG phải tạo tác của rò rỉ.**
+
+Thêm một kết luận phụ: cả hai kênh đều sinh từ U-Net huấn luyện trên 120 cặp
+(nửa dữ liệu) mà vẫn cho +2,9 như U-Net 241 cặp → lượng dữ liệu huấn luyện
+U-Net cũng không phải yếu tố quyết định.
+
+**BÀI HỌC VỀ CHÍNH MÌNH:** ở hạt giống 0 tôi thấy chênh +1,8 và đã báo cho tác
+giả là "rò rỉ có thể chiếm hơn một nửa mức tăng" (có kèm cảnh báo). Hạt giống 0
+hoá ra là cặp CỰC ĐOAN NHẤT; hạt giống 4 cho −2,3, ngược hẳn. Nếu dừng ở một
+cặp thì đã kết luận sai hoàn toàn về phát hiện trung tâm của bài. Đây đúng là
+luận điểm của bài áp vào chính quy trình làm việc của tôi.
+
+Một mục phân tầng vượt 0 (mức 1: +4,0 [+0,7; +9,5], p=0,041) nhưng đó là 1 trong
+5 phép so sánh không hiệu chỉnh, và mức 1 chỉ có 25 nốt — không diễn giải.
