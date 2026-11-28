@@ -593,3 +593,56 @@ nào không đạt. Đọc `paper/SUBMISSION_CHECKLIST.md` cho phần việc là
 **Bài học cho lần nộp sau:** thư gửi ban biên tập KHÔNG nên tải lên dưới dạng
 *Supplementary Material* — loại file đó người phản biện xem được, mà cuối thư có
 tên, địa chỉ và số điện thoại tác giả. Dùng ô nhập thư riêng trong luồng nộp bài.
+
+### 25/11/2026 — MAJOR REVISIONS, hạn nộp lại 09/01/2027
+
+Thư quyết định ghi mã **JDIM-D-26-04244** (khác mã nộp JDIM-S-26-05248 — cần
+xác minh). Reviewer #3 và #4. **Bản sửa phải nộp bằng mã nguồn .tex, KHÔNG nhận
+PDF** — dùng `submission/latex_source_flat/`.
+
+**Đã kiểm chứng ba nhóm góp ý:**
+
+1. **Reviewer #4 báo lỗi định dạng — SAI.** Kiểm trong chính PDF mà Editorial
+   Manager dựng cho người phản biện đọc: `[−0.9, +6.3]` đủ ngoặc ở cả 4 chỗ,
+   `Mean ± SD` đủ dấu, `∆ [95% CI]` đủ. Đây là lần thứ BA có người báo cùng
+   kiểu lỗi này ở cùng vùng (hai lần trước là AI review). Nguyên nhân chung:
+   công cụ trích xuất văn bản làm rơi ký tự chế độ math. Không sửa gì, nhưng
+   phải trả lời khéo trong thư phản hồi.
+
+2. **Reviewer #3 báo "four-point spread" — ĐÚNG, lỗi thật.** Bài nói
+   "roughly four CPM points of initialisation spread" ở 4 chỗ (dòng 90, 534,
+   887, 1303 của main.tex), ngay sau khi báo cáo 40,4 ± 1,0 và 43,3 ± 1,4.
+   Số đo thật:
+
+   | Nhánh | SD | Biên độ |
+   |---|---|---|
+   | RAD-DINO 3 kênh | 0,96 | 2,6 |
+   | RAD-DINO +khử xương | 1,37 | 2,8 |
+   | ResNet cơ sở | **2,64** | **5,7** |
+   | ResNet +khử xương | 1,44 | 3,6 |
+
+   Con số 4 đến từ so sánh cũ 36,5% → 40,5%, mà đó là giữa một lần chạy KHÔNG
+   gieo hạt ở phiên bản mã cũ với một lần chạy có gieo hạt — lẫn thay đổi mã
+   vào nhiễu khởi tạo. Phải thay bằng số theo từng nhánh. Lập luận phía sau
+   vẫn đứng (biên độ 2,6 so với hiệu ứng 2,9 vẫn là "tương đương").
+
+3. **Tài liệu tham khảo — ĐÚNG.** 6/13 mục thiếu volume hoặc pages,
+   8/13 thiếu DOI. Xem `refs.bib`.
+
+**VẤN ĐỀ KHOA HỌC NGHIÊM TRỌNG NHẤT — rò rỉ qua U-Net khử xương:**
+
+U-Net được huấn luyện trên 241 cặp BSE-JSRT, tức CHÍNH những ảnh JSRT sau đó
+đem ra đánh giá. Nó không thấy nhãn nốt, nhưng nó học tái tạo ảnh đã khử xương
+*của đúng các bệnh nhân đó* — ảnh có nguồn gốc từ chụp hai mức năng lượng. Một
+U-Net ghi nhớ sẽ tái tạo chi tiết giải phẫu thật trung thực hơn mức nó làm được
+với ảnh mới. Nghĩa là **thông tin từ một phương thức chụp chất lượng cao hơn
+rò vào kênh thứ hai, đúng cho các ảnh dùng để đánh giá**. Đây là rò rỉ thật và
+nó đe doạ trực tiếp Phát hiện 1.
+
+**Thí nghiệm dứt điểm (đã thiết kế, chưa chạy):** huấn luyện HAI U-Net trên hai
+nửa rời nhau của 241 cặp. Với mỗi ảnh JSRT, sinh kênh khử xương bằng U-Net
+KHÔNG được huấn luyện trên ảnh đó. Chạy lại so sánh 5 hạt giống. Nếu +2,9 còn
+thì loại trừ được rò rỉ; nếu sụp thì đó là phát hiện lớn và ăn khớp hoàn toàn
+với luận điểm của bài. Cả hai kết quả đều công bố được.
+
+**CÒN THIẾU:** tài liệu đính kèm chi tiết của Reviewer #3 — chưa tải về.
