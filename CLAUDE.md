@@ -1121,3 +1121,92 @@ thẳng vào thư mục tài liệu** — đúng cái mà vòng phản biện ng
 
 **Quy tắc:** trong `refs.bib`, mọi ghi chú cho người Việt đọc PHẢI là comment
 `%`. Trường `note={}` là nội dung in ra, không phải chỗ ghi chú công việc.
+
+### 29/11/2026 — KIỂM TOÁN MÃ TĂNG CƯỜNG: hai confound, phải rút lại Phát hiện 2
+
+Reviewer #3 mục 10 yêu cầu loại trừ lỗi cài đặt TRƯỚC khi quy 22 điểm cho
+backbone đóng băng. Đọc lại mã trả lời được **ba trong bốn câu, không cần GPU**.
+
+**1. Heatmap CÓ biến hình cùng ảnh.** `apply_affine_pts(M, pts)` dùng đúng `M`.
+Nhưng `raddino_extract2.py:189` **loại** nốt bị đẩy ra ngoài khung, còn
+`raddino_finetune.py` thì **giữ**. Hai pipeline khác nhau.
+
+**2. HAI KÊNH NHẬN NHIỄU CƯỜNG ĐỘ KHÁC NHAU — lỗi thật.** `build_rgb` gọi
+`photometric(g, rng, …)` rồi `photometric(b, rng, …)` trên CÙNG một `rng` đã
+chạy tiếp. Mỗi lần rút 3 số → kênh 1 lấy số 1–3, kênh 2 lấy số 4–6. Kênh 2 lẽ
+ra là bản khử xương của kênh 1, quan hệ đó bị phá. Trong `raddino_finetune.py`
+thì ngược lại: photometric chỉ áp cho `g`, `b` không được áp gì. Border mode
+cũng khác (REPLICATE so với REFLECT101).
+
+**3. NHÁNH TĂNG CƯỜNG CHẠY 8 LẦN SỐ BƯỚC.** `train_head` lặp qua TOÀN BỘ
+`stems × variants`, còn `CosineAnnealingLR(T_max=epochs)` bước theo *epoch*.
+Không tăng cường ~1.680 bước, có tăng cường ~13.320 bước, trên cùng đường
+cosine.
+
+**Hệ quả:** −22,1 điểm **không còn quy được** cho "backbone không thích nghi".
+Nhưng tỉ lệ 8× là GIỐNG NHAU ở cả hai dòng Bảng 11, nên nó KHÔNG giải thích
+được cú sụp từ 22,1 xuống 3,1. Lỗi kênh thì khác nhau giữa hai pipeline nên
+vẫn sống sót vào so sánh liên dòng. Giữ phép đo, bỏ cơ chế.
+
+**ĐIỂM AN ỦI ĐÃ KIỂM:** nhánh không tăng cường dùng `--max-variants 1`, chỉ
+biến thể `v0`, mà `v0` có `first=True` nên KHÔNG chạy photometric lần nào.
+Vậy **phát hiện khử xương +2,9 không bị ảnh hưởng.**
+
+### 29/11/2026 — HỒI QUY VinDr ĐÃ CHẠY TỪ 28/11 MÀ CHƯA HỀ VIẾT VÀO BÀI
+
+`runs/vindr_regression.json` có sẵn, CLAUDE.md đã ghi kết quả, nhưng `main.tex`
+**không có một dòng nào** về nó. Suýt gửi thư phản hồi khai là "đã thêm vào
+Mục 4.14" trong khi mục đó không tồn tại.
+
+**Quy tắc:** trước khi viết thư phản hồi, grep từng khẳng định "đã sửa" vào
+chính file PDF đã biên dịch. Tôi kiểm 49 khẳng định bằng script; 1 cái sai.
+Chạy xong một phân tích KHÔNG có nghĩa là nó đã vào bản thảo.
+
+### 29/11/2026 — Bảng chéo VinDr: tính lại thì nghịch lý tự tan
+
+`vindr_crosstab_ci.py` (mới, CPU). Khoảng tin cậy cho từng ô, **biên tertile
+cũng tính lại trong từng lần bootstrap** vì chúng là hàm của mẫu.
+
+Ô n=16: **18,8% [0,0; 43,8]** — đúng như reviewer cảnh báo, vô dụng.
+
+Và "điểm nghịch lý" mà bản cũ đem ra bàn (nốt lớn 2 bác sĩ không được phát hiện
+nhiều hơn nốt lớn 1 bác sĩ) hoá ra là **27,6% so với 29,1%, chênh 1,5 điểm**,
+hai khoảng chồng gần hết. Không cần giải thích gì. Bản cũ dùng biên tertile
+khác (26px) nên con số trông nghịch lý hơn thực tế.
+
+### 29/11/2026 — Số bảng dịch chuyển, tiêu đề mục nói điều bài không còn nói
+
+Sau khi thêm 4 mục và 4 bảng, mọi số bảng lệch. Ba tiêu đề mục con vẫn khẳng
+định điều đã rút lại:
+- 4.5 "The Effect Is Not Demonstrable on a Second Architecture" → đã rút lại
+- 4.9 "...Not Stable Across Protocols" → đã bỏ khung giao thức
+- 4.11 "Unfreezing...Removes Most of the Penalty" → test bị confound
+
+**Quy tắc:** khi rút lại một kết luận, tiêu đề mục là chỗ dễ sót nhất. Và thư
+phản hồi phải có BẢNG ĐỐI CHIẾU số bảng cũ/mới, nếu không người phản biện tra
+số họ đã trích sẽ ra bảng khác.
+
+### 29/11/2026 — Chẩn đoán cho Reviewer #4 (thay vì chỉ nói "bạn sai")
+
+`pdftotext` trên chính PDF của ta cho thấy math mode xuất **U+2212 MINUS SIGN**
+(110 lần) thay vì hyphen ASCII, và **U+2206 INCREMENT** (10 lần) thay vì U+0394
+GREEK CAPITAL DELTA. Bất kỳ đường đọc nào chuẩn hoá hoặc lược bỏ code point lạ
+sẽ làm hỏng ĐÚNG phần ký hiệu bị báo lỗi, trong khi glyph vẽ ra vẫn đúng.
+
+Đây là lý do khả dĩ cho việc BA người đọc độc lập báo cùng một lỗi ở cùng một
+vùng. Thư phản hồi nêu chẩn đoán này kèm đề nghị thay Δ bằng chữ "difference"
+trong tiêu đề bảng nếu ban biên tập muốn.
+
+### 29/11/2026 — Máy chủ MẤT KẾT NỐI, `resnetrun2.sh` gần như chắc chắn chết
+
+22:35 ngày 28/11: cổng 2222 còn nhận TCP nhưng reset trước banner → Windows còn
+sống, WSL2 đã tắt. Từ 23:51: `Operation timed out`, mất hẳn TCP → máy tắt hoặc
+rời mạng. `resnetrun2.sh` phóng 20:26, nên chạy được nhiều nhất ~2 giờ trong
+kế hoạch ~20 giờ.
+
+**Trước khi chạy lại:** tắt chế độ ngủ của Windows (laptop idle là WSL2 treo
+theo), và thêm vào `/etc/wsl.conf` trên máy đó:
+```
+[boot]
+systemd=true
+```
