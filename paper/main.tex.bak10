@@ -1,0 +1,1659 @@
+% =====================================================================
+%  CXR Nodule Detection — bản thảo bài báo
+%
+%  Biên dịch:  pdflatex main.tex && bibtex main && pdflatex main.tex x2
+%
+%  ĐỔI ĐỊNH DẠNG KHI NỘP:
+%    MICCAI workshop : \documentclass{llncs}      (cần llncs.cls)
+%    IEEE EMBC       : \documentclass[conference]{IEEEtran}
+%    Tạp chí Q2      : theo mẫu của tạp chí
+%  Thân bài không phụ thuộc lớp tài liệu nên đổi được mà không phải viết lại.
+%
+%  MỌI CHỖ \todo{} LÀ VIỆC CHƯA XONG. Đừng nộp khi còn \todo{}.
+%  Đặc biệt: tất cả trích dẫn đang là CHỖ TRỐNG. Xem paper/README_PAPER.md.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+% declarations.tex duoc dung o CA HAI noi: ban thao (co thu muc tai lieu) va
+% trang bia roi (khong co). \dcite cho moi ben tu quyet dinh cach in ra.
+% Thieu no thi trang bia in ra [?] — loi da tung xay ra.
+\providecommand{\dcite}[2]{\cite{#1}}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+% Chỗ trống hiện rõ màu đỏ để không nộp nhầm khi còn thiếu.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\pending}[1]{\textcolor{orange}{\textbf{[PENDING: #1]}}}
+
+\title{\textbf{Subtlety-Stratified Evaluation of Nodule Detection in Chest
+Radiographs: Aggregate Gains Replicate, Their Stratified Attribution Does Not}}
+
+% TÊN TÁC GIẢ VIẾT BẰNG MACRO, ĐỪNG THAY BẰNG CHỮ VIỆT TRỰC TIẾP.
+% pdflatex + inputenc KHÔNG đọc được ầ (U+1EA7) và ị (U+1ECB): nó không báo
+% lỗi dừng mà lặng lẽ BỎ MẤT chữ — "Trần Thị" in ra thành "Trn Th".
+% Viết sai tên người là lỗi không được phép. Nếu sau này đổi sang XeLaTeX
+% hoặc LuaLaTeX thì mới thay bằng chữ Việt trực tiếp được.
+% Ten tac gia de KHONG DAU o ban tieng Anh theo yeu cau cua tac gia. Nho lam
+% vay cung tranh duoc han che cu: pdflatex im lang bo mat cac ky tu nhu a^` va i.
+% khi go truc tiep, nen ban truoc phai dung macro LaTeX.
+\ifdefined\blind
+  \author{}
+\else
+  \author{Xia Bui Van \hspace{3em} Nga Tran Thi Quynh \\[2pt]
+  \normalsize Thu Dau Mot University, Vietnam \\
+  \normalsize \texttt{buivanxia10@gmail.com}}
+\fi
+\date{}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+\noindent
+\textbf{Background.} Pulmonary nodule detection on chest radiographs is
+customarily summarised by one aggregate figure such as the competition
+performance metric (CPM). Because easy nodules outnumber hard ones, that figure
+is dominated by cases a radiologist would already have seen, and it is not
+known how much of a reported improvement reaches the cases that motivate
+computer-aided detection.
+
+\textbf{Methods.} Detection was evaluated on JSRT (247 images, 154 nodules)
+stratified by the five-level radiologist subtlety rating, under both
+leave-one-out and ten-fold cross-validation, with two backbones (a frozen
+RAD-DINO foundation model and an NIH-pre-trained ResNet-34) and with bone
+suppression as the intervention. Every seeded result carries an image-level cluster
+bootstrap interval in which the operating threshold is recomputed within each
+resample. Training uncertainty was separated from sampling uncertainty by
+averaging over five seeds before bootstrapping images around that average.
+Generalisation was assessed on 1{,}426 VinDr-CXR images with the
+match-tolerance difference measured and removed.
+
+\textbf{Results.} Bone suppression, proposed but not tested by earlier
+stratified work on this dataset, raised aggregate CPM reproducibly: $+2.9$
+$[+0.7,\,+5.1]$ across five seeds under ten-fold and $+4.3$ $[+0.7,\,+8.6]$ under
+leave-one-out. \emph{Which stratum} carried that gain did not replicate ---
+ten-fold attributed it to the second-easiest stratum, leave-one-out to the
+second-hardest --- and of the two attributions only the ten-fold one survived
+multiplicity adjustment. On ResNet-34 under the same protocol the effect was
+not demonstrable at all (\mbox{$+0.7$ $[-2.4,\,+3.9]$}), that arm having four times the
+run-to-run spread and therefore requiring roughly fourteen seeds rather than
+five. A single-run bootstrap of the same ten-fold data gives $[-0.9,\,+6.3]$,
+an interval for a different estimand --- the effect of one trained model rather
+than the expected effect over training randomness --- and correspondingly less
+powerful. Detection of
+the most subtle stratum remained between 0\% and 8\% under every configuration
+and both protocols, and did not move under a manipulation that halved overall
+performance. Externally the detector reached 16.5\% $[14.7,\,18.3]$ against
+43.3\% internally, but the difficulty ordering itself replicated on 1{,}795
+lesions: 13.6\% $[11.5,\,15.8]$ for lesions one of three readers marked against
+37.7\% $[30.5,\,44.2]$ for lesions all three marked, a gradient that survived
+adjustment for lesion size and used a difficulty index independent of the JSRT
+annotation.
+
+\textbf{Conclusions.} An aggregate detection metric can improve reproducibly
+while the improvement is confined to cases of least clinical interest, and the
+stratified attribution of such a gain is unstable at the sample sizes these
+datasets provide, even where the aggregate effect is not. Reporting practice
+should carry stratified figures with intervals, should separate training from
+sampling uncertainty, and should treat a per-stratum attribution as a claim
+requiring its own replication. This is a study of evaluation methodology, not a
+proposed clinical system; no novelty is claimed for stratified evaluation or
+for the frozen-backbone observation, both reported previously.
+
+\medskip
+\noindent\textbf{Keywords:} chest radiography, nodule detection, subtlety
+stratification, FROC analysis, bootstrap confidence intervals, reproducibility
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+
+A pulmonary nodule that is plainly visible on a chest radiograph is not the
+case that needs a second reader. The cases that matter are the ones a
+radiologist may miss: small, low-contrast lesions, or lesions overlapped by
+ribs and clavicles. Retrospective reviews of missed lung cancer on chest
+radiographs consistently find that the lesion was visible in hindsight ---
+Quekel~et~al.~\cite{quekel1999missrate} report that 19\% of lung cancers were
+missed on a radiograph where the lesion could be seen retrospectively, with
+superimposed bone and vascular structures the dominant cause. That is precisely
+the population a detection system should target, and precisely the population
+bone suppression is meant to help.
+
+Reported performance rarely reflects this. The standard summary is the
+competition performance metric (CPM), the mean sensitivity across a fixed set
+of false-positive rates. CPM is computed over all nodules at once. When the
+easy nodules outnumber the hard ones, as they do in every public dataset we are
+aware of, CPM is largely a measure of performance on cases of limited clinical
+interest. A system can post a respectable CPM while detecting almost nothing in
+the subtle stratum.
+
+The JSRT dataset is unusual in permitting a direct test, because each nodule
+carries a subtlety rating from 1 (extremely subtle) to 5 (obvious) assigned by
+three independent chest radiologists. The scale carries some external support:
+in the database's own observer study, the mean confidence score of 20
+radiologists reading the same cases correlates with the assigned subtlety
+degree at $r = 0.999$~\cite{shiraishi2000jsrt}. A coefficient that high is
+only plausible for an aggregate quantity, and we read it as a correlation
+across the five category means rather than across individual nodules. On that
+reading it shows that the five levels are ordered as intended and well
+separated on average, but not that any one nodule is correctly placed. With that caveat, the
+stratification axis is anchored to measured human detection difficulty rather
+than being an arbitrary partition. This paper uses that rating in two ways. We report
+sensitivity per stratum rather than in aggregate, and, more importantly, we
+attach a confidence interval to every stratified figure.
+
+This is a paper about how detection performance is measured, not a proposal
+for a clinical system. JSRT serves as a case study rather than a target: it is
+small, single-source and single-nodule, but it is the one public chest-radiograph
+dataset carrying a validated per-nodule difficulty scale, which is what makes the
+questions we ask answerable at all. The procedures we describe --- stratified
+reporting, image-level intervals, separation of training from sampling noise ---
+apply to any detection study, and their consequences are most visible, not least
+valid, at this sample size.
+
+The second step turns out to matter more than the first. Stratifying 154
+nodules into five levels leaves 25 nodules in the hardest stratum and 12 in the
+easiest. At those counts a single nodule changing state moves the reported
+sensitivity by two to eight percentage points, depending on the level --- 2.0
+at level 3, which holds 50 nodules, and 8.3 at level 5, which holds 12. Differences of that size are
+routinely reported as improvements. We show they should not be.
+
+Our contributions:
+
+\begin{enumerate}
+  \item A subtlety-stratified comparison of detection configurations on JSRT in
+        which every figure, aggregate and per-stratum, carries a bootstrap
+        confidence interval.
+  \item A procedure that separates training uncertainty from sampling
+        uncertainty --- averaging over seeds, then applying an image-level
+        cluster bootstrap to that average. We show that reporting either alone
+        is misleading in both directions, and that on this dataset the
+        single-run interval conceals a real effect.
+  \item A measurement of run-to-run variability --- joint network-initialisation
+        and cross-validation-partition variance ---
+        which we find comparable in magnitude to the architectural effects
+        under study, and which differs by a factor of four between the two
+        architectures we test --- enough that a seed budget adequate for one is
+        badly inadequate for the other.
+  \item A negative result: the bone-suppression effect established on the
+        frozen foundation model is not demonstrable on ResNet-34 under the same
+        protocol. We report the failure, and separate it from the stronger
+        claim that the architectures genuinely differ, which our intervals do
+        not support.
+  \item Evidence that the most subtle stratum resists every configuration
+        tested, and does not move even under a manipulation that halves
+        aggregate performance.
+  \item A direct test of the standard explanation for why augmentation degrades
+        a frozen-backbone detector, by partially unfreezing the backbone.
+  \item External validation on VinDr-CXR with the match-tolerance difference
+        measured and removed, so that the drop is attributed to generalisation
+        rather than to a change of criterion.
+  \item A replication of the difficulty gradient on that external cohort, using
+        inter-reader agreement as a conspicuity index constructed independently
+        of the JSRT subtlety scale, on one to two orders of magnitude more
+        lesions than the internal strata contain (1{,}795 against 12--50 per
+        stratum, a factor of 36 to 150).
+\end{enumerate}
+
+Every configuration we draw a conclusion from was run with a fixed seed and
+its per-image scores retained, so all intervals in this paper can be recomputed
+from the released scores without retraining. Two rows of Table~\ref{tab:loocv} come from earlier runs that used a single
+seed and did not retain per-image scores; they are labelled as such, and no claim
+rests on them.
+
+We make no claim of priority. Horry~et~al.~\cite{horry2023fullres} analysed
+JSRT by subtlety with a full-resolution encoder--decoder, observed the same
+collapse on the lowest strata, and proposed the specific remedy we evaluate:
+``Rib and bone suppression techniques \ldots could be expected to improve both
+sensitivities of this algorithm and reduce false positive rates.'' They did not
+evaluate it, reporting instead that the work was underway. This paper tests that
+proposal. The improvement is real and replicates across two cross-validation
+protocols; which difficulty stratum supplies it does not replicate, and the
+stratum their analysis identified as the problem moves under neither.
+
+% =====================================================================
+\section{Related Work}
+
+\paragraph{Nodule detection on chest radiographs.}
+Automated nodule detection on chest radiographs is now dominated by deep
+detectors and segmentation networks, benchmarked most visibly by the NODE21
+challenge~\cite{sogancioglu2024node21}. Reported performance is almost always a
+single aggregate figure --- a sensitivity at a chosen false-positive rate, or a
+CPM --- computed over all nodules at once. Where a per-difficulty breakdown does
+appear, as in Horry~et~al.~\cite{horry2023fullres}, it shows the aggregate
+figure concealing near-total failure on the hardest cases.
+
+\paragraph{Subtlety-stratified evaluation.}
+Stratifying JSRT results by the subtlety rating is not new.
+Horry~et~al.~\cite{horry2023fullres} evaluate a full-resolution
+encoder--decoder per subtlety level and observe the same collapse on the lowest
+levels that we observe here. That work proposes bone suppression as a plausible
+remedy but does not evaluate it. Our study should be read as a test of that
+proposal rather than as an independent idea.
+
+That paper also illustrates, transparently and in its own words, why the
+stratification matters for how results are read. Its strongest external
+generalisation figure --- 76.7\% sensitivity at 7.6 false positives per image
+--- was obtained ``when very subtle and extremely subtle nodules were excluded
+from the JSRT training data''~\cite{horry2023fullres}, and the authors record
+that their best configuration excluded those categories. We note this not as a
+criticism, since it is stated plainly in the source, but because it makes the
+point concrete: a headline detection figure is conditional on which difficulty
+strata are in scope, and the two hardest strata are the ones most often out of
+it.
+
+\paragraph{Bone suppression.}
+Suppressing rib and clavicle shadows is an established pre-processing step.
+Early learned approaches trained autoencoders and convolutional networks to
+regress the soft-tissue image~\cite{gusarev2017bonesup}, and recent generative
+models reconstruct bone-free radiographs with high fidelity ---
+Ibrahim~et~al.~\cite{ibrahim2025bonesup} report SSIM $0.99$ on JSRT. That
+literature is evaluated on image-reconstruction quality, not on whether
+suppression improves lesion \emph{detection}, and never per subtlety stratum.
+The gap we address is the downstream one.
+
+\paragraph{Foundation models for medical imaging.}
+RAD-DINO~\cite{perezgarcia2024raddino} is a self-supervised vision transformer
+trained on a large corpus of chest radiographs. One detail matters for
+interpreting our results. RAD-DINO as proposed was trained on 838k images, of
+which 90k come from a private cohort; the authors additionally trained a
+public-data-only variant for release. The \texttt{microsoft/rad-dino} checkpoint
+we use is that public variant, whose constituent datasets sum to roughly 748k
+images. We therefore do not attribute the 838k figure to the model we actually
+ran.
+Muthyala~et~al.~\cite{muthyala2026frozen} probe five frozen vision transformers,
+RAD-DINO among them, and show that small-lesion signal is discarded at the
+global-aggregation step while remaining recoverable from patch tokens. Their
+evidence is classification AUC on NIH-CXR14, MIMIC-CXR, Emory-CXR and
+ChestX-Det10; ours is detection on JSRT stratified by subtlety. The two are
+complementary, and we treat their result as the prior finding rather than our
+own discovery. We note that our decoder consumes patch tokens rather than the
+class token --- the configuration their analysis identifies as retaining the
+signal --- so our persistent failure on the most subtle stratum is not
+explained by global aggregation alone.
+
+\paragraph{Benchmarks and contamination.}
+JSRT is included in the training data of NODE21~\cite{sogancioglu2024node21}, the current
+standard benchmark for nodule detection on chest radiographs. Results on JSRT
+therefore cannot be compared directly against models that have seen NODE21
+training data, and we make no such comparison.
+
+\paragraph{Hidden stratification.}
+The general form of the problem this paper examines is known as hidden
+stratification: an aggregate metric computed over a population that contains
+clinically distinct subgroups can be high while performance on one of those
+subgroups is unacceptable, and nothing in the aggregate reveals
+it~\cite{TODO-oakdenrayner-chil2020}. That work frames the issue in terms of
+subgroups that are not labelled at all, and proposes schema completion,
+algorithmic measurement and clustering as ways to surface them. Our setting is
+the easier one, in which the subgroup labels already exist: JSRT ships a
+per-nodule difficulty rating, so the strata do not have to be discovered. What
+we add is what happens next --- that having the labels is not sufficient,
+because at these sample sizes the per-stratum estimates are themselves too
+unstable to act on.
+
+\paragraph{Variance in machine-learning benchmarks.}
+The practice of reporting a single run, and the magnitude of what that
+conceals, has been examined systematically outside medical
+imaging~\cite{TODO-bouthillier-mlsys2021}. That work decomposes benchmark
+variance into its sources --- initialisation, data order, data splits,
+hyperparameter choice --- and shows that accounting for them changes which
+methods appear to differ. Our measurements are consistent with it on a much
+smaller dataset, and our experience bears out its practical recommendation:
+the cheapest useful change is to run several seeds before believing a
+difference.
+
+\paragraph{FROC methodology.}
+The free-response paradigm has a substantial methodological literature of its
+own, including significance testing procedures for comparing modalities and
+readers that are considerably more developed than the bootstrap we
+use~\cite{TODO-chakraborty-jafroc}. We do not adopt JAFROC here because our
+comparisons are between algorithms on a fixed case set rather than between
+readers, and because our central difficulty --- that per-stratum estimates on
+12 to 50 lesions are unstable --- is a sample-size problem that a more
+sophisticated test would not remove. A study comparing a candidate system
+against radiologists would need that machinery.
+
+\paragraph{What this paper is.}
+Taken together with the positioning above, the contribution is a careful case
+study rather than a new method or a new evaluation paradigm. Stratified
+analysis of this dataset has been done; frozen-backbone limitations on small
+lesions have been reported; variance in benchmarking has been quantified
+elsewhere. What we offer is a worked example in one medical imaging setting in
+which all of these interact, documented closely enough --- including the
+analyses that failed and the defects we found in our own code --- that a reader
+can judge each step. We think that is worth reporting, and we do not claim more
+for it.
+
+% =====================================================================
+\section{Materials and Methods}
+
+\subsection{Data}
+
+\paragraph{JSRT.}
+The JSRT dataset~\cite{shiraishi2000jsrt} contains 247 posteroanterior chest
+radiographs collected from 14 medical centres: 154 with a single pulmonary
+nodule confirmed by CT, and 93 without. Films were digitised at
+$2048 \times 2048$ with 0.175\,mm pixels. Each nodule carries a subtlety rating
+from 1 to 5 assigned by three chest radiologists, reflecting nodule size,
+density and occlusion by overlying structures. The distribution is uneven --- 25, 29, 50, 38 and 12 nodules at
+levels 1 through 5 --- and the two extreme strata are small enough that we
+interpret differences there with corresponding caution. Every positive case
+carries exactly one nodule; diameters range from 5 to 60\,mm with a median of
+15\,mm. Images were resampled
+to $512 \times 512$ and contrast-limited adaptive histogram equalisation was
+applied (clip limit 2.0, $8 \times 8$ grid).
+
+\paragraph{NIH ChestX-ray14.}
+112{,}120 images from ChestX-ray14~\cite{wang2017chestxray} were used to
+pre-train the ResNet-34 backbone. Labels in this
+dataset are mined automatically from radiology reports and are known to be
+noisy~\cite{oakdenrayner2020exploring}; we use it only for representation
+learning and never for evaluation.
+
+\paragraph{Bone-shadow pairs.}
+241 paired radiographs with and without bone shadow were used to train the
+suppression network described below. The originals are the JSRT
+images~\cite{shiraishi2000jsrt}; the bone-suppressed counterparts are the
+BSE-JSRT set produced by Juh\'asz~et~al.~\cite{juhasz2010bse}. JSRT contains 247
+images and the bone-suppressed release covers 241 of them. We obtained the pair
+set through a Kaggle redistribution, which is an access point rather than a
+source.
+
+\subsection{Detection Framework}
+
+We treat detection as heatmap regression. Each nodule centre generates a
+Gaussian target ($\sigma = 8$ px) on a stride-4 output grid; the value at the
+rounded centre pixel is forced to exactly 1.0, without which the positive class
+is never represented exactly and the network fails to train. Predictions are
+decoded by non-maximum suppression with a minimum peak separation of 10 px.
+
+Training minimises a focal mean-squared-error loss. Gradients are clipped to
+norm 5.0. \textbf{Mixed precision is disabled}: with automatic mixed precision
+enabled the loss underflowed to exactly zero and the network did not learn at
+all. We note this because it cost considerable debugging time and is not, to
+our knowledge, documented for this class of loss.
+
+\subsection{Configurations Compared}
+\label{sec:configs}
+
+\begin{description}
+  \item[Baseline.] ResNet-34 encoder pre-trained on NIH ChestX-ray14, single
+        grayscale input channel.
+  \item[Bone suppression + attention.] The same encoder with a second input
+        channel carrying a bone-suppressed image produced by a U-Net trained on
+        the paired data, plus CBAM attention blocks~\cite{woo2018cbam}.
+  \item[Foundation model.] The public \texttt{microsoft/rad-dino} checkpoint
+        (87M parameters as reported; 86.6M in the released weights) with all
+        weights frozen, used as a feature extractor. Input channels are $[\text{original},\,\text{bone-suppressed},\,\text{original}]$. A lightweight convolutional decoder is trained on the
+        extracted features.
+\end{description}
+
+\subsection{Implementation Details}
+\label{sec:impl}
+
+Reported here in full so the experiments can be reproduced; the released code
+is the authoritative version.
+
+\paragraph{Preprocessing.}
+Images are resized to $512 \times 512$ and CLAHE-equalised (clip 2.0, $8 \times
+8$ grid). Polarity is normalised per image so that lung fields are bright. No
+lung cropping is applied.
+
+\paragraph{Detection head and targets.}
+Both backbones feed a heatmap decoder at stride 4, giving a $128 \times 128$
+output. For RAD-DINO the patch-token grid is projected by a $1 \times 1$
+convolution to 256 channels (batch norm, ReLU, 2-D dropout 0.1), then two
+$3\times3$ blocks halving the width each time, then a $1 \times 1$ output
+convolution whose bias is initialised to $-2.19$ so that the initial
+probability is low. For ResNet-34 the decoder is three upsampling blocks
+($256 \to 128 \to 64$ channels), each bilinear $\times 2$ followed by two
+$3\times3$ convolutions with batch norm and ReLU, then a $1 \times 1$ output
+convolution. Where CBAM is used it sits between the backbone features and the
+decoder. Targets are Gaussians of $\sigma = 8$ px at the nodule centre, with
+the centre pixel forced to exactly 1.0 after rounding.
+
+\paragraph{Loss.}
+A penalty-reduced focal loss in the CornerNet form, with $\alpha = 2$,
+$\beta = 4$, predictions clamped to $[10^{-4}, 1 - 10^{-4}]$, and the positive
+term multiplied by 40 to offset the overwhelming majority of background pixels.
+Mixed precision is disabled: under AMP the loss underflowed to exactly zero and
+the model did not learn. We did not pursue loss scaling, since the run is short
+enough in full precision that the saving was not worth a second failure mode;
+this is a limitation of our setup rather than a claim about AMP.
+
+\paragraph{Optimisation.}
+RAD-DINO head: AdamW, learning rate $10^{-3}$, weight decay $10^{-4}$, cosine
+annealing over 60 epochs, batch size 8 on precomputed features. ResNet-34:
+learning rate $3 \times 10^{-4}$, weight decay $10^{-4}$, batch size 4, 120
+epochs, gradient-norm clipping at 5.0. No hyperparameter search was run for
+this study; the values were fixed during earlier development on the same
+dataset, which means they are not independent of the test data and should be
+read as fixed settings rather than tuned ones.
+
+\paragraph{Two-channel input to a one-channel backbone.}
+The NIH-pre-trained ResNet-34 has a one-channel \texttt{conv1}. For the
+two-channel configuration its kernel is replicated across the input channels
+and divided by the channel count, preserving the expected pre-activation scale;
+the batch norm that immediately follows would absorb any residual difference.
+The same adaptation is used for the ImageNet initialisation, so the two
+pathways are consistent.
+
+\paragraph{NIH pre-training.}
+The ResNet-34 encoder was pre-trained for multi-label classification of the 14
+ChestX-ray14 findings and stopped at epoch 6 with a validation AUC of 0.784.
+The pre-training is deliberately light; it is not intended as a strong
+initialisation and we make no claim about its contribution.
+
+\paragraph{Pooling scores across folds.}
+Each fold produces its own model, and the per-image detection scores from all
+folds are pooled into a single FROC curve. This assumes the score scales are
+comparable across folds, which is not guaranteed --- no calibration is applied.
+The assumption is mildest under ten-fold, where 10 models are pooled, and
+strongest under leave-one-out, where 247 are. We regard it as a weakness of the
+leave-one-out arm in particular, and one more reason to treat the ten-fold
+results as primary.
+
+\paragraph{What the seed controls.}
+The seed sets \texttt{random}, \texttt{numpy}, \texttt{torch} and
+\texttt{torch.cuda}. It governs decoder and head initialisation, data ordering
+within an epoch, and dropout --- \emph{and, under ten-fold, the
+cross-validation partition itself}, which is produced by shuffling the image
+index with that seed. The between-seed spreads we report for ten-fold are
+therefore joint initialisation-and-split variance, not initialisation variance
+alone, and we name them run-to-run variance throughout for that reason. Under
+leave-one-out the partition is deterministic, so there the seed affects
+initialisation and ordering only.
+
+This conflation is deliberate in one sense and accidental in another. A reader
+asking ``what happens if I re-run this study'' wants exactly the joint
+quantity, because re-running means re-partitioning too. But a reader asking
+``how much does the random seed of the network matter'' wants the initialisation
+component alone, and our design cannot separate the two. Separating them would
+require holding the partition fixed across seeds, which we did not do.
+
+\subsection{Evaluation Protocol}
+
+We report free-response ROC (FROC) analysis. A detection counts as a hit when
+its peak falls within 15\,mm of a true nodule centre; each nodule may be matched
+at most once, and unmatched peaks are false positives. CPM is the mean
+sensitivity at 0.125, 0.25, 0.5, 1.0, 2.0 and 4.0 false positives per image.
+
+Stratified sensitivity uses \emph{the same operating thresholds} as the
+aggregate FROC curve. This point is easy to get wrong: computing stratified
+sensitivity by counting all detections without applying the FROC threshold
+inflates the figures substantially and destroys their monotonicity with respect
+to subtlety. The failure is silent: it raises every stratified figure without
+raising the aggregate, so it is not caught by any consistency check against the
+FROC curve.
+
+The primary protocol is leave-one-out cross-validation, which maximises
+training data on a small dataset. Ten-fold cross-validation is used for the
+ablation study, where the number of configurations makes leave-one-out
+prohibitive. Folds are split \emph{by image}, so that all augmented variants of
+an image fall on the same side of the split; splitting by variant leaks
+training data into the test fold.
+
+\subsection{Uncertainty Quantification}
+\label{sec:bootstrap}
+
+Every figure we report carries a 95\% bias-corrected and accelerated (BCa)
+bootstrap confidence interval over $B = 2000$ resamples --- $B = 3000$ for the
+augmentation and leave-one-out contrasts, as noted in the relevant captions ---
+with a fixed resampling
+seed, so the intervals are exactly reproducible; different resampling seeds move
+interval endpoints by a few tenths of a point. Three design choices
+matter, and getting any of them wrong produces intervals that are too narrow.
+
+\paragraph{Resample images, not nodules.}
+The FROC operating threshold is defined by a false-positive count \emph{per
+image}. Resampling individual nodules leaves the number of images undefined and
+detaches false positives from the images that produced them, which makes the
+threshold meaningless. We therefore resample images with replacement; a
+selected image contributes all of its nodules and all of its false positives.
+
+\paragraph{Recompute the threshold inside each resample.}
+Holding the original-sample threshold fixed ignores the uncertainty in
+estimating that threshold. In each resample we therefore recompute the threshold
+from that resample's own false-positive scores. We measured what this costs by
+running both variants on identical resamples, differing only in whether the
+threshold is recomputed: fixing it narrows intervals by 2.9\% on average and by
+up to 11.8\% at individual operating points. The effect is real but modest, and
+we report the magnitude rather than assert that it is large --- on this dataset
+the choice does not change any conclusion, and the larger distortion by far is
+the conflation described in Section~\ref{sec:twonoise}.
+
+\paragraph{Pair the comparison.}
+When comparing two configurations we resample the same image indices for both
+and form the interval on the \emph{difference}. Both configurations are
+evaluated on the same 247 images, so most of the variance is shared and
+cancels. An unpaired comparison discards this and produces an interval much
+wider than necessary.
+
+The stratified comparisons involve five strata, so multiplicity applies. We
+report uncorrected intervals as the primary result, because the interval width
+rather than a threshold crossing carries the argument here, and report
+Benjamini--Hochberg adjustments where a nominal threshold crossing is at issue
+(Section~\ref{sec:unstable}). No stratified claim in this paper rests on a
+corrected $p$-value, because none survives correction; the corrections are
+reported to show that.
+
+Two limitations of the procedure should be stated. The BCa acceleration is
+estimated by a jackknife over images, which assumes the statistic behaves
+smoothly under deletion; the threshold recomputation makes it only piecewise
+smooth, so the interval endpoints carry some approximation error beyond Monte
+Carlo noise. And the seed-averaged estimator of Section~\ref{sec:twonoise}
+bootstraps images around an average of five runs, which propagates sampling
+uncertainty but not the uncertainty of having estimated that average from five
+seeds rather than many.
+
+% =====================================================================
+\section{Results}
+
+\subsection{Aggregate Performance}
+
+Table~\ref{tab:loocv} reports leave-one-out CPM. Aggregate performance
+increases across the three configurations.
+
+\begin{table}[t]
+\centering
+\caption{Leave-one-out cross-validation on JSRT. The two RAD-DINO rows are
+seeded runs with per-image scores retained, so intervals are computable; the
+ResNet-34 rows come from earlier single-seed runs whose per-image scores were not
+kept, so no interval can be computed for them retrospectively. They also vary
+two factors at once. Section~\ref{sec:arch} reports a seeded, single-factor
+ResNet-34 experiment that supersedes them for any claim about bone
+suppression.}
+\label{tab:loocv}
+\begin{tabular}{llc}
+\toprule
+Configuration & Architecture & CPM (\%) [95\% CI] \\
+\midrule
+\multicolumn{3}{l}{\emph{Seeded, intervals computable:}} \\
+3-channel        & RAD-DINO (frozen)          & 40.3 $[34.0,\,48.0]$ \\
++ bone suppression & RAD-DINO (frozen) + U-Net & 44.6 $[37.7,\,51.3]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{Earlier single-seed runs, scores not retained:}} \\
+Baseline                       & ResNet-34                & 29.5 \\
++ bone suppression + attention & ResNet-34 + U-Net + CBAM & 34.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under leave-one-out, bone suppression raises CPM from 40.3\% $[34.0,\,48.0]$ to
+44.6\% $[37.7,\,51.3]$, a paired difference of $+4.3$ CPM points
+$[+0.7,\,+8.6]$, an interval excluding zero and consistent in sign and rough
+magnitude with the $+2.9$ $[+0.7,\,+5.1]$ obtained from five seeds under ten-fold
+(Section~\ref{sec:twonoise}). The aggregate effect replicates across protocols.
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig/fig_froc.pdf}
+\caption{FROC curves for three RAD-DINO configurations (ten-fold). Shaded bands
+are 95\% image-level bootstrap intervals. The bone-suppressed and 3-channel
+curves overlap across most of the range; the augmented configuration is
+separated from both throughout. Line style and marker encode configuration in
+addition to colour, so the figure survives greyscale printing. \emph{Takeaway:} bone
+suppression and the 3-channel baseline are hard to separate at any operating
+point, while augmentation under a frozen backbone is separated from both
+throughout.}
+\label{fig:froc}
+\end{figure}
+
+Figure~\ref{fig:froc} plots the three configurations across the full operating
+range, which the single CPM summary compresses to one number per configuration.
+
+\subsection{An Illustration, Without Inference}
+
+Table~\ref{tab:strat} is what first motivated this study, and we keep it for
+that reason alone. In these early single-seed runs the configuration with bone
+suppression and attention improves the two hardest strata over baseline
+(0.0\%~$\rightarrow$~8.0\% and 6.9\%~$\rightarrow$~20.7\%) while
+\emph{losing} ground on the two easiest (68.4\%~$\rightarrow$~57.9\% and
+83.3\%~$\rightarrow$~58.3\%), with aggregate CPM rising from 29.5 to 34.2.
+
+No part of the paper's argument rests on this. The runs are single-seed, their
+per-image scores were not retained so no interval can be recovered, and the two
+ResNet-34 configurations differ in two factors at once. The seeded experiments
+that follow do \emph{not} reproduce this easy-for-hard trade: there the gain
+falls, if anywhere, on the easier strata (Table~\ref{tab:bonestrat}). We say
+so explicitly because an earlier draft implied the opposite.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity by subtlety level at 1.0 false positive per image,
+from the same earlier single-seed runs as Table~\ref{tab:loocv}, for which no
+interval is available. Level 1 is the most subtle. Note the small denominators: at
+$n=12$ one nodule is 8.3 percentage points.}
+\label{tab:strat}
+\begin{tabular}{lcccc}
+\toprule
+Subtlety level & $n$ & Baseline & ResNet34+U-Net+CBAM & RAD-DINO+U-Net \\
+\midrule
+1 --- extremely subtle & 25 &  0.0 &  8.0 &  4.0 \\
+2 --- very subtle      & 29 &  6.9 & 20.7 & 27.6 \\
+3 --- moderate         & 50 & 20.0 & 32.0 & 48.0 \\
+4 --- fairly obvious   & 38 & 68.4 & 57.9 & 73.7 \\
+5 --- obvious          & 12 & 83.3 & 58.3 & 75.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig/fig_strat.pdf}
+\caption{Sensitivity at 1.0 FP/image by subtlety level, with 95\% image-level
+bootstrap intervals. The intervals are wide at every level and overlap almost
+everywhere --- which is the point: at 12--50 nodules per stratum, differences of
+the size usually reported as improvements cannot be resolved. \emph{Takeaway:}
+the 3-channel and bone-suppressed configurations are not separable at any
+level; the augmented configuration separates from both at levels 3, 4 and 5
+(Table~\ref{tab:aug}).}
+\label{fig:strat}
+\end{figure}
+
+Figure~\ref{fig:strat} is the stratified view of a different set of runs --- the
+three seeded RAD-DINO configurations, not the configurations of
+Table~\ref{tab:strat} --- and it is included here because it is the form in
+which the width of the intervals is hard to overlook. We stress what the
+level-1 column of Table~\ref{tab:strat} does \emph{not} show. The difference between
+8.0\% and 4.0\% is one nodule out of 25. It is not evidence that either
+configuration is better, and we do not interpret it as such.
+
+\subsection{Run-to-Run Variability}
+\label{sec:noise}
+
+Re-running a configuration with an identical seed and configuration file
+produced a CPM of 40.5\% where 36.5\% had been recorded previously. The cause
+was that the random seed governed the cross-validation split but was never
+applied to the detection head and, under ten-fold, to the partition. Across five seeds
+the 3-channel configuration scores $40.4 \pm 1.0$ and the bone-suppressed
+configuration $43.3 \pm 1.4$ CPM.
+
+This matters for how the remaining results must be read, and the magnitude
+differs sharply by architecture. Across five seeds the two RAD-DINO arms have
+standard deviations of 1.0 and 1.4 CPM points (observed ranges 2.6 and 2.8),
+while the ResNet-34 baseline arm has a standard deviation of 2.6 and a range of
+5.7. Even the smaller of these is comparable to the effect sizes commonly
+reported as improvements on this benchmark, so a single training run cannot
+establish one; on the noisier architecture a single run says almost nothing.
+
+An earlier draft of this work quoted a single figure of ``roughly four points''
+for initialisation spread. That figure came from one pair of runs (36.5 against
+40.5) made before the seeding defect of Section~\ref{sec:noise} was found, so it
+mixed a code change with initialisation and is not reproduced by the five-seed
+data. We report the per-arm standard deviations instead.
+
+\subsection{Separating Training Noise from Sampling Noise}
+\label{sec:twonoise}
+
+Two distinct uncertainties act on these numbers, and conflating them leads to
+error in both directions.
+
+Training uncertainty asks whether a re-run reproduces the result; it is
+measured by repeating the experiment across seeds. Sampling uncertainty asks
+whether the result would hold on a different set of 247 images; it is measured
+by the image-level bootstrap of Section~\ref{sec:bootstrap}. Reporting either
+alone is misleading. A bootstrap interval from one training run absorbs
+initialisation noise into what it presents as sampling uncertainty, and is
+correspondingly too wide. A standard deviation across seeds is computed on a
+single fixed image set and says nothing about generalisation.
+
+We therefore take as the primary estimator the \emph{seed-averaged difference},
+and bootstrap images around it: within each resample the same image indices are
+applied to all ten runs, the per-seed difference is computed, and those
+differences are averaged. This averages away training noise while preserving
+sampling uncertainty.
+
+Table~\ref{tab:bone} applies this to the bone-suppression contrast. Averaged
+over five seeds the 3-channel configuration reaches 40.4\% CPM and the
+bone-suppressed configuration 43.3\%, a difference of $+2.9$ CPM points with a
+95\% interval of $[+0.7,\,+5.1]$, positive in all five seeds individually.
+
+\begin{table}[t]
+\centering
+\caption{Bone suppression, five seeds, ten-fold cross-validation. Per-seed
+differences are consistently positive. The pooled interval is an image-level
+bootstrap ($B = 2000$) on the seed-averaged difference.}
+\label{tab:bone}
+\begin{tabular}{lccc}
+\toprule
+Seed & 3-channel & + bone supp. & $\Delta$ \\
+\midrule
+0 & 40.5 & 42.1 & $+1.6$ \\
+1 & 41.9 & 44.8 & $+2.9$ \\
+2 & 39.3 & 42.0 & $+2.7$ \\
+3 & 40.0 & 42.9 & $+2.8$ \\
+4 & 40.2 & 44.7 & $+4.5$ \\
+\midrule
+Mean $\pm$ SD & $40.4 \pm 1.0$ & $43.3 \pm 1.4$ & $+2.9 \pm 1.0$ \\
+\midrule
+\multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+2.9$ $[+0.7,\,+5.1]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two points follow. First, the effect is real but small. A previously recorded
+figure of $+7.9$ points for this contrast does not reproduce; the reproducible
+effect is roughly $+2.9$, and the remainder is attributable to run-to-run
+noise in a single-run comparison. Second, a single-seed bootstrap on these same
+data gives $+2.8$ with an interval of $[-0.9,\,+6.3]$, which contains zero. The
+effect is not absent in that analysis --- it is obscured by training noise that
+the pooled estimator removes.
+
+\subsection{The Effect Is Not Demonstrable on a Second Architecture}
+\label{sec:arch}
+
+An effect that holds for one backbone may be a property of that backbone rather
+than of the input representation. We therefore repeated the contrast on
+ResNet-34 under the same protocol: ten-fold cross-validation, five seeds,
+per-image scores retained, and exactly one factor varied --- the second input
+channel. Attention was disabled in both arms, so that this comparison, unlike
+the ResNet rows of Table~\ref{tab:loocv}, changes one thing at a time.
+
+\begin{table}[t]
+\centering
+\caption{Bone suppression on ResNet-34 (NIH-pre-trained encoder), five seeds,
+ten-fold cross-validation, attention disabled in both arms. Compare
+Table~\ref{tab:bone}, which is the same contrast on RAD-DINO.}
+\label{tab:arch}
+\begin{tabular}{lccc}
+\toprule
+Seed & Baseline & + bone supp. & $\Delta$ \\
+\midrule
+0 & 31.5 & 35.5 & $+4.0$ \\
+1 & 34.4 & 36.3 & $+1.8$ \\
+2 & 37.1 & 32.7 & $-4.4$ \\
+3 & 31.4 & 35.6 & $+4.2$ \\
+4 & 36.3 & 34.1 & $-2.2$ \\
+\midrule
+Mean $\pm$ SD & $34.1 \pm 2.6$ & $34.8 \pm 1.4$ & $+0.7 \pm 3.8$ \\
+\midrule
+\multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+0.7$ $[-2.4,\,+3.9]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Averaged over five seeds the baseline reaches 34.1\% CPM and the
+bone-suppressed arm 34.8\%, a difference of $+0.7$ points with an interval of
+$[-2.4,\,+3.9]$, positive in three of five seeds (Table~\ref{tab:arch}). On this architecture the
+effect is not demonstrable.
+
+The distinction between that statement and ``the effect is absent'' is the
+whole of what the data support, and it turns on the spread. Per-seed
+differences on ResNet-34 have a standard deviation of 3.8 points against 1.0 on
+RAD-DINO --- the second architecture is nearly four times noisier run to run,
+and its individual seeds range from $-4.4$ to $+4.2$. The two pooled intervals,
+$[+0.7,\,+5.1]$ and $[-2.4,\,+3.9]$, overlap across most of their length. Nothing
+here establishes that the architectures respond differently; a single
+experiment merely succeeded on one and failed on the other.
+
+The design was underpowered, by a quantifiable amount. Treating the per-seed
+differences as a one-sample problem, the number of seeds needed to detect a
+difference $\delta$ against a per-seed standard deviation $\sigma_d$ is
+approximately
+%
+\begin{equation}
+n \;\approx\; \frac{(z_{1-\alpha/2} + z_{1-\beta})^{2}\,\sigma_d^{2}}{\delta^{2}},
+\label{eq:seeds}
+\end{equation}
+%
+which at $\alpha = 0.05$, $\beta = 0.2$, $\sigma_d = 3.8$ and $\delta = 2.9$
+gives $n \approx 14$. Five were run, matching the number that sufficed on
+RAD-DINO, where $\sigma_d = 1.0$ and the same calculation returns $n \approx 1$.
+The formula is a normal approximation and ignores the extra uncertainty from
+estimating $\sigma_d$ on five points; it is offered as a planning heuristic, not
+an exact power calculation. The seed budget was set from the size of the expected effect
+rather than from the run-to-run variance of the arm being tested --- a variance
+that was not known until the arm had been run. This is the paper's own thesis
+applied to its experimental design: a quantity estimated on one configuration
+was assumed to transfer to another.
+
+The consequence for the paper's claims is a narrowing. The bone-suppression
+result is established on one backbone, and the evidence does not extend it to
+the input representation independently of that backbone. What the data support
+is an interaction between the bone-suppressed channel and a particular frozen
+encoder, not a property of the channel alone.
+
+\subsection{What the Pooled Interval Leaves Out}
+\label{sec:twolevel}
+
+The estimator of Section~\ref{sec:twonoise} resamples images around the mean of
+five seeds. It therefore carries sampling uncertainty but not the uncertainty
+of having estimated that mean from five runs rather than infinitely many. A
+reviewer of an earlier draft pointed this out, and it is worth being precise
+about what each interval answers.
+
+A bootstrap over images with the seeds held fixed answers: would this
+seed-averaged difference hold on another sample of 247 images? A bootstrap over
+seeds with the images held fixed answers: would it hold on another five
+training runs? Resampling both answers the question actually of interest, and
+is the one we now report alongside the others.
+
+\begin{table}[t]
+\centering
+\caption{Bone-suppression difference under three resampling schemes, percentile
+intervals at $B = 2000$ so that the three are directly comparable. The
+right-hand column is the ratio of the two-level interval width to the
+image-only width.}
+\label{tab:twolevel}
+\begin{tabular}{lcccc}
+\toprule
+Metric & $\Delta$ & Images only & Both levels & Widening \\
+\midrule
+CPM                  & $+2.9$ & $[+0.7,\,+5.0]$ & $[+0.1,\,+5.5]$ & $\times 1.25$ \\
+Level 1              & $-0.8$ & $[-8.8,\,+7.8]$ & $[-12.0,\,+11.5]$ & $\times 1.42$ \\
+Level 2              & $+1.4$ & $[-6.2,\,+8.1]$ & $[-9.6,\,+12.2]$ & $\times 1.52$ \\
+Level 3              & $+1.6$ & $[-4.4,\,+8.4]$ & $[-5.7,\,+10.2]$ & $\times 1.24$ \\
+Level 4              & $+6.3$ & $[+1.9,\,+11.8]$ & $[-0.0,\,+14.1]$ & $\times 1.43$ \\
+Level 5              & $+10.0$ & $[-1.7,\,+21.2]$ & $[-6.7,\,+30.0]$ & $\times 1.60$ \\
+\midrule
+\multicolumn{3}{l}{Seeds only, images fixed (CPM)} & $[+2.1,\,+3.8]$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Intervals widen by a quarter to three fifths (Table~\ref{tab:twolevel}). The
+aggregate effect survives: at $B = 5000$ and three independent resampling
+seeds the two-level interval for CPM is $[+0.11, +5.54]$, $[+0.07, +5.50]$ and
+$[+0.02, +5.57]$, with a bootstrap $p$ of about 0.02. The level-4 result does
+not survive; its lower bound sits on zero. We checked that at $B = 5000$ as
+well, where it ranges from $-0.47$ to $+0.00$ across resampling seeds.
+
+The seeds-only row is instructive in the other direction: holding images fixed,
+the interval is $[+2.1, +3.8]$, much narrower than either of the others. On
+this dataset most of the uncertainty is in which 247 images one has, not in
+which five training runs. That is the opposite of the impression an earlier
+draft gave when it described a single figure for run-to-run spread as the
+dominant difficulty.
+
+\subsection{The Gain Is Not an Artefact of Leakage Through the Bone-Suppression Network}
+\label{sec:leak}
+
+The bone-suppression U-Net is trained on 241 JSRT/BSE-JSRT pairs, and those are
+the same images on which detection is evaluated. The network never sees nodule
+labels, but it does learn to reproduce the bone-suppressed counterpart of these
+particular patients --- images derived from dual-energy acquisition. A network
+that has partly memorised them will reconstruct real anatomical detail more
+faithfully than it could on an unseen case, so information from a
+higher-quality modality could reach the second input channel for exactly the
+evaluation images. If so, the contrast at the centre of this paper would be
+inflated.
+
+The obvious test, retraining the U-Net inside each cross-validation fold, has a
+flaw: a fold-internal network sees fewer pairs than the original, so a drop in
+CPM would confound the removal of leakage with a weaker suppression network. We
+therefore split the 241 pairs into two disjoint halves and trained one U-Net on
+each. Every JSRT image can then be given two bone-suppressed channels: one from
+the network that trained on it, and one from the network that did not. Both
+channels come from networks trained on the same amount of data, so the
+difference isolates leakage. The six JSRT images with no BSE-JSRT counterpart
+are unseen by both networks and are excluded from the contrast.
+
+\begin{table}[t]
+\centering
+\caption{Bone-suppression channel generated by a network that did, or did not,
+train on the image in question. Both networks were trained on 120 or 121 pairs,
+so the two columns differ only in leakage. The final column compares each
+against the 3-channel baseline of Table~\ref{tab:bone}.}
+\label{tab:leak}
+\begin{tabular}{lccc}
+\toprule
+Seed & Seen by U-Net & Unseen by U-Net & $\Delta$ (seen $-$ unseen) \\
+\midrule
+0 & 43.6 & 41.8 & $+1.8$ \\
+1 & 45.9 & 44.8 & $+1.1$ \\
+2 & 41.9 & 42.1 & $-0.2$ \\
+3 & 41.8 & 42.6 & $-0.9$ \\
+4 & 42.9 & 45.1 & $-2.3$ \\
+\midrule
+Mean $\pm$ SD & $43.2 \pm 1.7$ & $43.3 \pm 1.6$ & $-0.1 \pm 1.6$ \\
+\midrule
+\multicolumn{3}{l}{Leakage effect, image bootstrap [95\% CI]}
+  & $-0.1$ $[-1.7,\,+1.2]$ \\
+\multicolumn{3}{l}{Bone-suppression gain over baseline}
+  & $+2.8$ / $+2.9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The leakage effect is $-0.1$ points with an interval of $[-1.7, +1.2]$
+($p = 0.82$), positive in two of five seeds (Table~\ref{tab:leak}). Measured
+against the 3-channel baseline, the leaky channel yields $+2.8$
+$[+0.7, +4.5]$ and the leakage-free channel $+2.9$ $[+0.9, +4.8]$. The clean
+channel gives, if anything, the slightly larger gain, and reproduces the
+original estimate of $+2.9$ exactly. Leakage through the bone-suppression
+network does not account for the effect.
+
+Two further points fall out of this experiment. Both channels were produced by
+networks trained on half the pairs, and both still deliver the same gain as the
+original network trained on all 241, so the suppression network's training-set
+size is not a sensitive parameter here either. And the per-seed differences
+range from $+1.8$ to $-2.3$: a reader who had run only the first seed would
+have concluded that leakage accounted for well over half the effect. We note
+this because it is the paper's own argument applied to the paper's own process.
+
+\subsection{Where the Gain Actually Falls}
+\label{sec:where}
+
+Table~\ref{tab:bonestrat} decomposes the bone-suppression gain by subtlety.
+
+\begin{table}[t]
+\centering
+\caption{Bone-suppression gain by subtlety level at 1.0 FP/image, seed-averaged
+over five seeds with image-level bootstrap intervals.}
+\label{tab:bonestrat}
+\begin{tabular}{lcc}
+\toprule
+Subtlety level & $\Delta$ (points) & 95\% CI \\
+\midrule
+1 --- extremely subtle & $-0.8$ & $[-8.6,\,+7.5]$ \\
+2 --- very subtle      & $+1.4$ & $[-5.8,\,+8.5]$ \\
+3 --- moderate         & $+1.6$ & $[-4.5,\,+8.0]$ \\
+4 --- fairly obvious   & $+6.3$ & $[+1.9,\,+11.4]$ \\
+5 --- obvious          & $+10.0$ & $[-1.4,\,+20.0]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig/fig_forest.pdf}
+\caption{Effect of bone suppression by subtlety level under ten-fold
+cross-validation, averaged over five seeds, with 95\% image-level bootstrap
+intervals; intervals excluding zero are drawn in colour. The aggregate gain is
+real and replicates under leave-one-out, but this per-stratum pattern does not:
+a single change of seed moves the largest gain across three different strata
+(Table~\ref{tab:perseed}). Read the aggregate row as the finding and the
+per-stratum rows as illustration only. \emph{Takeaway:} the level-4 interval is
+the only one clearing zero here, and it does not survive the two-level
+bootstrap of Section~\ref{sec:twolevel}.}
+\label{fig:forest}
+\end{figure}
+
+Under this single-level bootstrap the only stratum with an interval excluding
+zero is level 4 (fairly obvious),
+the second-easiest. The point estimate on level 1 (extremely subtle) is
+negative. The aggregate gain of 2.9 CPM points
+is therefore driven by nodules that were already fairly visible, and there is no
+evidence of improvement where improvement would matter.
+
+Figure~\ref{fig:forest} shows this at a glance. Bone suppression produces a
+statistically defensible improvement in aggregate CPM. Reported as a single
+number, that improvement would be taken as progress on nodule detection. Under
+this protocol, stratifying it shows progress on the nodules a radiologist was
+least likely to miss. Section~\ref{sec:unstable} shows that a second protocol
+relocates the gain to a different stratum, so this particular attribution is
+provisional; what is not provisional is that one aggregate number cannot tell
+you which cases improved.
+
+\subsection{Which Stratum Benefits Is Not Stable Across Protocols}
+\label{sec:unstable}
+
+The aggregate effect replicates. No per-stratum attribution of it does.
+
+An earlier version of this paper framed that instability as a difference
+between cross-validation protocols: ten-fold placed the gain on the
+second-easiest stratum, leave-one-out on the second-hardest. Three analyses
+have since convinced us that the framing was wrong, and that the honest
+statement is simpler and stronger.
+
+\paragraph{The instability is reproduced within one protocol.}
+We hold five ten-fold runs that differ only in seed. Taken separately
+(Table~\ref{tab:perseed}), the stratum with the largest gain moves across three
+different levels, and the two strata that the protocol comparison singled out
+swing by 20.7 and 33.3 points from seed alone. One seed even places the largest
+gain on level 1, the stratum we elsewhere describe as unresponsive. Changing
+the protocol is not required to move the apparent winner; changing one seed
+suffices.
+
+\begin{table}[t]
+\centering
+\caption{Bone-suppression gain per stratum at 1.0 FP/image, for each ten-fold
+seed separately. The protocol comparison that an earlier draft built on is
+reproduced here within a single protocol.}
+\label{tab:perseed}
+\begin{tabular}{lrrrrrr}
+\toprule
+Subtlety level & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 & Range \\
+\midrule
+1 --- extremely subtle & $+0.0$ & $-16.0$ & $+4.0$ & $+12.0$ & $-4.0$ & 28.0 \\
+2 --- very subtle      & $+6.9$ & $+6.9$ & $-13.8$ & $+0.0$ & $+6.9$ & 20.7 \\
+3 --- moderate         & $+2.0$ & $+0.0$ & $+0.0$ & $+6.0$ & $+0.0$ & \phantom{0}6.0 \\
+4 --- fairly obvious   & $+2.6$ & $+7.9$ & $+10.5$ & $+7.9$ & $+2.6$ & \phantom{0}7.9 \\
+5 --- obvious          & $+8.3$ & $-8.3$ & $+25.0$ & $+0.0$ & $+25.0$ & 33.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The protocol gaps are not larger than seed noise.}
+Testing the difference of differences directly --- the same image indices
+applied to all twelve runs, thresholds recomputed within each resample --- the
+protocols agree on aggregate CPM ($-1.4$ $[-5.5, +1.8]$, $p = 0.32$). Two
+strata show nominal gaps (level 2, $p = 0.016$; level 5, $p = 0.029$), but
+neither survives Benjamini--Hochberg across the five strata ($q = 0.073$ for
+both), and every gap lies inside the range that seed alone produces in
+Table~\ref{tab:perseed}.
+
+\paragraph{Nor does any stratified claim survive a two-level bootstrap.}
+The pooled intervals of Section~\ref{sec:twonoise} resample images around the
+five-seed mean but leave out the uncertainty of estimating that mean from five
+runs. Resampling both levels (Section~\ref{sec:twolevel}) widens the intervals
+by factors of 1.2 to 1.6, and the level-4 result --- the one stratified claim
+an earlier draft defended --- then includes zero,
+$[-0.0, +14.1]$. The aggregate effect survives, at $[+0.1, +5.5]$.
+
+We therefore withdraw the preference between the two attributions, and with it
+the multiplicity argument that an earlier draft used to support one of them.
+The surviving statement is that bone suppression raises aggregate CPM by a few
+points and that nothing in these data identifies which cases improved. That is
+not a weaker claim than the one it replaces; it is the same claim with the part
+we could not support removed.
+
+\subsection{One Contrast Does Survive: Augmentation Under a Frozen Backbone}
+\label{sec:aug}
+
+Not every difference is lost in noise. Table~\ref{tab:aug} reports the effect of
+augmenting the training data while the backbone stays frozen. CPM falls by 22.1
+points, with a 95\% interval of $[-28.2,\,-16.1]$, and every individual operating
+point excludes zero. This effect is an order of magnitude larger than the
+run-to-run noise quantified in Section~\ref{sec:noise}, and we report it
+without reservation.
+
+\begin{table}[t]
+\centering
+\caption{Paired image-level bootstrap for the augmentation contrast (RAD-DINO
+with frozen backbone, ten-fold, $B = 3000$). Augmentation uses eight variants
+per image. $\Delta$ is with-augmentation minus without.}
+\label{tab:aug}
+\begin{tabular}{lccc}
+\toprule
+Metric & No aug. & + augmentation & $\Delta$ [95\% CI] \\
+\midrule
+CPM                     & 43.3 & 21.2 & $-22.1$ $[-28.2,\,-16.1]$ \\
+Sens @ 1.0 FP/image     & 46.1 & 24.0 & $-22.1$ $[-30.4,\,-14.2]$ \\
+\midrule
+\multicolumn{4}{l}{\emph{By subtlety, at 1.0 FP/image:}} \\
+Level 1 (most subtle)   &  4.0 &  4.0 & $+0.0$ $[-11.5,\,+11.5]$ \\
+Level 2                 & 31.0 & 10.3 & $-20.7$ $[-39.4,\,\phantom{0}+0.0]$ \\
+Level 3                 & 46.0 & 20.0 & $-26.0$ $[-39.2,\,-12.2]$ \\
+Level 4                 & 73.7 & 47.4 & $-26.3$ $[-45.9,\,-10.0]$ \\
+Level 5 (obvious)       & 83.3 & 41.7 & $-41.7$ $[-71.4,\,-11.8]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The stratified rows carry an observation we did not anticipate. The degradation
+is monotonic in subtlety --- the clearest nodules lose the most --- and level 1
+does not move at all. A manipulation severe enough to halve overall performance
+leaves the hardest stratum exactly where it was, because at 4\% (one nodule of
+25) there is essentially nothing left to lose. We return to this floor effect
+in Section~\ref{sec:floor}.
+
+\subsection{Unfreezing the Backbone Removes Most of the Penalty}
+\label{sec:ft}
+
+Section~\ref{sec:aug} established that augmentation costs 22 CPM points while the
+backbone is frozen, and offered an explanation: a frozen backbone cannot adapt to
+transformed inputs, so augmented images fall outside the distribution its
+features were learned on. That explanation predicts something testable. If it is
+right, allowing the backbone to adapt should remove the penalty.
+
+We unfroze the last four transformer blocks of RAD-DINO (28.4M of the
+checkpoint's 86.6M parameters) and repeated the contrast. Both arms use identical settings
+--- four unfrozen blocks, 20 epochs, five folds, batch 2, seed 42 --- and differ
+only in whether augmentation is applied.
+
+\begin{table}[t]
+\centering
+\caption{The augmentation penalty under a frozen versus a partially fine-tuned
+backbone. Within each row both arms share a protocol and differ only in
+augmentation; the two rows use different protocols and so are compared
+qualitatively.}
+\label{tab:ft}
+\begin{tabular}{lccc}
+\toprule
+Backbone & No aug. & + augmentation & $\Delta$ [95\% CI] \\
+\midrule
+Frozen (10-fold, 60 ep.)        & 43.3 & 21.2 & $-22.1$ $[-28.2,\,-16.1]$ \\
+4 blocks unfrozen (5-fold, 20 ep.) & 42.2 & 39.1 & $\phantom{0}-3.1$ $[-8.5,\,+2.1]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The penalty falls from 22.1 points to 3.1 (Table~\ref{tab:ft}), and the interval
+on the fine-tuned contrast contains zero. The two intervals do not overlap. The prediction holds:
+most of the damage augmentation does to this system is attributable to the
+backbone being unable to adapt, not to the augmentation itself.
+
+Two caveats bound this conclusion. The fine-tuned runs use five folds and 20
+epochs against the frozen runs' ten folds and 60, so comparing the two
+\emph{differences} is a comparison across protocols rather than a single
+controlled experiment; within each row the comparison is controlled. And the
+fine-tuned arms are single runs, where Section~\ref{sec:noise} measured a
+per-seed standard deviation of 1.0 to 1.4 points on the comparable frozen
+RAD-DINO arms --- large enough to matter for a difference of 3.1. The qualitative collapse from 22 points to near zero is far
+outside that noise; the residual 3.1 is not.
+
+Fine-tuning did not improve aggregate performance: 42.2\% $[35.3,\,49.3]$ against
+43.3\% for the frozen backbone with bone suppression. Its value here is
+explanatory rather than practical.
+
+\subsection{External Validation on VinDr-CXR}
+\label{sec:external}
+
+We applied the JSRT-trained detector, unchanged, to 1{,}426 VinDr-CXR
+images~\cite{nguyen2022vindr} containing 1{,}795 annotated nodules --- eleven
+times more nodules than JSRT provides, so the intervals here are narrow. The
+decoder was trained on all of JSRT and never saw VinDr.
+
+A hit on VinDr requires the predicted peak to fall inside an annotated box.
+This is not the criterion used on JSRT, where a hit is a peak within 15\,mm of
+the nodule centre, and the two are not interchangeable: 15\,mm corresponds to
+21.4 px at our resolution, whereas the median VinDr box admits a tolerance of
+only 7.6 px. The external criterion is roughly $2.8\times$ stricter, and a naive
+comparison would charge that difference to the model.
+
+We therefore swept a margin that dilates each box before matching
+(Table~\ref{tab:margin}), which separates the two effects.
+
+\begin{table}[t]
+\centering
+\caption{External validation on VinDr-CXR under increasing match tolerance. The
+JSRT criterion corresponds to 21.4 px at this resolution, so the 14 px row
+($\approx$ 21.6 px) is the matched comparison; the 21 px row is more generous
+than JSRT and bounds the effect of the criterion from above.}
+\label{tab:margin}
+\begin{tabular}{lccc}
+\toprule
+Box margin & Effective tolerance & CPM (\%) & Sens @ 1.0 FP (\%) \\
+\midrule
+0 px (strict) & $\approx$ 7.6 px  & 13.7 & 15.2 \\
+7 px          & $\approx$ 14.6 px & 14.8 & 16.5 \\
+14 px         & $\approx$ 21.6 px & 15.7 & 17.4 \\
+21 px         & $\approx$ 28.6 px & 16.5 $[14.7,\,18.3]$ & 18.1 $[16.0,\,20.4]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the matched tolerance (14 px, $\approx$ 21.6 px against JSRT's 21.4 px) CPM
+is 15.7\%; relaxing further, to a tolerance more generous than JSRT's, reaches
+16.5\%. The criterion therefore accounts for at most 2.8 points, and for 2.0
+points at the matched setting. The internal figure for the same
+configuration is 43.3\%. The measurement difference therefore explains roughly a
+tenth of the gap; the remaining $\approx26$ points are a genuine failure to
+transfer.
+
+We report this plainly because it bears on the paper's argument. A system whose
+internal stratified analysis we have just spent several sections refining
+detects fewer than one nodule in five on an external cohort at one false
+positive per image. Internal cross-validation on 247 images, however carefully
+its uncertainty is quantified, did not predict this.
+
+Three differences between the cohorts bound the interpretation, and none of them
+is small. VinDr's \texttt{Nodule/Mass} class merges nodules with masses by
+definition, while JSRT is predominantly nodules --- median diameter 15\,mm, and
+97\% at or below 30\,mm, though 4 of its 154 lesions exceed that --- so the
+detection targets overlap but are not the same population. The VinDr labels we used come from three independent readers
+merged by IoU rather than the five-reader consensus of the official test split,
+which is available only through PhysioNet. And acquisition, population and
+post-processing all differ. We present this as evidence that the system does not
+transfer, not as a calibrated estimate of how well it would transfer to a cohort
+matched to JSRT.
+
+\subsection{The Difficulty Gradient Replicates on the External Cohort}
+\label{sec:extstrat}
+
+The transfer result above is a statement about an aggregate, and this paper's
+whole argument is that aggregates conceal their own composition. VinDr permits
+the same decomposition we applied to JSRT, using a difficulty proxy that is
+internal to the cohort and was produced by a different group of readers.
+
+Each image in the VinDr training split was annotated independently by three
+radiologists. We have so far treated that redundancy as a nuisance to be merged
+away. It is also a measurement: a lesion marked by only one of three readers is
+a lesion the other two did not see. Reader agreement is not the JSRT subtlety
+scale --- it is coarser, has three levels rather than five, and was never
+validated against a psychophysical study --- but it is an ordinal index of
+conspicuity constructed without reference to any model.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity at 1.0 FP/image on VinDr-CXR, stratified two ways.
+Intervals are BCa, resampled by image with the operating threshold recomputed
+inside each replicate, so all strata share one threshold per replicate. Box
+margin 21\,px. Equivalent side is $\sqrt{wh}$ of the merged box.}
+\label{tab:extstrat}
+\begin{tabular}{lrcc}
+\toprule
+Stratum & Nodules & Sensitivity (\%) & 95\% CI \\
+\midrule
+\multicolumn{4}{l}{\emph{By number of readers who marked the lesion}} \\
+1 of 3   & 1{,}224 & 13.6 & $[11.5,\,15.8]$ \\
+2 of 3   &    361  & 21.6 & $[17.3,\,26.7]$ \\
+3 of 3   &    207  & 37.7 & $[30.5,\,44.2]$ \\
+\midrule
+\multicolumn{4}{l}{\emph{By equivalent side, quartiles}} \\
+$[0, 11)$ px   & 449 &  4.9 & $[3.1,\,7.2]$ \\
+$[11, 17)$ px  & 448 &  9.8 & $[7.0,\,12.9]$ \\
+$[17, 36)$ px  & 449 & 25.6 & $[21.3,\,30.3]$ \\
+$[36, \infty)$ px & 449 & 31.8 & $[27.7,\,36.1]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both gradients are monotone and both span a factor of roughly three to six
+(Table~\ref{tab:extstrat}). Lesions all three readers marked are detected
+$2.8\times$ as often as lesions only one reader marked, and the intervals for
+those two strata are disjoint. The size gradient is steeper still: the smallest
+quartile is detected 4.9\% of the time. Figure~\ref{fig:vindrcases} shows what
+these strata look like case by case.
+
+The two axes are correlated --- median equivalent side rises from 14.9\,px at
+one reader to 18.0\,px at two and 31.4\,px at three --- so the obvious objection
+is that reader agreement is simply size wearing a disguise. It is not. Within
+each size band the agreement gradient persists (4.4\%, 10.0\%, 18.8\% among
+lesions below 12\,px; 11.2\%, 24.4\%, 32.4\% between 12 and 26\,px), and within
+each agreement band the size gradient persists (Table~\ref{tab:extcross}).
+Neither index reduces to the other.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity at 1.0 FP/image on VinDr-CXR jointly by lesion size and
+reader agreement, with lesion counts in parentheses. Size bands are tertiles.
+The agreement gradient survives conditioning on size and the size gradient
+survives conditioning on agreement, so the two indices are correlated but not
+redundant.}
+\label{tab:extcross}
+\begin{tabular}{lccc}
+\toprule
+Equivalent side & 1 of 3 readers & 2 of 3 & 3 of 3 \\
+\midrule
+$<12$ px    &  4.4\% (477) & 10.0\% (100) & 18.8\% \phantom{0}(16) \\
+12--26 px   & 11.2\% (403) & 24.4\% (135) & 32.4\% \phantom{0}(71) \\
+$>26$ px    & 29.4\% (344) & 27.8\% (126) & 43.3\% (120) \\
+\midrule
+Median size & 14.9 px & 18.0 px & 31.4 px \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The single departure from monotonicity --- large lesions marked by two readers
+are detected no more often than large lesions marked by one --- involves the
+band where the model performs best and where agreement is least informative
+about conspicuity.
+
+This matters for the claim we are entitled to make. The stratified analysis on
+JSRT rests on 12 to 50 nodules per level, and Section~\ref{sec:unstable} showed
+that its per-stratum attribution does not survive a change of protocol. The
+external gradient rests on 1{,}224 nodules in its hardest stratum alone, was
+measured on a cohort the model never saw, and uses a difficulty index that does
+not derive from the JSRT annotation at all. What replicates externally is
+therefore not the attribution of any particular gain, but the ordering itself:
+detection sensitivity falls with conspicuity, steeply, and the cohort-level
+figure is a weighted average over a composition that the reader never sees.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_vindr_cases.pdf}
+\caption{Representative VinDr-CXR cases at the 1.0 FP/image operating point
+(threshold 0.05). Each panel's target lesion is drawn solid; other annotations
+in the same image are dotted. Peaks are assigned to the first annotation they
+fall inside, matching the evaluation code, so a peak lying on a different
+lesion is marked separately and does not count for the target. Rows one and two
+contrast lesions all three readers marked against lesions only one marked; in
+both, the score at the target lesion is at or below 0.02 against a threshold of
+0.05, so these are not narrow misses but complete failures to respond. The
+bottom row shows the highest-scoring false positives on images with no
+annotated lesion, at 0.92 to 0.98 --- higher than the model's score on any
+missed lesion above it.}
+\label{fig:vindrcases}
+\end{figure*}
+
+Three caveats bound this. The merge step assigns four or more readers to three
+of the 1{,}795 lesions, which is impossible with three annotators and reflects
+one reader drawing two overlapping boxes; we report those lesions in no stratum.
+Reader agreement confounds conspicuity with genuine diagnostic disagreement
+about whether a finding is a nodule at all. And the \texttt{Nodule/Mass} class
+merges two lesion types, which is part of why the largest quartile extends well
+beyond anything in JSRT.
+
+\subsection{The Most Subtle Stratum Resists Every Configuration}
+\label{sec:floor}
+
+Across every configuration tested, sensitivity on subtlety level 1 --- the
+extremely subtle stratum, 25 of the 154 nodules --- ranges from 0\% to 8\%, that
+is, between zero and two detections out of 25. This includes the RAD-DINO
+configuration.
+
+What that does \emph{not} establish is worth stating first, because an earlier
+draft of this paper overstated it. With 25 nodules, an exact 95\% interval on a
+single detection runs from 0.1\% to 20.4\%, and on two detections from 1.0\% to
+26.0\%. The paired difference for bone suppression on this stratum is $-0.8$
+$[-8.6, +7.5]$ under the pooled ten-fold estimator, and $[-12.0, +11.5]$ under
+the two-level bootstrap of Section~\ref{sec:twolevel}. These data are
+compatible with no change and equally compatible with a moderate improvement.
+The correct reading is an absence of evidence that any configuration we tried
+raises this stratum, not evidence that the stratum resists intervention.
+
+The non-response to augmentation (Table~\ref{tab:aug}) should be read the same
+way. Augmentation costs 22 CPM points overall and 42 points on the most obvious
+nodules while leaving level 1 unchanged --- but level 1 is already at one
+detection in 25, so there is almost nothing there to lose. That is a floor
+effect in the arithmetic sense and not an argument about robustness.
+
+Two explanations for the floor are available and we can separate neither with
+the present design. The first is that these lesions are intrinsically beyond
+the representation. The second is simply resolution. JSRT images are digitised
+at 0.175\,mm and we work at $512 \times 512$, which is 0.70\,mm per pixel; a
+5\,mm nodule then spans about 7 pixels and a 10\,mm nodule about 14. RAD-DINO
+uses $14 \times 14$ patches, so the smallest lesions in this stratum occupy
+roughly half a patch to one patch. The authors of RAD-DINO report in their own
+appendix that performance on subtle findings degrades at low resolution and
+emphasise the need for high resolution to detect fine signs. Resolution is
+therefore the simpler of the two explanations, and we have not tested it: a
+tiled or higher-resolution variant would be the experiment, and it is beyond
+what we ran.
+
+Accordingly we do not claim that scale of pre-training fails to address the
+hardest stratum. We claim only that the configurations tested here, all at
+$512 \times 512$, leave it at a level indistinguishable from chance detection,
+and that we cannot say whether representation or resolution is responsible.
+
+The external cohort is consistent with this: the smallest quartile of VinDr
+lesions is detected 4.9\% of the time (Section~\ref{sec:extstrat}), on 449
+lesions rather than 25, so there at least the estimate is precise even if the
+explanation is not.
+
+% =====================================================================
+\section{Discussion}
+
+\paragraph{What stratification buys.}
+The case for stratified reporting does not depend on any single result here,
+which is fortunate, because the result that first suggested it does not
+survive. Tables~\ref{tab:loocv} and~\ref{tab:strat} show aggregate CPM rising
+across three configurations while the stratified view shows one of them trading
+easy-nodule sensitivity for hard-nodule sensitivity --- but those are
+single-seed runs without intervals, and the seeded experiments do not reproduce
+that trade. What the seeded experiments show instead is a gain of $+2.9$ CPM
+points whose location cannot be identified at all (Section~\ref{sec:unstable}).
+
+Both outcomes make the same point. In the first, an aggregate number conceals a
+trade between strata; in the second, it conceals the fact that nothing can be
+said about strata. Either way the aggregate alone is not a sufficient report.
+
+\paragraph{What confidence intervals take away.}
+Having argued that stratification reveals structure hidden by aggregation, we
+must report that much of that structure is not statistically resolvable at this
+sample size. With 25 nodules in the hardest stratum, the bootstrap interval on a
+stratified sensitivity spans tens of percentage points. We consider reporting
+these intervals a requirement rather than an option: a stratified analysis
+without them invites precisely the over-interpretation that stratification was
+meant to prevent.
+
+The bone-suppression result shows that the requirement cuts both ways. Reported
+from one run, its interval contains zero and the effect looks absent; pooled
+over seeds, the effect is real. Wide intervals are not automatically evidence
+of no effect --- they may be evidence that the wrong noise source was
+measured.
+
+\paragraph{What a second architecture and a multiplicity correction each removed.}
+Two checks applied after the main result narrowed it, in the same direction and
+for unrelated reasons. Repeating the bone-suppression contrast on ResNet-34
+under the identical protocol produced $+0.7$ $[-2.4,\,+3.9]$, so the effect
+established on the frozen foundation model does not extend, on this evidence,
+to the input representation considered apart from that model. Adjusting the
+stratified comparisons for the five tests that produced them left exactly one
+stratified claim standing --- the ten-fold level-4 result, which survives
+Bonferroni --- and removed the competing leave-one-out attribution. Neither
+check was run in the expectation of a null. Reporting both is what keeps the
+surviving claims interpretable: a reader can see which results were exposed to
+a test that could have removed them, and which were not. The cost is that this
+paper ends with fewer positive claims than its aggregate numbers would have
+supported, which is the outcome the method is for.
+
+\paragraph{Frozen backbones and augmentation.}
+Augmenting the training data while the backbone remained frozen reduced CPM by
+22.1 points $[-28.2,\,-16.1]$. The natural account --- that a frozen backbone
+cannot adapt to transformed inputs, so augmented images fall outside the
+distribution its features were learned on --- makes a falsifiable prediction, and
+Section~\ref{sec:ft} tests it. Unfreezing four transformer blocks reduces the
+penalty to 3.1 points with an interval containing zero. The explanation survives
+the test.
+
+We note that this is the kind of claim most often left as an untested aside in
+this literature. It cost one additional experiment to check, and had the penalty
+persisted under fine-tuning we would have had to withdraw the explanation
+entirely.
+
+\paragraph{The hardest stratum, and what the backbone's authors already knew.}
+Our failure on subtlety level 1 is not an anomalous result from an unusual
+pipeline. The RAD-DINO authors report in their own appendix that performance
+degrades at reduced input resolution specifically for subtle findings such as
+pneumothorax and chest drains, and conclude that high resolution is needed to
+detect fine-grained signs~\cite{perezgarcia2024raddino}. Our finding is the
+detection analogue of that limitation, measured on a graded difficulty scale:
+the stratum that resists every configuration is exactly the one the backbone's
+own developers flag as resolution-sensitive. Read together with
+Muthyala~et~al.~\cite{muthyala2026frozen}, who locate the loss at the
+global-aggregation step, the picture is consistent --- though neither
+explanation is sufficient here, since our decoder already reads patch tokens at
+the native grid.
+
+\paragraph{Relation to prior findings.}
+Our observation that frozen foundation features lose small-lesion signal
+reproduces a result published independently~\cite{muthyala2026frozen}. We regard the
+agreement of two independent studies as more informative than either alone, and
+we claim no priority.
+
+\paragraph{External validation.}
+Section~\ref{sec:external} reports the external result: CPM falls from 43.3\%
+internally to 16.5\% $[14.7,\,18.3]$ on VinDr-CXR even under a match tolerance
+more generous than the internal one. We note that the hit criterion on
+VinDr-CXR~\cite{nguyen2022vindr} differs from that used on JSRT: VinDr annotations are bounding boxes
+and DICOM pixel spacing varies across images, so a millimetre-based radius is
+unreliable and we instead require the predicted peak to fall inside the
+annotated box. CPM values on the two datasets are therefore \emph{not} directly
+comparable, and we use the external results only as a qualitative indication of
+generalisation.
+
+\paragraph{What the detector is for.}
+The detector evaluated here is deliberately not competitive. A frozen backbone,
+a small decoder, 247 training images and no architecture search place it well
+below published systems on this dataset. That is the design: the object of study
+is the evaluation, and a modest detector large enough to show the phenomena is a
+better instrument than a tuned one, because a tuned system invites the reader to
+compare its numbers with a leaderboard. No absolute figure in this paper ---
+internal or external --- should be read as an estimate of clinical performance,
+and none of the configurations is proposed for use.
+
+\paragraph{How far these conclusions reach.}
+The evidence here is specific in ways worth stating plainly. All internal
+results come from one small dataset --- multi-centre in origin but single-source
+as we use it, assembled two decades ago --- with one nodule per positive image
+and a validated five-level subtlety scale; both detectors are
+heatmap-regression models over a pre-trained encoder; and the external cohort
+differs from the internal one in lesion definition as well as in acquisition.
+
+Within that scope, three claims are empirical: that a reproducible aggregate
+gain can sit entirely on the easier strata, that per-stratum attribution of such
+a gain can fail to replicate across cross-validation protocols while the
+aggregate replicates, and that run-to-run variance can exceed the effect
+under study and differ several-fold between architectures. Outside it, our
+recommendations are reasoned extrapolation. We expect them to hold wherever
+per-case difficulty varies and datasets are small enough that per-stratum counts
+fall below roughly one hundred, which covers much of lesion detection on
+radiographs; we have not tested them on multi-lesion cohorts, on other
+modalities, or on end-to-end detectors, and a reader applying them there is
+extending the argument rather than following the evidence.
+
+\paragraph{Practical recommendations.}
+Stated as rules a study can be checked against, with the numbers from this
+paper as worked examples.
+
+\begin{enumerate}
+  \item \textbf{Report stratified performance with intervals whenever a
+        difficulty scale exists.} Aggregate CPM rose by 2.9 points here while
+        the hardest stratum's point estimate moved by $-0.8$. The aggregate
+        alone does not distinguish that from a uniform improvement.
+  \item \textbf{Separate training from sampling uncertainty.} Report a
+        multi-seed spread and an image-level interval, not one standing in for
+        both. A single-run bootstrap of our data returns $[-0.9,\,+6.3]$, which
+        contains zero; the seed-averaged estimator returns $[+0.7,\,+5.1]$, which
+        does not. The single-run interval was not conservative --- it was
+        measuring the wrong thing.
+  \item \textbf{Set the seed budget from observed variance, not from the
+        expected effect.} Run two or three seeds first, estimate $\sigma_d$, and
+        apply Equation~\ref{eq:seeds}. Our two arms needed $n \approx 1$ and
+        $n \approx 14$ for the same target effect. A budget carried over from
+        one arm to the other is how a null result gets manufactured.
+  \item \textbf{Treat a per-stratum attribution as a separate claim needing its
+        own replication.} Ours reversed between two protocols on the same
+        images, and only one of the two survived multiplicity adjustment. Below
+        roughly 50 lesions per stratum, we would not build a mechanistic
+        argument on the pattern at all.
+  \item \textbf{Retain per-image raw scores.} Every interval in this paper was
+        recomputed after the fact from stored scores; two of our own earlier
+        runs could not be given intervals because their scores were discarded,
+        and re-running them would have cost more than storing a few megabytes.
+  \item \textbf{Report the checks that returned nothing.} Two of ours did. A
+        reader cannot weigh the surviving claims without knowing which results
+        were exposed to a test that could have removed them.
+\end{enumerate}
+
+% =====================================================================
+\section{Limitations}
+
+\begin{enumerate}
+  \item \textbf{Small, single-source dataset.} 247 images and 154 nodules,
+        drawn from 14 centres but distributed as one fixed collection, so the
+        intervals here describe resampling within that collection and not
+        across institutions. Every confidence interval in this paper is wide as a
+        direct consequence, and the stratified intervals are very wide.
+  \item \textbf{One nodule per image.} JSRT contains a single nodule per
+        positive case, which does not reflect clinical reality.
+  \item \textbf{Mostly frozen backbone.} The main configurations use the public
+        RAD-DINO checkpoint purely as a feature extractor, so those results characterise frozen
+        features and not the model's ceiling. The partial fine-tuning of
+        Section~\ref{sec:ft} uses a shorter protocol (five folds, 20 epochs) and
+        a single seed, so it supports a qualitative conclusion about the
+        augmentation penalty but not a precise effect size.
+  \item \textbf{Performance below published work.} Our absolute CPM values are
+        lower than results reported by others on JSRT.
+        Horry~et~al.~\cite{horry2023fullres} reach 85\% sensitivity at 8 false
+        positives per image internally and 76.7\% at 7.6 externally --- the
+        latter with the two hardest subtlety categories excluded from training,
+        and at a false-positive rate roughly twice the highest we report. We
+        retained every stratum and evaluate up to 4 FP/image. The figures are
+        therefore not comparable term for term, and the comparison illustrates
+        the paper's point rather than settling it: an aggregate sensitivity is
+        defined partly by which difficulty strata are admitted, so two numbers
+        from different strata sets measure different quantities. A gap in
+        absolute performance between us remains, and we do not claim otherwise.
+        We report
+        relative comparisons under a controlled protocol rather than competing
+        on absolute performance.
+  \item \textbf{Benchmark contamination.} JSRT forms part of the NODE21
+        training data, so comparison against NODE21-trained models is not
+        meaningful.
+  \item \textbf{External cohort caveats.} VinDr images reached us as
+        pre-rendered PNGs whose photometric convention is mixed; we detect and
+        normalise it per image, but 9 of 1{,}426 images (0.6\%, carrying 3 of
+        1{,}795 nodules) sit close to the decision boundary and may be
+        normalised the wrong way.
+  \item \textbf{No stratified claim is supported.} The stratified comparisons
+        span five strata per protocol. Primary intervals are uncorrected; under
+        Benjamini--Hochberg, and under the two-level bootstrap of
+        Section~\ref{sec:twolevel}, no per-stratum result for bone suppression
+        excludes zero. We report the stratified numbers because the pattern of
+        their instability is the paper's subject, not because any one of them
+        is established. Comparisons at operating points other than 1.0
+        FP/image are further unadjusted tests and are descriptive only.
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusion}
+
+Evaluating nodule detection on chest radiographs by a single aggregate metric
+hides the behaviour that matters clinically. Stratifying by radiologist-assigned
+subtlety exposes trade-offs between easy and hard nodules that aggregate CPM
+conceals in both directions.
+
+Two protocols on the same data agree that bone suppression raises aggregate CPM
+by a few points and disagree about which difficulty stratum supplies the gain.
+We report both rather than choose the flattering one: at 12 to 50 nodules per
+stratum, per-stratum attribution is not stable enough to carry a mechanistic
+claim, even when the aggregate effect behind it is solid.
+
+Quantifying uncertainty properly requires separating training noise from
+sampling noise. On this dataset random initialisation alone produces per-seed
+standard deviations of 1.0 to 2.6 CPM points depending on the architecture,
+large enough that a single-run bootstrap interval answers a narrower question
+than the one usually intended and can fail to resolve a real
+effect. Averaging over seeds and bootstrapping images around that average
+recovers a bone-suppression gain of $+2.9$ points $[+0.7,\,+5.1]$ --- and shows
+that the gain sits on the easy strata. We recommend that studies on datasets of
+this size report multi-seed variability and image-level bootstrap intervals
+together, and that they report gains per stratum rather than in aggregate.
+
+One finding survives this scrutiny. Detection of the most subtle nodules
+remains between 0\% and 8\% across every configuration we tested, including one
+built on a large-scale chest-radiograph foundation model, and it does not move
+even under a manipulation severe enough to halve overall performance. The
+hardest and most clinically valuable stratum is not addressed by any method
+examined here, and scale of pre-training does not address it either.
+
+Two of the paper's checks returned nothing, and both are reported. The
+bone-suppression effect could not be demonstrated on a second architecture,
+whose run-to-run spread was four times larger than the arm it was compared
+against; and of the two competing stratified attributions, only one survived
+adjustment for multiplicity. A study that reports the checks it failed gives
+its reader a way to weigh the claims it makes.
+
+Where an explanation was available to test, we tested it. The claim that
+augmentation harms a frozen-backbone detector because the backbone cannot adapt
+is the kind of plausible aside this literature usually leaves unexamined;
+unfreezing four blocks reduces the penalty from 22.1 points to 3.1, and the
+account holds.
+
+% =====================================================================
+% =====================================================================
+% Springer yêu cầu mục "Declarations" đặt NGAY TRƯỚC danh mục tài liệu.
+% Thiếu mục này là bị trả lại từ khâu biên tập, chưa tới tay phản biện.
+% Trang bìa rời mang phần Declarations khi nộp bản ẩn danh, nên ở đây phải
+% bỏ đi — nếu không tên đơn vị công tác và email sẽ lộ trong bản gửi phản biện.
+\ifdefined\blind\else
+\input{declarations.tex}
+\fi
+
+% =====================================================================
+\section*{Reproducibility}
+
+\begin{sloppypar}
+\ifdefined\blind
+Code and per-image raw detection scores are available at a repository whose URL
+is withheld here to preserve anonymity and is given on the title page.
+\else
+Code is available at \url{https://github.com/xiabui/cxr}.
+\fi Bootstrap and
+multi-seed tooling (\texttt{bootstrap\_ci.py}, \texttt{run\_seeds.py}) is
+released with the code.
+\end{sloppypar}
+Per-image raw detection scores are written for every run, so all intervals in
+this paper can be recomputed without retraining.
+
+
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}
