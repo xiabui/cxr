@@ -11,22 +11,88 @@ No funding was received for this work.
 The authors declare no competing interests.
 
 \paragraph{Ethics approval.}
-Not required. This study used only publicly available, fully de-identified
-imaging datasets and involved no human participants, no patient recruitment and
-no access to identifiable records.
+Not required, and none was sought. This study is a secondary analysis of
+imaging datasets that were already public and already de-identified by their
+originators. It involved no human participants, no patient recruitment, no
+intervention, no contact with patients or clinicians, and no access to
+identifiable records, clinical notes or linkage keys. No new imaging was
+acquired. The originating studies report their own ethical approvals: for
+VinDr-CXR the data providers state that the requirement for informed consent
+was waived because the retrospective collection did not affect clinical care
+and all patient-identifiable information had been
+removed~\dcite{nguyen2022vindr}{Nguyen et al., 2022}. We did not attempt to
+re-identify any subject, and no analysis in this paper is conducted at the
+level of an individual patient.
 
 \paragraph{Consent to participate and for publication.}
 Not applicable, for the reason stated above.
 
 \paragraph{Data availability.}
-All data are third-party and publicly available; we redistribute none of it.
-JSRT is available from the Japanese Society of Radiological
-Technology~\dcite{shiraishi2000jsrt}{Shiraishi et al., 2000}. NIH ChestX-ray14 is available from the
-NIH Clinical Center~\dcite{wang2017chestxray}{Wang et al., 2017}. VinDr-CXR images and annotations
-are available through the VinBigData Kaggle competition, whose terms must be
-accepted before download, and through PhysioNet~\dcite{nguyen2022vindr}{Nguyen et al., 2022}. Note
-that the Kaggle release provides the three-reader training split we used; the
-five-reader consensus test split is available only through PhysioNet.
+All four datasets are third-party and publicly available. We redistribute none
+of the imaging, only our own per-image detection scores and analysis code.
+
+\begin{itemize}\itemsep2pt
+  \item \textbf{JSRT} --- originating publication Shiraishi
+        et~al.~\dcite{shiraishi2000jsrt}{2000}, distributed by the Japanese
+        Society of Radiological Technology.
+  \item \textbf{BSE-JSRT}, the bone-suppressed counterpart of 241 JSRT images
+        --- produced by Juh\'asz et~al.~\dcite{juhasz2010bse}{2010} from the
+        JSRT originals using dual-energy subtraction.
+  \item \textbf{NIH ChestX-ray14} --- Wang
+        et~al.~\dcite{wang2017chestxray}{2017}, distributed by the NIH
+        Clinical Center for research use.
+  \item \textbf{VinDr-CXR} --- Nguyen
+        et~al.~\dcite{nguyen2022vindr}{2022}, released both through the
+        VinBigData Kaggle competition and, as version 1.0.0, through
+        PhysioNet.
+\end{itemize}
+
+\paragraph{Data use and licensing.}
+Because three of the four datasets reached us through community
+redistributions rather than from their originators, we state each access route
+and its licence as displayed, and we are explicit about where that licence
+cannot be relied upon.
+
+\begin{itemize}\itemsep2pt
+  \item \textbf{JSRT images and subtlety ratings} were obtained from the
+        Kaggle dataset \texttt{raddar/\allowbreak nodules-\allowbreak in-\allowbreak chest-\allowbreak xrays-\allowbreak jsrt}, whose
+        licence field reads \emph{Unknown} and which points to the official
+        JSRT database and to the originating publication. We note that the
+        official English-language database pages at \texttt{db.jsrt.or.jp} did
+        not resolve when we checked them for this statement, which is part of
+        why the redistribution route was used.
+  \item \textbf{BSE-JSRT} was obtained from the Kaggle dataset
+        \texttt{hmchuong/\allowbreak xray-\allowbreak bone-\allowbreak shadow-\allowbreak supression}, which supplies the 241
+        pairs and displays the licence \emph{CC0: Public Domain}. That label
+        was applied by a redistributor who is not the originator of either the
+        radiographs or the bone-suppressed versions, so we do not treat it as
+        the governing licence. We treat the terms of the originating
+        works~\dcite{shiraishi2000jsrt}{Shiraishi et al., 2000}\dcite{juhasz2010bse}{; Juh\'asz et al., 2010}
+        as controlling, cite them as the source, and use the data for
+        non-commercial academic research only.
+  \item \textbf{VinDr-CXR} was obtained through the VinBigData Kaggle
+        competition, whose rules must be accepted before download, by way of a
+        resized-PNG redistribution of the competition release whose own licence
+        field reads \emph{Unknown} and which states that use of it constitutes
+        acceptance of the competition rules. We used the competition's
+        three-reader training split. We did \emph{not} use the PhysioNet
+        release, which is a restricted-access resource under the PhysioNet
+        Credentialed Health Data License 1.5.0 and requires credentialing,
+        CITI training and a signed data use agreement; consequently the
+        five-reader consensus test split, available only there, is outside the
+        scope of this work. The external-validation section explains why the
+        three-reader split was in any case the one our agreement-based
+        difficulty index requires.
+  \item \textbf{NIH ChestX-ray14} was obtained from the NIH Clinical Center
+        release and used for representation pre-training only.
+\end{itemize}
+
+We used every dataset for non-commercial academic research, consistent with the
+stated purpose of each release, and we encourage readers who wish to build on
+this work to obtain the data from its originators rather than from the
+redistributions we used. Where a redistribution's licence is displayed as
+\emph{Unknown}, or as a permissive licence applied by someone other than the
+originator, we regard the originating terms as the ones that bind.
 
 \paragraph{Code availability.}
 Analysis code, including the bootstrap and multi-seed tooling, is available at

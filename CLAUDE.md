@@ -1210,3 +1210,58 @@ theo), và thêm vào `/etc/wsl.conf` trên máy đó:
 [boot]
 systemd=true
 ```
+
+### 29/11/2026 — TUYÊN BỐ ĐẠO ĐỨC VÀ GIẤY PHÉP: tra được, và có một vấn đề thật
+
+Tra trực tiếp từng trang (browser pane, vì Kaggle cần JavaScript):
+
+| Bộ | Đường ta dùng | Giấy phép HIỂN THỊ |
+|---|---|---|
+| JSRT ảnh + nhãn subtlety | Kaggle `raddar/nodules-in-chest-xrays-jsrt` | **Unknown** |
+| BSE-JSRT (241 cặp) | Kaggle `hmchuong/xray-bone-shadow-supression` | **CC0: Public Domain** |
+| VinDr-CXR | thi VinBigData, qua bản PNG resize | **Unknown** + "use constitutes acceptance of the competition rules" |
+| VinDr trên PhysioNet (KHÔNG dùng) | — | PhysioNet Credentialed Health Data License 1.5.0, cần credential + CITI + DUA |
+
+**VẤN ĐỀ THẬT:** nhãn CC0 do **người phân phối lại** gán, mà họ không tạo ra
+ảnh gốc lẫn bản khử xương. Không được coi đó là giấy phép chi phối. Bài nay nêu
+thẳng và lấy điều khoản của Shiraishi 2000 + Juhász 2010 làm cái chi phối.
+
+**Phát hiện thêm:** trang database tiếng Anh của JSRT (`db.jsrt.or.jp/eng.php`)
+hiện **404**, root **403**, HTTPS sai certificate. Site còn nhưng không phục vụ.
+Đó là lý do phải đi đường Kaggle. Đã ghi vào bài như một sự thật kiểm được.
+
+**Và nhãn JSRT cũng qua Kaggle** (`raddar/nodules-in-chest-xrays-jsrt`) — đường
+thứ ba mà ghi chép cũ chưa khai. Tìm ra nhờ grep `src/parse_jsrt_labels.py:4`.
+
+**BẢN ẨN DANH KHÔNG CHỨA Declarations** (`\ifdefined\blind\else`), nên người
+phản biện sẽ KHÔNG thấy tuyên bố này. Phải trích nguyên văn vào thư phản hồi.
+
+### 29/11/2026 — Pass nén: đo trước khi cắt
+
+Mục nhỏ 13 phê văn phong hùng biện + trùng lặp. Cách làm:
+
+1. **Đo trùng lặp bằng máy** thay vì đoán: quét cụm 9 từ lặp lại trong PDF.
+   Ra **3 chỗ trùng thật** (giải thích backbone đóng băng, câu khoảng chính xác,
+   câu về trung bình hạt giống). Còn lại là boilerplate trong chú thích bảng —
+   giữ, để chú thích đứng độc lập được.
+2. Cắt 14 câu tự quy chiếu, kể cả tic "worth stating/recording" (5 lần).
+3. Viết lại Discussion 1.617→1.364 từ, Conclusion 587→431.
+
+**Bẫy đã mắc:** sửa chỗ trùng #2 bằng cách chép câu Clopper-Pearson từ
+`sec:floor` xuống Conclusion → **tạo ra trùng lặp mới**. Phải chạy lại máy đo
+sau mỗi lần sửa, không tin vào việc "đã cắt rồi".
+
+**Số liệu trung thực để nói với ban biên tập:** bài 32 trang so với 25 lúc nộp.
+Nén thu lại được 1 trang; không bù được 7 trang nội dung reviewer yêu cầu.
+Không được giả vờ đã "làm ngắn bài".
+
+**Lỗi tìm thấy trong Recommendation 4:** vẫn dùng lập luận đa so sánh đã XOÁ
+("only one of the two survived multiplicity adjustment"). Khi xoá một lập luận,
+phải quét cả danh mục khuyến nghị và tiêu đề mục, không chỉ phần Results.
+
+### Quy tắc: `\ref` trong declarations.tex sẽ in ra "??" ở trang bìa rời
+
+`declarations.tex` dùng chung cho `main.tex` và `title_page.tex`. File thứ hai
+biên dịch độc lập nên KHÔNG có nhãn của bài. Tôi viết `Section~\ref{sec:external}`
+→ trang bìa in ra "Section ??". Trong `declarations.tex` chỉ được tham chiếu
+bằng lời ("the external-validation section"), không bằng `\ref`.

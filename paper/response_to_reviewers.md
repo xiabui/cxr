@@ -677,9 +677,9 @@ in `refs.bib` with authors and titles; volume, pages and DOI are being completed
 | 10 | Table 11 bin boundaries overlap | Defined as half-open: [11, 17), [17, 36). |
 | 11 | Contribution 8: "one to two orders of magnitude" | Corrected to "one to two" with the factor given (36 to 150). |
 | 12 | AMP underflow and GradScaler | Methods now states that loss scaling was not tried, that the run is short enough in full precision that the saving was not worth a second failure mode, and that this is a limitation of our setup rather than a claim about AMP. |
-| 13 | Rhetorical, self-referential register; repetition across sections | Accepted. We have cut the self-referential sentences the reviewer quoted and tightened the new material written for this revision rather than adding to the problem. **We acknowledge this is not yet fully addressed:** the revision adds four sections of substantive content and the paper is longer, not shorter. A dedicated compression pass over the whole manuscript is the next thing we will do, and we would value guidance on target length. |
+| 13 | Rhetorical, self-referential register; repetition across sections | Accepted and acted on, with one honest caveat. We cut the two sentences quoted plus twelve more of the same kind ("this is the paper's own thesis applied to its experimental design", "which is the point", "we report this plainly because it bears on the paper's argument", and the "worth stating/recording" tic), and rewrote the Discussion and Conclusion to state conclusions rather than re-report figures: Discussion 1,617 to 1,364 words, Conclusion 587 to 431. On repetition we measured it rather than guessing — scanning the typeset body for repeated nine-word spans found three substantive duplications (the frozen-backbone explanation given twice, the exact-interval sentence twice, the seed-mean caveat twice), all now removed. What remains repeated is two lines of methodological boilerplate in table captions, which we have kept so that captions stand alone. **The caveat:** the paper is 32 pages against 25 as submitted, because this revision adds four Results sections, four tables and two Methods subsections that the reviews asked for. The compression recovered one page; it could not offset seven. If the editor sets a length, we will cut to it and say which analyses moved to supplementary material. |
 | 14 | Reference 8 (RAD-DINO) published in Nature Machine Intelligence (2025); check reference 5 | RAD-DINO updated to the published version with DOI 10.1038/s42256-024-00965-w; the arXiv title has no "RAD-DINO:" prefix and the corrected title is used. Volume and article number are being completed, as are reference 5's final details. More broadly: 6 of 13 entries lacked volume or pages and 8 lacked a DOI; the bibliography is being completed throughout. |
-| 15 | Ethics and data-use statement, including licence terms for the Kaggle redistributions | Being added, covering JSRT, BSE-JSRT and VinDr-CXR licence terms and the redistribution route used for each. |
+| 15 | Ethics and data-use statement, including licence terms for the Kaggle redistributions | Done — see below, since the point deserves more than a table row. |
 
 ---
 
@@ -719,6 +719,58 @@ the text, since left unflagged it reads as an error. See item 10.
 
 ---
 
+## Minor comment 15 — ethics and data-use statement
+
+This is in the revised Declarations as an expanded **Ethics approval**
+paragraph and a new **Data use and licensing** paragraph. Because Springer's
+blinded review copy omits Declarations, we reproduce the substance here.
+
+**Ethics.** The study is a secondary analysis of imaging that was already public
+and already de-identified by its originators. No approval was sought or
+required: no human participants, no recruitment, no intervention, no contact
+with patients or clinicians, no access to identifiable records, notes or linkage
+keys, and no new imaging. We did not attempt re-identification, and no analysis
+is conducted at the level of an individual patient. For VinDr-CXR the data
+providers state that informed consent was waived because the retrospective
+collection did not affect clinical care and identifiable information had been
+removed.
+
+**Licensing — and where a displayed licence cannot be relied on.** The reviewer
+is right to ask specifically about the Kaggle routes, because checking them
+turned up a problem we should state rather than paper over. Three of our four
+datasets reached us through community redistributions, and we checked each
+licence field directly:
+
+| Dataset | Route we used | Licence as displayed |
+|---|---|---|
+| JSRT images + subtlety ratings | Kaggle `raddar/nodules-in-chest-xrays-jsrt` | **Unknown** |
+| BSE-JSRT (241 pairs) | Kaggle `hmchuong/xray-bone-shadow-supression` | **CC0: Public Domain** |
+| VinDr-CXR | VinBigData Kaggle competition, via a resized-PNG redistribution | **Unknown**, with a notice that use constitutes acceptance of the competition rules |
+| NIH ChestX-ray14 | NIH Clinical Center release | NIH terms for research use |
+
+Two of the three display "Unknown". The third displays CC0, but that label was
+applied by a redistributor who originated neither the radiographs nor the
+bone-suppressed versions, so **we do not treat it as the governing licence.**
+The Declarations now say so explicitly and name Shiraishi et al. (2000) and
+Juhász et al. (2010) as the terms we regard as controlling. We also record that
+the official English-language JSRT database pages at `db.jsrt.or.jp` did not
+resolve when we checked them for this statement, which is part of why a
+redistribution route was used at all.
+
+For completeness we state what we did **not** use: the PhysioNet release of
+VinDr-CXR v1.0.0 is a restricted-access resource under the PhysioNet
+Credentialed Health Data License 1.5.0, requiring credentialing, CITI training
+and a signed data use agreement. We did not obtain it, so the five-reader
+consensus test split available only there is outside this work — which is also
+why our difficulty index uses the three-reader training split, as Section 4.13
+explains.
+
+All use was non-commercial academic research. The Declarations encourage readers
+building on this work to obtain the data from its originators rather than from
+the redistributions we used.
+
+---
+
 ## Summary of outstanding items
 
 | Item | Reviewer point | Reason |
@@ -729,8 +781,7 @@ the text, since left unflagged it reads as an error. See item 10.
 | External result for 3-channel without suppression | Major 11(d) | Same hardware |
 | Volume/pages/DOI for four references | Minor 14 | Bibliographic completion |
 | Source of r = 0.999 | Minor 4 | Verifying against the 2000 source before asserting |
-| Ethics and data-use statement | Minor 15 | Drafting |
-| Whole-manuscript compression pass | Minor 13 | Next task |
+| Length, if the journal sets one | Minor 13 | Awaiting a target; the compression pass is done |
 
 We are grateful for a review that improved the paper by subtraction. Four of its
 questions were about what a number depended on rather than whether it was
