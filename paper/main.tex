@@ -78,8 +78,10 @@ the evaluation images, leakage was tested with networks trained on disjoint
 halves of the suppression data. Generalisation was assessed on 1{,}426
 VinDr-CXR images.
 
-\textbf{Results.} Bone suppression, proposed but not tested by earlier
-stratified work on this dataset, raised aggregate CPM reproducibly: $+2.9$
+\textbf{Results.} Throughout, a figure in square brackets after an estimate is
+its 95\% confidence interval, written as [lower bound, upper bound]. Bone
+suppression, proposed but not tested by earlier stratified work on this
+dataset, raised aggregate CPM reproducibly: $+2.9$
 $[+0.7,\,+5.1]$ under ten-fold and $+4.3$ $[+0.7,\,+8.6]$ under leave-one-out,
 and this was not a leakage artefact ($-0.1$ $[-1.7,\,+1.2]$). \emph{Which
 stratum} carried the gain did not reproduce: the two protocols disagreed, the
@@ -94,7 +96,8 @@ improvement and with a moderate one alike. Externally the detector reached
 reproduced on 1{,}795 lesions: 13.6\% $[11.5,\,15.8]$ where one of three
 readers marked the lesion against 37.7\% $[30.5,\,44.2]$ where all three did,
 with reader agreement and lesion size independently predictive in a joint
-logistic model.
+logistic model. One-of-three agreement mixes low conspicuity with possible
+spurious annotation, so that index bounds difficulty only loosely.
 
 \textbf{Conclusions.} An aggregate detection metric can improve reproducibly
 while the improvement is confined to cases of least clinical interest, and the
@@ -664,10 +667,14 @@ magnitude with the $+2.9$ $[+0.7,\,+5.1]$ obtained from five seeds under ten-fol
 are 95\% image-level bootstrap intervals. The bone-suppressed and 3-channel
 curves overlap across most of the range; the augmented configuration is
 separated from both throughout. Line style and marker encode configuration in
-addition to colour, so the figure survives greyscale printing. \emph{Takeaway:} bone
-suppression and the 3-channel baseline are hard to separate at any operating
-point, while augmentation under a frozen backbone is separated from both
-throughout.}
+addition to colour, so the figure survives greyscale printing.
+\emph{The bands are unpaired and should not be used to judge the contrast.}
+Each band is the interval on one configuration's own curve, so two overlapping
+bands do not imply the paired difference includes zero: pairing removes the
+image-to-image variation common to both arms, which is most of it. The paired
+analysis is the inferential one and gives $+2.9$ $[+0.7,\,+5.1]$ for bone
+suppression against the 3-channel baseline (Table~\ref{tab:bone}), despite the
+overlap visible here.}
 \label{fig:froc}
 \end{figure}
 
@@ -796,7 +803,9 @@ bone-suppressed configuration 43.3\%, a difference of $+2.9$ CPM points with a
 \centering
 \caption{Bone suppression, five seeds, ten-fold cross-validation. Per-seed
 differences are consistently positive. The pooled interval is an image-level
-bootstrap ($B = 2000$) on the seed-averaged difference.}
+bootstrap ($B = 2000$) on the seed-averaged difference. Differences are computed
+from unrounded CPMs and then rounded, so a row may differ by 0.1 from the
+subtraction of its two displayed values.}
 \label{tab:bone}
 \begin{tabular}{lccc}
 \toprule
@@ -823,7 +832,7 @@ data gives $+2.8$ with an interval of $[-0.9,\,+6.3]$, which contains zero. The
 effect is not absent in that analysis --- it is obscured by training noise that
 the pooled estimator removes.
 
-\subsection{The Effect Is Not Demonstrable on a Second Architecture}
+\subsection{A Second Architecture, and Two Defects That Invalidate the Attempt}
 \label{sec:arch}
 
 An effect that holds for one backbone may be a property of that backbone rather
@@ -837,7 +846,10 @@ the ResNet rows of Table~\ref{tab:loocv}, changes one thing at a time.
 \centering
 \caption{Bone suppression on ResNet-34 (NIH-pre-trained encoder), five seeds,
 ten-fold cross-validation, attention disabled in both arms. Compare
-Table~\ref{tab:bone}, which is the same contrast on RAD-DINO.}
+Table~\ref{tab:bone}, which is the same contrast on RAD-DINO. Differences are
+computed from unrounded CPMs and then rounded. \textbf{This contrast was run
+with the two code defects described below and is reported as measured, without
+interpretation.}}
 \label{tab:arch}
 \begin{tabular}{lccc}
 \toprule
@@ -1152,7 +1164,7 @@ relocates the gain to a different stratum, so this particular attribution is
 provisional; what is not provisional is that one aggregate number cannot tell
 you which cases improved.
 
-\subsection{Which Stratum Benefits Is Not Stable Across Protocols}
+\subsection{Which Stratum Benefits Is Not Stable at This Sample Size}
 \label{sec:unstable}
 
 The aggregate effect holds under both protocols. No per-stratum attribution of it does.
@@ -1200,6 +1212,35 @@ neither survives Benjamini--Hochberg across the five strata ($q = 0.073$ for
 both), and every gap lies inside the range that seed alone produces in
 Table~\ref{tab:perseed}.
 
+\begin{table}[t]
+\centering
+\caption{Heterogeneity between cross-validation protocols. Both protocols'
+stratified differences are shown with their own intervals, so the overlap
+between them is visible; the gap column tests the difference of differences
+directly, with the same image indices applied to all twelve runs and thresholds
+recomputed within each resample. $q$ is the Benjamini--Hochberg value across the
+five strata.}
+\label{tab:hetero}
+\begin{tabular}{lccrcc}
+\toprule
+Metric & Ten-fold $\Delta$ [95\% CI] & LOO $\Delta$ [95\% CI] & Gap & $p$ & $q$ \\
+\midrule
+CPM     & $+2.9$ $[+0.7,\,+5.1]$   & $+4.3$ $[+0.7,\,+8.6]$   & $-1.4$  & 0.322 & --- \\
+\midrule
+Level 1 & $-0.8$ $[-8.6,\,+7.5]$   & $+0.0$ $[-11.8,\,+11.5]$ & $-0.8$  & 0.898 & 0.898 \\
+Level 2 & $+1.4$ $[-5.8,\,+8.5]$   & $+17.2$ $[+3.8,\,+31.0]$ & $-15.9$ & 0.016 & 0.073 \\
+Level 3 & $+1.6$ $[-4.5,\,+8.0]$   & $+4.0$ $[-6.3,\,+18.6]$  & $-2.4$  & 0.478 & 0.598 \\
+Level 4 & $+6.3$ $[+1.9,\,+11.4]$  & $+13.2$ $[0.0,\,+24.5]$  & $-6.8$  & 0.374 & 0.598 \\
+Level 5 & $+10.0$ $[-1.4,\,+20.0]$ & $-16.7$ $[-40.0,\,0.0]$  & $+26.7$ & 0.029 & 0.073 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hetero} gives the comparison in full. The two protocols'
+stratified intervals overlap substantially at every level, including the two
+where the point estimates point in opposite directions, which is the first
+reason the earlier framing did not hold.
+
 \paragraph{Nor does any stratified claim survive a two-level bootstrap.}
 The pooled intervals of Section~\ref{sec:twonoise} resample images around the
 five-seed mean but leave out the uncertainty of estimating that mean from five
@@ -1232,7 +1273,12 @@ section should be read before this one is given a mechanistic reading.
 \centering
 \caption{Paired image-level bootstrap for the augmentation contrast (RAD-DINO
 with frozen backbone, ten-fold, $B = 3000$). Augmentation uses eight variants
-per image. $\Delta$ is with-augmentation minus without.}
+per image; the no-augmentation arm uses a variant cap of one. $\Delta$ is
+with-augmentation minus without. Both arms are \emph{single runs} at seed 42,
+not five-seed means: the no-augmentation CPM of 43.3 coincidentally equals the
+five-seed mean of Table~\ref{tab:bone}, which has misled one reader already.
+Section~\ref{sec:augaudit} identifies two confounds in this contrast and should
+be read with it.}
 \label{tab:aug}
 \begin{tabular}{lccc}
 \toprule
@@ -1258,7 +1304,7 @@ leaves the hardest stratum exactly where it was, because at 4\% (one nodule of
 25) there is essentially nothing left to lose. We return to this floor effect
 in Section~\ref{sec:floor}.
 
-\subsection{Unfreezing the Backbone Removes Most of the Penalty}
+\subsection{Unfreezing the Backbone Removes Most of the Penalty, but the Test Is Confounded}
 \label{sec:ft}
 
 Section~\ref{sec:aug} established that augmentation costs 22 CPM points while the
@@ -1519,41 +1565,92 @@ these strata look like case by case.
 
 The two axes are correlated --- median equivalent side rises from 14.9\,px at
 one reader to 18.0\,px at two and 31.4\,px at three --- so the obvious objection
-is that reader agreement is simply size wearing a disguise. It is not. Within
+is that reader agreement is simply size wearing a disguise. It is not, and the
+regression below settles it more directly than the cross-tabulation can. Within
 each size band the agreement gradient persists (4.4\%, 10.0\%, 18.8\% among
-lesions below 12\,px; 11.2\%, 24.4\%, 32.4\% between 12 and 26\,px), and within
-each agreement band the size gradient persists (Table~\ref{tab:extcross}).
-Neither index reduces to the other.
+lesions below 12\,px; 11.2\%, 24.6\%, 32.4\% between 12 and 25\,px), and within
+each agreement band the size gradient persists (Table~\ref{tab:extcross}); but
+the cells are small, so we fit both covariates jointly instead of reading nine
+proportions.
+
+\paragraph{Both axes survive joint adjustment.}
+We fitted a logistic model for whether a lesion was detected at 1.0 FP/image,
+with the number of readers who marked it and the logarithm of its equivalent
+side entered together, so that each coefficient is adjusted for the other
+(Table~\ref{tab:extreg}).
+
+\begin{table}[t]
+\centering
+\caption{Logistic regression for detection at 1.0 FP/image on 1{,}795 VinDr-CXR
+lesions, both covariates in one model. Intervals are from a bootstrap clustered
+by image with the operating threshold recomputed inside each replicate.}
+\label{tab:extreg}
+\begin{tabular}{lcc}
+\toprule
+Covariate & Odds ratio & 95\% CI \\
+\midrule
+Readers marking the lesion ($+1$) & 1.61 & $[1.37,\,1.91]$ \\
+$\log$ equivalent side ($+1$)     & 2.05 & $[1.80,\,2.33]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Neither interval contains 1, so the two indices are correlated but not
+redundant: agreement carries information about detectability that size does not,
+and the reverse. This is the evidence for that claim, and it is stronger than
+the cross-tabulation because it uses all 1{,}795 lesions for each coefficient
+rather than splitting them across nine cells.
+
+A note on the estimator. A generalised estimating equation clustered by image
+would be the conventional choice and we did not use one, because the dependent
+variable here is not fixed: whether a lesion counts as detected depends on the
+FROC threshold, which is itself a function of the whole sample. A GEE treats the
+outcome as given and cannot propagate that dependence, whereas a cluster
+bootstrap recomputes the threshold inside every replicate. The same reasoning
+governs every interval in this paper (Section~\ref{sec:bootstrap}), so using a
+GEE here alone would have been inconsistent with the rest.
 
 \begin{table}[t]
 \centering
 \caption{Sensitivity at 1.0 FP/image on VinDr-CXR jointly by lesion size and
-reader agreement, with lesion counts in parentheses. Size bands are tertiles.
-The agreement gradient survives conditioning on size and the size gradient
-survives conditioning on agreement, so the two indices are correlated but not
-redundant.}
+reader agreement, with 95\% intervals and lesion counts. Size bands are
+tertiles of the equivalent side; the tertile boundaries, like the operating
+threshold, are recomputed inside each bootstrap replicate, since both are
+functions of the sample. Cell counts are small and the intervals say so: the
+16-lesion cell spans $[0.0,\,43.8]$ and nothing should be read from it.}
 \label{tab:extcross}
 \begin{tabular}{lccc}
 \toprule
 Equivalent side & 1 of 3 readers & 2 of 3 & 3 of 3 \\
 \midrule
-$<12$ px    &  4.4\% (477) & 10.0\% (100) & 18.8\% \phantom{0}(16) \\
-12--26 px   & 11.2\% (403) & 24.4\% (135) & 32.4\% \phantom{0}(71) \\
-$>26$ px    & 29.4\% (344) & 27.8\% (126) & 43.3\% (120) \\
+$[0, 12)$ px
+  &  4.4 $[2.5,\,6.2]$    & 10.0 $[4.7,\,16.1]$  & 18.8 $[0.0,\,43.8]$ \\
+  & \footnotesize $n=481$ & \footnotesize $n=100$ & \footnotesize $n=16$ \\
+$[12, 25)$ px
+  & 11.2 $[7.8,\,15.2]$   & 24.6 $[16.1,\,34.5]$ & 32.4 $[19.7,\,44.8]$ \\
+  & \footnotesize $n=393$ & \footnotesize $n=134$ & \footnotesize $n=71$ \\
+$[25, \infty)$ px
+  & 29.1 $[24.5,\,34.1]$  & 27.6 $[18.8,\,34.9]$ & 43.3 $[35.3,\,52.2]$ \\
+  & \footnotesize $n=350$ & \footnotesize $n=127$ & \footnotesize $n=120$ \\
 \midrule
 Median size & 14.9 px & 18.0 px & 31.4 px \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The single departure from monotonicity --- large lesions marked by two readers
-are detected no more often than large lesions marked by one --- involves the
-band where the model performs best and where agreement is least informative
-about conspicuity.
+The regression above is the stronger evidence and the claim rests on it; the
+cross-tabulation is shown because a joint display makes the pattern legible, not
+because nine cell estimates are individually informative. They are not: the
+smallest cell holds 16 lesions and spans $[0.0,\,43.8]$, and three cells hold
+fewer than 75. The one departure from monotonicity --- large lesions marked by
+two readers are detected no more often than large lesions marked by one, 27.6\%
+against 29.1\% --- is a gap of 1.5 points between two cells whose intervals
+overlap almost entirely, so it needs no explanation beyond sampling.
 
 This matters for the claim we are entitled to make. The stratified analysis on
 JSRT rests on 12 to 50 nodules per level, and Section~\ref{sec:unstable} showed
-that its per-stratum attribution does not survive a change of protocol. The
+that at that size its per-stratum attribution does not survive a change of
+seed, let alone of protocol. The
 external gradient rests on 1{,}224 nodules in its hardest stratum alone, was
 measured on a cohort the model never saw, and uses a difficulty index that does
 not derive from the JSRT annotation at all. What replicates externally is

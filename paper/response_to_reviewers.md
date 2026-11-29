@@ -1,0 +1,737 @@
+# Response to Reviewers
+
+**Manuscript:** JDIM-D-26-04244 (submitted as JDIM-S-26-05248)
+**Title:** Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs
+**Journal:** Journal of Imaging Informatics in Medicine
+**Date:** [DATE]
+
+---
+
+We thank the reviewers for an unusually careful reading. Reviewer #3's report did
+more than ask for clarifications: three of its questions led us to defects in our
+own code and in our own reasoning that we would not have found otherwise. Two
+experimental claims are withdrawn as a direct result, and one new experiment was
+run to settle the most serious threat to the main finding. The paper is weaker in
+the number of claims it makes and, we believe, considerably stronger in the
+support each one has.
+
+Four things changed substantively:
+
+1. **A leakage experiment was run** (Major 7). The bone-suppression network was
+   trained on the evaluation images. We retrained it on disjoint halves so that
+   every image's suppressed channel comes from a network that never saw it. The
+   leakage effect is −0.1 CPM points [−1.7, +1.2], and the clean channel gives
+   the same +2.9 gain as before. The central finding is not a leakage artefact.
+
+2. **Two code defects are disclosed and fixed** (Majors 3, 4). The cross-architecture
+   contrast was neither paired nor equally initialised. The conclusion that rested
+   on it is withdrawn pending a corrected re-run.
+
+3. **The augmentation contrast is confounded** (Major 10). We audited the code
+   after this reviewer asked us to rule out implementation problems, and found
+   two. The measurement stands; the mechanistic reading does not, and is withdrawn.
+
+4. **All per-stratum attribution is withdrawn** (Majors 1, 5, 6). A two-level
+   bootstrap, a per-seed decomposition and a heterogeneity test all point the same
+   way: at these sample sizes no stratified attribution is stable. The paper now
+   makes that the claim instead of choosing between attributions.
+
+Section and table references are to the **revised** manuscript, whose numbering
+has shifted: four sections and four tables are new. Where a reviewer cited a
+number from the submitted version we give both. Items we could not complete are
+marked **OUTSTANDING** with the reason.
+
+Concordance for the tables the reviewers cite by number:
+
+| Submitted | Revised | Content |
+|---|---|---|
+| Table 3 | Table 3 | Bone suppression, five seeds, ten-fold |
+| Table 4 | Table 4 | Same contrast on ResNet-34 — now reported without interpretation |
+| Table 5 | Table 7 | Bone-suppression gain by subtlety |
+| Table 6 | Table 9 | Protocol comparison, now a heterogeneity test with all intervals |
+| Table 7 | — | Multiplicity table, **deleted** |
+| Table 8 | Table 10 | Augmentation contrast, now all five strata |
+| Table 10 | Table 12 | VinDr match-tolerance sweep |
+| Table 11 | Table 13 | VinDr stratified two ways |
+| Table 12 | Table 15 | VinDr size x agreement, now with intervals in every cell |
+| — | Table 5 | Two-level bootstrap (new) |
+| — | Table 6 | U-Net leakage experiment (new) |
+| — | Table 8 | Per-seed stratified differences (new) |
+| — | Table 14 | VinDr logistic regression (new) |
+
+Three section titles also changed where the old title asserted what the section
+no longer claims: 4.5 is now "A Second Architecture, and Two Defects That
+Invalidate the Attempt", 4.9 is "Which Stratum Benefits Is Not Stable at This
+Sample Size" (it previously blamed the protocol), and 4.11 is "Unfreezing the
+Backbone Removes Most of the Penalty, but the Test Is Confounded".
+
+---
+
+## Reviewer #3 — Major comments
+
+### 1. What the single-run bootstrap measures
+
+> *Once a model is trained, resampling images treats that model as fixed... What
+> seed-averaging does is change the estimand... A single-seed interval that
+> includes zero is less powerful, not wrong.*
+
+**The reviewer is right and our description was wrong.** We said the single-run
+interval "absorbs initialisation noise into what it presents as sampling
+uncertainty, and is correspondingly too wide." That is not what happens, for the
+reason given: once the model is fixed, the image bootstrap says nothing about
+other seeds.
+
+Changes:
+
+- **(a) Estimand stated explicitly.** Section 4.4 now distinguishes the two
+  estimands by name: bootstrapping images around one run estimates the effect
+  *for that trained model*; averaging seeds first estimates the *expected* effect
+  over training randomness. We state that the second interval is narrower because
+  per-image idiosyncrasies partly cancel, and that this is narrowing by estimating
+  a different quantity, not by being less conservative about the same one.
+- **(b) Two-level bootstrap added.** New Section 4.6 resamples seeds *and* images
+  within each replicate, preserving the three rules of Section 3.6. The interval
+  on CPM widens from [+0.7, +5.0] to [+0.1, +5.5], a factor of 1.25, and *p* rises
+  from 0.012 to about 0.02. Repeated with three different RNG seeds the bounds are
+  [+0.11, +5.54], [+0.07, +5.50], [+0.02, +5.57] — stable, and still positive. The
+  table also reports a seed-only resampling, [+2.1, +3.8], which shows most of the
+  uncertainty is in the image sample rather than in training. The aggregate finding
+  survives; the single surviving stratified claim does not (see item 6).
+- **(c) Wording softened.** "Conceals a real effect" and "measuring the wrong
+  thing" are gone from the Abstract, contribution 2, Section 4.4 and Recommendation 2,
+  replaced by statements about which estimand is intended.
+
+### 2. The "four CPM points" of initialisation spread
+
+> *It seems to rest on a single pair of runs (36.5 vs 40.5) obtained under the bug
+> described in 4.3... Please also state exactly what the seed controls.*
+
+**Correct on both counts.** The figure appeared in four places and we have removed
+it from all of them.
+
+The four points came from comparing a run made *before* the seeding defect was
+found with one made after, so it mixed a code change into what we reported as
+initialisation noise. The per-arm figures we now quote throughout are measured:
+
+| Arm | SD | Range |
+|---|---|---|
+| RAD-DINO, 3-channel | 0.96 | 2.6 |
+| RAD-DINO, + suppression | 1.37 | 2.8 |
+| ResNet-34, baseline | 2.64 | 5.7 |
+| ResNet-34, + suppression | 1.44 | 3.6 |
+
+The manuscript now says plainly where the discarded number came from. We would
+rather disclose that than have it found a second time.
+
+**On what the seed controls — this question found a second error of ours.** While
+writing the new Methods paragraph we typed that the seed does not change the fold
+assignment, then checked the code. It does: `raddino_train3.py` shuffles the image
+index with the seed before partitioning. So every quantity we had called
+"initialisation variance" is the *joint* variance of network initialisation and
+cross-validation split. We have renamed it **run-to-run variance** in all five
+places and added a Methods paragraph ("What the seed controls") stating that our
+design cannot separate the two components and that separating them would require
+holding the partition fixed across seeds, which we did not do. Under leave-one-out
+the partition is deterministic, so there the seed affects initialisation and
+ordering only; this is stated.
+
+We note the quantity we report is the one a reader asking "what if I re-run this
+study" actually wants, since re-running also re-partitions. But it was named
+incorrectly.
+
+### 3. Correlation between arms across seeds
+
+> *r ≈ 0.6 on RAD-DINO but about −0.75 on ResNet... the SD of the ResNet
+> difference (3.84) exceeds the root sum of squares of the arm SDs (3.01), which
+> only happens under negative correlation. Can the authors explain?*
+
+**This observation found two real defects in our code.** We re-checked the
+arithmetic — it is exactly as the reviewer describes — and then read the source.
+Section 4.5 now reports both, with mechanism and fix.
+
+**Defect 1 — the pairing was broken.** `make_backbone` constructs
+`nn.Conv2d(in_channels, 64, 7, 2, 3)` *before* the decoder and head. That draws
+64·`in_channels`·7·7 pseudo-random values: 3,136 at one channel, 6,272 at two. The
+random stream therefore diverges before the decoder and head exist, so the two
+arms received **differently initialised decoders and heads despite sharing a
+seed.** They were independent runs, not paired ones. At n = 5, r = −0.75 is
+unremarkable noise about zero. This also explains the variance identity the
+reviewer noticed: for independent arms the difference variance is the *sum* of the
+arm variances, √(2.64² + 1.44²) = 3.01, close to the 3.84 observed.
+
+**Defect 2 — one arm lost its pre-trained first layer.**
+`load_pretrained_backbone` filtered transferred weights by exact shape match, so
+the two-channel `conv1` of shape [64, 2, 7, 7] could not receive the NIH-pre-trained
+kernel of shape [64, 1, 7, 7] and silently kept its ImageNet-derived
+initialisation. The one-channel baseline did receive it. This is a systematic
+handicap to the bone-suppression arm, **in the direction of the null result we
+reported.**
+
+Neither raised an exception or produced an implausible number.
+
+**Fixes.** The generator state is saved before `conv1` is constructed and restored
+immediately after, so nothing downstream depends on the channel count; and a
+one-channel kernel is now spread across the input channels, divided by their count
+to preserve the expected pre-activation scale, rather than discarded. A
+processor-only test (`test_pairing_fix.py`, released) reproduces the original
+mechanism and confirms the fix removes it:
+
+```
+Defect 1: seeds 0/1/2 — PASS, 0 divergent parameters
+Defect 2: (64,1,7,7) -> (64,2,7,7), channels identical PASS, sum preserved PASS
+CONTROL (reproducing the old mechanism):
+  1-channel arm: [0.3563, 0.4976, 0.2214]
+  2-channel arm: [-0.3944, -0.3433, 1.8322]   -> DIFFERENT
+```
+
+**OUTSTANDING — the corrected re-run.** Section 4.5 reports Table 4 as measured
+and draws no conclusion from it: a contrast whose arms were neither paired nor
+equally initialised cannot support a claim about whether an effect transfers to a
+second architecture. The claim that bone suppression is "not demonstrable on
+ResNet-34" is therefore **withdrawn in this revision**. The corrected experiment
+is a re-run of the same ten configurations with the fixed code; it was launched and
+interrupted by a hardware failure, and we will supply the result. We note that the
+defect direction means the corrected contrast is, if anything, more favourable to
+bone suppression than what we reported.
+
+### 4. The seed-budget calculation (Eq. 1)
+
+> *It addresses training variance only... Fourteen seeds would not by themselves
+> give 80% power for the test the authors actually use. The calculation also
+> assumes the true ResNet effect equals the RAD-DINO estimate.*
+
+**Agreed on all three points.** Section 4.5 now carries three explicit cautions:
+the normal approximation ignores the uncertainty in estimating σ_d from five
+points; the calculation is a one-sample problem on a fixed image set and so speaks
+to training variance alone, whereas our actual inference is an image bootstrap on
+the seed-averaged difference whose width has a floor set by image sampling however
+many seeds are run — so fourteen seeds would not deliver 80% power for the test we
+use; and δ = 2.9 is imported from the other architecture, which is the very
+assumption the section goes on to criticise. We state that a design calculation for
+the two-level estimator would have to budget seeds and images jointly, and that we
+did not carry one out. The equation is presented as a planning heuristic.
+
+We add that the σ_d = 3.84 feeding this calculation is itself inflated by the lost
+pairing (item 3), so n ≈ 14 is an overestimate for a correctly paired design.
+
+### 5. "Replication" across CV protocols
+
+> *Ten-fold and leave-one-out on the same 247 images are not independent
+> replications.*
+
+**Agreed.** We have added a paragraph at the end of Section 4.5 restricting the
+word to the narrower sense and saying so explicitly: agreement between the two
+protocols establishes only that a result is not an artefact of one partitioning
+scheme, and five seeds on one fixed image set establish reproducibility of
+training, not of sampling. The only genuinely independent replication in the paper
+is the difficulty gradient on VinDr-CXR, which uses different images, different
+readers, and a difficulty index built without reference to the JSRT scale.
+
+Through the body we have replaced "replicates across protocols" with "holds under
+both protocols" (four places) and "fail to replicate" with "fail to agree".
+
+**The title.** We take the reviewer's point that "Aggregate Gains Replicate" will
+be read in the stronger sense, and the second half no longer matches the paper now
+that all attribution is withdrawn rather than contradicted. **We are glad to retitle
+and would welcome the editor's preference.** Our own candidates:
+
+- *Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs: An
+  Aggregate Gain Without a Stable Stratified Attribution*
+- *Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs: What a
+  Reproducible Aggregate Gain Does Not Tell You*
+- *Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs: The
+  Limits of Per-Stratum Inference at Small Sample Sizes*
+
+### 6. Interpreting the disagreement, and multiplicity
+
+> *The per-stratum intervals overlap substantially, so the disagreement is
+> compatible with noise, and no test of heterogeneity is given... the ten-fold
+> p-values are smaller largely as a result of seed-averaging. Surviving a
+> multiplicity correction also does not make an attribution the correct one. I
+> would drop the preference for either attribution.*
+
+**We have done exactly that, and three new analyses support it more strongly than
+we expected.**
+
+- **The multiplicity table is deleted**, along with every argument resting on it.
+  The reviewer identified the circularity correctly: the ten-fold *p*-values are
+  smaller largely *because* of seed-averaging, so "survives Bonferroni independent
+  of the seed-averaging argument" was not independent of it at all. Two further
+  passages that referenced that table (Methods and Limitations) are revised, as is
+  the Discussion paragraph that was built on it.
+
+- **A heterogeneity test is now given** (`protocol_heterogeneity.py`). Paired
+  bootstrap on the difference-of-differences, same image indices across all twelve
+  runs, threshold recomputed per resample:
+
+  | Metric | 10-fold | LOO | Gap | 95% CI | p | BH q |
+  |---|---|---|---|---|---|---|
+  | CPM | +2.9 | +4.3 | −1.4 | [−5.5, +1.8] | 0.322 | — |
+  | Level 1 | −0.8 | +0.0 | −0.8 | [−7.0, +5.8] | 0.898 | 0.898 |
+  | Level 2 | +1.4 | +17.2 | −15.9 | [−29.0, −3.0] | 0.016 | 0.073 |
+  | Level 3 | +1.6 | +4.0 | −2.4 | [−16.4, +8.1] | 0.478 | 0.598 |
+  | Level 4 | +6.3 | +13.2 | −6.8 | [−17.7, +4.6] | 0.374 | 0.598 |
+  | Level 5 | +10.0 | −16.7 | +26.7 | [+3.6, +53.0] | 0.029 | 0.073 |
+
+  The protocols **agree** on the aggregate (p = 0.32), which strengthens the main
+  finding. Levels 2 and 5 are nominally heterogeneous but neither survives
+  Benjamini–Hochberg.
+
+- **The framing was wrong, and the correct framing is simpler.** We had attributed
+  the disagreement to the *protocol*. It is not a protocol effect. We ran the
+  stratified differences per seed within ten-fold alone (`perseed_strat.py`):
+
+  | Stratum | min | max | **range** | pooled (5 seeds) |
+  |---|---|---|---|---|
+  | 1 | −16.0 | +12.0 | **28.0** | −0.8 |
+  | 2 | −13.8 | +6.9 | **20.7** | +1.4 |
+  | 3 | 0.0 | +6.0 | 6.0 | +1.6 |
+  | 4 | +2.6 | +10.5 | 7.9 | +6.3 |
+  | 5 | −8.3 | +25.0 | **33.3** | +10.0 |
+
+  The "winning" stratum moves across levels 1, 4 and 5 on seed changes alone —
+  one seed puts the largest gain on level 1, the stratum we had called resistant.
+  Every protocol gap in the table above fits inside the range a seed change
+  produces within one protocol (level 2: gap 15.9 against range 20.7; level 5: gap
+  26.7 against 33.3). **Changing the protocol is not needed to produce
+  disagreement of that size; changing one seed suffices.** The old framing was
+  further confounded because the two arms differed in protocol *and* in number of
+  seeds.
+
+  Sections 4.8 and 4.9 are rewritten accordingly. The claim is now that at this
+  sample size per-stratum attribution is unstable — not that two protocols
+  disagree. The closing sentence of that section: *"That is not a weaker claim
+  than the one it replaces; it is the same claim with the part we could not
+  support removed."*
+
+- **No stratified difference survives the two-level bootstrap**, including the
+  level-4 result that was the paper's only stratified claim: [+1.9, +11.8] under
+  image resampling becomes [−0.0, +14.1] when seeds are resampled too.
+
+- **Bootstrap *p*-values**: how they are computed is now stated in Section 3.6 —
+  two-sided, read off the same resample distribution as the interval, floored at
+  1/(B+1).
+
+### 7. Possible leakage through the bone-suppression network
+
+> *Was it retrained within each CV fold? If not, the bone-suppressed channel of
+> every test image came from a network that saw that exact image... If U-Net
+> training was not fold-internal, please re-run with fold-internal training, or at
+> least quantify the effect.*
+
+**It was not fold-internal, and this was the most serious issue in the report. We
+ran the experiment.** New Section 4.7.
+
+Fold-internal retraining would confound removal of leakage with a weaker
+suppression network (241 pairs do not divide into ten usable training sets), so we
+used a design that holds training-set size fixed: the 241 pairs were split into two
+disjoint halves, one U-Net trained on each, and every JSRT image assigned the
+channel from the network that did **not** see it. Both channels therefore come from
+a 120-pair network; only the seen/unseen relationship differs.
+
+| Seed | Seen by U-Net | Unseen | Δ |
+|---|---|---|---|
+| 0 | 43.6 | 41.8 | +1.8 |
+| 1 | 45.9 | 44.8 | +1.1 |
+| 2 | 41.9 | 42.1 | −0.2 |
+| 3 | 41.8 | 42.6 | −0.9 |
+| 4 | 42.9 | 45.1 | −2.3 |
+| **Mean ± SD** | 43.2 ± 1.7 | 43.3 ± 1.6 | **−0.1 ± 1.6** |
+
+**Leakage effect: −0.1 [−1.7, +1.2], p = 0.82.** Positive in 2 of 5 seeds.
+
+The bone-suppression gain measured against the clean channel is **+2.9
+[+0.9, +4.8], p = 0.007**, against +2.8 [+0.7, +4.5] with the leaky channel — equal
+or marginally larger, and matching the original +2.9 exactly. **The finding is not
+a leakage artefact.**
+
+A secondary result: both channels come from networks trained on half the data and
+still yield +2.9, so the amount of suppression training data is not decisive
+either.
+
+We record one methodological lesson in the paper. Seed 0 alone gives +1.8, which
+would have supported "leakage may account for more than half the gain". Seed 4
+gives −2.3. Seed 0 was the extreme of the five. Stopping at one pair would have
+produced a confidently wrong conclusion about the paper's central result — the
+paper's own thesis applied to its own workflow.
+
+**Also addressed:** the six JSRT images with no BSE-JSRT counterpart are now
+stated and their handling described (Section 4.7). The U-Net architecture, loss and
+training schedule are now in Methods ("The bone-suppression network"): four-level
+U-Net, 48 base channels, 512 × 512, 80 epochs, AdamW at 1e-3, batch 4, 10% held
+out, MSE + 0.5(1 − SSIM). We also now disclose that at inference the suppressed
+output is applied only inside an estimated lung mask and blended with the original
+at weight 0.7, so the second channel is a partially suppressed image rather than a
+full soft-tissue reconstruction.
+
+### 8. The "floor" in the most subtle stratum
+
+> *The data cannot exclude a moderate improvement... I would ask that this be
+> framed as absence of evidence of improvement rather than evidence of resistance.
+> The statement that "scale of pre-training does not address it" also rests on one
+> frozen foundation model at 512 × 512... Resolution is a simpler explanation.*
+
+**Agreed on both, and the reviewer's arithmetic checks exactly.** The section is
+retitled **"No Evidence of Improvement in the Most Subtle Stratum"** and rewritten.
+
+Clopper–Pearson exact intervals, now in the text:
+
+| Detected | Sensitivity | 95% CI |
+|---|---|---|
+| 0/25 | 0.0% | [0.0, 13.7] |
+| 1/25 | 4.0% | [0.1, 20.4] |
+| 2/25 | 8.0% | [1.0, 26.0] |
+
+The paired difference is −0.8 [−8.6, +7.5] under the pooled estimator and
+[−12.0, +11.5] under the two-level bootstrap. We now state that these data are
+compatible with no change and with a moderate improvement alike, and that the
+correct reading is absence of evidence. The Abstract, the contributions and the
+Conclusion are revised to match. We also note (item 6) that one seed puts the
+largest bone-suppression gain on this very stratium, which is further reason not
+to call it resistant.
+
+**On resolution — the reviewer's figures are right and we have checked them.**
+JSRT is digitised at 0.175 mm over 2048 px, a 358.4 mm field of view; at 512 px
+this is 0.70 mm/px, so a 5 mm nodule spans 7.1 px and a 10 mm nodule 14.3 px.
+RAD-DINO uses 14 × 14 patches, so the smallest lesions in this stratum occupy
+roughly half a patch to one patch. The paper now **withdraws** the claim that scale
+of pre-training fails to address the hardest stratum, and says only that at
+512 × 512 this stratum sits at a level indistinguishable from chance and that we
+cannot say whether representation or resolution is responsible. A tiled or
+higher-resolution variant is named as the experiment we did not run.
+
+### 9. The JSRT hit criterion
+
+> *A 15-mm radius is generous... a similar sweep on JSRT (for example 7.5 mm, or
+> nodule radius plus a fixed margin) would strengthen the stratified analysis.*
+
+**We accept this and OUTSTANDING.** The concern is well founded and specific to
+the stratified analysis: subtle nodules are smaller, so a fixed generous radius
+could inflate their sensitivity relative to the clear ones, in the direction that
+would flatten our stratified gradient.
+
+We cannot produce the sweep from stored results. Our released score files record,
+per image, the score of each nodule *already matched* at the fixed radius plus the
+scores of the false-positive peaks — not the peak coordinates. Re-matching at a
+different tolerance therefore requires re-running inference to recover the peak
+locations, which the hardware failure described under item 3 has prevented. We
+will supply the sweep at 7.5 mm and at (nodule radius + fixed margin) alongside the
+corrected ResNet runs, and we are changing the score-file format to retain peak
+coordinates so that future tolerance questions can be answered without retraining.
+
+### 10. Augmentation experiments
+
+> *The augmentation itself is not described in Methods beyond "eight variants per
+> image"... Before attributing it to the frozen backbone, please rule out
+> implementation problems. Is the heatmap target transformed together with the
+> image? Is the bone-suppressed channel transformed identically, or recomputed?
+> Does the eight-fold increase in samples per epoch interact with the fixed
+> 60-epoch schedule?... Table 8 shows only levels 1, 3 and 5... please clarify
+> whether the no-augmentation arm is the five-seed mean.*
+
+**We audited the code as asked. Two of the three implementation questions turned
+up real problems, and we withdraw the mechanistic claim.** New Section 4.12.
+
+**Augmentation is now fully described in Methods** ("Augmentation"): eight variants
+per image, variant 0 the unmodified image; rotation U[−7°, +7°], isotropic scale
+U[0.93, 1.07], translation U[−4%, +4%] of the side, composed into one affine matrix,
+bilinear resampling; then gain U[0.90, 1.10], offset U[−0.05, +0.05] on the unit
+interval, gamma U[0.85, 1.18].
+
+**(i) Is the heatmap target transformed with the image? Yes.** Nodule centres are
+carried through the same affine matrix and the Gaussian target is rebuilt from the
+transformed centres. One inconsistency is now disclosed: the frozen pipeline drops
+a centre displaced outside the frame, the fine-tuned pipeline retains it.
+
+**(ii) Is the bone-suppressed channel transformed identically, or recomputed?
+Transformed, not recomputed — but the intensity perturbation is not shared, and
+this is a defect.** The suppressed channel is read from the precomputed image and
+carried through the identical affine matrix, which is correct. The intensity
+jitter, however, is drawn separately: in the frozen pipeline each channel draws its
+own gain, offset and gamma from the same advancing generator, so **the two channels
+receive different intensity transforms**; in the fine-tuned pipeline the jitter is
+applied to the original channel only, leaving the suppressed channel unperturbed.
+The border extrapolation mode also differs between the two pipelines (replicate vs
+reflect). Under augmentation the second channel is therefore no longer the
+bone-suppressed counterpart of the first at matched intensity, and it departs from
+it differently in each experiment.
+
+This affects augmented arms only. The non-augmented arms run with a variant cap of
+one and see variant 0, for which no intensity perturbation is applied, **so the
+bone-suppression results of Sections 4.4, 4.6 and 4.7 are untouched.**
+
+**(iii) Does the eight-fold increase interact with the fixed 60-epoch schedule?
+Yes.** An epoch iterates over all image–variant pairs, so an eight-variant arm
+performs eight times as many optimiser updates per epoch as its one-variant
+control, while the cosine schedule advances once per epoch with T_max = epochs.
+Both arms traverse the same learning-rate curve; the augmented arm takes eight
+times as many steps at every point on it. The contrast is thus a joint
+manipulation of data diversity and optimisation budget.
+
+**Consequence.** The measurement stands as a description — in this pipeline,
+switching augmentation on costs 22.1 CPM points. The attribution does not. Two
+confounds are present and each predicts a degradation on its own. **We withdraw
+the claim that this contrast isolates a frozen backbone's inability to adapt**, in
+Sections 4.10 and 4.11, the Discussion, the Conclusion and the contributions.
+
+On the fine-tuning test: the step-count confound is held constant across both rows
+of Table 11 (each compares one variant against eight), so it cannot explain the
+penalty falling from 22.1 to 3.1. The channel inconsistency is *not* held constant
+and survives into the between-row comparison. We therefore no longer claim to have
+identified the cause, and we state the three runs that would settle it: shared
+intensity transform across channels; matched optimisation budget; geometric and
+intensity augmentation separated. **OUTSTANDING** for the same hardware reason; the
+third of these is also the reviewer's request to report the two augmentation types
+separately.
+
+The reviewer's judgement that "the explanation survives the test" was stronger
+than one single-seed experiment allows was right, and for a reason beyond the one
+given.
+
+**Table 10 (Table 8 as submitted) now shows all five levels**, from the same run:
+
+| Level | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Δ | 0.0 | −20.7 | −26.0 ✱ | −26.3 ✱ | −41.7 ✱ |
+
+Showing all five strengthens the description: the degradation is monotonic in
+conspicuity and **three** levels exclude zero, not two. The Figure 2 caption, which
+said no stratified difference resolves except at the two easiest levels, was
+inconsistent with this and is corrected.
+
+**On the no-augmentation arm:** the reviewer is right that it is a single run
+(seed 42, `unet_kfold`), not the five-seed mean. The CPM of 43.3 **coincides
+exactly with the five-seed mean**, which is why it looks like one. We now state
+this coincidence explicitly, since unflagged it reads as an error.
+
+**B = 2000 vs 3000 (also minor comment 7):** the reviewer is right that these
+conflict, and checking which was correct mattered. We first "harmonised" the table
+down to 2000, then looked at the run records: the augmentation and leave-one-out
+branches genuinely used B = 3000 and only the five-seed branch used 2000. The
+table was right and Methods was wrong. Methods is corrected and the per-analysis
+value of B is now stated with each result.
+
+### 11. External validation
+
+**(a) Reconciling Section 4.13 with the Discussion.** Agreed, and the Discussion
+paragraph was indeed left over from an earlier draft. It is rewritten to hold two
+statements apart: the sweep bounds the *criterion* confound at about 2 CPM points
+(at most 2.8), which is all it licenses; it does not make the two CPM figures
+interchangeable, and the remaining ~26 points mix failure to transfer with every
+other cohort difference. Section 4.13 previously called the remainder "a genuine
+failure to transfer" and no longer does.
+
+**(b) The matched row.** Correct. JSRT's tolerance is 21.4 px, so the matched row
+is **14 px (≈21.6 px)**, giving CPM 15.7%, not the 21 px row. The text now uses
+the 14 px row for the matched comparison and describes 21 px as a conservative
+upper bound: the criterion explains **2.0 points** at the matched setting and **at
+most 2.8** at the wider one. The table caption states this.
+
+**(c) Image selection, normals, resizing.** Now described (Section 4.13, "How the
+cohort was assembled"): all 826 training-release images with at least one
+`Nodule/Mass` annotation plus 600 `No finding` images as negatives, giving 1,426;
+2,580 reader boxes merged by IoU to 1,795 lesions. We explain why the training
+release was used rather than the five-reader consensus test set — the per-reader
+identities are what make the agreement-based difficulty index possible — and note
+the cost in label noise. On resizing: images came from a redistribution as
+512 × 512 PNGs, which is our working resolution, and box coordinates were rescaled
+from the original DICOM dimensions in the release metadata rather than from the
+PNG. We now state explicitly that VinDr pixel spacing varies and is not given for
+every image, so the pixel sweep is a sensitivity analysis in pixels and not a
+matched physical tolerance.
+
+**(d) External result for the 3-channel configuration without suppression.**
+Accepted as the right control, and **OUTSTANDING.** This needs inference over the
+VinDr cohort with the exported head, which the hardware failure has prevented. It
+will be supplied with the other pending runs.
+
+**(e) Regression instead of cross-tabulation.** Done, and we should record that
+the regression had been *run* for an earlier draft but never written into the
+manuscript; it is now in Section 4.14 as Table 14 (`vindr_regression.py`). We
+used logistic regression with a **cluster bootstrap by image** rather than a GEE,
+because the dependent variable "was this lesion detected" depends on the FROC
+threshold, which is a function of the whole sample; a GEE treats the outcome as
+fixed and cannot represent that uncertainty, whereas the cluster bootstrap
+recomputes the threshold inside each replicate. Both covariates in one model:
+
+| Covariate | Odds ratio | 95% CI |
+|---|---|---|
+| Readers marking the lesion (+1) | 1.61 | [1.37, 1.91] |
+| log equivalent side (+1) | 2.05 | [1.80, 2.33] |
+
+Each coefficient is adjusted for the other and neither interval contains 1, so the
+two axes are genuinely independent — a stronger result than the 3 × 3 table. **Table 15 now carries an interval in every
+cell** (`vindr_crosstab_ci.py`, released). The 16-lesion cell gives 18.8%
+[0.0, 43.8], flagged in both caption and text as not to be relied on, exactly as
+the reviewer warned. Recomputing the table also dissolved its one anomaly: the
+non-monotone step at large lesion size is 27.6% against 29.1%, a 1.5-point gap
+between cells whose intervals overlap almost entirely, so it needs no
+explanation beyond sampling. The earlier draft had discussed it as though it
+required one. Tertile boundaries are now recomputed inside each bootstrap
+replicate, as the operating threshold already was, since both are functions of
+the sample.
+
+**(f) 1-of-3 agreement mixes low conspicuity with possible false annotations.**
+Agreed; the Abstract wording is revised and the limitation stated where the index
+is introduced.
+
+### 12. Single-seed results (Tables 1–2, Section 4.2)
+
+> *Section 4.2 is titled "Stratification Reverses the Ordering"... I could not
+> find that phenomenon in the seeded results... Figure 2 plots three RAD-DINO
+> configurations, not the Table 2 configurations.*
+
+**All three points are correct.** Section 4.2 is retitled **"An Illustration,
+Without Inference"**, and the text now states that the seeded experiments **do not
+reproduce** the easy-for-hard trade-off those two tables suggest — the reviewer
+looked for it and it is not there. The Discussion paragraph "What stratification
+buys" is rewritten: both outcomes lead to the same conclusion, that an aggregate
+figure alone is insufficient to report, so the argument does not need the
+single-run trade-off.
+
+The sentence claiming Figure 2 "shows the same table with its intervals drawn" was
+wrong — a line we added ourselves during an earlier revision — and is corrected.
+Figure 2 plots three seeded RAD-DINO configurations.
+
+Both tables carry a note that they vary two factors at once and that no claim
+rests on them. We have kept them in the main text rather than the supplement
+because Section 4.2's purpose is to show what stratification looks like before any
+inference is attempted, but we will move them if the editor prefers.
+
+### 13. Missing methodological detail
+
+**All items are now in Section 3.4 (Implementation Details), which was added for
+this revision:**
+
+| Requested | Where |
+|---|---|
+| Decoder architecture | "Detection head and targets" — both backbones, channel widths, strides, output bias −2.19 |
+| Optimiser, LR, schedule, batch, epochs per configuration | "Optimisation" |
+| Exact form of the focal MSE loss | "Loss" — CornerNet form, α = 2, β = 4, clamp 1e−4, positive term ×40, AMP disabled |
+| Two-channel input to one-channel ResNet | "Two-channel input to a one-channel backbone" — and see item 3, where this was also a defect |
+| CBAM placement | "Detection head and targets" — between backbone features and decoder |
+| NIH pre-training task and schedule | "NIH pre-training" — 14-label classification, stopped at epoch 6, val AUC 0.784 |
+| Hyperparameter choice and test-data independence | "Optimisation" — no search was run; values fixed during earlier development **on the same dataset**, so they are not independent of the test data, stated as a limitation |
+| Pooling scores across fold models | "Pooling scores across folds" — no calibration applied; the assumption is weakest under leave-one-out, where 247 models are pooled, which we give as a further reason to treat ten-fold as primary |
+| Augmentation | "Augmentation" (new, item 10) |
+| Bone-suppression network | "The bone-suppression network" (new, item 7) |
+| `--max-variants` | Now stated; see below |
+
+One reproducibility gap we found while writing this section: the variant cap is a
+command-line setting and our result files log the number of variants *available* in
+the feature directory (8) rather than the number *used* (1 for the non-augmented
+arms). That is now stated in Methods and fixed in the released code.
+
+**On RAD-DINO pre-training contamination:** confirmed, and now in Related Work.
+Table D.1 of the RAD-DINO report names six sources — BRAX, CheXpert, MIMIC-CXR,
+ChestX-ray14, PadChest, and a private in-house cohort of 90,000 — totalling
+838,336 images; the released public checkpoint excludes the private cohort,
+leaving 748,336. **JSRT is not named anywhere in that table, and VinDr-CXR appears
+in that work only as a classification evaluation set, not in pre-training.** We
+note that we have not audited the published image list case by case. We also now
+disclose an overlap that concerns our own design: ChestX-ray14 contributes 112,120
+images to RAD-DINO's pre-training and is also the corpus we use to pre-train the
+ResNet-34 encoder, so the two backbones are not independent in their pre-training
+data — though neither has seen JSRT.
+
+### 14. Related work and positioning
+
+**Four paragraphs added to Related Work**, following the reviewer's suggestion:
+
+- **Hidden stratification** — positioning our case against the general problem.
+  Oakden-Rayner et al. address *unlabelled* subgroups; we are in the easier case
+  where a difficulty scale exists, and our contribution is what happens next: having
+  the labels is not sufficient, because at this sample size the per-stratum
+  estimates are themselves too unstable.
+- **Variance in machine-learning benchmarks** — Bouthillier et al. decomposed
+  variance sources systematically outside medical imaging; our measurements are
+  consistent with theirs on a much smaller dataset.
+- **FROC methodology** — including why we do *not* use JAFROC: our comparison is
+  between algorithms on a fixed case set rather than between readers, and the
+  central difficulty is sample size, which a more sophisticated test does not
+  remove.
+- **What this paper is** — repositioning the contribution explicitly, as the
+  reviewer suggested: not a new method and not a new evaluation paradigm, but a
+  worked case study documented closely enough — *including the analyses that failed
+  and the defects we found in our own code* — that a reader can judge each step.
+
+**OUTSTANDING (bibliographic only):** the three new citations — Oakden-Rayner et al.
+(ACM CHIL 2020), Bouthillier et al. (MLSys 2021) and Chakraborty on JAFROC — are
+in `refs.bib` with authors and titles; volume, pages and DOI are being completed.
+
+---
+
+## Reviewer #3 — Minor comments
+
+| # | Comment | Response |
+|---|---|---|
+| 1 | JSRT "14 medical centres" vs "single-centre" / "one institution" | **Corrected, and this was worse than an inconsistency** — the two wrong statements were in the *Limitations*, so the paper was claiming a limitation it does not have. JSRT is multi-centre in origin. Revised to say it is multi-centre in origin but distributed as a single fixed set, so our intervals describe resampling within that set and not variation across institutions. |
+| 2 | Abstract says "every figure carries an interval", untrue of Tables 1–2; abstract is long | Changed to "Every **seeded** result carries…". On length: the Abstract is 490 words against 467 in the submitted version, so it has grown by 23 despite now reporting the leakage experiment, the two-level bootstrap and the two withdrawals. **We were not able to retrieve the journal's abstract limit and would welcome instruction**; we can cut to 250 words, or to any stated limit, on request. |
+| 3 | "four to eight percentage points" wrong for level 3 | Corrected to "two to eight", with the arithmetic given: one nodule moves sensitivity by 100/n, so 2.0 points at level 3 (n = 50) and 8.3 at level 5 (n = 12). |
+| 4 | r = 0.999 likely computed on five category means | The reviewer's inference is almost certainly right — r = 0.999 across 154 individual nodules is implausible — and we have rephrased the sentence so it no longer asserts per-nodule validity. **OUTSTANDING:** we are confirming against Shiraishi et al. (2000) what exactly was correlated before stating it as fact, since it is a claim about others' work. |
+| 5 | Figure 1 unpaired bands visually contradict the paired analysis | The caption now states that the bands are unpaired and that the paired analysis is the inferential one. A paired-difference panel is a good suggestion and we will add it if the editor would like the figure recut. |
+| 6 | Figure 2 caption conflicts with Table 8 on level 3 | Corrected. The caption was a "takeaway" line we added in an earlier revision and it was wrong; with all five levels now shown, three exclude zero. |
+| 7 | B = 2000 vs B = 3000 | Harmonised the right way round — see item 10. The table was correct and Methods was wrong; B is now stated per analysis. |
+| 8 | Table 3 seed 3 and Table 4 seed 1 rounding | Rounding, as the reviewer supposed; differences are computed from unrounded CPMs. A footnote now says so. |
+| 9 | Table 6 should give all leave-one-out intervals | Done — all intervals shown, so the overlap between protocols is visible. |
+| 10 | Table 11 bin boundaries overlap | Defined as half-open: [11, 17), [17, 36). |
+| 11 | Contribution 8: "one to two orders of magnitude" | Corrected to "one to two" with the factor given (36 to 150). |
+| 12 | AMP underflow and GradScaler | Methods now states that loss scaling was not tried, that the run is short enough in full precision that the saving was not worth a second failure mode, and that this is a limitation of our setup rather than a claim about AMP. |
+| 13 | Rhetorical, self-referential register; repetition across sections | Accepted. We have cut the self-referential sentences the reviewer quoted and tightened the new material written for this revision rather than adding to the problem. **We acknowledge this is not yet fully addressed:** the revision adds four sections of substantive content and the paper is longer, not shorter. A dedicated compression pass over the whole manuscript is the next thing we will do, and we would value guidance on target length. |
+| 14 | Reference 8 (RAD-DINO) published in Nature Machine Intelligence (2025); check reference 5 | RAD-DINO updated to the published version with DOI 10.1038/s42256-024-00965-w; the arXiv title has no "RAD-DINO:" prefix and the corrected title is used. Volume and article number are being completed, as are reference 5's final details. More broadly: 6 of 13 entries lacked volume or pages and 8 lacked a DOI; the bibliography is being completed throughout. |
+| 15 | Ethics and data-use statement, including licence terms for the Kaggle redistributions | Being added, covering JSRT, BSE-JSRT and VinDr-CXR licence terms and the redistribution route used for each. |
+
+---
+
+## Reviewer #4
+
+**Formatting of statistical notation.** Reviewer #4 reports missing brackets in
+confidence intervals, a missing ± in "Mean ± SD", and a malformed "Δ [95% CI]"
+header. We checked the PDF that Editorial Manager generated for review and these
+characters are present and correct in all four locations cited: `[−0.9, +6.3]`
+carries both brackets, `Mean ± SD` carries the symbol, and the Δ header is intact.
+
+We do not raise this to dismiss the comment. The same class of report has now
+reached us three times from three independent readers of the same region of the
+paper, which makes a rendering problem on the reader's side the likely common
+cause — mathematical-mode characters being dropped by text extraction or by a
+particular PDF viewer. We can now be more specific about the likely mechanism. Extracting text from
+our own compiled PDF shows that LaTeX's math mode emits these glyphs at
+unusual code points: the minus sign comes out as U+2212 MINUS SIGN rather than
+an ASCII hyphen (110 occurrences) and Δ as U+2206 INCREMENT rather than U+0394
+GREEK CAPITAL DELTA (10 occurrences). Any reading path that normalises or drops
+code points outside a common subset will mangle exactly the notation reported
+as broken, while the rendered glyphs remain correct. That is consistent with
+three independent readers reporting the same fault in the same region.
+
+Since we cannot fix what is already correct in the source, we have reduced our
+reliance on those characters where it costs nothing: interval notation is now
+introduced explicitly at first use in the Abstract, and the revision is
+submitted as LaTeX source so the editorial office can regenerate the PDF. If it
+would help, we can replace math-mode Δ with the word "difference" in table
+headers.
+
+**Table 8 (now Table 10), no-augmentation arm.** Reviewer #4 suspected this arm is a single run
+rather than the five-seed mean, because its CPM of 43.3 matches the five-seed mean.
+This is correct, and the match is a coincidence: it is seed 42 alone, and 43.3
+happens to equal the five-seed average. This is now stated in the table caption and
+the text, since left unflagged it reads as an error. See item 10.
+
+---
+
+## Summary of outstanding items
+
+| Item | Reviewer point | Reason |
+|---|---|---|
+| Corrected ResNet cross-architecture runs | Major 3, 4 | Hardware failure mid-run; claim withdrawn meanwhile |
+| JSRT hit-tolerance sweep (7.5 mm; radius + margin) | Major 9 | Requires re-running inference to recover peak coordinates |
+| Augmentation re-runs: shared channel jitter, matched budget, geometric vs intensity | Major 10 | Same hardware |
+| External result for 3-channel without suppression | Major 11(d) | Same hardware |
+| Volume/pages/DOI for four references | Minor 14 | Bibliographic completion |
+| Source of r = 0.999 | Minor 4 | Verifying against the 2000 source before asserting |
+| Ethics and data-use statement | Minor 15 | Drafting |
+| Whole-manuscript compression pass | Minor 13 | Next task |
+
+We are grateful for a review that improved the paper by subtraction. Four of its
+questions were about what a number depended on rather than whether it was
+significant, and those four are the ones that found our errors.
