@@ -230,17 +230,26 @@ readers, and a difficulty index built without reference to the JSRT scale.
 Through the body we have replaced "replicates across protocols" with "holds under
 both protocols" (four places) and "fail to replicate" with "fail to agree".
 
-**The title.** We take the reviewer's point that "Aggregate Gains Replicate" will
-be read in the stronger sense, and the second half no longer matches the paper now
-that all attribution is withdrawn rather than contradicted. **We are glad to retitle
-and would welcome the editor's preference.** Our own candidates:
+**The title is changed.** Both halves of the old one were wrong by the end of
+this revision. "Aggregate Gains Replicate" invites the stronger reading the
+reviewer identifies, and "Their Stratified Attribution Does Not" implied two
+competing attributions contradicting each other — which is no longer the
+paper's position, since the instability turns out to appear within a single
+protocol on a change of seed. The revised title is:
 
-- *Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs: An
-  Aggregate Gain Without a Stable Stratified Attribution*
-- *Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs: What a
-  Reproducible Aggregate Gain Does Not Tell You*
-- *Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs: The
-  Limits of Per-Stratum Inference at Small Sample Sizes*
+> **Bone Suppression for Nodule Detection in Chest Radiographs: A Reproducible
+> Aggregate Gain with No Stable Stratified Attribution**
+
+"Reproducible" claims only what we show: the gain is there under both protocols
+and across five seeds on one fixed image set. "No Stable" states the
+sample-size finding rather than a disagreement. We also took the opportunity to
+name the intervention, which the old title did not: a reader searching for bone
+suppression in chest radiography would not have found this paper, although
+testing that specific proposal from Horry et~al. is what it does.
+
+The title has been updated in the manuscript, the separate title page and the
+Editorial Manager submission metadata, since the published title is taken from
+the metadata rather than from the source file.
 
 ### 6. Interpreting the disagreement, and multiplicity
 

@@ -1265,3 +1265,52 @@ phải quét cả danh mục khuyến nghị và tiêu đề mục, không chỉ
 biên dịch độc lập nên KHÔNG có nhãn của bài. Tôi viết `Section~\ref{sec:external}`
 → trang bìa in ra "Section ??". Trong `declarations.tex` chỉ được tham chiếu
 bằng lời ("the external-validation section"), không bằng `\ref`.
+
+### 29/11/2026 — ĐỔI TIÊU ĐỀ (chốt)
+
+Cũ: *Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs:
+Aggregate Gains Replicate, Their Stratified Attribution Does Not*
+
+Mới: **Bone Suppression for Nodule Detection in Chest Radiographs: A
+Reproducible Aggregate Gain with No Stable Stratified Attribution**
+
+Lý do đổi cả hai nửa:
+- "Replicate" — 10-fold và bỏ-một trên CÙNG 247 ảnh không phải tái lập độc lập
+  (Reviewer #3 mục 5). Bài đã đổi hết sang "holds under both protocols".
+- "Their Stratified Attribution Does Not" — hàm ý hai cách quy kết mâu thuẫn
+  nhau. Bài đã bỏ khung đó; bất ổn tái hiện trong MỘT giao thức chỉ do đổi hạt
+  giống. "No Stable" mới khớp.
+- Tiêu đề cũ KHÔNG nhắc khử xương → không tìm ra được bằng từ khoá, dù đó
+  chính là can thiệp bài đo.
+
+Bản Việt: *Khử xương trong phát hiện nốt phổi trên X-quang ngực: mức cải thiện
+tổng thể lặp lại được, nhưng không có cách quy kết vững theo nhóm độ khó thấy*
+
+**TIÊU ĐỀ IN RA LẤY TỪ METADATA EDITORIAL MANAGER, KHÔNG LẤY TỪ `.tex`** — y
+như dòng tác giả. Phải sửa ở cả hai nơi. Trên máy nằm ở 3 file:
+`paper/main.tex`, `paper/title_page.tex` (tiêu đề BA DÒNG, dễ sót dòng), và
+`paper/main_vi.tex`.
+
+### 29/11/2026 — LẠI VI PHẠM QUY ƯỚC `\,` TRONG KHOẢNG TIN CẬY
+
+27 chỗ. Cổng kiểm số 6 của `make_submission.sh` bắt được:
+```
+grep -cE '\$\[[^]]*[0-9][,;] ?[+-]'
+```
+Phải viết `$[+0.7,\,+5.1]$`, KHÔNG được `$[+0.7, +5.1]$`. Lý do: dấu phẩy math
+của Computer Modern bị công cụ trích xuất đọc nhầm thành dấu thập phân — đây
+chính là cái Reviewer #4 báo và vòng ngoài gọi là "Fatal Flaw".
+
+**Quy tắc:** sau MỌI lần viết thêm đoạn có khoảng tin cậy, chạy
+`./make_submission.sh` chứ đừng tự kiểm bằng mắt. Tôi tự kiểm overfull ở ngưỡng
+20pt trong khi cổng đặt 15pt, và bỏ sót hoàn toàn cổng `\,`.
+
+### 29/11/2026 — Hai thứ gói nộp CHƯA có, phải làm tay
+
+1. **`submission/cover_letter.pdf` là thư của lần nộp ĐẦU (16/09)** — không
+   được tải lên cho bản sửa. Thư mới ở `paper/cover_letter_revision.md`, còn
+   `[DATE]` và `[AUTHORS]` phải điền. Nhớ bài học: KHÔNG tải thư lên dưới dạng
+   Supplementary Material, dùng ô nhập thư riêng.
+2. **Bản tiếng Việt tụt lại 11 trang** (21 so với 32). Nó chưa có 4 mục mới, và
+   mục `sec:kientruc-vi` vẫn mang tiêu đề khẳng định điều bản Anh đã rút lại.
+   Nếu còn dùng bản Việt thì phải đồng bộ.
