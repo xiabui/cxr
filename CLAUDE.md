@@ -1314,3 +1314,43 @@ chính là cái Reviewer #4 báo và vòng ngoài gọi là "Fatal Flaw".
 2. **Bản tiếng Việt tụt lại 11 trang** (21 so với 32). Nó chưa có 4 mục mới, và
    mục `sec:kientruc-vi` vẫn mang tiêu đề khẳng định điều bản Anh đã rút lại.
    Nếu còn dùng bản Việt thì phải đồng bộ.
+
+### 29/11/2026 — ĐỒNG BỘ BẢN TIẾNG VIỆT (21 → 32 trang, khớp bản Anh)
+
+Bản Việt về cơ bản vẫn là bài TRƯỚC khi sửa. Đã đồng bộ toàn bộ.
+
+**Xoá cái đã sai:**
+- `tab:daso-vi` (bảng đa so sánh) + toàn bộ lập luận dựa vào nó, và 3 chỗ tham
+  chiếu tới nó (Methods, Hạn chế, trong mục bất ổn định)
+- 5 tiêu đề mục con khẳng định điều đã rút lại: `sec:kientruc-vi`,
+  `sec:batondinh-vi`, `sec:tangcuong-vi`, `sec:tinhchinh-vi`, `sec:san-vi`
+- "khoảng bốn điểm CPM", "nhiễu khởi tạo", "tái lập được dưới bỏ-một",
+  "lời giải thích đứng vững", "chỉ một cách sống sót"
+
+**Thêm cái còn thiếu** (7 mục/bảng mới):
+- `sec:caidat-vi` Chi tiết cài đặt — gồm tăng cường, U-Net, hạt giống kiểm soát
+  gì, conv1 hai kênh, cách tính p-value
+- `sec:haitang-vi` + `tab:haitang-vi` bootstrap hai tầng
+- `sec:roeri-vi` + `tab:roeri-vi` thí nghiệm rò rỉ
+- `sec:kiemtoan-vi` kiểm toán mã tăng cường
+- `sec:minhhoa-vi` Một minh hoạ, không kèm suy luận
+- `tab:hatgiong-vi` hiệu số theo từng hạt giống
+- `tab:dibiet-vi` dị biệt hai giao thức kèm khoảng cho CẢ HAI
+- `tab:tangcuong-vi` đủ 5 mức
+- `tab:hoiquy-vi` hồi quy VinDr; `tab:ngoaicheo-vi` tính lại có khoảng từng ô
+- Khai báo: đạo đức mở rộng + mục Sử dụng dữ liệu và giấy phép
+
+**Bẫy riêng của bản Việt:**
+1. **Quy ước khoảng là `$[+0{,\,}7;\,+5{,\,}1]$`** — dấu thập phân `{,\,}` và
+   dấu phân cách là **chấm phẩy**, không phải phẩy. Khác bản Anh.
+2. **Nhãn dùng hậu tố `-vi`** và tên tiếng Việt (`sec:kientruc-vi`). Chép nhãn
+   từ bản Anh sang là tham chiếu treo.
+3. **`main_vi.tex` cần `xelatex`**, không phải pdflatex (dùng `fontspec`).
+   Tôi chạy pdflatex, nó lỗi fontspec, PDF cũ còn nguyên → tưởng đã dựng xong
+   mà thực ra đang đọc bản cũ. `make_submission.sh` dòng 56 đã dùng xelatex.
+4. **`main_vi.tex` có mục Khai báo RIÊNG**, không `\input{declarations.tex}`.
+   Sửa declarations.tex không ảnh hưởng bản Việt.
+5. **Cổng "float mồ côi"** chỉ kiểm `tab|fig|eq`, không kiểm `sec`. Nhưng bảng
+   mới mà không ai `\ref` tới là hỏng cổng — phải chèn tham chiếu trong thân.
+
+Kết quả: main 32 trang, main_vi 32, title_page 3, main_blinded 30. MỌI CỔNG ĐẠT.

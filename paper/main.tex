@@ -1993,9 +1993,17 @@ Code and per-image raw detection scores are available at a repository whose URL
 is withheld here to preserve anonymity and is given on the title page.
 \else
 Code is available at \url{https://github.com/xiabui/cxr}.
-\fi Bootstrap and
-multi-seed tooling (\texttt{bootstrap\_ci.py}, \texttt{run\_seeds.py}) is
-released with the code.
+\fi The analyses added
+for this revision are released as separate scripts, each runnable on a
+processor alone from the stored scores: \texttt{twolevel\_ci.py} (two-level
+bootstrap), \texttt{perseed\_strat.py} (per-seed stratified differences),
+\texttt{protocol\_heterogeneity.py} (difference-of-differences across
+protocols), \texttt{unet\_leakage.py} (the disjoint-half suppression
+experiment), \texttt{vindr\_regression.py} and \texttt{vindr\_crosstab\_ci.py}
+(the external regression and cell intervals), and
+\texttt{test\_pairing\_fix.py}, which reproduces the two code defects of
+Section~\ref{sec:arch} and verifies the fix. The earlier tooling
+(\texttt{bootstrap\_ci.py}, \texttt{run\_seeds.py}) is unchanged.
 \end{sloppypar}
 Per-image raw detection scores are written for every run, so all intervals in
 this paper can be recomputed without retraining.
