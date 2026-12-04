@@ -800,7 +800,8 @@ Bảng chéo nay có khoảng tin cậy (Reviewer đòi cho Bảng 12). Ô n=16 
 ### Máy chủ đã dựng lại — WSL2, truy cập được
 
 ```
-ssh -p 2222 bvxia@192.168.1.66      # WSL2 Ubuntu, env conda ten "ai"
+ssh -p 2222 bvxia@192.168.1.74      # WSL2 Ubuntu, env conda ten "ai"
+                                     # IP DHCP — da doi .66 -> .74 ngay 04/12
 /usr/lib/wsl/lib/nvidia-smi          # RTX 3060 6GB, driver 621.24
 torch 2.5.1+cu121, cuda: True
 ```
@@ -842,7 +843,7 @@ cho thấy bản sửa loại bỏ được nó.
 ### Máy chủ: khôi phục XONG
 
 13 GB đã giải nén về `~/workspace/cancer-detection/cxr_nodule`. torchvision
-0.20.1+cu121. Truy cập: `sshpass -e ssh -p 2222 bvxia@192.168.1.66`.
+0.20.1+cu121. Truy cập: `sshpass -e ssh -p 2222 bvxia@192.168.1.74` (IP DHCP, hay đổi).
 **Lưu ý vận hành:** SSH hay từ chối khi gọi liên tiếp nhanh (giới hạn số lần
 thử). Phải chèn `sleep` giữa các lần và thử lại vài vòng.
 
@@ -1354,3 +1355,89 @@ Bản Việt về cơ bản vẫn là bài TRƯỚC khi sửa. Đã đồng bộ
    mới mà không ai `\ref` tới là hỏng cổng — phải chèn tham chiếu trong thân.
 
 Kết quả: main 32 trang, main_vi 32, title_page 3, main_blinded 30. MỌI CỔNG ĐẠT.
+
+### 04/12/2026 — VIỆC 3 XONG: kênh khử xương KHÔNG mang lại gì ra ngoài tập
+
+Trả lời mục 11(d) của Reviewer #3. Head thứ hai train trên cùng 247 ảnh JSRT,
+kênh 2 thay bằng bản lặp kênh 1, rồi áp cho cùng nhóm ngoài.
+
+| Nới biên | 3 kênh lặp | + khử xương | Hiệu |
+|---|---|---|---|
+| 14 px (khớp) | 15,9 | 15,7 | — |
+| 21 px | 16,5 | 16,5 | **+0,0 [−0,9; +0,8]**, p=0,99 |
+
+Mọi điểm vận hành từ 0,125 tới 4,0 FP/ảnh đều có khoảng chứa 0.
+
+**Đối lập đáng giá cho bài:** cùng kênh đó đáng **+2,9 [+0,7; +5,1]** nội bộ,
+lặp lại qua 5 hạt giống và cả hai giao thức, sống sót phép đối chứng rò rỉ — mà
+ra ngoài thì **0,0**. Mức sụt ngoại KHÔNG phải tạo tác của việc mang theo kênh
+lệch miền, vì bỏ kênh đi không lấy lại được gì.
+
+Đã viết vào `sec:external` (bảng `tab:extchannel`), Discussion, abstract, và
+bản Việt (`tab:kenhngoai-vi`).
+
+**Cách tạo đặc trưng phẳng cho đối chứng này:**
+```
+python raddino_extract2.py --variants 1 --bs-dir /khong-ton-tai \
+       --out-dir features_plain_v0
+python raddino_export_head.py --feat-dir features_plain_v0 \
+       --out checkpoints/raddino_head_plain.pt
+python external_vindr.py --head checkpoints/raddino_head_plain.pt \
+       --bs-ckpt "" --margin 21 --tag plain_m21
+```
+Dùng `extract2` chứ không dùng `features_raddino` có sẵn: thư mục đó đặt tên
+`STEM.npy`, thiếu `coords.json` nên `raddino_export_head.py` không đọc được.
+Và đi qua `extract2` thì **cùng đường mã với nhánh khử xương**, chỉ khác kênh 2
+(`use_bs = os.path.isdir(bs_dir)` → False → `b = g`). Tương phản có kiểm soát thật.
+`--bs-ckpt ""` tắt khử xương ở external (`gen_bone_suppressed` trả về `u8`).
+Đã thêm `--feat-dir` và `--out` cho `raddino_export_head.py`.
+
+### 04/12/2026 — BA CÁI BẪY GẶP TRONG HÔM NAY
+
+**1. `raddino_export_head.py` CHỈ dùng biến thể v0.** Dòng
+`keys = [f"{s}_v0" for s in stems]` — "chỉ bản gốc, không tăng cường", bất kể
+thư mục đặc trưng là `features_aug` (8 biến thể) hay không. Tôi đã lo rằng head
+ngoại gốc được train CÓ tăng cường, tức lẫn với hình phạt 22 điểm. **Không
+phải.** Cả hai head ngoại đều không tăng cường → so sánh sạch. Phải kiểm mã
+trước khi lo.
+
+**2. `src/dataset.py:65` có FALLBACK ÂM THẦM.** Thiếu ảnh khử xương thì
+`img_bs = img.copy()` — lặp kênh gốc rồi train tiếp, không lỗi không cảnh báo.
+Nếu `images_bs/` rỗng thì nhánh "khử xương" sẽ âm thầm thành nhánh 2-kênh-lặp và
+phép so sánh đo được **số không**. Trước mỗi lần chạy nhánh 2 kênh phải kiểm:
+đủ 247 file, khớp tên, và không cặp nào `np.array_equal`. Đã kiểm 04/12: 247/247,
+0 thiếu, 0 cặp giống hệt, chênh lệch 0,61–1,46 mức xám.
+
+**3. `images_bs` nằm ở `data/jsrt/processed/images_bs/`**, KHÔNG phải
+`data/jsrt/images_bs/`. Tôi tra sai chỗ rồi tưởng nó rỗng và suýt kết luận phải
+sinh lại. Đọc `processed_dir` từ config thay vì đoán đường dẫn.
+
+**4. Cổng kiểm của chính tôi dò sai tên file.** `--tag plain_m14` sinh ra
+`runs/scores_plain_m14.json`, nhưng tôi dò `runs/scores_vindr_plain_m14.json`
+nên script báo "### HONG" trong khi lần chạy đã THÀNH CÔNG. Cổng kiểm phải khớp
+đúng ngữ nghĩa tag của script, nếu không nó tạo báo động giả — và lần sau sẽ bị
+bỏ qua thật.
+
+### 04/12/2026 — Vận hành máy chủ
+
+IP đổi `.66` → `.74` (DHCP; máy đã khởi động lại). Triệu chứng khi WSL2 chưa bật
+ssh: **cổng 2222 nhận TCP nhưng reset trước banner** — Windows còn sống và vẫn
+forward cổng, nhưng phía sau không có sshd. Lệnh bật:
+```
+wsl -l -v
+wsl -d Ubuntu -u root service ssh start
+```
+Nếu bật rồi vẫn không vào được: `netsh interface portproxy show v4tov4`, so
+`connectaddress` với `wsl hostname -I` (WSL2 nhận IP nội bộ mới mỗi lần khởi
+động lại).
+
+**SSH giới hạn số lần thử rất gắt** — gọi liên tiếp là `Permission denied`. Đã
+viết helper `/tmp/cxr/rs` tự chèn PATH conda, tự thử lại 6 lần cách nhau 15s.
+Mọi lệnh trên máy chủ nên đi qua nó.
+
+### Đang chạy: `resnetrun2.sh` (phóng 13:15 ngày 04/12)
+
+10 lần chạy, ~20 giờ. Kiểm trước khi phóng: hai config khác ĐÚNG một yếu tố
+(`in_channels` 1 so với 2; CBAM tắt cả hai; amp false; cùng checkpoint NIH;
+120 epoch), `images_bs` đủ và khác ảnh gốc thật, `model.py` có bản sửa.
+Theo dõi bằng `~/RESNET2_DONE` và `pgrep -cf resnetrun2.sh`.

@@ -73,10 +73,9 @@ NIH-pre-trained ResNet-34, and with bone suppression as the intervention. Every
 seeded result carries an image-level cluster bootstrap interval in which the
 operating threshold is recomputed within each resample. Five seeds were
 averaged before bootstrapping images, and for the principal contrast seeds and
-images were resampled jointly. Because the suppression network was trained on
-the evaluation images, leakage was tested with networks trained on disjoint
-halves of the suppression data. Generalisation was assessed on 1{,}426
-VinDr-CXR images.
+images were resampled jointly. Leakage through the suppression network, trained
+on the evaluation images, was tested with networks trained on disjoint halves.
+Generalisation was assessed on 1{,}426 VinDr-CXR images.
 
 \textbf{Results.} Throughout, a figure in square brackets after an estimate is
 its 95\% confidence interval, written as [lower bound, upper bound]. Bone
@@ -87,12 +86,14 @@ and this was not a leakage artefact ($-0.1$ $[-1.7,\,+1.2]$). \emph{Which
 stratum} carried the gain did not reproduce: the two protocols disagreed, the
 same disagreement arose within ten-fold alone when only the seed changed, and
 no stratified difference survived a bootstrap resampling seeds as well as
-images. A single-run bootstrap gives $[-0.9,\,+6.3]$, an interval for a
-different estimand --- one trained model rather than the expected effect over
-training randomness. Detection of the most subtle stratum stayed between 0\%
+images. A single-run bootstrap gives $[-0.9,\,+6.3]$ --- a different estimand:
+one trained model, not the expected effect over training randomness. Detection
+of the most subtle stratum stayed between 0\%
 and 8\% throughout, but with 25 nodules these data are compatible with no
 improvement and with a moderate one alike. Externally the detector reached
-16.5\% $[14.7,\,18.3]$ against 43.3\% internally, while the difficulty ordering
+16.5\% $[14.7,\,18.3]$ against 43.3\% internally, and the bone-suppression
+channel that produced the internal gain was worth nothing there ($+0.0$
+$[-0.9,\,+0.8]$), while the difficulty ordering
 reproduced on 1{,}795 lesions: 13.6\% $[11.5,\,15.8]$ where one of three
 readers marked the lesion against 37.7\% $[30.5,\,44.2]$ where all three did,
 with reader agreement and lesion size independently predictive in a joint
@@ -1497,6 +1498,51 @@ A system whose internal stratified analysis occupies several sections above
 detects fewer than one nodule in five on an external cohort at one false
 positive per image. Internal cross-validation on 247 images, however carefully
 its uncertainty was quantified, did not predict that.
+
+\paragraph{The bone-suppression channel contributes nothing externally.}
+A reviewer asked a question we should have asked ourselves: the suppression
+U-Net was trained on JSRT and is being applied to VinDr radiographs of
+different appearance, so how much of the external drop comes from that channel
+rather than from the detector? We ran the control. A second head was trained on
+the same 247 JSRT images with the second channel replaced by a repeat of the
+first --- no suppression at all --- and applied to the same external cohort.
+The two heads differ in exactly one thing: both are trained on single,
+unaugmented variants of the same images, by the same script, for the same 60
+epochs.
+
+\begin{table}[t]
+\centering
+\caption{External CPM with and without the bone-suppression channel, same
+external cohort and same head-training procedure. The paired interval is an
+image-level bootstrap ($B = 2000$) over the 1{,}426 external images, computed on
+the difference.}
+\label{tab:extchannel}
+\begin{tabular}{lccc}
+\toprule
+Box margin & 3-channel repeat & + bone suppression & $\Delta$ [95\% CI] \\
+\midrule
+14 px (matched) & 15.9 & 15.7 & --- \\
+21 px           & 16.5 & 16.5 & $+0.0$ $[-0.9,\,+0.8]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The channel is worth nothing on the external cohort: $+0.0$ CPM points
+$[-0.9,\,+0.8]$, $p = 0.99$, and every individual operating point from 0.125 to
+4.0 false positives per image has an interval containing zero
+(Table~\ref{tab:extchannel}). At the matched tolerance the suppressed channel is
+if anything marginally behind.
+
+This is worth stating alongside the internal result rather than buried in a
+limitation. Internally the same channel is worth $+2.9$ CPM points
+$[+0.7,\,+5.1]$, reproduces across five seeds and both cross-validation
+protocols, and survives the leakage control of Section~\ref{sec:leak}. On a
+cohort the suppression network never saw, it is worth nothing measurable. We
+cannot say from these data whether the channel fails because the U-Net does not
+transfer or because the detector does not transfer far enough for the channel to
+matter; what we can say is that the external drop is not an artefact of carrying
+an out-of-domain channel along, because removing the channel does not recover
+any of it.
 
 Three differences between the cohorts bound the interpretation, and none of them
 is small. VinDr's \texttt{Nodule/Mass} class merges nodules with masses by

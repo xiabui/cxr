@@ -74,8 +74,10 @@ khác: hiệu ứng của một mô hình đã huấn luyện, chứ không ph�
 qua tính ngẫu nhiên của huấn luyện. Độ nhạy ở nhóm khó thấy nhất nằm trong
 khoảng 0--8\% xuyên suốt, nhưng với 25 nốt thì dữ liệu này tương thích với cả
 việc không cải thiện và việc cải thiện vừa phải. Ra tập ngoài, mô hình chỉ đạt
-$16{,}5\%$ $[14{,\,}7;\,18{,\,}3]$ so với $43{,}3\%$ nội bộ, trong khi thứ tự độ
-khó thì lặp lại trên 1.795 tổn thương: $13{,}6\%$ $[11{,\,}5;\,15{,\,}8]$ ở tổn
+$16{,}5\%$ $[14{,\,}7;\,18{,\,}3]$ so với $43{,}3\%$ nội bộ, và kênh khử xương
+vốn tạo ra mức tăng nội bộ thì ở đó không đáng gì ($+0{,}0$
+$[-0{,\,}9;\,+0{,\,}8]$), trong khi thứ tự độ khó thì lặp lại trên 1.795 tổn
+thương: $13{,}6\%$ $[11{,\,}5;\,15{,\,}8]$ ở tổn
 thương chỉ một trong ba bác sĩ đánh dấu, so với $37{,}7\%$
 $[30{,\,}5;\,44{,\,}2]$ ở tổn thương cả ba cùng đánh dấu, với mức đồng thuận và
 kích thước tổn thương đều có giá trị tiên lượng độc lập trong một mô hình hồi
@@ -1269,6 +1271,47 @@ Một hệ thống mà phân tích phân tầng nội bộ của nó chiếm nhi
 hiện chưa tới một phần năm số nốt trên một nhóm bệnh nhân khác ở mức một dương
 tính giả mỗi ảnh. Kiểm chéo nội bộ trên 247 ảnh, dù đo bất định cẩn thận đến đâu,
 đã không dự báo được điều đó.
+
+\paragraph{Kênh khử xương không mang lại gì ra ngoài tập.}
+Một người phản biện nêu câu hỏi mà lẽ ra chúng tôi phải tự hỏi: mạng U-Net khử
+xương được huấn luyện trên JSRT rồi đem áp cho ảnh VinDr có hình thái khác, vậy
+bao nhiêu phần của mức sụt ngoại là do chính kênh đó chứ không do bộ phát hiện?
+Chúng tôi đã chạy phép đối chứng. Một head thứ hai được huấn luyện trên cùng 247
+ảnh JSRT với kênh thứ hai thay bằng bản lặp của kênh thứ nhất --- không khử xương
+gì cả --- rồi áp cho cùng nhóm dữ liệu ngoài. Hai head khác nhau đúng một thứ: cả
+hai đều do cùng script sinh ra từ một biến thể không tăng cường của cùng các ảnh,
+qua cùng 60 epoch.
+
+\begin{table}[t]
+\centering
+\caption{CPM ngoại có và không có kênh khử xương, cùng nhóm dữ liệu ngoài và cùng
+quy trình huấn luyện head. Khoảng bắt cặp là bootstrap theo ảnh ($B = 2000$) trên
+1.426 ảnh ngoài, tính trên hiệu số.}
+\label{tab:kenhngoai-vi}
+\begin{tabular}{lccc}
+\toprule
+Nới biên hộp & 3 kênh lặp & + khử xương & $\Delta$ [KTC 95\%] \\
+\midrule
+14 px (khớp) & 15,9 & 15,7 & --- \\
+21 px        & 16,5 & 16,5 & $+0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kênh này không đáng gì trên nhóm dữ liệu ngoài: $+0{,}0$ điểm CPM
+$[-0{,\,}9;\,+0{,\,}8]$, $p = 0{,}99$, và mọi điểm vận hành riêng lẻ từ 0,125 tới
+4,0 dương tính giả mỗi ảnh đều có khoảng chứa số không
+(Bảng~\ref{tab:kenhngoai-vi}). Ở dung sai khớp, nhánh có khử xương nếu có gì thì
+là nhỉnh kém hơn.
+
+Điều này đáng nêu cạnh kết quả nội bộ chứ không phải vùi vào phần hạn chế. Nội
+bộ, cùng kênh đó đáng $+2{,}9$ điểm CPM $[+0{,\,}7;\,+5{,\,}1]$, lặp lại qua năm
+hạt giống và cả hai giao thức kiểm chéo, và sống sót phép đối chứng rò rỉ ở
+Mục~\ref{sec:roeri-vi}. Trên một nhóm dữ liệu mà mạng khử xương chưa từng thấy,
+nó không đáng gì đo được. Chúng tôi không nói được từ dữ liệu này là kênh thất
+bại vì U-Net không chuyển giao, hay vì bộ phát hiện không chuyển giao đủ xa để
+kênh còn có ý nghĩa; điều nói được là mức sụt ngoại \emph{không} phải tạo tác của
+việc mang theo một kênh lệch miền, bởi bỏ kênh đi không lấy lại được phần nào.
 
 Ba khác biệt giữa hai nhóm dữ liệu giới hạn cách diễn giải, và không khác biệt
 nào là nhỏ. Lớp \texttt{Nodule/Mass} của VinDr gộp nốt với khối u theo định

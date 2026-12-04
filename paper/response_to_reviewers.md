@@ -550,9 +550,38 @@ every image, so the pixel sweep is a sensitivity analysis in pixels and not a
 matched physical tolerance.
 
 **(d) External result for the 3-channel configuration without suppression.**
-Accepted as the right control, and **OUTSTANDING.** This needs inference over the
-VinDr cohort with the exported head, which the hardware failure has prevented. It
-will be supplied with the other pending runs.
+**Done, and the answer is more informative than we expected.** This was the right
+control to ask for. We trained a second head on the same 247 JSRT images with the
+second channel replaced by a repeat of the first, and applied it to the same
+external cohort. The two heads differ in exactly one thing — both are produced by
+the same script from single unaugmented variants of the same images over the same
+60 epochs, so the only change is the channel.
+
+| Box margin | 3-channel repeat | + bone suppression | Δ [95% CI] |
+|---|---|---|---|
+| 14 px (matched) | 15.9 | 15.7 | — |
+| 21 px | 16.5 | 16.5 | **+0.0 [−0.9, +0.8]**, p = 0.99 |
+
+The channel is worth **nothing** externally, and every individual operating point
+from 0.125 to 4.0 FP/image has an interval containing zero. At the matched
+tolerance the suppressed channel is marginally behind.
+
+We have put this in the Results (new Table 13 and the paragraph before it) rather
+than in a limitation, because it sharpens the paper's own argument: the same
+channel is worth +2.9 CPM points [+0.7, +5.1] internally, reproduces across five
+seeds and both protocols, and survives the leakage control — and is worth nothing
+measurable on a cohort the suppression network never saw. We state plainly what
+we cannot distinguish: whether the U-Net fails to transfer, or whether the
+detector fails to transfer far enough for the channel to matter. What the control
+does establish is that the external drop is **not** an artefact of carrying an
+out-of-domain channel along, since removing the channel recovers none of it.
+
+One incidental check worth recording, since it bears on how the external numbers
+should be read: we confirmed that `raddino_export_head.py` trains on variant 0
+only (`keys = [f"{s}_v0" for s in stems]`), so neither external head saw
+augmented data. Had the original external head been trained with the eight-variant
+augmentation, the external figures would have been confounded with the 22-point
+augmentation penalty. They are not.
 
 **(e) Regression instead of cross-tabulation.** Done, and we should record that
 the regression had been *run* for an earlier draft but never written into the
@@ -784,10 +813,9 @@ the redistributions we used.
 
 | Item | Reviewer point | Reason |
 |---|---|---|
-| Corrected ResNet cross-architecture runs | Major 3, 4 | Hardware failure mid-run; claim withdrawn meanwhile |
+| Corrected ResNet cross-architecture runs | Major 3, 4 | Re-running now; claim withdrawn meanwhile |
 | JSRT hit-tolerance sweep (7.5 mm; radius + margin) | Major 9 | Requires re-running inference to recover peak coordinates |
-| Augmentation re-runs: shared channel jitter, matched budget, geometric vs intensity | Major 10 | Same hardware |
-| External result for 3-channel without suppression | Major 11(d) | Same hardware |
+| Augmentation re-runs: shared channel jitter, matched budget, geometric vs intensity | Major 10 | Queued behind the ResNet re-run |
 | Volume/pages/DOI for four references | Minor 14 | Bibliographic completion |
 | Source of r = 0.999 | Minor 4 | Verifying against the 2000 source before asserting |
 | Length, if the journal sets one | Minor 13 | Awaiting a target; the compression pass is done |
