@@ -1652,3 +1652,41 @@ không biến hình và không nhiễu cường độ — nếu bản vá làm n
 đúng đường `v0` này) bị kéo theo.
 
 Bản gốc hai script ở `*.preaug`. Bản đã vá đồng bộ về repo ở `scripts_server/`.
+
+### 05/12/2026 — LẦN THỨ BA ĐẶT CỔNG ĐÒI BIT-CHÍNH-XÁC. VIẾT THÀNH LUẬT.
+
+Cổng "v0 mới phải trùng khít `features_aug/*_v0.npy`" **HỎNG ở cả 247 ảnh**,
+làm `augrun.sh` dừng lúc 22:51. Không phải lỗi vá:
+
+| Bằng chứng | Số |
+|---|---|
+| Tuổi `features_aug` | **14/08/2026** — trước khi dựng lại máy |
+| v0 giữa hai thư mục MỚI (cùng máy, cùng phiên) | **0/247 khác nhau, lệch đúng 0** |
+| cũ so với mới | lệch TB 0,00093 trên độ lớn đặc trưng 0,471 = **0,20%**, max 0,031 |
+
+Forward pass của ViT đóng băng chạy trên cuDNN khác phiên bản. Y hệt nguyên
+nhân làm từng lần chạy huấn luyện không tái lập.
+
+**LUẬT: không bao giờ đặt cổng đòi trùng khít từng bit với sản phẩm sinh ra
+TRƯỚC ngày dựng lại máy (14/08 so với 05/12).** Mọi thứ đi qua GPU — đặc trưng,
+trọng số, điểm thô — đều trôi ~0,2% ở mức giá trị và tới ~2 điểm CPM ở mức kết
+quả. Chỉ trung bình qua hạt giống là ổn định.
+
+**Cổng đúng phải ĐỘC LẬP VỚI MÁY.** Thay bằng hai phần, cả hai ĐẠT:
+1. **Đầu vào uint8** của v0 do bản vá sinh ra so với bản gốc `*.preaug` sinh ra
+   — nạp cả hai module rồi dựng lại ảnh RGB trên CPU: **0/247 khác nhau**. Đây
+   mới là thứ kiểm BẢN VÁ.
+2. v0 trùng khít **giữa các thư mục mới**: 0/247 khác nhau.
+
+Ba lần cùng một lỗi, ba hình dạng khác nhau: (a) đòi CPM chạy lại trùng CPM đã
+lưu, (b) so độ dài danh sách FP thay vì chỉ số, (c) đòi đặc trưng trùng bit qua
+lần dựng lại máy. Mẫu chung: **tôi kiểm thứ dễ so, không kiểm thứ kết luận phụ
+thuộc vào.** Trước khi viết một cổng, hỏi: cổng này hỏng thì điều gì SAI về mặt
+khoa học? Nếu không trả lời được thì cổng sai.
+
+Lỗi phụ, cùng lượt: `importlib.util.spec_from_file_location` trả `None` khi đuôi
+file không phải `.py` (bản gốc tên `*.preaug`), nên `module_from_spec` ném
+`AttributeError: 'NoneType' object has no attribute 'loader'`. Dùng
+`spec_from_loader` + `SourceFileLoader` chỉ định thẳng.
+
+Phóng lại 22:53, hai cổng ĐẠT, đang trích xuất `features_augfix_int`.
