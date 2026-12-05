@@ -1601,3 +1601,54 @@ chuẩn nên mọi thống kê vẫn đi qua `bootstrap_ci.py`/`seed_pooled_ci.p
 kiểm toán; có `--check-reproduces`), `tolrun.sh` (10 lần chạy + cổng tương
 đương 10 file + quét 5 dung sai). `raddino_train2/3.py` thêm `--dump-geom`
 (mặc định TẮT) lưu 64 đỉnh mạnh nhất + hình học nốt; bản gốc ở `*.pregeom`.
+
+### 05/12/2026 — VIỆC 4: MÃ ĐÃ VIẾT VÀ KIỂM, ĐANG CHẠY (phóng 22:44)
+
+Trả lời mục 10 của Reviewer #3. Mục tiêu: chạy lại tương phản tăng cường sau khi
+sửa hai confound, và TÁCH tăng cường hình học khỏi tăng cường cường độ.
+
+**Ba bản sửa, mỗi bản có ĐỐI CHỨNG tái hiện cơ chế cũ (`test_aug_fix.py`, CPU):**
+
+1. **Hai kênh nhận tham số quang hoc khác nhau.** Tách `photometric` thành
+   `draw_photometric` (rút tham số) + `apply_photometric` (áp). Cờ
+   `--shared-photometric`. Đối chứng: đường cũ cho kênh 1 `[4,5,6,7]`, kênh 2
+   `[0,0,0,0]` từ CÙNG một ảnh vào; bản sửa cho hai kênh giống nhau, **và trùng
+   khớp đường cũ ở kênh THỨ NHẤT** — nên bản sửa không đổi phân bố, chỉ đồng bộ.
+2. **Ngân sách bước lệch 8 lần.** Cờ `--variant-sampling {all,one}` trong
+   `raddino_train3.py`. `one` = một biến thể mỗi ảnh mỗi epoch → **1.680 bước,
+   bằng đúng nhánh không tăng cường**; `all` = 13.320 bước (7,93 lần; không
+   đúng 8,00 vì làm tròn theo lô). `all` giữ **nguyên ngữ nghĩa cũ**, kể cả việc
+   xáo TẠI CHỖ trên cùng một list (xáo bản copy sẽ cho dãy ngẫu nhiên khác).
+3. **Tách chế độ:** `--aug-mode {both,geom,intensity}`. `intensity` vẫn RÚT tham
+   số affine rồi mới bỏ hình học đi, nên **both = geom + intensity trên CÙNG bộ
+   tham số** thay vì ba dòng ngẫu nhiên khác nhau.
+
+**MỘT CONFOUND HOÁ RA KHÔNG TỒN TẠI — đo được, không phải suy đoán.** Lỗi "nốt
+bị đẩy ra ngoài khung thì bị rót" (khác biệt giữa `extract2` và `finetune`):
+`features_aug/coords.json` cho **0/1232 mục tiêu bị rót**. Lý do: nốt gần ria
+nhất cách ria **59,5 px**, dịch chuyển lớn nhất của phép affine là **58,9 px**.
+Vượt đúng **0,6 px**. Nên đây là chênh lệch TIỀM ẨN giữa hai pipeline, không
+phải confound cho các lần chạy đã báo cáo — nhưng nó cách chỗ phát tác một
+vị trí nốt. Phải nêu cả hai nửa.
+
+**Năm nhánh × 5 hạt giống = 25 lần chạy** (`augrun.sh`):
+
+| tag | đặc trưng | biến thể | sampling | vai trò |
+|---|---|---|---|---|
+| `aug2_none` | augfix_gi | 1 | – | mốc |
+| `aug2_geo` | augfix_geo | 8 | one | chỉ hình học, khớp ngân sách |
+| `aug2_int` | augfix_int | 8 | one | chỉ cường độ, tham số DÙNG CHUNG |
+| `aug2_both` | augfix_gi | 8 | one | bản đã sửa của nhánh cũ |
+| `aug2_bothall` | augfix_gi | 8 | all | tách riêng yếu tố NGÂN SÁCH |
+
+**Thứ tự CÓ Ý:** bốn nhánh khớp ngân sách chạy trước (phần khoa học thiết yếu),
+`bothall` để cuối vì nó đắt nhất (~8 lần số bước). Nếu chết giữa đường thì phần
+cốt lõi đã an toàn. Dự kiến ~9 giờ, xong ~08:00 ngày 06/12.
+
+**Cổng quan trọng nhất trong `augrun.sh`:** biến thể `v0` của thư mục mới phải
+TRÙNG KHÍT từng bit với `features_aug/*_v0.npy` cũ. `v0` có `first=True` nên
+không biến hình và không nhiễu cường độ — nếu bản vá làm nó đổi thì nhánh
+`none` không còn là cấu hình đã công bố, và phát hiện khử xương +2,9 (chạy qua
+đúng đường `v0` này) bị kéo theo.
+
+Bản gốc hai script ở `*.preaug`. Bản đã vá đồng bộ về repo ở `scripts_server/`.
