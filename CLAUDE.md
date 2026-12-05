@@ -1441,3 +1441,163 @@ Mọi lệnh trên máy chủ nên đi qua nó.
 (`in_channels` 1 so với 2; CBAM tắt cả hai; amp false; cùng checkpoint NIH;
 120 epoch), `images_bs` đủ và khác ảnh gốc thật, `model.py` có bản sửa.
 Theo dõi bằng `~/RESNET2_DONE` và `pgrep -cf resnetrun2.sh`.
+
+### 05/12/2026 — WINDOWS UPDATE NGẮT `resnetrun2.sh` lúc ~05:00, đã tiếp tục
+
+Phóng 13:15 ngày 04/12 (thực tế vòng chạy bắt đầu 13:39:45), chạy **15 giờ 20**
+rồi Windows tự khởi động lại để update. Chữ ký nhận biết giống lần 29/11: cổng
+2222 **nhận TCP nhưng `Connection timed out during banner exchange`** — Windows
+còn sống và vẫn forward cổng, phía sau không còn sshd.
+
+Lời khuyên "tắt chế độ ngủ" của tôi hôm 04/12 **không đúng nguyên nhân**. Phải
+hoãn luôn Windows Update (Settings → Windows Update → Pause 5 tuần) khi có job
+dài. Ngủ và update là hai nguồn chết khác nhau.
+
+**Giữ được 6/10 lần chạy** (`scores_resnet2_{base,bs}_s{0,1,2}.json`), mất 9
+fold dở của `base_s3`.
+
+| Hạt | Cơ sở | + khử xương | Hiệu | *(bản lỗi cũ)* |
+|---|---|---|---|---|
+| 0 | 31,1 | 29,7 | −1,4 | *+4,0* |
+| 1 | 26,7 | 32,6 | +5,9 | *+1,8* |
+| 2 | 32,8 | 34,6 | +1,8 | *−4,4* |
+
+Biên độ hiệu số 7,3 điểm ở n=3 — **không diễn giải**, chờ đủ 5 hạt và bootstrap
+gộp. Thứ tự từng hạt KHÔNG khớp bản lỗi, đúng như mong đợi: dòng RNG đã đổi và
+nhánh `bs` nay nhận conv1 NIH trải 2 kênh.
+
+**`resnetrun3.sh` (mới) — khác `resnetrun2.sh` đúng một điểm: ngữ nghĩa cổng
+chặn pickle.** Bản cũ kiểm pickle ở MỌI thư mục nên nay tự từ chối (6 thư mục
+đã xong đều có 10 pickle). Nhưng pickle của lần chạy ĐÃ XONG là vô hại: vòng lặp
+bỏ qua lần đó theo `scores_*.json`, không vào lại thư mục ấy. Pickle chỉ nguy
+hiểm ở lần chạy SẮP THỰC HIỆN. Cổng mới chỉ kiểm thư mục của lần chưa có scores.
+
+**Xoá 9 fold của `base_s3` thay vì resume**, dù `src/train.py:152` cho phép.
+`set_seed()` gọi MỘT LẦN trước vòng fold nên dòng ngẫu nhiên chạy xuyên các fold;
+resume giữa đường thì fold 10 nằm ở vị trí RNG của fold 1 trong một tiến trình
+mới, khác hẳn `bs_s3` chạy liên mạch. Tiết kiệm 2 giờ nhưng đổi lấy một fold
+không bắt cặp trên 25 ảnh rồi phải khai trong thư phản hồi — không đáng.
+
+Phóng lại 07:44:22 ngày 05/12, còn 4 lần chạy, dự kiến xong ~16:40.
+
+### 05/12/2026 — VIỆC 1 XONG: 5 HẠT GIỐNG ResNet ĐÃ SỬA LỖI. KẾT LUẬN **KHÔNG ĐỔI**
+
+Xong 16:41 (phóng lại 07:44, tổng cả hai chặng ~24 giờ máy).
+
+| Hạt | Cơ sở | + khử xương | Hiệu | KTC 95% | p | *(bản lỗi)* |
+|---|---|---|---|---|---|---|
+| 0 | 31,1 | 29,7 | −1,4 | [−6,9; +4,1] | 0,644 | *+4,0* |
+| 1 | 26,7 | 32,6 | **+5,8** | **[+0,4; +11,7]** | **0,036** | *+1,8* |
+| 2 | 32,8 | 34,6 | +1,8 | [−4,7; +8,2] | 0,603 | *−4,4* |
+| 3 | 36,1 | 34,2 | −1,9 | [−8,3; +4,3] | 0,586 | *+4,2* |
+| 4 | 34,1 | 28,9 | −5,2 | [−11,8; +1,1] | 0,119 | *−2,2* |
+| **TB ± đlc** | **32,2 ± 3,6** | **32,0 ± 2,6** | **−0,2 ± 4,2** | | | *+0,7 ± 3,8* |
+
+Bootstrap gộp theo ảnh: **−0,2 [−2,8; +2,5], p = 0,911.** Dương ở 2/5.
+Bản lỗi cho +0,7 [−2,4; +3,9], p = 0,651, dương 3/5.
+
+**Hai điều rút ra, và chúng chỉ hai hướng khác nhau.**
+
+**1. Chẩn đoán của Reviewer #3 ĐÚNG về cơ chế.** Tương quan hai nhánh dịch
+**−0,75 → +0,09**, và đlc hiệu số 4,20 nay nằm **DƯỚI** căn tổng bình phương
+hai nhánh (4,40) — đúng như một cặp không tương quan âm buộc phải thế. Dị
+thường số học từng khiến đi kiểm toán đã mất. Nhưng +0,09 ở n=5 cũng không
+phân biệt được với 0, và còn xa +0,66 của RAD-DINO (backbone đóng băng để lại
+ít phần mạng tự do lệch nhau hơn).
+
+**2. Kết quả rỗng SỐNG SÓT, và tôi đã đoán SAI chiều.** Thư phản hồi bản trước
+tôi viết "chiều của khiếm khuyết nghĩa là tương phản đã sửa, nếu có gì, sẽ CÓ
+LỢI HƠN cho khử xương". Sai: chữa thiên lệch vốn bất lợi cho nhánh khử xương
+làm ước lượng điểm dịch **+0,7 → −0,2**. Đã tự khai trong thư thay vì để nguyên
+lời đoán cũ trong hồ sơ trao đổi.
+
+**→ Kết luận "khử xương không chứng minh được trên kiến trúc thứ hai" ĐƯỢC PHỤC
+HỒI** trên bằng chứng có hiệu lực. Mục `sec:arch` đổi tên thành "A Second
+Architecture: Two Code Defects, and the Corrected Contrast" (vẫn là 4.5, Bảng 4
+— số không dịch).
+
+**ĐÍNH CHÍNH SỐ n:** tôi tưởng đlc 3,84 bị thổi phồng do mất bắt cặp nên n≈14
+là ước lượng quá cao. **Ngược lại.** Bắt cặp đúng cách KHÔNG làm độ phân tán
+nhỏ lại: đlc hiệu số là **4,2**, cao hơn 3,84, vì tương quan chỉ +0,09. Công
+thức cho **n ≈ 16**, không phải 14. Năm hạt giống chỉ bằng ~1/3 nhu cầu.
+Luận điểm "định ngân sách hạt theo hiệu ứng muốn tìm chứ không theo nhiễu của
+nhánh đang tìm" nay MẠNH HƠN trước.
+
+Số dao động giữa các lần chạy phải dùng bản ĐÃ SỬA: nhánh cơ sở ResNet
+**đlc 3,6, biên độ 9,4** (trước ghi 2,6 và 5,7); nhánh khử xương 2,6.
+Biên độ hiệu số 11,1 điểm — gấp ~4 lần hiệu ứng đang tìm.
+
+Đã viết vào: `sec:arch` + `tab:arch` (có panel dưới cho bản bị thay thế),
+`sec:noise`, tóm tắt, danh mục đóng góp, Thảo luận ("What our own code cost
+us"), Hạn chế, Kết luận; bản Việt đồng bộ đủ 7 chỗ tương ứng. Thư phản hồi:
+mục 3, mục 4, bảng tồn đọng, dòng tiêu đề mục.
+**main 34 trang, main_vi 34 trang, MỌI CỔNG ĐẠT.**
+
+**Bản Việt còn sót một lỗi từ 29/11 nay mới bắt được:** mục `sec:nhieu-vi` vẫn
+còn câu "Bốn điểm dao động chỉ do khởi tạo" — đúng cụm mà bản Anh đã bỏ ở năm
+chỗ. Đồng bộ bản Việt lần trước chỉ quét các mục mới thêm, không quét các mục
+CŨ chứa cụm đã bị cấm. Quy tắc: sau khi bỏ một cách gọi tên, phải grep cụm đó
+trên CẢ HAI bản, không chỉ bản vừa sửa.
+
+### 05/12/2026 — VIỆC 2 XONG: QUÉT DUNG SAI TRÚNG. HIỆU ỨNG CHÍNH KHÔNG PHỤ THUỘC DUNG SAI
+
+Trả lời mục 9 của Reviewer #3. Chạy lại đủ 10 cấu hình (5 hạt × 2 nhánh) với
+`--dump-geom` (tag `tol*`, KHÔNG ghi đè file của bài), rồi ghép lại ở 5 dung sai.
+`tolrun.sh` phóng 17:57, xong 19:26 (87 phút, ~53 giây/fold).
+
+| Dung sai | Trung vị | A (3 kênh) | B (+khử xương) | Hiệu | KTC 95% | p |
+|---|---|---|---|---|---|---|
+| cố định 15mm *(của bài)* | 15,0 | 39,7 ± 0,7 | 43,2 ± 1,1 | **+3,5** | [+1,2; +5,8] | 0,002 |
+| cố định 7,5mm | 7,5 | 36,4 ± 1,0 | 39,4 ± 1,7 | **+3,0** | [+0,9; +5,1] | 0,005 |
+| bán kính+0 | 7,5 | 38,2 ± 1,2 | 41,1 ± 0,7 | **+2,9** | [+0,7; +5,0] | 0,008 |
+| bán kính+5 | 12,5 | 39,8 ± 0,8 | 43,3 ± 1,1 | **+3,5** | [+1,2; +5,8] | 0,001 |
+| bán kính+10 | 17,5 | 40,3 ± 0,7 | 43,8 ± 0,7 | **+3,4** | [+1,2; +5,8] | 0,003 |
+
+Thắt dung sai làm mất hiệu năng TUYỆT ĐỐI (B: 43,2 → 39,4; tỉ lệ nốt có đỉnh
+trong dung sai 68% → 58%) nhưng **HIỆU SỐ không theo**: giữ trong +2,9…+3,5,
+mọi khoảng không chứa 0. **Mức tăng không phải tạo tác của bán kính ghép rộng.**
+
+**Reviewer đoán ĐÚNG về phần phân tầng.** Ở 7,5mm gradient gần như biến mất:
++0,8 / +0,7 / +0,0 / +6,8 / +3,3 (mức 1→5), so với −0,8 / +2,8 / +3,2 / +5,8 /
++5,0 ở 15mm. Mức 4 là nhóm duy nhất có khoảng loại 0 ở 4/5 dung sai, và ở
+bán kính+0 nó chạm đúng 0 (+5,3 [+0,0; +12,1], p=0,056). Cùng kết luận với
+`sec:unstable` nhưng đến bằng đường khác: đổi QUY TẮC GHÉP cũng đủ phá cách quy
+kết theo nhóm.
+
+**MÁY DỰNG LẠI KHÔNG TÁI LẬP TỪNG LẦN CHẠY — phải khai trong bài.** Dòng 15mm
+mới cho +3,5 còn bài công bố +2,9 cho CÙNG cấu hình. Không phải lỗi: CUDA khác
+phiên bản, CPM từng hạt dịch tới ~2 điểm, trung bình 5 hạt ổn định tới vài phần
+mười. Bằng chứng đã có sẵn từ 28/11 (nhánh `thay` 43,6/45,9/41,9/41,8/42,9 so
+với `unet` gốc 42,1/44,8/42,0/42,9/44,7). Vì vậy Bảng 7 có dòng 15mm RIÊNG —
+đem 7,5mm mới so 15mm cũ là trộn hai nguồn phương sai, đúng lỗi bài đang phê.
+
+**BÀI HỌC: CỔNG KIỂM ĐẶT SAI BẢN CHẤT, HAI LẦN TRONG MỘT VIỆC.**
+1. Tôi đặt cổng "chạy lại phải ra đúng CPM đã lưu". Bất khả trên máy đã dựng
+   lại — và dữ kiện chứng minh điều đó đã nằm trong chính file này từ 28/11.
+   Cổng đúng là **tương đương MÃ**: mã khớp lại của tôi có tái lập đúng phần
+   đã khớp trong chính file đó không. ĐẠT ở 10/10 file: CPM trùng tới 6 chữ số
+   thập phân, cả 6 ngưỡng FP trùng khít.
+2. Cổng tương đương đầu tiên so **độ dài danh sách FP** → báo "cả 247 ảnh khác
+   nhau", nhưng đó chỉ là tạo tác của việc cắt còn 64 đỉnh/ảnh (file gốc lưu
+   ~29.000 FP). Đo ở mức CHỈ SỐ thì khít. Phần bị cắt nằm dưới mọi ngưỡng.
+
+Quy tắc: cổng kiểm phải so thứ mà kết luận PHỤ THUỘC VÀO (chỉ số, ngưỡng),
+không so thứ dễ đếm (độ dài danh sách, bit-chính-xác).
+
+Đã viết vào `sec:tol` + `tab:tol` (mục 4.8, Bảng 7), Methods, abstract, danh
+mục đóng góp, đoạn tái lập; bản Việt `sec:dungsai-vi` + `tab:dungsai-vi`.
+Thư phản hồi mục 9: OUTSTANDING → Done, kèm khai báo chênh 0,6 điểm.
+**main 35 trang, main_vi 35 trang, MỌI CỔNG ĐẠT.**
+
+**Bảng đối chiếu số bảng trong thư phản hồi ĐÃ SAI TRƯỚC LƯỢT NÀY** — nó chưa
+tính `tab:extchannel` thêm hôm 04/12. Nay dựng lại từ `main.aux` + bản đã nộp
+(`git show 13ddaef:paper/main.tex`) chứ không đếm tay. Bảng đã nộp có 12 bảng,
+nay 17. Quy tắc: mỗi lần thêm/xoá bảng, DỰNG LẠI bảng đối chiếu từ aux, đừng
+sửa từng dòng.
+
+**Script mới (đều trên máy chủ, đều CPU trừ phần chạy lại):**
+`jsrt_tolerance.py` (ghép lại ở dung sai khác, xuất file điểm ĐÚNG ĐỊNH DẠNG
+chuẩn nên mọi thống kê vẫn đi qua `bootstrap_ci.py`/`seed_pooled_ci.py` đã
+kiểm toán; có `--check-reproduces`), `tolrun.sh` (10 lần chạy + cổng tương
+đương 10 file + quét 5 dung sai). `raddino_train2/3.py` thêm `--dump-geom`
+(mặc định TẮT) lưu 64 đỉnh mạnh nhất + hình học nốt; bản gốc ở `*.pregeom`.

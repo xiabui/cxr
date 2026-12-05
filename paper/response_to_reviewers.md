@@ -45,23 +45,28 @@ Concordance for the tables the reviewers cite by number:
 
 | Submitted | Revised | Content |
 |---|---|---|
+| Table 1 | Table 1 | Leave-one-out aggregate performance |
+| Table 2 | Table 2 | Stratified sensitivity, single-seed illustration |
 | Table 3 | Table 3 | Bone suppression, five seeds, ten-fold |
-| Table 4 | Table 4 | Same contrast on ResNet-34 — now reported without interpretation |
-| Table 5 | Table 7 | Bone-suppression gain by subtlety |
-| Table 6 | Table 9 | Protocol comparison, now a heterogeneity test with all intervals |
+| Table 4 | Table 4 | Same contrast on ResNet-34 — now the corrected re-run, with the superseded version in a lower panel |
+| Table 5 | Table 8 | Bone-suppression gain by subtlety |
+| Table 6 | Table 10 | Protocol comparison, now a heterogeneity test with all intervals |
 | Table 7 | — | Multiplicity table, **deleted** |
-| Table 8 | Table 10 | Augmentation contrast, now all five strata |
-| Table 10 | Table 12 | VinDr match-tolerance sweep |
-| Table 11 | Table 13 | VinDr stratified two ways |
-| Table 12 | Table 15 | VinDr size x agreement, now with intervals in every cell |
+| Table 8 | Table 11 | Augmentation contrast, now all five strata |
+| Table 9 | Table 12 | Partial unfreezing |
+| Table 10 | Table 13 | VinDr match-tolerance sweep |
+| Table 11 | Table 15 | VinDr stratified two ways |
+| Table 12 | Table 17 | VinDr size x agreement, now with intervals in every cell |
 | — | Table 5 | Two-level bootstrap (new) |
 | — | Table 6 | U-Net leakage experiment (new) |
-| — | Table 8 | Per-seed stratified differences (new) |
-| — | Table 14 | VinDr logistic regression (new) |
+| — | Table 7 | JSRT hit-tolerance sweep (new, item 9) |
+| — | Table 9 | Per-seed stratified differences (new) |
+| — | Table 14 | External bone-suppression channel control (new) |
+| — | Table 16 | VinDr logistic regression (new) |
 
 Three section titles also changed where the old title asserted what the section
-no longer claims: 4.5 is now "A Second Architecture, and Two Defects That
-Invalidate the Attempt", 4.9 is "Which Stratum Benefits Is Not Stable at This
+no longer claims: 4.5 is now "A Second Architecture: Two Code Defects, and the
+Corrected Contrast", 4.9 is "Which Stratum Benefits Is Not Stable at This
 Sample Size" (it previously blamed the protocol), and 4.11 is "Unfreezing the
 Backbone Removes Most of the Penalty, but the Test Is Confounded".
 
@@ -184,15 +189,48 @@ CONTROL (reproducing the old mechanism):
   2-channel arm: [-0.3944, -0.3433, 1.8322]   -> DIFFERENT
 ```
 
-**OUTSTANDING — the corrected re-run.** Section 4.5 reports Table 4 as measured
-and draws no conclusion from it: a contrast whose arms were neither paired nor
-equally initialised cannot support a claim about whether an effect transfers to a
-second architecture. The claim that bone suppression is "not demonstrable on
-ResNet-34" is therefore **withdrawn in this revision**. The corrected experiment
-is a re-run of the same ten configurations with the fixed code; it was launched and
-interrupted by a hardware failure, and we will supply the result. We note that the
-defect direction means the corrected contrast is, if anything, more favourable to
-bone suppression than what we reported.
+**The corrected re-run, completed.** All ten configurations were re-run from
+scratch with the fixed code; nothing from the defective version is carried
+forward. Table 4 now reports the corrected contrast, with the superseded run in a
+lower panel so the two can be compared.
+
+| Seed | Baseline | + bone supp. | Δ |
+|---|---|---|---|
+| 0 | 31.1 | 29.7 | −1.4 |
+| 1 | 26.7 | 32.6 | +5.8 |
+| 2 | 32.8 | 34.6 | +1.8 |
+| 3 | 36.1 | 34.2 | −1.9 |
+| 4 | 34.1 | 28.9 | −5.2 |
+| **Mean ± SD** | **32.2 ± 3.6** | **32.0 ± 2.6** | **−0.2 ± 4.2** |
+| Pooled, image bootstrap | | | **−0.2 [−2.8, +2.5]**, p = 0.91 |
+
+Two things follow, and we report both.
+
+**The reviewer's diagnostic was right about the mechanism.** With the random
+stream repaired, the between-arm correlation moves from r ≈ −0.75 to **r ≈
++0.09**, and the SD of the difference, 4.20, now falls *below* the root sum of
+squares of the arm SDs, 4.40 — as any non-negatively-correlated pair must. The
+arithmetic anomaly that prompted this audit is gone. We note that +0.09 at five
+seeds is also indistinguishable from zero and well short of the +0.66 seen on
+RAD-DINO, where a frozen encoder leaves much less of the network free to diverge
+between arms.
+
+**The null result survived, and we were wrong about which way the fix would
+push.** Our earlier reply to this comment stated that the defect direction made
+the corrected contrast "if anything, more favourable to bone suppression than
+what we reported." It was not: repairing a bias that ran *against* the
+bone-suppressed arm moved the point estimate from +0.7 to −0.2. We do not read
+that movement as meaningful — both estimates are indistinguishable from zero and
+their intervals overlap over nearly their whole length — but the prediction was
+ours and it did not hold, so we withdraw it here rather than leave it standing in
+the record of this exchange.
+
+Consequently the conclusion we withdrew in the previous revision is **reinstated
+on valid evidence**: bone suppression is not demonstrable on this second
+architecture, and that statement now rests on a contrast that is paired and
+equally initialised. Section 4.5 is retitled accordingly and states explicitly
+that "not demonstrable" is not "absent" — the interval spans zero in both
+directions and is wide enough to contain the RAD-DINO effect of +2.9.
 
 ### 4. The seed-budget calculation (Eq. 1)
 
@@ -205,14 +243,22 @@ the normal approximation ignores the uncertainty in estimating σ_d from five
 points; the calculation is a one-sample problem on a fixed image set and so speaks
 to training variance alone, whereas our actual inference is an image bootstrap on
 the seed-averaged difference whose width has a floor set by image sampling however
-many seeds are run — so fourteen seeds would not deliver 80% power for the test we
+many seeds are run — so sixteen seeds would not deliver 80% power for the test we
 use; and δ = 2.9 is imported from the other architecture, which is the very
 assumption the section goes on to criticise. We state that a design calculation for
 the two-level estimator would have to budget seeds and images jointly, and that we
 did not carry one out. The equation is presented as a planning heuristic.
 
-We add that the σ_d = 3.84 feeding this calculation is itself inflated by the lost
-pairing (item 3), so n ≈ 14 is an overestimate for a correctly paired design.
+**One correction to our own earlier reasoning here.** We had expected σ_d = 3.84
+to be inflated by the lost pairing, so that n ≈ 14 would prove an overestimate for
+a correctly paired design. The corrected runs show the opposite: σ_d is **4.2**,
+not lower, because the restored correlation is only +0.09 and near-zero
+correlation buys almost nothing against an independent-arms expectation of 4.4.
+Equation 1 now uses σ_d = 4.2 and returns **n ≈ 16**. Five seeds were therefore
+roughly a third of what this contrast needed, not a half. The underlying point the
+reviewer makes — that the seed budget was set from the expected effect size rather
+than from the run-to-run variance of the arm being tested — holds more strongly
+after the fix than before it.
 
 ### 5. "Replication" across CV protocols
 
@@ -414,19 +460,70 @@ higher-resolution variant is named as the experiment we did not run.
 > *A 15-mm radius is generous... a similar sweep on JSRT (for example 7.5 mm, or
 > nodule radius plus a fixed margin) would strengthen the stratified analysis.*
 
-**We accept this and OUTSTANDING.** The concern is well founded and specific to
-the stratified analysis: subtle nodules are smaller, so a fixed generous radius
-could inflate their sensitivity relative to the clear ones, in the direction that
-would flatten our stratified gradient.
+**Done.** The concern is well founded and specific to the stratified analysis:
+subtle nodules are smaller, so a fixed generous radius could inflate their
+sensitivity relative to the clear ones, in the direction that would flatten our
+stratified gradient. The new **Section 4.8, Table 7** reports the sweep.
 
-We cannot produce the sweep from stored results. Our released score files record,
-per image, the score of each nodule *already matched* at the fixed radius plus the
-scores of the false-positive peaks — not the peak coordinates. Re-matching at a
-different tolerance therefore requires re-running inference to recover the peak
-locations, which the hardware failure described under item 3 has prevented. We
-will supply the sweep at 7.5 mm and at (nodule radius + fixed margin) alongside the
-corrected ResNet runs, and we are changing the score-file format to retain peak
-coordinates so that future tolerance questions can be answered without retraining.
+We could not produce it from stored results. Our released score files record,
+per image, the score of each nodule *already matched* at the fixed radius plus
+the scores of the false-positive peaks — not the peak coordinates. We therefore
+re-ran all ten configurations (five seeds × two channels) with peak coordinates
+and nodule geometry retained, and re-matched those same runs at five
+tolerances. Score files now carry peak coordinates and per-nodule geometry, so
+this question is answerable in future without retraining; this is stated in the
+reproducibility paragraph of the Introduction.
+
+Two of the five rules are fixed radii (15 mm, and the reviewer's 7.5 mm). The
+other three are the reviewer's second suggestion, nodule radius plus a margin:
+*radius*+0, +5 and +10 mm, which vary per nodule (for *radius*+0, 2.5 to 30 mm,
+median 7.5 mm). We agree these are the sharper test, because a single fixed
+radius is necessarily lenient on small nodules and strict on large ones.
+
+| Tolerance | Median | A (3-channel) | B (+bone supp.) | Difference [95% CI] |
+|---|---|---|---|---|
+| fixed 15 mm *(the paper's)* | 15.0 | 39.7 ± 0.7 | 43.2 ± 1.1 | **+3.5 [+1.2, +5.8]** |
+| fixed 7.5 mm | 7.5 | 36.4 ± 1.0 | 39.4 ± 1.7 | **+3.0 [+0.9, +5.1]** |
+| *radius*+0 | 7.5 | 38.2 ± 1.2 | 41.1 ± 0.7 | **+2.9 [+0.7, +5.0]** |
+| *radius*+5 | 12.5 | 39.8 ± 0.8 | 43.3 ± 1.1 | **+3.5 [+1.2, +5.8]** |
+| *radius*+10 | 17.5 | 40.3 ± 0.7 | 43.8 ± 0.7 | **+3.4 [+1.2, +5.8]** |
+
+Tightening the criterion costs absolute performance, as it must — CPM in the
+suppressed arm falls from 43.2 to 39.4, and the share of nodules with any peak
+inside tolerance from about 68% to about 58%. The difference does not follow it:
+it stays between +2.9 and +3.5 with every interval excluding zero. The
+aggregate gain is not an artefact of a lenient matching radius.
+
+**The reviewer's prediction about the stratified analysis is borne out.** At
+7.5 mm the gradient across subtlety largely disappears: per-stratum differences
+are +0.8, +0.7, +0.0, +6.8, +3.3 for levels 1–5, against −0.8, +2.8, +3.2,
++5.8, +5.0 at 15 mm. Level 4 is the only stratum whose interval excludes zero
+at four of five tolerances, and under *radius*+0 it reaches zero exactly
+(+5.3, [+0.0, +12.1], p = 0.056). This is the same conclusion our Section 4.10
+reaches from the seed analysis, now reached independently by changing the
+matching rule instead: the aggregate effect survives, no per-stratum
+attribution of it does.
+
+**One number needs declaring, because it would otherwise read as an
+inconsistency.** The fixed-15 mm row above gives +3.5, where our primary
+analysis reports +2.9 for the same configurations. These are not the same runs.
+The server was rebuilt from backup after the hardware failure described under
+item 3, with a different CUDA library version, and individual runs are not
+bit-reproducible across that change: per-seed CPM moves by up to about 2 points
+while the five-seed average is stable to a few tenths. We had already measured
+this, in the leakage experiment of Section 4.7, where the arm reproducing the
+original configuration gave 43.6/45.9/41.9/41.8/42.9 against the original
+42.1/44.8/42.0/42.9/44.7 — per-seed differences up to 1.8 points, means
+matching to 0.1. The 0.6-point gap between the two fixed-15 mm estimates sits
+inside that spread.
+
+This is why Table 7 carries its own fixed-15 mm row rather than comparing a new
+7.5 mm figure against the published 15 mm one. Comparing across machines would
+have mixed two sources of variance — exactly the error this paper documents. We
+also verified that our re-matching code reproduces, on each of the ten stored
+files, the matching the original evaluation performed: identical CPM to six
+decimal places and identical thresholds at all six operating points, in all ten
+files.
 
 ### 10. Augmentation experiments
 
@@ -489,7 +586,8 @@ penalty falling from 22.1 to 3.1. The channel inconsistency is *not* held consta
 and survives into the between-row comparison. We therefore no longer claim to have
 identified the cause, and we state the three runs that would settle it: shared
 intensity transform across channels; matched optimisation budget; geometric and
-intensity augmentation separated. **OUTSTANDING** for the same hardware reason; the
+intensity augmentation separated. **OUTSTANDING**, queued behind the ResNet
+re-run, which has since completed; the
 third of these is also the reviewer's request to report the two augmentation types
 separately.
 
@@ -813,12 +911,17 @@ the redistributions we used.
 
 | Item | Reviewer point | Reason |
 |---|---|---|
-| Corrected ResNet cross-architecture runs | Major 3, 4 | Re-running now; claim withdrawn meanwhile |
 | JSRT hit-tolerance sweep (7.5 mm; radius + margin) | Major 9 | Requires re-running inference to recover peak coordinates |
-| Augmentation re-runs: shared channel jitter, matched budget, geometric vs intensity | Major 10 | Queued behind the ResNet re-run |
+| Augmentation re-runs: shared channel jitter, matched budget, geometric vs intensity | Major 10 | Queued behind the completed ResNet re-run |
 | Volume/pages/DOI for four references | Minor 14 | Bibliographic completion |
 | Source of r = 0.999 | Minor 4 | Verifying against the 2000 source before asserting |
 | Length, if the journal sets one | Minor 13 | Awaiting a target; the compression pass is done |
+
+The corrected ResNet cross-architecture runs (Majors 3 and 4) are **no longer
+outstanding**: all ten configurations completed and Table 4 now reports them. The
+result is −0.2 [−2.8, +2.5], the between-arm correlation the reviewer flagged has
+moved from −0.75 to +0.09, and the conclusion previously withdrawn is reinstated
+on valid evidence.
 
 We are grateful for a review that improved the paper by subtraction. Four of its
 questions were about what a number depended on rather than whether it was
