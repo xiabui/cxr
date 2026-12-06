@@ -51,6 +51,25 @@ def make_affine(rng, size, first):
     return M.astype(np.float32)
 
 
+def variant_rng(stem, v):
+    """RandomState ON DINH cho tung (anh, bien the).
+
+    Ban cu dung np.random.RandomState(abs(hash(stem)) % 2**31). hash() cua
+    CHUOI trong Python bi NGAU NHIEN HOA theo tung tien trinh (PYTHONHASHSEED),
+    nen moi lan trich xuat cho mot hien thuc tang cuong HOAN TOAN KHAC. Khong
+    the tai lap, va hai thu muc dac trung sinh o hai tien trinh khong he dung
+    chung tham so bien hinh.
+
+    Ngoai ra gieo theo TUNG BIEN THE (khong phai mot dong chung cho ca anh)
+    de so bien rut cua bien the truoc khong lam lech bien the sau. Nho vay
+    doi che do shared/unshared chi doi THAM SO QUANG HOC, con bien hinh giu
+    y nguyen -> tuong phan mot yeu to that su.
+    """
+    import zlib
+    key = f"{stem}#v{v}".encode()
+    return np.random.RandomState(zlib.crc32(key) % (2 ** 31))
+
+
 def apply_affine_pts(M, pts):
     """pts: list [(x,y)] -> list [(x',y')]."""
     out = []
@@ -216,6 +235,8 @@ def main(args):
         rng = np.random.RandomState(abs(hash(stem)) % (2**31))
         nods = by_stem.get(stem, [])
         for v in range(K):
+            if args.stable_rng:
+                rng = variant_rng(stem, v)
             key = f"{stem}_v{v}"
             out = os.path.join(OUT_DIR, key + ".npy")
             # Luon RUT tham so affine de dong ngau nhien giong nhau o moi che
@@ -244,6 +265,7 @@ def main(args):
         json.dump({"variants": K, "size": size, "use_bs": use_bs,
                    "aug_mode": args.aug_mode,
                    "shared_photometric": bool(args.shared_photometric),
+                   "stable_rng": bool(args.stable_rng),
                    "coords": coords}, f)
     print(f"\nXong -> {os.path.abspath(OUT_DIR)}")
     print("Bước tiếp: python raddino_train3.py --config configs/jsrt_10fold.yaml")
@@ -259,6 +281,10 @@ if __name__ == "__main__":
                     choices=["both", "geom", "intensity"],
                     help="both = nhu cu; geom = chi bien hinh; "
                          "intensity = chi nhieu cuong do")
+    ap.add_argument("--stable-rng", action="store_true",
+                    help="gieo on dinh theo (anh, bien the) thay vi "
+                         "abs(hash(stem)) — xem variant_rng(). Mac dinh TAT "
+                         "de giu hanh vi cu.")
     ap.add_argument("--shared-photometric", action="store_true",
                     help="dung CUNG tham so quang hoc cho moi kenh (ban sua). "
                          "Mac dinh TAT de giu hanh vi cu.")

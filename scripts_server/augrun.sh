@@ -47,32 +47,93 @@ PY
 }
 extract features_augfix_gi  both      || exit 1
 extract features_augfix_geo geom      || exit 1
-# CONG QUAN TRONG NHAT: bien the v0 phai TRUNG KHIT voi features_aug/v0 cu.
-# v0 co first=True nen khong bien hinh va khong nhieu cuong do; neu ban va lam
-# no doi mot chut thi nhanh "none" khong con la cau hinh da cong bo, va phat
-# hien khu xuong +2,9 (chay qua dung duong v0 nay) se bi keo theo.
-say "  cong: v0 moi phai trung khit v0 cu (features_aug)"
+# CONG QUAN TRONG NHAT — nhung phai do dung thu.
+#
+# Ban dau tôi doi dac trung v0 moi phai trung khit TUNG BIT voi features_aug
+# (14/08, may CU). No HONG o ca 247 anh. Khong phai loi va: features_aug sinh
+# TRUOC khi may duoc dung lai, nen forward pass cua ViT dong bang chay tren
+# cuDNN khac phien ban. Lech TB 0,00093 tren do lon dac trung 0,471 = 0,20%.
+# Day la lan THU BA tôi dat cong doi bit-chinh-xac qua lan dung lai may.
+#
+# Cong dung phai doc lap voi may. Hai phan:
+#   (1) DAU VAO uint8 cua v0 do ban va sinh ra phai trung khit tung byte voi
+#       dau vao do ban GOC (*.preaug) sinh ra. Day moi la thu kiem BAN VA.
+#   (2) v0 phai trung khit GIUA ba thu muc moi (cung may, cung phien).
+say "  cong 1/2: dau vao uint8 cua v0 — ban va so voi ban goc (CPU, doc lap may)"
+python - <<'PY' || exit 1
+import importlib.util, sys, os, glob, yaml
+import numpy as np, cv2
+
+def load(path, name):
+    # spec_from_file_location tra None khi duoi file khong phai .py
+    # (ban goc ten *.preaug), nen chi dinh loader thang.
+    import importlib.machinery as im
+    sp = importlib.util.spec_from_loader(name, im.SourceFileLoader(name, path))
+    m = importlib.util.module_from_spec(sp); sys.modules[name] = m
+    sp.loader.exec_module(m); return m
+
+new = load("raddino_extract2.py", "ex_new")
+old = load("raddino_extract2.py.preaug", "ex_old")
+cfg = yaml.safe_load(open("configs/jsrt_10fold.yaml"))
+d = cfg["data"]; pd = d["processed_dir"]; size = int(d.get("img_size", 512))
+img_dir = os.path.join(pd, "images"); bs_dir = os.path.join(pd, "images_bs")
+
+def build(mod, stem, M, rng, first, shared, do_geom, do_int):
+    g = cv2.imread(os.path.join(img_dir, stem + ".png"), cv2.IMREAD_GRAYSCALE)
+    if g.shape[0] != size: g = cv2.resize(g, (size, size))
+    if do_geom:
+        g = cv2.warpAffine(g, M, (size, size), flags=cv2.INTER_LINEAR,
+                           borderMode=cv2.BORDER_REPLICATE)
+    if shared:
+        par = mod.draw_photometric(rng, first or not do_int)
+        g = mod.apply_photometric(g, par)
+    elif do_int:
+        par = None; g = mod.photometric(g, rng, first)
+    else:
+        par = None
+    b = cv2.imread(os.path.join(bs_dir, stem + ".png"), cv2.IMREAD_GRAYSCALE)
+    if b is not None:
+        if b.shape[0] != size: b = cv2.resize(b, (size, size))
+        if do_geom:
+            b = cv2.warpAffine(b, M, (size, size), flags=cv2.INTER_LINEAR,
+                               borderMode=cv2.BORDER_REPLICATE)
+        if shared: b = mod.apply_photometric(b, par)
+        elif do_int: b = mod.photometric(b, rng, first)
+    else:
+        b = g
+    return np.stack([g, b, g], axis=-1)
+
+stems = sorted(os.path.splitext(os.path.basename(f))[0]
+               for f in glob.glob(os.path.join(img_dir, "*.png")))
+bad = 0
+for st in stems:
+    r_old = np.random.RandomState(abs(hash(st)) % (2**31))
+    r_new = np.random.RandomState(abs(hash(st)) % (2**31))
+    M_old = old.make_affine(r_old, size, first=True)
+    M_new = new.make_affine(r_new, size, first=True)
+    a = build(old, st, M_old, r_old, True, False, True, True)
+    c = build(new, st, M_new, r_new, True, True, True, True)
+    if not np.array_equal(a, c): bad += 1
+print(f"    {len(stems)} anh, {bad} dau vao v0 khac nhau")
+sys.exit(0 if bad == 0 else 1)
+PY
+say "  cong 2/2: v0 trung khit giua cac thu muc moi"
 python - <<'PY' || exit 1
 import numpy as np, os, glob, sys
-old, new = "features_aug", "features_augfix_gi"
-if not os.path.isdir(old):
-    print("    THIEU features_aug -> khong doi chung duoc"); sys.exit(1)
-stems = sorted(os.path.basename(f)[:-7] for f in glob.glob(old + "/*_v0.npy"))
-n = diff = 0
-mx = 0.0
-for st in stems:
-    a = os.path.join(old, st + "_v0.npy"); b = os.path.join(new, st + "_v0.npy")
-    if not os.path.exists(b):
-        print("    THIEU", b); sys.exit(1)
-    x, y = np.load(a), np.load(b)
-    n += 1
-    if not np.array_equal(x, y):
-        diff += 1
-        mx = max(mx, float(np.abs(x.astype(np.float32) - y.astype(np.float32)).max()))
-print(f"    {n} anh doi chung, {diff} khac nhau (lech lon nhat {mx:g})")
-sys.exit(0 if diff == 0 else 1)
+dirs = [d for d in ["features_augfix_gi", "features_augfix_geo",
+                    "features_augfix_int"] if os.path.isdir(d)]
+base = dirs[0]
+stems = sorted(os.path.basename(f)[:-7] for f in glob.glob(base + "/*_v0.npy"))
+bad = 0
+for d in dirs[1:]:
+    for st in stems:
+        q = f"{d}/{st}_v0.npy"
+        if not os.path.exists(q): continue
+        if not np.array_equal(np.load(f"{base}/{st}_v0.npy"), np.load(q)): bad += 1
+print(f"    doi chung {len(dirs)} thu muc x {len(stems)} anh, {bad} khac nhau")
+sys.exit(0 if bad == 0 else 1)
 PY
-say "  v0 trung khit -> nhanh none dung bang cau hinh da cong bo"
+say "  v0 dung bang cau hinh da cong bo (o muc DAU VAO, doc lap may)"
 
 extract features_augfix_int intensity || exit 1
 

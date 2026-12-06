@@ -1690,3 +1690,65 @@ file không phải `.py` (bản gốc tên `*.preaug`), nên `module_from_spec` 
 `spec_from_loader` + `SourceFileLoader` chỉ định thẳng.
 
 Phóng lại 22:53, hai cổng ĐẠT, đang trích xuất `features_augfix_int`.
+
+### 06/12/2026 — VIỆC 4 XONG, VÀ MỘT LỖI TÁI LẬP NGHIÊM TRỌNG HƠN CẢ THÍ NGHIỆM
+
+**Phần kết quả (25 lần chạy, tag `aug2_*`, xong 10:16):** hình phạt 22 điểm
+của tăng cường **BIẾN MẤT** khi sửa hai confound. Tất cả cùng máy, 5 hạt, bắt cặp:
+
+| Tương phản | Hiệu | KTC 95% | p | dấu |
+|---|---|---|---|---|
+| mốc `none` 43,0 ± 1,6 | — | — | — | — |
+| chỉ hình học | **+3,7** | [+1,2; +6,4] | 0,003 | 5/5 |
+| chỉ cường độ | +0,4 | [−1,0; +1,8] | 0,61 | 2/5 |
+| cả hai, khớp ngân sách | **+2,6** | [+0,1; +5,1] | 0,041 | 5/5 |
+| thả 8× số bước | **−3,8** | [−6,5; −1,3] | 0,003 | 0/5 |
+
+**Tăng cường cài đặt đúng và khớp ngân sách LÀM TỐT LÊN +2,6 điểm, không phải
+xấu đi 22,1.** Lợi ích đến từ hình học; cường độ bằng không. Lời giải thích
+"backbone đóng băng không thích nghi được" phải **rút lại hoàn toàn** — không
+còn hiện tượng nào để giải thích.
+
+**LỖI TÁI LẬP: `hash()` CỦA CHUỖI BỊ NGẪU NHIÊN HOÁ THEO TIẾN TRÌNH.**
+
+`raddino_extract2.py:216` gieo `np.random.RandomState(abs(hash(stem)) % 2**31)`.
+Ba lần gọi `hash("JPCLN001")` trong ba tiến trình cho 1964363082 / 943483206 /
+2019085733. `PYTHONHASHSEED` không đặt. Hậu quả:
+
+1. **`features_aug` (14/08) là MỘT hiện thực tăng cường KHÔNG THỂ KHÔI PHỤC.**
+   Nhánh tăng cường đã công bố không tái lập được, kể cả trên cùng máy.
+2. **Ba thư mục `aug2_*` trích ở ba tiến trình nên KHÔNG dùng chung tham số
+   biến hình.** Khẳng định "both = geom + intensity trên cùng bộ tham số" của
+   tôi là SAI. Ba con số +3,7 / +0,4 / +2,6 vẫn đọc được như BA TƯƠNG PHẢN độc
+   lập so với cùng một mốc, nhưng KHÔNG phải một phân rã cộng tính.
+3. `v0` trùng khít ở mọi thư mục nên cổng v0 không bắt được — `first=True`
+   không rút số nào từ rng.
+
+Cổng (b) của `augrun2.sh` bắt được: v1 lệch **63,5%** so với `features_aug`,
+trong khi độ trôi thư viện chỉ 0,2%. Lần này cổng đặt ĐÚNG và nó sinh lợi.
+
+**Bản sửa:** `variant_rng(stem, v)` dùng `zlib.crc32(f"{stem}#v{v}")`, cờ
+`--stable-rng` (mặc định TẮT). Gieo theo **TỪNG BIẾN THỂ** chứ không một dòng
+chung cho cả ảnh — nhờ vậy số biến quang học bị rút (3 khi dùng chung, 6 khi
+không) **không làm lệch biến hình của biến thể sau**, nên đổi shared/unshared
+chỉ đổi ĐÚNG MỘT yếu tố. Đã kiểm qua hai tiến trình riêng: ổn định, và biến
+hình y nguyên giữa hai chế độ quang học.
+
+**`augrun3.sh` phóng 10:34** — làm lại toàn bộ trên nền RNG ổn định: 4 bộ đặc
+trưng (`fx_gi`/`fx_geo`/`fx_int` dùng chung + `fx_bug` KHÔNG dùng chung) và
+6 nhánh × 5 hạt = 30 lần chạy, ~20 giờ, xong ~07:00 ngày 07/12. Giữ nguyên
+`aug2_*` để đối chiếu trước–sau.
+
+Bốn cổng, đều dùng `coords.json` nên rẻ và độc lập với máy: (1) v0 trùng khít
+cả 4 bộ; (2) **hình học y nguyên giữa `gi`/`geo`/`bug`** — đây mới là phép kiểm
+trực tiếp cho "chỉ đổi một yếu tố"; (3) `fx_int` không biến hình; (4) đặc trưng
+`v1` của `gi` và `bug` phải KHÁC nhau, nếu giống thì bản sửa không có hiệu lực
+và cả thí nghiệm vô nghĩa.
+
+**Phải viết vào Methods và thư phản hồi (mục 13 của Reviewer #3):** nhánh tăng
+cường đã công bố không tái lập được vì lý do này, và nay đã sửa. Khai ra thì
+mất ít hơn là để người phản biện tự tìm.
+
+**Bài học vận hành:** watcher đặt 10 giờ cho việc dự kiến 9 giờ, thực tế mất
+11,4 giờ nên hết hạn trước khi job xong và không có thông báo. Luôn chừa biên
+≥30% cho watcher.
