@@ -1752,3 +1752,68 @@ mất ít hơn là để người phản biện tự tìm.
 **Bài học vận hành:** watcher đặt 10 giờ cho việc dự kiến 9 giờ, thực tế mất
 11,4 giờ nên hết hạn trước khi job xong và không có thông báo. Luôn chừa biên
 ≥30% cho watcher.
+
+### 06/12/2026 — `augrun3.sh` BỐN NHÁNH KHỚP NGÂN SÁCH XONG: HÌNH PHẠT 22 ĐIỂM KHÔNG TÁI LẬP
+
+Nền RNG ổn định (`--stable-rng`), 4 nhánh × 5 hạt, bắt cặp trên cùng ảnh,
+hình học Y NGUYÊN giữa `gi`/`geo`/`bug` (cổng 2 đo từ `coords.json`).
+
+| Nhánh | CPM (TB ± đlc) | Hiệu so với `none` | KTC 95% | p | dấu |
+|---|---|---|---|---|---|
+| `none` | 42,8 ± 1,5 | — | — | — | — |
+| + chỉ hình học | 45,4 ± 0,8 | **+2,6** | [−0,0; +5,4] | 0,051 | 5/5 |
+| + chỉ cường độ | 43,2 ± 1,1 | +0,4 | [−1,1; +1,9] | 0,608 | 2/5 |
+| + cả hai | 44,5 ± 0,8 | +1,6 | [−0,8; +4,1] | 0,197 | 5/5 |
+
+**Số NHỎ HƠN bản `aug2` (RNG không ổn định): geo +3,7 → +2,6, both +2,6 → +1,6,
+và không nhánh nào còn khoảng loại 0.** Tôi báo cáo bản ổn định vì nó là bản
+người đọc dựng lại được, KHÔNG phải vì nó đẹp hơn — nó là bản kém hơn.
+
+**Kết luận đổi so với lượt trước:** không nhánh nào LÀM XẤU ĐI (hình phạt 22
+điểm biến mất hoàn toàn), nhưng **không chứng minh được là tăng cường CÓ LỢI**.
+Hình học là ứng viên mạnh nhất (5/5 hạt, t-interval theo hạt [+1,2; +4,0]) còn
+khoảng có kèm mẫu ảnh thì chạm 0. Cường độ bằng không ở cả hai khoảng.
+
+**MỘT NGUỒN PHƯƠNG SAI THỨ BA, đo được:** cùng máy, cùng mã, chỉ đổi cách gieo
+→ ước lượng điểm dịch ~1 điểm CPM. Đó là phương sai của **hiện thực phép biến
+đổi**, cạnh nhiễu khởi tạo mạng và cách chia fold. Đã viết vào `sec:aug`.
+
+Lưu ý B: `seed_pooled_ci.py` với B=500 cho geo [+0,1; +5,7] p=0,044 nhưng
+B=3000 cho [−0,0; +5,4] p=0,051. Báo cáo B=3000 (khớp nhánh tăng cường của bài).
+
+**Hai nhánh đắt còn chạy** (`bothall`, `bug` — 8 lần số bước): xong ~05:00
+ngày 07/12. `bug` là phép đo lỗi hai kênh; dự đoán đã viết trước là ≈ −22, NHƯNG
+cổng (4) cho thấy lỗi kênh chỉ dịch đặc trưng **3,0%** trong khi cache đã công bố
+lệch **63,5%** so với bản mới — phần lớn chênh lệch của cache cũ là do nó là một
+HIỆN THỰC KHÁC (hash), không phải do lỗi kênh. Nên −22 có thể không về từ `bug`.
+
+### Đã viết vào bài (bản Anh, 37 trang, MỌI CỔNG ĐẠT)
+
+- **Methods** mục Augmentation: khai báo lỗi `hash()` bị salt theo tiến trình →
+  nhánh tăng cường đã công bố KHÔNG tái lập được; mã phát hành dùng `crc32` của
+  cặp (ảnh, biến thể), gieo theo TỪNG biến thể nên hình học độc lập với số tham
+  số quang học mà biến thể trước đã rút.
+- **4.11 `sec:aug`** viết lại hoàn toàn, đổi tên thành "Augmentation,
+  Reimplemented: The Penalty Does Not Reproduce". `tab:aug` thay nội dung, giữ
+  panel dưới cho bản bị thay thế (−22,1) như đã làm với `tab:arch`.
+- **4.12 `sec:ft`** đổi tên thành "A Test of a Hypothesis That No Longer Has a
+  Subject". Giữ bảng vì nó đã nằm trong bản nộp, nhưng nêu rõ hàng trên đo một
+  hiện tượng không tồn tại nên khoảng cách hai hàng KHÔNG là bằng chứng về thích
+  nghi. Thứ còn lại: tinh chỉnh không cải thiện gì (42,2 so với 43,3).
+- **4.13 `sec:augaudit`** nay BỐN phát hiện (thêm mục không tái lập được), và
+  đoạn "ba lần chạy chúng tôi chưa làm" đổi thành "đã làm, và PHÉP ĐO cũng
+  không sống sót".
+- **Hình 2**: chú thích nêu rõ đường tăng cường là lần chạy đã bị thay thế; giữ
+  hình vì mục đích của nó là ĐỘ RỘNG khoảng, không phải xếp hạng cấu hình.
+- **Mục sàn**: đoạn "non-response to augmentation" viết lại thành minh hoạ số
+  học từ lần chạy đã rút — số học vẫn đúng bất kể phép biến đổi đó thực ra là gì.
+- **Thảo luận** hai đoạn: "What our own code cost us" (nay nêu nghịch lý — lỗi
+  NHIỀU hơn lại là lỗi ĐẮT hơn, vì ResNet sửa xong kết luận còn, tăng cường sửa
+  xong phép đo mất) và "Frozen backbones and augmentation" (rút lại cả hai, kèm
+  lập luận: lỗi KHÔNG ở phần thống kê — khoảng, hiệu chỉnh đa so sánh, trung
+  bình hạt giống đều lấy đầu ra của pipeline làm thứ cần phân tích).
+- **Tóm tắt, đóng góp, Hạn chế (mục 3 và 4), Kết luận**: nay nói NĂM lỗi mã —
+  hai cái sửa xong kết luận vẫn đứng, ba cái làm mất hẳn phép đo lớn nhất của bài.
+
+**Chưa làm:** đồng bộ bản Việt (còn 35 trang), thư phản hồi mục 10 và 13, và
+hai dòng `bothall`/`bug` của `tab:aug`.

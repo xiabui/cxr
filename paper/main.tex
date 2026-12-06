@@ -109,12 +109,15 @@ stratified attribution of such a gain is unstable at these sample sizes even
 where the aggregate effect is not. Studies on datasets of this size should
 report stratified figures with intervals, separate training from sampling
 uncertainty, and treat a per-stratum attribution as a claim requiring its own
-replication. Review of this manuscript also surfaced two code defects and two
-confounds in our own pipeline; we report both with their mechanisms, re-ran the
-ten configurations the defects had invalidated, and withdraw the attribution
-the confounds compromised. No novelty is claimed for
-stratified evaluation or for the frozen-backbone observation, both reported
-previously.
+replication. Review of this manuscript also surfaced five defects in our own
+code, which we report with their mechanisms. Two unpaired and handicapped a
+cross-architecture contrast; all ten of its configurations were re-run and its
+null result held. Three compromised our largest reported effect, a 22.1-point
+penalty for augmentation under a frozen backbone; rebuilt over twenty runs with
+the optimiser budget matched, one intensity transform per sample and
+reproducible seeding, that penalty disappears, and we withdraw the measurement
+and the explanation together. No novelty is claimed for stratified evaluation
+or for the frozen-backbone observation, both reported previously.
 
 \medskip
 \noindent\textbf{Keywords:} chest radiography, nodule detection, subtlety
@@ -200,11 +203,17 @@ Our contributions:
         configurations were re-run after the fixes. The between-arm correlation
         the reviewer had flagged as anomalous, $-0.75$, moved to $+0.09$, and
         the null result it had cast doubt on held.
-  \item An audit of the augmentation pipeline that identifies two confounds in
-        our own augmentation contrast --- an eightfold difference in optimiser
-        steps under a fixed schedule, and two input channels given different
-        intensity transforms --- on the strength of which we withdraw the
-        mechanistic reading of that contrast while retaining the measurement.
+  \item A retraction of this paper's largest reported effect. An audit of our
+        augmentation pipeline, requested in review, found two confounds in the
+        contrast --- an eightfold difference in optimiser steps under a fixed
+        schedule, and two input channels given different intensity transforms
+        --- and a third defect that makes the published augmented arm
+        irreproducible. Rebuilt over twenty runs with the budget matched, the
+        transforms shared and the seeding repaired, the 22.1-point penalty
+        becomes $+1.6$ $[-0.8,\,+4.1]$, and separating the two kinds of
+        augmentation shows the signal is geometric and intensity perturbation is
+        inert. We withdraw both the measurement and the frozen-backbone
+        explanation built on it.
   \item An absence of evidence that any configuration tested raises the most
         subtle stratum, stated as such: with 25 nodules the exact interval on a
         single detection runs from 0.1\% to 20.4\%, so these data are
@@ -511,7 +520,23 @@ only and receive no transform at all. That cap is a command-line setting and is
 \emph{not} recorded in our result files, which log how many variants exist in
 the feature directory rather than how many were used. We found this gap while
 preparing the present revision; it is closed in the released code, and
-Section~\ref{sec:augaudit} reports two further findings from the same audit.
+Section~\ref{sec:augaudit} reports the further findings from the same audit.
+
+One of those findings bears on this paragraph and not only on that section. The
+per-variant random generator was seeded from Python's built-in string hash of
+the image identifier, and that hash is salted per interpreter process unless
+\texttt{PYTHONHASHSEED} is fixed, which we had not done. Each extraction of a
+feature cache therefore drew a different realisation of the transforms described
+above: the distributions are as stated, but the particular eight variants an arm
+trained on cannot be regenerated. The augmented arm we published is
+irreproducible for this reason, and the cache it used predates a rebuild of our
+machine. The released code seeds each (image, variant) pair from a
+\texttt{crc32} of its name, which is stable across processes; seeding per
+variant rather than once per image also keeps the geometric transform of a
+variant independent of how many intensity parameters earlier variants consumed,
+so the augmentation modes compared in Section~\ref{sec:aug} differ in one factor
+at a time. All augmentation results reported here come from caches generated
+under the stable scheme.
 
 \paragraph{Two-channel input to a one-channel backbone.}
 The NIH-pre-trained ResNet-34 has a one-channel \texttt{conv1}. For the
@@ -744,8 +769,11 @@ bootstrap intervals. The intervals are wide at every level and overlap almost
 everywhere: at 12--50 nodules per stratum, differences of the size usually
 reported as improvements cannot be resolved. \emph{Takeaway:}
 the 3-channel and bone-suppressed configurations are not separable at any
-level; the augmented configuration separates from both at levels 3, 4 and 5
-(Table~\ref{tab:aug}).}
+level; the augmented configuration separates from both at levels 3, 4 and 5.
+The augmented curve is the superseded run of Table~\ref{tab:aug}'s lower panel,
+carrying the defects of Section~\ref{sec:augaudit}; the figure is retained
+because its subject is the width of these intervals and not the ranking of
+configurations, and a corrected augmented arm would narrow nothing.}
 \label{fig:strat}
 \end{figure}
 
@@ -1375,74 +1403,121 @@ points and that nothing in these data identifies which cases improved. That is
 not a weaker claim than the one it replaces; it is the same claim with the part
 we could not support removed.
 
-\subsection{One Contrast Is Far Larger Than the Noise: Augmentation Under a Frozen Backbone}
+\subsection{Augmentation, Reimplemented: The Penalty Does Not Reproduce}
 \label{sec:aug}
 
-Not every difference is lost in noise. Table~\ref{tab:aug} reports the effect of
-augmenting the training data while the backbone stays frozen. CPM falls by 22.1
-points, with a 95\% interval of $[-28.2,\,-16.1]$, and every individual operating
-point excludes zero. This effect is an order of magnitude larger than the
-run-to-run noise quantified in Section~\ref{sec:noise}, and as a measurement of
-what this pipeline does when augmentation is switched on it is not in doubt.
-What the contrast isolates is a separate question, and Section~\ref{sec:augaudit}
-reports an audit of the augmentation code that bears on it directly; that
-section should be read before this one is given a mechanistic reading.
+The contrast we published showed CPM falling by 22.1 points when augmentation
+was switched on under a frozen backbone, with a 95\% interval of
+$[-28.2,\,-16.1]$ and every operating point excluding zero. It was the largest
+effect in the study. Section~\ref{sec:augaudit} reports the audit that a
+reviewer asked for before that effect was attributed to anything, and the audit
+found enough wrong with the contrast that the only honest next step was to build
+it again. This section reports the rebuilt contrast. It does not reproduce the
+penalty.
+
+Three changes separate the new runs from the old. Both input channels now
+receive one intensity perturbation instead of two independent draws. The
+optimiser budget is matched: each arm takes one variant per image per epoch, so
+an eight-variant arm and a one-variant arm traverse the same learning-rate
+schedule in the same number of updates. And the per-variant generator is seeded
+from a \texttt{crc32} of the (image, variant) pair rather than from Python's
+process-salted string hash, which makes a cache reproducible and --- because the
+seed no longer advances with the number of parameters a variant consumes ---
+makes the geometric transform of a variant independent of whether intensity
+perturbation is applied at all. That last property is what allows geometric and
+intensity augmentation to be separated: we verified from the stored transform
+parameters that the geometry-only, intensity-only and combined caches carry
+\emph{identical} affine parameters for every image and variant, so the three
+arms differ in one factor at a time.
+
+Each arm was run over five seeds and ten folds, paired on the same images
+(Table~\ref{tab:aug}).
 
 \begin{table}[t]
 \centering
-\caption{Paired image-level bootstrap for the augmentation contrast (RAD-DINO
-with frozen backbone, ten-fold, $B = 3000$). Augmentation uses eight variants
-per image; the no-augmentation arm uses a variant cap of one. $\Delta$ is
-with-augmentation minus without. Both arms are \emph{single runs} at seed 42,
-not five-seed means: the no-augmentation CPM of 43.3 coincidentally equals the
-five-seed mean of Table~\ref{tab:bone}, which has misled one reader already.
-Section~\ref{sec:augaudit} identifies two confounds in this contrast and should
-be read with it.}
+\caption{The augmentation contrast rebuilt. Five seeds, ten folds, RAD-DINO
+frozen with the bone-suppression channel, paired image-level bootstrap
+($B = 3000$) around the five-seed mean. All arms share one feature-extraction
+pipeline and one optimiser budget, and the geometry-only, intensity-only and
+combined caches carry identical affine parameters. The lower panel is the
+single-run contrast this table supersedes, retained because the Discussion and
+the response to review refer to it.}
 \label{tab:aug}
 \begin{tabular}{lccc}
 \toprule
-Metric & No aug. & + augmentation & $\Delta$ [95\% CI] \\
+Arm & CPM (mean $\pm$ SD) & $\Delta$ vs.\ no aug.\ [95\% CI] & Sign \\
 \midrule
-CPM                     & 43.3 & 21.2 & $-22.1$ $[-28.2,\,-16.1]$ \\
-Sens @ 1.0 FP/image     & 46.1 & 24.0 & $-22.1$ $[-30.4,\,-14.2]$ \\
+No augmentation              & $42.8 \pm 1.5$ & ---                                  & --- \\
+${}+{}$geometric only        & $45.4 \pm 0.8$ & $+2.6$ $[-0.0,\,+5.4]$               & 5/5 \\
+${}+{}$intensity only        & $43.2 \pm 1.1$ & $+0.4$ $[-1.1,\,+1.9]$               & 2/5 \\
+${}+{}$both                  & $44.5 \pm 0.8$ & $+1.6$ $[-0.8,\,+4.1]$               & 5/5 \\
 \midrule
-\multicolumn{4}{l}{\emph{By subtlety, at 1.0 FP/image:}} \\
-Level 1 (most subtle)   &  4.0 &  4.0 & $+0.0$ $[-11.5,\,+11.5]$ \\
-Level 2                 & 31.0 & 10.3 & $-20.7$ $[-39.4,\,\phantom{0}+0.0]$ \\
-Level 3                 & 46.0 & 20.0 & $-26.0$ $[-39.2,\,-12.2]$ \\
-Level 4                 & 73.7 & 47.4 & $-26.3$ $[-45.9,\,-10.0]$ \\
-Level 5 (obvious)       & 83.3 & 41.7 & $-41.7$ $[-71.4,\,-11.8]$ \\
+\multicolumn{4}{l}{\emph{Superseded --- single run at seed 42, two code defects
+present:}} \\
+${}+{}$both (as published)   & $21.2$         & $-22.1$ $[-28.2,\,-16.1]$            & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The stratified rows carry an observation we did not anticipate. The degradation
-is monotonic in subtlety --- the clearest nodules lose the most --- and level 1
-does not move at all. A manipulation severe enough to halve overall performance
-leaves the hardest stratum exactly where it was, because at 4\% (one nodule of
-25) there is essentially nothing left to lose. We return to this floor effect
-in Section~\ref{sec:floor}.
+Nothing in the rebuilt contrast degrades performance. The 22-point penalty is
+gone, and it is not reduced to a smaller penalty: every arm sits at or above the
+unaugmented baseline. What the table does \emph{not} establish is that
+augmentation helps. Geometric augmentation is the strongest candidate --- it is
+positive on all five seeds and its seed-level $t$-interval is
+$[+1.2,\,+4.0]$ --- but the interval that also carries image sampling,
+$[-0.0,\,+5.4]$ at $p = 0.051$, touches zero. Intensity perturbation does
+nothing at all, on either interval. Combining the two gives less than geometry
+alone, which is what one would expect of a useful transform diluted by an
+inert one, and which we report without proposing a mechanism for.
 
-\subsection{Unfreezing the Backbone Removes Most of the Penalty, but the Test Is Confounded}
+One honest complication belongs with this table. We ran these four arms twice
+over five seeds each, on the same machine, differing only in the seeding scheme
+and therefore in \emph{which} eight variants each image contributed. The earlier
+pass gave $+3.7$, $+0.4$ and $+2.6$ against the same baseline where the pass
+reported here gives $+2.6$, $+0.4$ and $+1.6$. The conclusions agree: no arm
+degrades, intensity is inert, geometry carries what signal there is. The point
+estimates move by about one CPM point. Augmentation therefore introduces a third
+source of run-to-run variation, alongside the network initialisation and the
+fold partition of Section~\ref{sec:noise}: the particular realisation of the
+transforms. We report the stable-seeded pass because it is the one a reader can
+regenerate, not because it is the more favourable --- it is the less favourable
+of the two.
+
+We do not tabulate the stratified rows for these arms. With the aggregate
+differences at or below three points and the stratified intervals of
+Section~\ref{sec:unstable} spanning twenty points and more, a five-level
+breakdown here would invite exactly the attribution that paper withdraws. One
+cell is worth recording for completeness and not for interpretation: geometric
+augmentation gives $+9.0$ $[+0.0,\,+19.3]$ on subtlety level~2, one of five
+uncorrected comparisons on a stratum of 29 nodules.
+
+\paragraph{What this costs the frozen-backbone account.}
+Section~\ref{sec:ft} tested a prediction derived from a frozen backbone's
+inability to adapt to transformed inputs. There is no longer a penalty for that
+account to explain. The account is not merely unsupported by a confounded test;
+the phenomenon it was proposed for does not exist in this pipeline once the
+pipeline is correct. We withdraw it, and we report the measurement that replaced
+it rather than deleting the episode, because the published number is in the
+record and a reader is entitled to know what became of it.
+
+\subsection{Partial Fine-Tuning: A Test of a Hypothesis That No Longer Has a Subject}
 \label{sec:ft}
 
-Section~\ref{sec:aug} established that augmentation costs 22 CPM points while the
-backbone is frozen, and offered an explanation: a frozen backbone cannot adapt to
-transformed inputs, so augmented images fall outside the distribution its
-features were learned on. That explanation predicts something testable. If it is
-right, allowing the backbone to adapt should remove the penalty.
-
-We unfroze the last four transformer blocks of RAD-DINO (28.4M of the
-checkpoint's 86.6M parameters) and repeated the contrast. Both arms use identical settings
---- four unfrozen blocks, 20 epochs, five folds, batch 2, seed 42 --- and differ
-only in whether augmentation is applied.
+This experiment was designed to test the frozen-backbone account of the
+augmentation penalty. If a frozen backbone could not adapt to transformed
+inputs, letting it adapt should remove the penalty. We unfroze the last four
+transformer blocks of RAD-DINO (28.4M of the checkpoint's 86.6M parameters) and
+repeated the augmentation contrast with both arms at four unfrozen blocks, 20
+epochs, five folds, batch 2 and seed 42, differing only in augmentation.
 
 \begin{table}[t]
 \centering
-\caption{The augmentation penalty under a frozen versus a partially fine-tuned
-backbone. Within each row both arms share a protocol and differ only in
-augmentation; the two rows use different protocols and so are compared
-qualitatively.}
+\caption{The augmentation contrast under a frozen versus a partially fine-tuned
+backbone, as run. Within each row both arms share a protocol and differ only in
+augmentation; the two rows use different protocols. Both rows use the
+augmentation code as published, before the defects of
+Section~\ref{sec:augaudit} were found, so neither row is comparable to
+Table~\ref{tab:aug}.}
 \label{tab:ft}
 \begin{tabular}{lccc}
 \toprule
@@ -1454,33 +1529,31 @@ Frozen (10-fold, 60 ep.)        & 43.3 & 21.2 & $-22.1$ $[-28.2,\,-16.1]$ \\
 \end{tabular}
 \end{table}
 
-The penalty falls from 22.1 points to 3.1 (Table~\ref{tab:ft}), and the interval
-on the fine-tuned contrast contains zero. The two intervals do not overlap. On
-its face the prediction holds. Section~\ref{sec:augaudit} shows that one of the
-two confounds we later found in the augmentation code is held constant across
-these two rows and one is not, so this test supports the explanation less firmly
-than the arithmetic alone suggests.
+The penalty fell from 22.1 points to 3.1 and the fine-tuned interval contained
+zero, which on its face confirmed the prediction. We read it that way for some
+time. It is no longer a test of anything: Section~\ref{sec:aug} shows that the
+penalty the top row measures does not survive a correct implementation, so the
+bottom row is a fine-tuned arm compared against a defective frozen arm, and the
+gap between the rows is not evidence about adaptation. We report the table
+because the result was in the submitted paper and because the two rows differ in
+the defects they carry --- the eightfold step-count ratio is common to both, the
+channel inconsistency takes a different form in each --- which is the kind of
+detail a reader checking our retraction will want.
 
-Two caveats bound this conclusion. The fine-tuned runs use five folds and 20
-epochs against the frozen runs' ten folds and 60, so comparing the two
-\emph{differences} is a comparison across protocols rather than a single
-controlled experiment; within each row the comparison is controlled. And the
-fine-tuned arms are single runs, where Section~\ref{sec:noise} measured a
-per-seed standard deviation of 1.0 to 1.4 points on the comparable frozen
-RAD-DINO arms --- large enough to matter for a difference of 3.1. The qualitative collapse from 22 points to near zero is far
-outside that noise; the residual 3.1 is not.
+What the experiment does still establish is practical and negative. Fine-tuning
+did not improve aggregate performance: 42.2\% $[35.3,\,49.3]$ against 43.3\% for
+the frozen backbone with bone suppression, on a shorter protocol and a single
+seed. Unfreezing the top of this backbone on 247 images buys nothing we can
+measure.
 
-Fine-tuning did not improve aggregate performance: 42.2\% $[35.3,\,49.3]$ against
-43.3\% for the frozen backbone with bone suppression. Its value here is
-explanatory rather than practical.
-
-\subsection{An Audit of the Augmentation Code, and What It Costs the Two
-Preceding Sections}
+\subsection{The Audit of the Augmentation Code}
 \label{sec:augaudit}
 
 A 22-point collapse is large enough that implementation error is a competing
 explanation, and it should be excluded before the frozen backbone is blamed. We
-audited the augmentation code. Three findings follow.
+audited the augmentation code. Four findings follow. The first three are the
+reviewer's three questions answered in order; the fourth we did not expect and
+it is the one that cost most.
 
 \paragraph{The target does move with the image.}
 Nodule centres are carried through the same affine matrix as the pixels, and the
@@ -1518,32 +1591,45 @@ eight times as many steps at every point on it. Holding the epoch count at 60
 across the contrast was deliberate. What was not deliberate is that this makes
 the contrast a joint manipulation of data diversity and optimisation budget.
 
-\paragraph{What the audit costs the two preceding sections.}
-The measurement survives as a description: in this pipeline, switching
-augmentation on costs 22.1 CPM points, and the stratified pattern in
-Table~\ref{tab:aug} is what that manipulation did. The \emph{attribution} does
-not survive. Two confounds are present and each would predict a degradation on
-its own --- an eightfold change in optimisation budget under a fixed schedule,
-and a second input channel that no longer corresponds to the first. We withdraw
-the claim that this contrast isolates a frozen backbone's inability to adapt.
+\paragraph{The augmented arms cannot be regenerated.}
+The random generator for each image's variants was seeded from Python's
+built-in string hash of the image identifier. That hash is salted per
+interpreter process unless \texttt{PYTHONHASHSEED} is set, which we had not set.
+Two extractions of the same feature cache, from the same code on the same
+machine, therefore draw different transforms: calling the hash on one image
+identifier in three separate processes returned three unrelated integers. The
+distributions in Methods are as stated and the arms are valid samples from them,
+but the particular eight variants our published augmented arm trained on cannot
+be recovered. We found this because a gate we had written to protect a different
+property --- that variant~0 be bit-identical between caches --- passed, while the
+augmented variants of a new cache diverged from the published one by 63.5\%
+in feature magnitude, two orders of magnitude beyond the 0.2\% drift we measure
+between library versions on this machine. Variant~0 passed the gate because it
+applies no transform and draws no random numbers.
 
-The fine-tuning test of Section~\ref{sec:ft} rescues part of this and not the
-rest. The step-count confound is held constant across the two rows of
-Table~\ref{tab:ft}: each row compares a one-variant arm against an
-eight-variant arm, so the eightfold ratio is identical in both and cannot
-explain the penalty falling from 22.1 points to 3.1. The channel inconsistency
-is not held constant, because it takes a different form in each pipeline, and it
-therefore survives into the between-row comparison. The collapse from 22 points
-to near zero is the largest effect in this study, and we cannot say what
-produces it.
+\paragraph{What the audit cost, and what we did about it.}
+Two of the four findings are defects in the contrast itself: a second input
+channel that no longer corresponds to the first, and an eightfold change in
+optimisation budget under a fixed schedule. Each would predict a degradation on
+its own. The third is an inconsistency between two of our pipelines rather than
+a fault in either. The fourth makes the published augmented arm unreproducible.
 
-Settling it takes three runs we have not made: the contrast repeated with one
-intensity transform shared by both channels, repeated with the optimisation
-budget matched --- by scaling the epoch count inversely with the variant count,
-or by advancing the schedule per update --- and repeated with geometric and
-intensity augmentation separated, which would also answer whether the
-degradation is driven by one or the other. We state the experiment rather than
-report it.
+An earlier draft of this revision stopped here, withdrew the mechanistic reading
+of the contrast, retained the measurement, and listed three runs that would
+settle it: the intensity transform shared between channels, the optimisation
+budget matched, and geometric and intensity augmentation separated. We have
+since made those runs, over five seeds each and with the seeding repaired, and
+they are reported in Section~\ref{sec:aug}. The outcome is that the measurement
+does not survive either. Switching augmentation on in a corrected pipeline costs
+nothing; the 22.1-point penalty was a property of our implementation and not of
+augmentation under a frozen backbone.
+
+We have kept the superseded numbers visible in Tables~\ref{tab:aug}
+and~\ref{tab:ft} rather than removing them. A reader who has the submitted
+version in hand should be able to see which number replaced which, and a
+reader who has only this version should be able to see that a 22-point effect
+reported with a tight interval and five operating points excluding zero can be
+an artefact of two lines of code.
 
 \subsection{External Validation on VinDr-CXR}
 \label{sec:external}
@@ -1864,12 +1950,14 @@ compatible with no change and equally compatible with a moderate improvement.
 The correct reading is an absence of evidence that any configuration we tried
 raises this stratum, not evidence that the stratum resists intervention.
 
-The non-response to augmentation (Table~\ref{tab:aug}) should be read the same
-way, and with the further caution of Section~\ref{sec:augaudit}. Augmentation
-costs 22 CPM points overall and 42 points on the most obvious nodules while
-leaving level 1 unchanged --- but level 1 is already at one detection in 25, so
-there is almost nothing there to lose. That is a floor effect in the arithmetic
-sense and not an argument about robustness.
+The clearest illustration of the floor comes from a run we have since
+withdrawn, which does not weaken it. In the defective augmented arm of
+Table~\ref{tab:aug}'s lower panel, a manipulation that cost 22 CPM points
+overall and 42 points on the most obvious nodules left level 1 exactly where it
+was --- because level 1 was already at one detection in 25, so there was almost
+nothing there to lose. Whatever that manipulation actually was, the arithmetic
+holds: a stratum at the floor is insensitive to changes in either direction, and
+its non-response is not an argument about robustness.
 
 Two explanations for the floor are available and we can separate neither with
 the present design. The first is that these lesions are intrinsically beyond
@@ -1927,20 +2015,24 @@ by reading our own source. The five-seed ResNet contrast was not paired, because
 the length of the pseudo-random stream depended on the input channel count and
 the two arms' decoders diverged before training began; and its bone-suppressed
 arm never received the pre-trained first-layer kernel, because weights were
-transferred by exact shape match. The augmentation contrast varies optimiser
-budget eightfold alongside data diversity, and gives its two input channels
-different intensity transforms. None of these raised an exception, changed a
-loss curve, or produced an implausible number.
+transferred by exact shape match. The augmentation contrast varied optimiser
+budget eightfold alongside data diversity, gave its two input channels different
+intensity transforms, and drew those transforms from a generator seeded by a
+process-salted hash, so the arm we published cannot be regenerated. None of
+these raised an exception, changed a loss curve, or produced an implausible
+number.
 
-The two cost different amounts. The ResNet contrast could be repaired and was:
-all ten configurations were re-run, and the conclusion they had been taken to
-support turned out to hold after all. That outcome is worth stating plainly,
-because it is the less convenient one to report --- had the corrected runs
-reversed the result, the defect would have been the story; instead the defect
-cost us twenty-two hours of computation and nothing else. The augmentation
-confounds cannot be repaired without re-running that contrast under a matched
-optimiser budget, which we have not done, so there the mechanism stays
-withdrawn.
+The two cost different amounts, and the more expensive one was not the one with
+more defects. The ResNet contrast could be repaired and was: all ten
+configurations were re-run, and the conclusion they had been taken to support
+turned out to hold after all --- had the corrected runs reversed it, the defect
+would have been the story; instead it cost twenty-two hours of computation and
+nothing else. The augmentation contrast was rebuilt too, over twenty runs, and
+there the result did not hold. A 22-point penalty reported with a tight interval
+and five operating points excluding zero became a difference of at most two
+points in the other direction. That is the more instructive outcome and the more
+uncomfortable one, and it is why we report the rebuilt contrast beside the
+original rather than in place of it.
 
 The methodological point is that the checks this paper advocates --- intervals,
 seed averaging, multiplicity awareness --- operate on numbers a pipeline has
@@ -1954,16 +2046,24 @@ like. We would treat the sign of that correlation as a routine check on any
 comparison claimed to be paired.
 
 \paragraph{Frozen backbones and augmentation.}
-Augmentation under the frozen backbone cost 22.1 CPM points, and unfreezing
-four transformer blocks reduced that penalty to 3.1 with an interval containing
-zero. The frozen-backbone account set out in Section~\ref{sec:ft} predicts
-exactly that pattern, and we read the pattern as confirming it until the audit
-of Section~\ref{sec:augaudit}. We no longer do.
-One of the two confounds that audit found is common to both rows of
-Table~\ref{tab:ft} and cannot explain the difference between them; the other is
-not, and takes a different form in each pipeline. The penalty is a fact about
-this configuration; its cause is not established, and the frozen backbone is
-one of at least three candidates.
+We reported that augmentation under a frozen backbone cost 22.1 CPM points, that
+unfreezing four transformer blocks reduced the penalty to 3.1 with an interval
+containing zero, and that this confirmed an account in which a frozen backbone
+cannot adapt to transformed inputs. The pattern was real and the reasoning from
+it was ordinary. Both are withdrawn. In a pipeline with one intensity transform
+per sample instead of two, a matched optimiser budget and a reproducible
+generator, augmentation costs nothing at all
+(Table~\ref{tab:aug}); geometric augmentation is positive on every seed, and
+intensity perturbation is inert.
+
+The sequence is worth setting out because the error was not in the statistics.
+A large effect with a tight interval invited an explanation; an explanation
+suggested a test; the test agreed. Three steps of normal practice, each sound
+given the one before, resting on a measurement that was an artefact. No
+interval, no multiplicity correction and no seed average would have caught it,
+because all of them take the pipeline's output as the thing to be analysed. What
+caught it was a reviewer asking what the manipulation actually did to the data,
+and then reading the code that does it.
 
 \paragraph{The hardest stratum, and what the backbone's authors already knew.}
 Our failure on subtlety level 1 is not anomalous. The RAD-DINO authors report
@@ -2069,10 +2169,9 @@ examples.
         RAD-DINO checkpoint purely as a feature extractor, so those results characterise frozen
         features and not the model's ceiling. The partial fine-tuning of
         Section~\ref{sec:ft} uses a shorter protocol (five folds, 20 epochs) and
-        a single seed, and Section~\ref{sec:augaudit} shows that its
-        augmentation pipeline differs from the frozen one in ways beyond the
-        protocol, so it supports no conclusion about the cause of the
-        augmentation penalty.
+        a single seed, and both of its arms predate the augmentation fixes of
+        Section~\ref{sec:aug}, so it supports no conclusion beyond the negative
+        one that unfreezing bought no aggregate accuracy here.
   \item \textbf{One experiment re-run and one attribution withdrawn in
         revision.} The ResNet cross-architecture contrast was first run with two
         code defects that unpaired its arms and handicapped one of them; all ten
@@ -2081,11 +2180,12 @@ examples.
         remains undemonstrated on a second architecture --- but the interval is
         wide enough to contain the RAD-DINO effect, and five seeds against a
         per-seed spread of 4.2 points is roughly a third of the seeds that
-        contrast would need. The augmentation contrast is confounded with
+        contrast would need. The augmentation contrast was confounded with
         optimiser budget and with an inconsistency between its two input
-        channels; we retain the measurement and withdraw the mechanism. Both are
-        documented in Sections~\ref{sec:arch} and~\ref{sec:augaudit}
-        respectively.
+        channels, and its feature cache cannot be regenerated; rebuilt over
+        twenty runs it shows no penalty, so there we withdraw the measurement as
+        well as the mechanism. Both episodes are documented in
+        Sections~\ref{sec:arch} and~\ref{sec:augaudit} respectively.
   \item \textbf{Performance below published work.} Our absolute CPM values are
         lower than results reported by others on JSRT.
         Horry~et~al.~\cite{horry2023fullres} reach 85\% sensitivity at 8 false
@@ -2164,9 +2264,12 @@ corrected re-run of all ten configurations returns $-0.2$ $[-2.8,\,+2.5]$, so
 the effect is still undemonstrated on a second architecture, and the diagnostic
 anomaly that exposed the defects --- a between-arm correlation of $-0.75$ ---
 is gone. The augmentation contrast, which we had read as isolating a frozen
-backbone's inability to adapt, turned out to vary optimiser budget alongside
-data diversity; the measurement stands, the explanation does not. A study that reports the checks it failed, and the
-defects it found in itself, gives its reader a way to weigh the claims it makes.
+backbone's inability to adapt, varied optimiser budget alongside data diversity
+and gave its two input channels different intensity transforms; rebuilt over
+twenty runs with those faults removed, its 22-point penalty disappears
+altogether, so there we withdraw the measurement and not only the explanation.
+A study that reports the checks it failed, and the defects it found in itself,
+gives its reader a way to weigh the claims it makes.
 
 \ifdefined\blind\else
 \input{declarations.tex}
