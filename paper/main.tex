@@ -1452,6 +1452,11 @@ ${}+{}$geometric only        & $45.4 \pm 0.8$ & $+2.6$ $[-0.0,\,+5.4]$          
 ${}+{}$intensity only        & $43.2 \pm 1.1$ & $+0.4$ $[-1.1,\,+1.9]$               & 2/5 \\
 ${}+{}$both                  & $44.5 \pm 0.8$ & $+1.6$ $[-0.8,\,+4.1]$               & 5/5 \\
 \midrule
+\multicolumn{4}{l}{\emph{Defects reintroduced, cumulatively, on the same
+caches:}} \\
+${}+{}$both, unmatched budget & $40.9 \pm 3.0$ & $-2.0$ $[-5.1,\,+0.9]$               & 1/5 \\
+\quad and split channel jitter & $39.7 \pm 2.0$ & $-3.1$ $[-6.2,\,-0.5]$              & 0/5 \\
+\midrule
 \multicolumn{4}{l}{\emph{Superseded --- single run at seed 42, two code defects
 present:}} \\
 ${}+{}$both (as published)   & $21.2$         & $-22.1$ $[-28.2,\,-16.1]$            & --- \\
@@ -1482,6 +1487,36 @@ fold partition of Section~\ref{sec:noise}: the particular realisation of the
 transforms. We report the stable-seeded pass because it is the one a reader can
 regenerate, not because it is the more favourable --- it is the less favourable
 of the two.
+
+\paragraph{Reintroducing the defects does not recover the penalty.}
+If the 22.1-point penalty were the work of the two confounds we found, putting
+them back should reproduce it. We put them back one at a time, on the same
+feature caches and over the same five seeds. Letting the eight-variant arm take
+eight times as many optimiser steps costs $2.0$ points $[-5.1,\,+0.9]$ against
+the unaugmented baseline; adding back the independent per-channel intensity
+draws costs $1.1$ points more $[-2.7,\,+0.4]$. Both together give $-3.1$
+$[-6.2,\,-0.5]$. That is a real cost and it is in the expected direction, and it
+is roughly one seventh of what we reported.
+
+So the audit explains part of the published number and not most of it. We cannot
+close the remaining gap, and the reason is the reproducibility defect rather
+than the two confounds: the feature cache the published arm trained on was drawn
+under process-salted seeding and cannot be regenerated. We checked that it is not
+a distributionally odd draw --- the nodule displacements it records have the
+same mean and spread as the caches built here, 19.0 against 19.1 pixels --- so we
+have no account of why a configuration that scores $39.7 \pm 2.0$ when rebuilt
+scored 21.2 once. The honest summary is that the published figure is not
+reproducible, that the part of it we can explain is about three points, and that
+we do not know what the rest was. A reader should treat the lower panel of
+Table~\ref{tab:aug} as a number we can no longer stand behind rather than as a
+number we have diagnosed.
+
+One side observation is worth keeping because it is a measurement rather than a
+post-mortem. The budget-unmatched arm has a per-seed standard deviation of 3.0
+points against 0.8 to 1.5 for the budget-matched arms. Taking eight times as
+many steps along a schedule built for one eighth of them does not only lower the
+mean; it makes the result less stable from run to run, which is the regime in
+which a single run is most likely to mislead.
 
 We do not tabulate the stratified rows for these arms. With the aggregate
 differences at or below three points and the stratified intervals of

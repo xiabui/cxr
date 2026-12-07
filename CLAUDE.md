@@ -1817,3 +1817,75 @@ HIỆN THỰC KHÁC (hash), không phải do lỗi kênh. Nên −22 có thể k
 
 **Chưa làm:** đồng bộ bản Việt (còn 35 trang), thư phản hồi mục 10 và 13, và
 hai dòng `bothall`/`bug` của `tab:aug`.
+
+### 07/12/2026 — HAI NHÁNH ĐẮT XONG, VÀ **DỰ ĐOÁN CỦA TÔI SAI HẲN**
+
+`augrun3.sh` xong 05:39. Đủ 30 lần chạy, 6 phép gộp.
+
+| Nhánh | CPM (TB ± đlc) | Hiệu so với `none` | KTC 95% | p | dấu |
+|---|---|---|---|---|---|
+| `none` | 42,8 ± 1,5 | — | — | — | — |
+| + hình học | 45,4 ± 0,8 | +2,6 | [−0,0; +5,4] | 0,051 | 5/5 |
+| + cường độ | 43,2 ± 1,1 | +0,4 | [−1,1; +1,9] | 0,608 | 2/5 |
+| + cả hai | 44,5 ± 0,8 | +1,6 | [−0,8; +4,1] | 0,197 | 5/5 |
+| + cả hai, thả ngân sách | 40,9 ± 3,0 | −2,0 | [−5,1; +0,9] | 0,157 | 1/5 |
+| + thêm lỗi tách kênh | 39,7 ± 2,0 | **−3,1** | [−6,2; −0,5] | 0,025 | 0/5 |
+
+Bậc riêng: ngân sách −2,0; thêm lỗi kênh −1,1 [−2,7; +0,4].
+
+**Tôi đã viết trước dự đoán `none → bug` ≈ −22. Ra −3,1. SAI HẲN.**
+Hai lỗi mã chỉ giải thích **~1/7** của 22,1 điểm đã công bố.
+
+**Đã loại trừ giả thuyết "cache cũ là một lần rút lệch phân bố":**
+`features_aug/coords.json` cho dịch chuyển nốt TB **19,0 px** (max 46,4) so với
+bản mới **19,1 px** (max 51,4), từng biến thể cũng khớp. Metadata khớp
+(variants 8, size 512, use_bs True, 1976 file). Hình học cache cũ HỢP LỆ.
+
+Nên hiện **không có lời giải thích** cho việc một cấu hình dựng lại được 39,7 ±
+2,0 lại từng ra 21,2. Bài nay nói thẳng: con số đã công bố **không tái lập
+được**, phần giải thích được là ~3 điểm, phần còn lại **không biết**.
+
+**Một quan sát phụ đáng giữ:** nhánh thả ngân sách có đlc theo hạt **3,0** so với
+0,8–1,5 của các nhánh khớp ngân sách. Thả 8 lần số bước trên lịch cosine dựng
+cho 1/8 số bước không chỉ hạ trung bình mà còn làm kết quả **bất ổn hơn** giữa
+các lần chạy — đúng chế độ mà một lần chạy đơn dễ gây nhầm nhất.
+
+### Đang chạy: `pubrun.sh` (phóng 20:12 ngày 07/12)
+
+Phép kiểm dứt điểm: chạy lại ĐÚNG cấu hình đã công bố
+(`--feat-dir features_aug --max-variants 8 --variant-sampling all --epochs 60`)
+trên CHÍNH cache cũ, seed 42 rồi 0–4. Tag `pub_*`, không ghi đè gì của bài.
+6 lần × ~90 phút ≈ 9 giờ, xong ~05:00 ngày 08/12.
+
+- Nếu seed 42 ra ~21 → khoảng cách là thuộc tính của CACHE đó, và đó là một
+  phát hiện lạ cần đoạn riêng (hai lần rút cùng phân bố không thể lệch 18 điểm).
+- Nếu ra ~39 → lần chạy đơn đã công bố đơn giản là không tái lập được, hết.
+
+Cả hai kết cục đều công bố được. Viết dự đoán ra trước lần nữa: tôi nghiêng về
+~39, vì phân bố hình học đã khớp và không còn cơ chế nào tôi biết để sinh 18 điểm.
+
+**Lệnh tái lập đã công bố (từ `run_ci_ablation.sh`, Sep 13):**
+```
+python raddino_train3.py --config configs/jsrt_10fold.yaml --epochs 60 --seed 42
+```
+Mặc định `FEAT_DIR="features_aug"`, `--max-variants 99` → nv=min(8,99)=8,
+`--variant-sampling all`. Kết quả `runs/results_*.json` KHÔNG ghi epochs,
+feat_dir hay variant_sampling — thêm một lỗ hổng tái lập phải nêu ở mục 13.
+
+### BÀI HỌC: dự đoán viết trước CÓ GIÁ TRỊ KỂ CẢ KHI SAI
+
+Lần này sai hoàn toàn, và cái sai đó chỉ ra việc cần làm tiếp (chạy lại trên
+cache cũ) nhanh hơn là nếu tôi không viết dự đoán. Nếu tôi đã viết thư phản hồi
+kiểu "hai lỗi mã giải thích cú sụp 22 điểm" thì đó là một khẳng định SAI gửi cho
+người phản biện. Giữ thói quen này.
+
+### Đã viết vào bài
+
+`tab:aug` nay 6 dòng + panel bị thay thế. Thêm ba đoạn vào `sec:aug`:
+"Reintroducing the defects does not recover the penalty" (bậc riêng, phần
+không giải thích được, và bằng chứng cache cũ hợp lệ về phân bố), và đoạn
+phương sai của nhánh thả ngân sách.
+
+**Bẫy định dạng:** nhãn dòng "both, budget unmatched, channels unshared" làm
+`tab:aug` tràn lề 40pt → cổng 15pt hỏng. Sửa thành dòng tiếp "\quad and split
+channel jitter" (đọc ra nghĩa CỘNG DỒN, lại ngắn). main 37 trang, MỌI CỔNG ĐẠT.
