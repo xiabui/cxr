@@ -1944,3 +1944,22 @@ lấy biến thể** — đúng ba thứ phân biệt các nhánh của Bảng 1
 quả KHÔNG xác định được cấu hình sinh ra nó; tôi phải truy lệnh đã công bố từ
 script shell. Bản phát hành ghi đủ ba trường. Thêm `jsrt_tolerance.py` và
 `test_aug_fix.py` vào danh mục script.
+
+### 07/12/2026 — BẢN VIỆT ĐÃ ĐỒNG BỘ VIỆC 4 (35 → 38 trang)
+
+Xoá/đổi: `sec:tangcuong-vi` viết lại hoàn toàn + bảng 6 dòng; `sec:tinhchinh-vi`
+đổi tên; `sec:kiemtoan-vi` ba → bốn phát hiện; Methods thêm khai báo hash;
+chú thích Hình 2; đoạn mức sàn; hai đoạn Thảo luận; tóm tắt/Hạn chế/Kết luận
+nay nói NĂM khiếm khuyết mã; khai báo mã nguồn thêm lỗ hổng `results_*.json`.
+
+**Chênh lệch cấu trúc CÓ TỪ TRƯỚC, không phải lỗi:** bản Anh có 22 mục con,
+bản Việt 21. Bản Anh tách `sec:where` (`tab:bonestrat`, gộp 5 hạt) khỏi
+`sec:unstable`; bản Việt gộp cả hai cột vào `tab:batondinh-vi`. Nội dung đủ
+(dòng 1073 có `+6,3 [+1,9; +11,4]`). Tách ra bây giờ chỉ làm lệch số bảng.
+
+Bản Việt nay DÀI HƠN bản Anh (38 so với 37) — bình thường, tiếng Việt dài hơn.
+Trước đây hai bản khớp số trang chỉ là trùng hợp, không phải cổng kiểm.
+
+Sửa một tham chiếu treo tôi tự tạo: `tab:minhhoa-vi` không tồn tại (mục
+`sec:minhhoa-vi` dùng `tab:loocv-vi`). Nhắc lại: nhãn bản Việt KHÔNG suy ra
+được từ tên mục, phải grep trước khi viết `\ref`.
