@@ -2328,11 +2328,26 @@ protocols), \texttt{unet\_leakage.py} (the disjoint-half suppression
 experiment), \texttt{vindr\_regression.py} and \texttt{vindr\_crosstab\_ci.py}
 (the external regression and cell intervals), and
 \texttt{test\_pairing\_fix.py}, which reproduces the two code defects of
-Section~\ref{sec:arch} and verifies the fix. The earlier tooling
+Section~\ref{sec:arch} and verifies the fix, \texttt{jsrt\_tolerance.py}, which
+rematches stored peaks at the five tolerances of Section~\ref{sec:tol}, and
+\texttt{test\_aug\_fix.py}, which reproduces the augmentation defects of
+Section~\ref{sec:augaudit} and verifies their repair. The earlier tooling
 (\texttt{bootstrap\_ci.py}, \texttt{run\_seeds.py}) is unchanged.
 \end{sloppypar}
 Per-image raw detection scores are written for every run, so all intervals in
 this paper can be recomputed without retraining.
+
+One gap in that provenance is worth stating, because it cost us time during
+this revision and would cost a reader more. The per-run result files record the
+seed, the fold count and the number of feature variants present in the cache a
+run read, but not the number of epochs, the cache directory, or the
+variant-sampling rule --- the three settings that distinguish the arms of
+Table~\ref{tab:aug} from one another. A stored result therefore does not
+identify the configuration that produced it, and we recovered the commands
+behind the published numbers from shell scripts rather than from the results
+themselves. The released code writes all three fields. We report this because a
+reader auditing our stored outputs would otherwise meet the same ambiguity we
+did.
 
 
 

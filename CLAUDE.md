@@ -1889,3 +1889,58 @@ phương sai của nhánh thả ngân sách.
 **Bẫy định dạng:** nhãn dòng "both, budget unmatched, channels unshared" làm
 `tab:aug` tràn lề 40pt → cổng 15pt hỏng. Sửa thành dòng tiếp "\quad and split
 channel jitter" (đọc ra nghĩa CỘNG DỒN, lại ngắn). main 37 trang, MỌI CỔNG ĐẠT.
+
+### 07/12/2026 (chiều) — `pub_s42` = 23,8: SỐ ĐÃ CÔNG BỐ **TÁI LẬP ĐƯỢC** TRÊN CACHE CŨ
+
+Dự đoán tôi viết trước là ~39. Ra **23,8** so với 21,2 đã công bố — lệch 2,6
+điểm, đúng mức dao động từng hạt của máy dựng lại. **Sai dự đoán lần thứ hai
+liên tiếp**, và lần này đổi hẳn kết luận:
+
+Khung "lần chạy đơn đã công bố không tái lập được" **ĐÃ CHẾT**. Nó tái lập trên
+chính cache của nó. Khoảng cách 16 điểm (23,8 so với `aug3_bug` 39,7 ± 2,0) là
+**thuộc tính của cache `features_aug`**, không phải của một lần chạy may rủi.
+
+**MỘT HƯỚNG SAI TÔI ĐÃ TỰ BẮT ĐƯỢC — đừng lặp lại.** Tôi đo tương quan giữa
+toạ độ ghi trong `coords.json` và dịch chuyển đo bằng tương quan pha trên bản
+đồ đặc trưng 37×37: cache cũ r ≈ −0,05, cache mới r ≈ −0,38. Tôi đã sắp kết
+luận "nhãn lệch khỏi ảnh" — một cơ chế rất gọn, giải thích được cú sụp.
+
+**SAI.** Phép kiểm trực tiếp (`/tmp/selfcheck.py`): nạp cả hai module, cho sinh
+phép affine, rồi warp một ảnh dấu tại toạ độ gốc qua CHÍNH phép gọi đó và dò
+đỉnh. Cả hai bản: **0/200 cặp lệch >3 px, lệch lớn nhất 1,23 px** (dưới một ô
+lưới). Toạ độ KHỚP ảnh ở cả hai. Tương quan pha chỉ là nhiễu: dịch chuyển trung
+bình 1,4 ô đo ở độ phân giải NGUYÊN, kèm cả xoay và co giãn.
+
+Đây là **lần thứ tư** cùng một mẫu lỗi: tôi đo thứ dễ đo (tương quan dịch
+chuyển toàn cục) thay vì thứ kết luận phụ thuộc vào (toạ độ có khớp phép biến
+hình đã áp cho ĐÚNG ảnh đó không). Phép kiểm đúng là tất định, độc lập với máy,
+và rẻ hơn phép sai.
+
+**DANH SÁCH ĐÃ LOẠI TRỪ (tám mục, đều đo được):**
+
+| Thuộc tính | Cache cũ so với mới |
+|---|---|
+| metadata (variants/size/use_bs/số file) | khớp, 1976 file |
+| phân bố dịch chuyển nốt | 19,0 so với 19,1 px; từng biến thể 18,1–20,1 so với 18,4–20,4 |
+| độ lệch đặc trưng v0→vk | **0,5717 so với 0,5724** (rel-L2) |
+| đặc trưng v0 | lệch 0,2% (trôi thư viện) |
+| ghép toạ độ↔ảnh | ĐẠT cả hai bản mã, max 1,23 px |
+| trộn nhiều lần chạy | KHÔNG — 1976 file trong 6 phút, coords cùng lần |
+| float16 | 0 phi hữu hạn, 0 bão hoà, TB/đlc trùng 4 chữ số |
+| cụm theo chỉ số biến thể (lỗi của BẢN SỬA) | không có ở cả hai |
+
+Nghĩa là hai cache **không phân biệt được** ở mọi thuộc tính tôi đo, mà huấn
+luyện ra 23,8 so với 39,7. Bài phải nói đúng thế: khoảng cách gắn với cache,
+chúng tôi đã loại trừ tám khả năng, và **vẫn không biết nguyên nhân**.
+
+Chờ `pub_s0..s4` (~05:00 ngày 08/12) để biết 23,8 có vững qua hạt giống hay
+không. KHÔNG viết lại `sec:aug` trên n=1 — đó đúng là lỗi bài đang phê.
+
+### Đã thêm vào mục Reproducibility
+
+Khai lỗ hổng xuất xứ: `runs/results_*.json` ghi hạt giống, số fold và số biến
+thể CÓ SẴN trong cache, nhưng **không ghi số epoch, thư mục cache, lẫn quy tắc
+lấy biến thể** — đúng ba thứ phân biệt các nhánh của Bảng 11. Nên một file kết
+quả KHÔNG xác định được cấu hình sinh ra nó; tôi phải truy lệnh đã công bố từ
+script shell. Bản phát hành ghi đủ ba trường. Thêm `jsrt_tolerance.py` và
+`test_aug_fix.py` vào danh mục script.
