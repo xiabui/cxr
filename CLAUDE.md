@@ -2121,3 +2121,31 @@ nguyên nhân của cú sụp.
 
 Cổng kiểm (đúng loại: đo thứ kết luận phụ thuộc vào, độc lập máy): phép kiểm
 nhất quán nhãn trên cache cố tình làm lệch phải ra ~50%, không phải 97%.
+
+### 08/12/2026 — THƯ PHẢN HỒI + BẢN VIỆT ĐÃ ĐỒNG BỘ CƠ CHẾ
+
+**Thư phản hồi:**
+- Mục 10 viết lại hoàn toàn. Trước ghi "phép đo đứng vững như một mô tả" và
+  "OUTSTANDING" — cả hai đã sai. Nay: bảng 6 nhánh, khai phần truy tiếp xa hơn
+  yêu cầu, bảng phép kiểm nhất quán nhãn, cơ chế, và khai luôn rằng phép kiểm
+  xác nhận tinh chỉnh đồng ý vì lý do không liên quan giả thuyết.
+- Mục 13: một → **BA** lỗ hổng tái lập. `results_*.json` thiếu epoch, thư mục
+  cache và quy tắc lấy biến thể — đúng ba thứ phân biệt các nhánh Bảng 11; cộng
+  `PYTHONHASHSEED` không đặt.
+- **Bảng đối chiếu số bảng DỰNG LẠI TỪ `main.aux` + `git show 13ddaef`**, không
+  đếm tay. Đã nộp 12 bảng, nay **18**. Hai bảng bị xoá là `tab:unstable` (số 6)
+  và `tab:multi` (số 7). Đã kiểm mọi `Section 4.x` / `Table N` trong thư khớp
+  aux: `sec:aug`=4.11, `sec:ft`=4.12, `sec:augaudit`=4.13, `sec:tol`=4.8,
+  `tab:aug`=11, `tab:pairing`=12, `tab:ft`=13.
+- Danh mục việc còn lại rút từ 5 xuống **3** mục (chỉ còn việc tác giả làm tay).
+  Ba mục đã xong: quét dung sai, chạy lại tăng cường, chạy lại ResNet.
+
+**Bắt được ba tham chiếu treo trong chính thư:** "New Section 4.12" (phải là
+4.13), "Table 10 as submitted 8" (phải là Table 11), "Sections 4.4, 4.6 và 4.7"
+(thiếu 4.8). Quy tắc: sau mỗi lần thêm/xoá mục hay bảng, grep MỌI `Section N.N`
+và `Table N` trong thư rồi đối chiếu `main.aux`.
+
+**Bản Việt đồng bộ xong: 40 trang, khớp bản Anh 40.** Đã thêm `tab:ghepcap-vi`,
+5 đoạn cơ chế, đổi tên `sec:tangcuong-vi` và `sec:tinhchinh-vi`,
+`sec:kiemtoan-vi` bốn → năm phát hiện, tóm tắt/Hạn chế/Thảo luận/Kết luận nay
+nói **SÁU** khiếm khuyết. 28/28 cổng đạt.
