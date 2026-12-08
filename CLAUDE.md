@@ -1963,3 +1963,138 @@ Trước đây hai bản khớp số trang chỉ là trùng hợp, không phải
 Sửa một tham chiếu treo tôi tự tạo: `tab:minhhoa-vi` không tồn tại (mục
 `sec:minhhoa-vi` dùng `tab:loocv-vi`). Nhắc lại: nhãn bản Việt KHÔNG suy ra
 được từ tên mục, phải grep trước khi viết `\ref`.
+
+### 08/12/2026 — **TÌM RA CƠ CHẾ**: cache đã công bố BỊ LỆCH CẶP (ảnh, nhãn)
+
+`pubrun.sh` xong 05:12, 6/6, `HONG=0`.
+
+| Hạt | 42 | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|
+| CPM trên cache cũ | 23,8 | 25,2 | 23,1 | 27,3 | 23,3 | 26,7 |
+
+Năm hạt 0–4: **25,1 ± 1,9**. Con số 21,2 đã công bố nằm trong dao động đó.
+Gộp bắt cặp theo ảnh so với `aug3_bug` (39,7 ± 2,0):
+**−14,6 [−19,2; −10,2], p < 0,001, âm 5/5.** Mức 2–5 sụt 15–22 điểm; mức 1 chỉ
+−2,4 [−7,8; +2,9] (lại là sàn).
+
+**PHÉP KIỂM ĐÃ GIẢI QUYẾT — head chỉ huấn luyện trên `v0`, áp cho `v1–v7`:**
+
+| Cache | `v0` | `v1–v7` |
+|---|---|---|
+| `features_aug` (đã công bố) | 100% | **50,7%** |
+| `fx_bug` (mới) | 100% | **97,4%** |
+| `fx_gi` (mới) | 100% | 97,1% |
+
+Mức NGẪU NHIÊN là 59% — dán nhãn bằng toạ độ chưa biến hình vẫn trúng 59% vì
+dịch chuyển trung vị 19 px < dung sai 21,4 px. **Cache cũ ở 50,7% tức THẤP HƠN
+mức ngẫu nhiên đó**: nhãn của nó gần như không mang thông tin vị trí.
+
+Ma trận chéo chỉ số biến thể: cache mới đường chéo 95–99% / ngoài 31–45%;
+cache cũ đường chéo 45–55% / ngoài 28–43%. Không phải lệch chỉ số.
+
+**Phân bố theo TỪNG ẢNH (154 ảnh dương tính) — hai đỉnh:**
+27 ảnh trúng 7/7, 31 ảnh ≥6/7 (20,1%); phần còn lại dồn ở 2–3/7 (mức ngẫu nhiên).
+Lệch theo ẢNH, đúng như mã gieo RNG bằng `hash(stem)`.
+
+**CƠ CHẾ: hai tiến trình + `os.path.exists(out): continue`.**
+Tiến trình 1 bị ngắt sau ~80% việc. Tiến trình 2 sinh ~20% còn thiếu rồi ghi
+`coords.json` cho CẢ 247 ảnh. Phần nó tự sinh thì khớp; phần nó BỎ QUA giữ đặc
+trưng của tiến trình 1 nhưng bị gán toạ độ của tiến trình 2 — mà `hash()` khác
+muối theo tiến trình nên hiện thực khác. Suy luận cũ của tôi ("một lần chạy duy
+nhất, 1976 file trong 6 phút") SAI: cửa sổ 6 phút chứa được hai lần chạy nối
+tiếp, một lần bị ngắt.
+
+**HAI LỖI RIÊNG LẺ ĐỀU NHẸ, GHÉP LẠI THÌ PHÁ:** chỉ `hash()` bị muối → cache
+không tái lập được nhưng vẫn TỰ KHỚP. Chỉ bỏ-qua-file → vô hại nếu gieo ổn
+định. Cùng lúc → nhãn lệch khỏi ảnh.
+
+**MẮT XÍCH KHỚP CẢ BẢNG 12:** `raddino_finetune.py:368` sinh ảnh VÀ toạ độ
+trong CÙNG lệnh gọi `imgs.variant(s, v, rng)`, không qua cache → không thể lệch
+cặp. Vì vậy:
+
+| Nhánh | đường sinh | hình phạt |
+|---|---|---|
+| đóng băng | cache `features_aug` lệch cặp | −22,1 |
+| tinh chỉnh | sinh ngay lúc train | −3,1 |
+| `bug` dựng lại | cache ghép ĐÚNG, còn 2 lỗi cũ | **−3,1** |
+
+Hai đường độc lập đều cho −3,1. Khoảng cách 22 → 3 mà bài từng quy cho
+"backbone thích nghi được" chính là **cái cache**. Nay có lời giải thích đầy đủ
+và định lượng: ~3 điểm do hai lỗi gốc, ~19 điểm do lệch cặp.
+
+**TÔI TỪNG BÁC ĐÚNG MANH MỐI NÀY.** Hôm 07/12 tương quan pha cho cache cũ
+r ≈ −0,05 so với mới −0,38, tôi đã sắp kết luận "nhãn lệch khỏi ảnh" rồi BÁC vì
+phép kiểm warp ảnh dấu ĐẠT. Hai phép kiểm đo hai thứ khác nhau: **MÃ tự khớp,
+CACHE thì không.** Bài học: "mã đúng" không chứng minh "sản phẩm của mã đúng" —
+sản phẩm có thể do nhiều lần chạy mã đúng tạo ra.
+
+**CÔNG CỤ ĐÁNG PHÁT HÀNH:** phép kiểm nhất quán nhãn cho cache tăng cường —
+huấn luyện head trên dữ liệu KHÔNG biến hình, đo trên dữ liệu CÓ biến hình, kỳ
+vọng ~97%; dưới ~60% là lệch cặp. Rẻ, tất định, độc lập với máy. Phải nêu mức
+ngẫu nhiên kèm theo, nếu không 50% trông như "khó" thay vì "sai".
+
+### 08/12/2026 — ĐỐI CHỨNG CONFOUND: ranh giới KHỐI, không phải gradient độ khó
+
+Nghi ngờ hợp lý: mtime tăng đơn điệu theo tên ảnh, nên r = −0,415 có thể chỉ
+đang đo "ảnh sau khó hơn". Đối chứng: chạy đúng phân tích đó trên cache MỚI
+(`features_fx_gi`, ghép cặp chắc đúng), trục đổi từ mtime sang CHỈ SỐ stem để
+hai cache so được.
+
+| Tứ phân vị stem | `features_aug` (cũ) | `features_fx_gi` (đúng) |
+|---|---|---|
+| 0–37 | 59,8% | 99,6% |
+| 38–75 | **69,2%** | 97,7% |
+| 76–113 | **35,0%** | 97,0% |
+| 114–153 | 39,6% | 94,3% |
+| r | −0,421 | −0,229 |
+
+**Confound có thật nhưng nhỏ:** cache ghép đúng cũng tụt 5,3 điểm từ đầu tới
+cuối danh sách (ảnh JSRT cuối khó hơn thật). Cache cũ dao động 34 điểm. Độ khó
+giải thích tối đa ~1/6.
+
+**Bằng chứng mạnh hơn cả r: cache cũ KHÔNG ĐƠN ĐIỆU.** Tứ phân vị 2 CAO NHẤT
+(69,2) rồi sụp còn 35,0. Gradient độ khó buộc phải đơn điệu; **ranh giới khối**
+quanh stem ~76 thì không. Đó là chữ ký của hai tiến trình chia nhau danh sách.
+
+**ĐÍNH CHÍNH CƠ CHẾ ĐÃ VIẾT HÔM QUA.** Tôi viết "tiến trình 1 bị ngắt sau ~80%,
+tiến trình 2 sinh phần thiếu rồi ghi coords cho cả 247". Thứ tự đó cho PHẦN ĐẦU
+lệch cặp — ngược hẳn quan sát (phần đầu ĐÚNG). Thứ tự khớp dữ liệu là **hai tiến
+trình CHẠY SONG SONG**: cả hai lặp cùng danh sách đã sắp; tiến trình khởi động
+trước chiếm phần đầu; tiến trình thứ hai bỏ qua file đã có nên phóng tới phần
+sau; phần sau vì vậy pha trộn sản phẩm của cả hai; tiến trình kết thúc SAU ghi
+`coords.json` cho cả 247 ảnh. Khớp mtime (ghép đúng t0+47s, ghép sai t0+117s,
+coords t0+321s) và khớp ranh giới khối.
+
+**Bài học, lần thứ hai trong hai ngày:** tôi suy ra một trình tự rồi mới đi đo.
+Hướng của hiệu ứng là thứ phải ĐỌC từ dữ liệu, không phải thứ suy ra từ câu
+chuyện gọn nhất. Cả hai lần dữ liệu đã có sẵn trước khi tôi viết câu sai.
+
+### 08/12/2026 — CƠ CHẾ ĐÃ VIẾT VÀO BẢN ANH (40 trang, 28/28 CỔNG ĐẠT)
+
+Khung "số đã công bố không tái lập được" ĐÃ CHẾT, thay bằng khung "cache lệch
+cặp, và chúng tôi đã định lượng được". Những chỗ đã sửa:
+
+- **`sec:aug`** đổi tiêu đề: "The Penalty Does Not Reproduce" → **"The Penalty
+  Was a Corrupted Feature Cache"**. Thêm 5 đoạn: nhánh đã công bố TÁI LẬP ĐƯỢC
+  trên cache của nó (25,1 ± 1,9; hiệu so `aug3_bug` −14,6 [−19,2; −10,2]);
+  phép kiểm nhất quán nhãn + **Bảng 12 mới (`tab:pairing`)**; ba phép đo định vị
+  lỗi (không phải lệch chỉ số / theo ẢNH / theo KHỐI); hai lỗi nhẹ ghép thành
+  một lỗi nặng; và khớp luôn Bảng tinh chỉnh.
+- **`sec:ft`** đổi tiêu đề → "A Contrast Between a Corrupted Cache and a Clean
+  One". Phép kiểm xác nhận cũ đồng ý vì lý do KHÔNG liên quan giả thuyết.
+- **`sec:augaudit`** bốn → **NĂM** phát hiện, thêm `\paragraph{The resume logic
+  composes with the seeding defect.}`
+- Tóm tắt, Thảo luận (2 đoạn), Hạn chế mục 4, Kết luận: **SÁU** khiếm khuyết mã
+  (2 ResNet + 4 tăng cường), và nêu phân tách 3 điểm + 19 điểm.
+- Thêm một đoạn Thảo luận về bài học "mã đúng ≠ sản phẩm của mã đúng", kèm tự
+  khai đã thấy tín hiệu yếu rồi bác bỏ nó bằng chính phép kiểm đúng-nhưng-không-
+  liên-quan.
+- Khuyến nghị mới, đủ tổng quát để người khác dùng: **phép kiểm nhất quán nhãn
+  trên mọi cache dữ liệu tăng cường tính trước** (huấn luyện trên bản không biến
+  hình, đo trên bản có biến hình; ~97% là đạt; phải nêu mức ngẫu nhiên kèm theo).
+
+**Bảng 12 mới làm MỌI SỐ BẢNG TỪ 12 TRỞ ĐI DỊCH +1.** Bảng đối chiếu trong thư
+phản hồi phải DỰNG LẠI từ `main.aux`, không sửa tay.
+
+**CÒN LẠI:** đồng bộ bản Việt (38 trang, chưa có cơ chế); thư phản hồi mục 10
+và 13; dựng lại bảng đối chiếu số bảng.

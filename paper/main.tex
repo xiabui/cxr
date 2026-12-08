@@ -109,14 +109,17 @@ stratified attribution of such a gain is unstable at these sample sizes even
 where the aggregate effect is not. Studies on datasets of this size should
 report stratified figures with intervals, separate training from sampling
 uncertainty, and treat a per-stratum attribution as a claim requiring its own
-replication. Review of this manuscript also surfaced five defects in our own
+replication. Review of this manuscript also surfaced six defects in our own
 code, which we report with their mechanisms. Two unpaired and handicapped a
 cross-architecture contrast; all ten of its configurations were re-run and its
-null result held. Three compromised our largest reported effect, a 22.1-point
+null result held. Four compromised our largest reported effect, a 22.1-point
 penalty for augmentation under a frozen backbone; rebuilt over twenty runs with
 the optimiser budget matched, one intensity transform per sample and
 reproducible seeding, that penalty disappears, and we withdraw the measurement
-and the explanation together. No novelty is claimed for stratified evaluation
+and the explanation together. Two of those four compose into a feature cache
+whose augmented images carry other images' targets, which accounts for about
+nineteen of the 22.1 points and for the fine-tuning contrast that had appeared
+to confirm the explanation. No novelty is claimed for stratified evaluation
 or for the frozen-backbone observation, both reported previously.
 
 \medskip
@@ -1403,7 +1406,8 @@ points and that nothing in these data identifies which cases improved. That is
 not a weaker claim than the one it replaces; it is the same claim with the part
 we could not support removed.
 
-\subsection{Augmentation, Reimplemented: The Penalty Does Not Reproduce}
+\subsection{Augmentation, Reimplemented: The Penalty Was a Corrupted
+Feature Cache}
 \label{sec:aug}
 
 The contrast we published showed CPM falling by 22.1 points when augmentation
@@ -1498,18 +1502,114 @@ draws costs $1.1$ points more $[-2.7,\,+0.4]$. Both together give $-3.1$
 $[-6.2,\,-0.5]$. That is a real cost and it is in the expected direction, and it
 is roughly one seventh of what we reported.
 
-So the audit explains part of the published number and not most of it. We cannot
-close the remaining gap, and the reason is the reproducibility defect rather
-than the two confounds: the feature cache the published arm trained on was drawn
-under process-salted seeding and cannot be regenerated. We checked that it is not
-a distributionally odd draw --- the nodule displacements it records have the
-same mean and spread as the caches built here, 19.0 against 19.1 pixels --- so we
-have no account of why a configuration that scores $39.7 \pm 2.0$ when rebuilt
-scored 21.2 once. The honest summary is that the published figure is not
-reproducible, that the part of it we can explain is about three points, and that
-we do not know what the rest was. A reader should treat the lower panel of
-Table~\ref{tab:aug} as a number we can no longer stand behind rather than as a
-number we have diagnosed.
+So the audit explains part of the published number and not most of it. The
+remaining gap, however, is not an unexplained residue: it is a property of the
+feature cache the published arm trained on, and we were able to identify its
+cause.
+
+\paragraph{The published arm reproduces on its own cache.}
+We re-ran the exact published configuration --- the same cache directory, eight
+variants, the all-variants sampling rule, sixty epochs --- at seed 42 and then at
+seeds 0 through 4. Seed 42 gives 23.8; the five seeds give $25.1 \pm 1.9$, and
+the published 21.2 lies inside that spread. Paired against the rebuilt arm that
+carries both original defects, the gap is $-14.6$ $[-19.2,\,-10.2]$,
+$p < 0.001$, negative on all five seeds. The published figure is therefore not
+an unlucky draw. Two caches built by the same code from the same images train to
+25 and to 40, and the difference belongs to the caches.
+
+\paragraph{The published cache pairs images with the wrong targets.}
+A cache of this kind can be probed directly for whether each stored feature map
+is labelled with the coordinates of the transform that produced it. We trained a
+detection head on the untransformed variant only and applied it to the seven
+augmented variants of each image, asking how often the head's peak falls within
+tolerance of the coordinate the cache records for that variant. A correctly
+paired cache should score high, because the transforms are mild. The chance
+level is not zero but 59\%: labelling every variant with its \emph{untransformed}
+coordinate still succeeds most of the time, since the median nodule displacement
+of 19 pixels is smaller than the 21.4-pixel matching tolerance. Table~\ref{tab:pairing}
+gives the result. The two caches built here score 97\%. The published cache
+scores 50.7\%, which is below the chance level --- its augmented targets carry
+essentially no information about the images they are stored with.
+
+\begin{table}[t]
+\centering
+\caption{Label consistency of the augmented feature caches. A head trained on
+the untransformed variant only is applied to variants 1--7; the entry is the
+fraction whose peak falls within the 21.4-pixel tolerance of the coordinate the
+cache records for that variant. Chance is 59\%, the rate obtained by labelling
+every variant with its untransformed coordinate. The lower panel splits the 154
+positive images into quartiles of the sorted image list, with the correctly
+paired cache serving as the control for how image difficulty varies along that
+list.}
+\label{tab:pairing}
+\begin{tabular}{lcc}
+\toprule
+& \texttt{features\_aug} (published) & \texttt{fx\_gi} (rebuilt) \\
+\midrule
+Untransformed variant     & 100\%   & 100\% \\
+Augmented variants 1--7   & 50.7\%  & 97.1\% \\
+\midrule
+\multicolumn{3}{l}{\emph{By quartile of the sorted image list:}} \\
+images 1--38    & 59.8\% & 99.6\% \\
+images 39--76   & 69.2\% & 97.7\% \\
+images 77--114  & 35.0\% & 97.0\% \\
+images 115--154 & 39.6\% & 94.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three further measurements locate the fault. It is not a systematic shift of the
+variant index: cross-evaluating every stored variant against every recorded
+coordinate gives a diagonal of 45 to 55\% and off-diagonal entries of 28 to
+43\% in the published cache, so no other variant's label fits better than the
+variant's own. It is per-image rather than per-variant: the distribution of
+hits over the 154 positive images is bimodal, with 31 images (20\%) scoring six
+or seven of seven and 57 images (37\%) scoring two or fewer, and almost nothing
+in between. And the affected images fall in blocks of the sorted image list
+rather than along a gradient --- the lower panel of Table~\ref{tab:pairing}
+rises from the first quartile to the second and then drops by half. The
+rebuilt cache shows a shallow monotone decline over the same list, from 99.6 to
+94.3\%, which is the genuine difficulty gradient of the JSRT ordering; it is
+about one sixth of the published cache's swing and the wrong shape to produce it.
+
+\paragraph{Two mild defects compose into a severe one.}
+The per-image structure matches the code: the extraction script seeds one random
+generator per image from a hash of the image name, so a mispairing that enters
+through the seed enters for all of an image's variants at once. Neither defect
+produces this on its own. Process-salted hashing alone makes a cache
+irreproducible but leaves it internally consistent, since the same process
+writes both the features and the coordinates. The script's resume logic alone
+--- it skips any variant whose feature file already exists --- is harmless under
+stable seeding, because a regenerated coordinate equals the one it replaces.
+Together they are not: when two extraction processes run concurrently over the
+sorted image list, each skipping what the other has already written, the process
+that finishes last writes a single coordinate file covering all images, and
+every image whose features came from the other process is left labelled with
+coordinates drawn from a different random stream. The file timestamps are
+consistent with this account, the correctly paired images having been written
+early in the run and the mispaired ones later, with the coordinate file written
+last of all.
+
+\paragraph{This accounts for the fine-tuning comparison as well.}
+The partial-unfreezing experiment of Section~\ref{sec:ft} measured a penalty of
+3.1 points where the frozen arm measured 22.1, and the paper read the difference
+as evidence that an adapting backbone absorbs the transforms. The fine-tuning
+code generates each augmented image and its coordinates in a single call inside
+the training loop and never writes a cache, so it cannot mispair them. Its
+penalty of 3.1 points therefore agrees, by an independent route, with the 3.1
+points we measure when we rebuild the frozen arm with both original defects and
+correct pairing. The 22-to-3 gap the paper attributed to backbone adaptation was
+the cache. The published 22.1-point penalty decomposes into roughly three points
+of real cost from the two confounds and roughly nineteen points of label
+corruption.
+
+One consequence is worth stating because it bounds the damage. The mispairing
+reaches only the augmented variants. The untransformed variant is stored with
+the undisplaced coordinate and scores 100\% in both caches, so every arm that
+reads that variant alone --- which includes the unaugmented baseline and both
+arms of the bone-suppression contrast --- is
+unaffected. That the baseline reproduces to within a point across caches, 42.8
+here against the 43.3 reported earlier, is the visible form of the same fact.
 
 One side observation is worth keeping because it is a measurement rather than a
 post-mortem. The budget-unmatched arm has a per-seed standard deviation of 3.0
@@ -1535,7 +1635,8 @@ pipeline is correct. We withdraw it, and we report the measurement that replaced
 it rather than deleting the episode, because the published number is in the
 record and a reader is entitled to know what became of it.
 
-\subsection{Partial Fine-Tuning: A Test of a Hypothesis That No Longer Has a Subject}
+\subsection{Partial Fine-Tuning: A Contrast Between a Corrupted Cache and
+a Clean One}
 \label{sec:ft}
 
 This experiment was designed to test the frozen-backbone account of the
@@ -1586,9 +1687,9 @@ measure.
 
 A 22-point collapse is large enough that implementation error is a competing
 explanation, and it should be excluded before the frozen backbone is blamed. We
-audited the augmentation code. Four findings follow. The first three are the
-reviewer's three questions answered in order; the fourth we did not expect and
-it is the one that cost most.
+audited the augmentation code. Five findings follow. The first three are the
+reviewer's three questions answered in order; the last two we did not expect,
+and between them they account for the collapse.
 
 \paragraph{The target does move with the image.}
 Nodule centres are carried through the same affine matrix as the pixels, and the
@@ -1642,12 +1743,26 @@ in feature magnitude, two orders of magnitude beyond the 0.2\% drift we measure
 between library versions on this machine. Variant~0 passed the gate because it
 applies no transform and draws no random numbers.
 
+\paragraph{The resume logic composes with the seeding defect.}
+The extraction script skips any variant whose feature file already exists, so
+that an interrupted run can be continued. Under stable seeding this is
+harmless: a regenerated coordinate equals the one it replaces. Under
+process-salted seeding it is not, because the coordinate file is rewritten for
+every image at the end of a run while the feature files are not. Two concurrent
+extractions over the same image list therefore leave a cache in which some
+images carry coordinates from one random stream and features from another. We
+had not looked for this, and we found it only after the measurements in
+Section~\ref{sec:aug} forced us to: the published cache is mispaired in exactly
+this pattern, and the mispairing accounts for about nineteen of the 22.1 points.
+
 \paragraph{What the audit cost, and what we did about it.}
-Two of the four findings are defects in the contrast itself: a second input
+Two of the five findings are defects in the contrast itself: a second input
 channel that no longer corresponds to the first, and an eightfold change in
 optimisation budget under a fixed schedule. Each would predict a degradation on
-its own. The third is an inconsistency between two of our pipelines rather than
-a fault in either. The fourth makes the published augmented arm unreproducible.
+its own, and together they cost 3.1 points. The third is an inconsistency
+between two of our pipelines rather than a fault in either. The fourth makes the
+published augmented arm unreproducible. The fifth, which exists only because the
+fourth does, makes it wrong.
 
 An earlier draft of this revision stopped here, withdrew the mechanistic reading
 of the contrast, retained the measurement, and listed three runs that would
@@ -1657,14 +1772,18 @@ since made those runs, over five seeds each and with the seeding repaired, and
 they are reported in Section~\ref{sec:aug}. The outcome is that the measurement
 does not survive either. Switching augmentation on in a corrected pipeline costs
 nothing; the 22.1-point penalty was a property of our implementation and not of
-augmentation under a frozen backbone.
+augmentation under a frozen backbone. Pursuing it further than we had planned
+also identified what the implementation had done, which is reported with the
+contrast in Section~\ref{sec:aug}: the published arm trained on a feature cache
+whose augmented targets do not correspond to the images they are stored with.
 
 We have kept the superseded numbers visible in Tables~\ref{tab:aug}
 and~\ref{tab:ft} rather than removing them. A reader who has the submitted
 version in hand should be able to see which number replaced which, and a
 reader who has only this version should be able to see that a 22-point effect
 reported with a tight interval and five operating points excluding zero can be
-an artefact of two lines of code.
+an artefact of two lines of code --- neither of which is harmful alone, and
+neither of which raised an error.
 
 \subsection{External Validation on VinDr-CXR}
 \label{sec:external}
@@ -2053,9 +2172,11 @@ arm never received the pre-trained first-layer kernel, because weights were
 transferred by exact shape match. The augmentation contrast varied optimiser
 budget eightfold alongside data diversity, gave its two input channels different
 intensity transforms, and drew those transforms from a generator seeded by a
-process-salted hash, so the arm we published cannot be regenerated. None of
-these raised an exception, changed a loss curve, or produced an implausible
-number.
+process-salted hash, so the arm we published cannot be regenerated --- and that
+last defect, combined with a resume path that skips existing feature files while
+the coordinate file is rewritten wholesale, left the published cache storing
+some images with other images' targets. None of these raised an exception,
+changed a loss curve, or produced an implausible number.
 
 The two cost different amounts, and the more expensive one was not the one with
 more defects. The ResNet contrast could be repaired and was: all ten
@@ -2067,18 +2188,34 @@ there the result did not hold. A 22-point penalty reported with a tight interval
 and five operating points excluding zero became a difference of at most two
 points in the other direction. That is the more instructive outcome and the more
 uncomfortable one, and it is why we report the rebuilt contrast beside the
-original rather than in place of it.
+original rather than in place of it. The two also differ in how far the defect
+reached: the ResNet defects distorted a comparison, whereas the augmentation
+defects corrupted the data the comparison was computed from, which is why the
+rebuilt contrast does not merely shrink the effect but removes its subject.
 
 The methodological point is that the checks this paper advocates --- intervals,
 seed averaging, multiplicity awareness --- operate on numbers a pipeline has
 already produced, and none detects a pipeline answering a slightly different
-question than the one asked. What did detect it was a between-arm correlation
-that should have been positive and was negative, visible only because per-seed
-values were tabulated rather than summarised as a mean and a standard
-deviation. After the fix that correlation is $+0.09$ --- no longer anomalous,
-and no longer informative either, which is what a repaired diagnostic looks
-like. We would treat the sign of that correlation as a routine check on any
-comparison claimed to be paired.
+question than the one asked. What did detect them, in both cases, was a
+consistency property that held by construction and could be tested directly. For
+the ResNet contrast it was a between-arm correlation that should have been
+positive and was negative, visible only because per-seed values were tabulated
+rather than summarised as a mean and a standard deviation; after the fix it is
+$+0.09$ --- no longer anomalous, and no longer informative either, which is what
+a repaired diagnostic looks like. For the augmentation cache it was the
+requirement that a detector trained on untransformed images still find the
+nodule in the transformed ones, which a correct cache satisfies at 97\% and the
+published cache failed at below chance. Both checks are cheap, deterministic and
+independent of hardware. We would treat the sign of a paired correlation, and a
+label-consistency probe on any cache of precomputed augmented data, as routine.
+
+One caution belongs with that recommendation. The code that writes a cache can
+be correct while the cache is not, because a cache is the product of however
+many times that code was run. We verified by direct test that both versions of
+our extraction script pair coordinates with images to within one output grid
+cell, and that verification is true and does not bear on the question. We had
+already seen a weaker signal of the mispairing before we found it and dismissed
+it on the strength of exactly that test.
 
 \paragraph{Frozen backbones and augmentation.}
 We reported that augmentation under a frozen backbone cost 22.1 CPM points, that
@@ -2099,6 +2236,17 @@ interval, no multiplicity correction and no seed average would have caught it,
 because all of them take the pipeline's output as the thing to be analysed. What
 caught it was a reviewer asking what the manipulation actually did to the data,
 and then reading the code that does it.
+
+The confirmatory step deserves separate comment, because it agreed for a reason
+that had nothing to do with the hypothesis. The fine-tuning pipeline builds each
+augmented image and its target together inside the training loop and writes no
+cache, so it could not inherit the mispairing; the frozen pipeline read the
+corrupted cache. The two rows of Table~\ref{tab:ft} therefore differed in where
+their targets came from, and the gap between them --- which we read as a frozen
+backbone's inability to adapt --- is reproduced to the point by rebuilding the
+frozen arm with both original defects and correct pairing. A test that varies
+the intended factor can still agree for an unintended one, and a confirmation
+obtained this way is not weak evidence but no evidence.
 
 \paragraph{The hardest stratum, and what the backbone's authors already knew.}
 Our failure on subtlety level 1 is not anomalous. The RAD-DINO authors report
@@ -2217,9 +2365,10 @@ examples.
         per-seed spread of 4.2 points is roughly a third of the seeds that
         contrast would need. The augmentation contrast was confounded with
         optimiser budget and with an inconsistency between its two input
-        channels, and its feature cache cannot be regenerated; rebuilt over
-        twenty runs it shows no penalty, so there we withdraw the measurement as
-        well as the mechanism. Both episodes are documented in
+        channels, and its feature cache can neither be regenerated nor
+        trusted, since two of the defects compose into targets stored against
+        the wrong images; rebuilt over twenty runs it shows no penalty, so there
+        we withdraw the measurement as well as the mechanism. Both episodes are documented in
         Sections~\ref{sec:arch} and~\ref{sec:augaudit} respectively.
   \item \textbf{Performance below published work.} Our absolute CPM values are
         lower than results reported by others on JSRT.
@@ -2303,6 +2452,12 @@ backbone's inability to adapt, varied optimiser budget alongside data diversity
 and gave its two input channels different intensity transforms; rebuilt over
 twenty runs with those faults removed, its 22-point penalty disappears
 altogether, so there we withdraw the measurement and not only the explanation.
+Those two faults account for three of the 22 points. The remaining nineteen are
+a feature cache in which augmented images carry other images' targets, produced
+by a process-salted random seed and a resume path that are each harmless alone;
+the same corruption explains the fine-tuning contrast we had taken as
+confirmation, since that pipeline builds its targets in the training loop and
+could not inherit the fault.
 A study that reports the checks it failed, and the defects it found in itself,
 gives its reader a way to weigh the claims it makes.
 
