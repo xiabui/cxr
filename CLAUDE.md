@@ -2098,3 +2098,26 @@ phản hồi phải DỰNG LẠI từ `main.aux`, không sửa tay.
 
 **CÒN LẠI:** đồng bộ bản Việt (38 trang, chưa có cơ chế); thư phản hồi mục 10
 và 13; dựng lại bảng đối chiếu số bảng.
+
+### 08/12/2026 — DỰ ĐOÁN VIẾT TRƯỚC: thí nghiệm lệch cặp CÓ CHỦ Ý
+
+Cơ chế hiện có ba chân: phép kiểm nhất quán nhãn (đo trực tiếp lỗi), cấu trúc
+theo ảnh/theo khối, và hai đường độc lập cùng cho −3,1. **Thiếu chân thứ tư:
+chưa có gì cho thấy lệch cặp ở mức đó GÂY RA mức sụt đó.**
+
+Thiết kế: lấy `features_fx_gi` (ghép đúng, RNG ổn định), KHÔNG trích xuất lại —
+symlink đặc trưng, chỉ sinh `coords.json` mới trong đó 75% ảnh nhận toạ độ từ
+một dòng ngẫu nhiên KHÁC (`variant_rng(stem+"#mis", v)`). Đổi đúng MỘT yếu tố:
+cách ghép nhãn. Train 5 hạt, khớp ngân sách (`--variant-sampling one`), so với
+`aug3_both` 44,5 ± 0,8.
+
+**Vì sao 75%:** giải 0,507 = (1−f)·0,971 + f·0,35 → f = 0,747. Tức tỉ lệ ảnh
+lệch cặp ở cache đã công bố, suy từ chính phép kiểm.
+
+**DỰ ĐOÁN (viết trước khi chạy):** sụt 10–18 điểm, tức rơi vào 27–35. Căn cứ:
+ở chế độ 8× bước, lệch cặp đáng −14,6 (39,7 → 25,1). Nếu sụt DƯỚI 5 điểm thì
+lời giải thích cơ chế SAI và phải rút lại — lệch cặp tồn tại nhưng không phải
+nguyên nhân của cú sụp.
+
+Cổng kiểm (đúng loại: đo thứ kết luận phụ thuộc vào, độc lập máy): phép kiểm
+nhất quán nhãn trên cache cố tình làm lệch phải ra ~50%, không phải 97%.
