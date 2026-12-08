@@ -2149,3 +2149,42 @@ và `Table N` trong thư rồi đối chiếu `main.aux`.
 5 đoạn cơ chế, đổi tên `sec:tangcuong-vi` và `sec:tinhchinh-vi`,
 `sec:kiemtoan-vi` bốn → năm phát hiện, tóm tắt/Hạn chế/Thảo luận/Kết luận nay
 nói **SÁU** khiếm khuyết. 28/28 cổng đạt.
+
+### 08/12/2026 — LỆCH CẶP CÓ CHỦ Ý: DỰ ĐOÁN SAI, VÀ THIẾT KẾ CỦA TÔI LỆCH GIAO THỨC
+
+Kết quả (`mis_s0..4`, cache `fx_gi` + toạ độ lệch 75% ảnh, khớp ngân sách):
+
+| Hạt | 0 | 1 | 2 | 3 | 4 | TB ± đlc |
+|---|---|---|---|---|---|---|
+| CPM | 43,0 | 41,3 | 37,4 | 40,8 | 42,2 | **40,9 ± 2,1** |
+
+So `aug3_both` (44,5 ± 0,8): **−3,5 [−7,6; +0,8], p = 0,129**, âm 5/5.
+t theo hạt: −4,38, [−5,8; −1,3].
+
+**Dự đoán tôi viết trước là sụt 10–18. Ra 3,5. SAI, lần thứ ba liên tiếp.**
+
+**NHƯNG PHÉP ĐỐI CHỨNG CỦA TÔI LỆCH GIAO THỨC — lỗi thiết kế của tôi.**
+Khoảng cách 19 điểm đo giữa `pub` và `aug3_bug`, mà cặp đó khác nhau ĐÚNG một
+yếu tố (ghép cặp): cả hai đều `all`-sampling, cả hai đều quang học KHÔNG dùng
+chung. Tôi lại dựng đối chứng trên `fx_gi` (quang học DÙNG CHUNG) + `one`-sampling.
+Lệch HAI trục. Đúng loại lỗi bài đang phê — và tôi mắc nó khi đang viết mục phê
+nó.
+
+Hai cách đọc, chưa phân biệt được:
+(a) Lệch cặp TƯƠNG TÁC với ngân sách: 8× số bước trên nhãn sai 75% phá nhiều hơn
+    hẳn 1/8 số bước (head gần như chưa kịp fit nhãn sai).
+(b) Lệch cặp KHÔNG phải nguyên nhân của 19 điểm, và `features_aug` còn thứ khác.
+
+**KHÔNG được chọn (a) vì nó cứu câu chuyện.** Phép kiểm khớp đúng: dựng
+`features_fx_bugmis` = `fx_bug` + ĐÚNG bộ 75% ảnh ấy bị lệch (cùng hạt 12345,
+cùng muối `#mis`), chạy `--variant-sampling all`, so với `aug3_bug` 39,7 ± 2,0.
+
+**DỰ ĐOÁN VIẾT TRƯỚC (lần 4):** nếu (a) đúng thì ra ≈25 và sụt ≈ −14. Nếu ra
+≈37–40 thì (b) đúng, lệch cặp chỉ đáng vài điểm, và tôi phải RÚT LẠI toàn bộ
+phần quy 19 điểm cho lệch cặp trong cả hai bản thảo và thư phản hồi — quay lại
+khung "phần còn lại không biết", lần này có thêm một giới hạn trên đo được cho
+lệch cặp.
+
+Giá trị của kết quả `one`-sampling được giữ bất kể: nó cho thấy cùng mức lệch cặp
+chỉ đáng −3,5 khi head lấy 1/8 số bước. Đó là một phép đo về tương tác, không
+phải một kết quả rỗng.
