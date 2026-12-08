@@ -536,7 +536,9 @@ files.
 > whether the no-augmentation arm is the five-seed mean.*
 
 **We audited the code as asked. Two of the three implementation questions turned
-up real problems, and we withdraw the mechanistic claim.** New Section 4.12.
+up real problems; pursuing the residual turned up two more, and in the end both
+the attribution and the measurement are withdrawn.** New Section 4.13, with the
+rebuilt contrast in Section 4.11.
 
 **Augmentation is now fully described in Methods** ("Augmentation"): eight variants
 per image, variant 0 the unmodified image; rotation U[−7°, +7°], isotropic scale
@@ -564,7 +566,8 @@ it differently in each experiment.
 
 This affects augmented arms only. The non-augmented arms run with a variant cap of
 one and see variant 0, for which no intensity perturbation is applied, **so the
-bone-suppression results of Sections 4.4, 4.6 and 4.7 are untouched.**
+bone-suppression results of Sections 4.4, 4.6, 4.7 and 4.8 are untouched**, a
+point we return to below with a direct measurement rather than an argument.
 
 **(iii) Does the eight-fold increase interact with the fixed 60-epoch schedule?
 Yes.** An epoch iterates over all image–variant pairs, so an eight-variant arm
@@ -574,28 +577,84 @@ Both arms traverse the same learning-rate curve; the augmented arm takes eight
 times as many steps at every point on it. The contrast is thus a joint
 manipulation of data diversity and optimisation budget.
 
-**Consequence.** The measurement stands as a description — in this pipeline,
-switching augmentation on costs 22.1 CPM points. The attribution does not. Two
-confounds are present and each predicts a degradation on its own. **We withdraw
-the claim that this contrast isolates a frozen backbone's inability to adapt**, in
-Sections 4.10 and 4.11, the Discussion, the Conclusion and the contributions.
+**Consequence — the three runs are no longer outstanding, and neither the
+attribution nor the measurement survived them.** We made all three, over five
+seeds each, with the seeding also repaired (new Section 4.11, Table 11):
 
-On the fine-tuning test: the step-count confound is held constant across both rows
-of Table 11 (each compares one variant against eight), so it cannot explain the
-penalty falling from 22.1 to 3.1. The channel inconsistency is *not* held constant
-and survives into the between-row comparison. We therefore no longer claim to have
-identified the cause, and we state the three runs that would settle it: shared
-intensity transform across channels; matched optimisation budget; geometric and
-intensity augmentation separated. **OUTSTANDING**, queued behind the ResNet
-re-run, which has since completed; the
-third of these is also the reviewer's request to report the two augmentation types
-separately.
+| Arm | CPM (mean ± SD) | Δ vs. no aug. [95% CI] | Sign |
+|---|---|---|---|
+| No augmentation | 42.8 ± 1.5 | — | — |
+| + geometric only | 45.4 ± 0.8 | +2.6 [−0.0, +5.4] | 5/5 |
+| + intensity only | 43.2 ± 1.1 | +0.4 [−1.1, +1.9] | 2/5 |
+| + both | 44.5 ± 0.8 | +1.6 [−0.8, +4.1] | 5/5 |
+| + both, unmatched budget | 40.9 ± 3.0 | −2.0 [−5.1, +0.9] | 1/5 |
+| ⤷ and split channel jitter | 39.7 ± 2.0 | −3.1 [−6.2, −0.5] | 0/5 |
 
-The reviewer's judgement that "the explanation survives the test" was stronger
-than one single-seed experiment allows was right, and for a reason beyond the one
-given.
+Switching augmentation on in a corrected pipeline costs **nothing**: no arm sits
+below the baseline. We therefore withdraw the measurement as well as the
+attribution. We also report, without proposing a mechanism, that the gain is
+carried by the geometric component and that intensity perturbation is inert, and
+that the seeding repair moved the point estimates by about one CPM point — a
+third source of run-to-run variation, which we now name as such.
 
-**Table 10 (Table 8 as submitted) now shows all five levels**, from the same run:
+**We then pursued the gap further than the reviewer asked, and found what the
+implementation had done.** Reinstating both confounds recovers only 3.1 of the
+22.1 points. Rather than leave nineteen points unexplained we re-ran the exact
+published configuration against its own feature cache: it gives 25.1 ± 1.9 over
+five seeds, with the published 21.2 inside that spread, so the published number
+is not an unlucky draw but a property of that cache. A direct probe then
+identified the fault. Training a head on the untransformed variant only and
+applying it to the seven augmented variants asks whether each stored feature map
+carries the coordinates of the transform that produced it:
+
+| | published cache | rebuilt caches |
+|---|---|---|
+| untransformed variant | 100% | 100% |
+| augmented variants 1–7 | **50.7%** | 97% |
+
+Chance here is 59%, not zero: labelling every variant with its *untransformed*
+coordinate still succeeds most of the time, because the median nodule
+displacement of 19 px is below the 21.4 px tolerance. The published cache scores
+below chance. Three further measurements locate the fault — it is not a shift of
+the variant index (no other variant's label fits better), it is per-image rather
+than per-variant (bimodal over images: 20% score 6–7 of 7, 37% score ≤2), and
+the affected images fall in blocks of the sorted image list rather than along a
+gradient, with a correctly paired cache serving as the control for how image
+difficulty varies along that list.
+
+**The cause is two individually mild defects composing.** The per-variant
+generator was seeded from Python's string hash, which is salted per process; and
+the extraction script skips any variant whose feature file already exists while
+rewriting the coordinate file for every image at the end of a run. Either alone
+is survivable — salted hashing leaves a cache irreproducible but internally
+consistent, and the resume path is harmless under stable seeding. Together, two
+concurrent extractions over the same image list leave a cache in which some
+images carry features from one random stream and coordinates from another.
+Neither defect raised an error. Both are now disclosed in Methods and
+Section 4.13, and the released code seeds each (image, variant) pair from a
+`crc32` of its name.
+
+**This also accounts for the fine-tuning comparison, which we had read as
+confirmation.** The reviewer was right that one single-seed experiment could not
+carry that weight, and the reason turns out to be stronger than the one given.
+The fine-tuning code builds each augmented image and its target in a single call
+inside the training loop and writes no cache, so it could not inherit the
+mispairing; the frozen pipeline read the corrupted cache. The two rows of
+Table 13 therefore differed in where their targets came from, and the
+fine-tuned arm's 3.1-point penalty agrees to the point with the 3.1 points we
+measure when the frozen arm is rebuilt with both original defects and correct
+pairing. The 22-to-3 gap we attributed to backbone adaptation was the cache. A
+confirmation obtained this way is not weak evidence but none.
+
+**What bounds the damage.** The mispairing reaches augmented variants only. The
+untransformed variant is stored with the undisplaced coordinate and scores 100%
+in both caches, so every arm that reads that variant alone — the unaugmented
+baseline and **both arms of the bone-suppression contrast** — is unaffected. The
+baseline reproduces to within a point across caches (42.8 here against 43.3
+reported earlier), which is the visible form of the same fact.
+
+
+**Table 11 (Table 8 as submitted) now shows all five levels**, from the same run:
 
 | Level | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
@@ -753,10 +812,21 @@ this revision:**
 | Bone-suppression network | "The bone-suppression network" (new, item 7) |
 | `--max-variants` | Now stated; see below |
 
-One reproducibility gap we found while writing this section: the variant cap is a
-command-line setting and our result files log the number of variants *available* in
-the feature directory (8) rather than the number *used* (1 for the non-augmented
-arms). That is now stated in Methods and fixed in the released code.
+**Three reproducibility gaps we found while writing this section, which we would
+rather disclose than have found for us.** First, the variant cap is a command-line
+setting and our result files log the number of variants *available* in the feature
+directory (8) rather than the number *used* (1 for the non-augmented arms).
+Second, those files record the seed and the fold count but **not** the epoch
+count, the feature-cache directory, or the variant-sampling rule — which are
+exactly the three settings that distinguish the arms of Table 11 from one another,
+so a stored result does not identify the configuration that produced it. We
+recovered the commands behind the published numbers from shell scripts rather than
+from the result files. Third, and most seriously, `PYTHONHASHSEED` was unset while
+a per-image random seed was derived from Python's string hash, so no augmented
+feature cache we built is regenerable; that defect is the first half of the
+mispairing described under item 10. All three are stated in Methods and in the
+Reproducibility section, and the released code writes the three missing fields and
+seeds from a `crc32` instead.
 
 **On RAD-DINO pre-training contamination:** confirmed, and now in Related Work.
 Table D.1 of the RAD-DINO report names six sources — BRAX, CheXpert, MIMIC-CXR,
@@ -907,15 +977,54 @@ the redistributions we used.
 
 ---
 
+## Table numbering
+
+Six tables were added in revision and two removed, so most numbers have moved.
+This crosswalk is generated from the compiled document and the submitted source
+rather than compiled by hand.
+
+| Submitted | Revised | Content |
+|---|---|---|
+| 1 | 1 | Leave-one-out cross-validation on JSRT |
+| 2 | 2 | Sensitivity by subtlety level at 1.0 FP/image |
+| 3 | 3 | Bone suppression, five seeds, ten-fold |
+| 4 | 4 | Bone suppression on ResNet-34 (now the corrected runs) |
+| — | **5** | Bone-suppression difference under three resampling schemes (new) |
+| — | **6** | Bone-suppression channel with and without leakage (new) |
+| — | **7** | Bone-suppression contrast under five hit tolerances (new) |
+| 5 | 8 | Bone-suppression gain by subtlety level, five seeds |
+| 6 | *removed* | Per-stratum gain under two protocols — superseded by Table 9 |
+| 7 | *removed* | Multiplicity adjustment across strata — argument withdrawn (Major 6) |
+| — | **9** | Per-stratum gain for each individual seed (new) |
+| — | **10** | Heterogeneity between cross-validation protocols (new) |
+| 8 | 11 | The augmentation contrast (now rebuilt; six arms, five seeds) |
+| — | **12** | Label consistency of the augmented feature caches (new) |
+| 9 | 13 | Frozen versus partially fine-tuned backbone |
+| 10 | 14 | External validation under increasing match tolerance |
+| — | **15** | External CPM with and without the bone-suppression channel (new) |
+| 11 | 16 | Sensitivity on VinDr-CXR, stratified two ways |
+| — | **17** | Logistic regression for external detection (new) |
+| 12 | 18 | External sensitivity jointly by size and consensus |
+
+Figure numbering is unchanged.
+
+---
+
 ## Summary of outstanding items
 
 | Item | Reviewer point | Reason |
 |---|---|---|
-| JSRT hit-tolerance sweep (7.5 mm; radius + margin) | Major 9 | Requires re-running inference to recover peak coordinates |
-| Augmentation re-runs: shared channel jitter, matched budget, geometric vs intensity | Major 10 | Queued behind the completed ResNet re-run |
 | Volume/pages/DOI for four references | Minor 14 | Bibliographic completion |
 | Source of r = 0.999 | Minor 4 | Verifying against the 2000 source before asserting |
 | Length, if the journal sets one | Minor 13 | Awaiting a target; the compression pass is done |
+
+Three items listed as outstanding in our earlier draft of this letter are now
+**complete**: the JSRT hit-tolerance sweep (Major 9, new Section 4.8 and Table 7 —
+ten runs re-executed with peak coordinates retained, rematched at five
+tolerances; the aggregate gain holds at +2.9 to +3.5 points throughout, while the
+stratified pattern does not), the augmentation re-runs (Major 10, thirty runs,
+new Section 4.11 and Table 11), and the corrected ResNet contrast (Majors 3 and
+4, all ten configurations).
 
 The corrected ResNet cross-architecture runs (Majors 3 and 4) are **no longer
 outstanding**: all ten configurations completed and Table 4 now reports them. The
