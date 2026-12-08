@@ -102,9 +102,10 @@ hình phạt 22,1 điểm cho tăng cường dữ liệu dưới backbone đóng
 hai mươi lần chạy với ngân sách tối ưu hoá được khớp, một phép biến đổi cường độ
 cho mỗi mẫu và cách gieo tái lập được, hình phạt ấy biến mất, và chúng tôi rút
 lại cả phép đo lẫn lời giải thích. Hai trong bốn khiếm khuyết ấy ghép lại thành
-một bộ đặc trưng mà các ảnh tăng cường mang nhãn của những ảnh khác, và điều đó
-chiếm khoảng mười chín trong 22,1 điểm, đồng thời giải thích luôn phép so sánh
-tinh chỉnh mà chúng tôi đã tưởng là xác nhận cho lời giải thích. Đây là một nghiên cứu về phương pháp đánh giá,
+một bộ đặc trưng mà các ảnh tăng cường mang nhãn của những ảnh khác; mười chín
+điểm dư là thuộc tính của bộ đặc trưng ấy, cũng như phép so sánh tinh chỉnh mà
+chúng tôi đã tưởng là xác nhận cho lời giải thích --- dù chúng tôi không chứng
+minh được rằng chỉ riêng lỗi lệch cặp sinh ra khoảng cách cỡ đó. Đây là một nghiên cứu về phương pháp đánh giá,
 không phải một hệ thống lâm sàng được đề xuất; chúng tôi không nhận bất kỳ tính
 mới nào cho việc đánh giá phân tầng, cũng như cho quan sát về mô hình nền đóng
 băng --- cả hai đều đã được công bố trước.
@@ -1376,9 +1377,9 @@ trong vòng lặp huấn luyện và không ghi bộ đặc trưng nào, nên n�
 cặp. Vì vậy hình phạt 3,1 điểm của nó trùng khớp, qua một đường độc lập, với 3,1
 điểm chúng tôi đo được khi dựng lại nhánh đóng băng với cả hai khiếm khuyết gốc
 và cách ghép đúng. Khoảng cách 22 xuống 3 mà bài quy cho sự thích nghi của
-backbone chính là bộ đặc trưng. Hình phạt 22,1 điểm đã công bố phân tách thành
-khoảng ba điểm giá thật do hai yếu tố gây lẫn và khoảng mười chín điểm do nhãn
-bị phá.
+backbone chính là bộ đặc trưng. Trong hình phạt 22,1 điểm đã công bố, khoảng ba
+điểm là giá thật do hai yếu tố gây lẫn, còn mười chín điểm còn lại là thuộc tính
+của bộ đặc trưng mà những nhánh ấy đã đọc.
 
 Một hệ quả đáng nói vì nó giới hạn thiệt hại. Lỗi lệch cặp chỉ chạm tới các biến
 thể có biến hình. Biến thể không biến hình được lưu kèm toạ độ chưa dịch chuyển
@@ -1386,6 +1387,25 @@ và đạt 100\% ở cả hai bộ, nên mọi nhánh chỉ đọc biến thể 
 tăng cường và \emph{cả hai nhánh} của tương phản khử xương --- đều không bị ảnh
 hưởng. Việc mốc ấy tái lập trong vòng một điểm giữa hai bộ đặc trưng, 42,8 ở đây
 so với 43,3 báo cáo trước đó, là hình thức nhìn thấy được của cùng sự thật ấy.
+
+\paragraph{Điều gì quy được và không quy được cho chính lỗi lệch cặp.}
+Ba khẳng định ở trên dựa trên phép đo: phần dư là thuộc tính của bộ đặc trưng
+này, các mục tiêu có biến hình của nó không khớp với những ảnh chúng được lưu
+cùng, và không thuộc tính nào khác mà chúng tôi kiểm phân biệt được nó với một bộ
+ghép đúng. Khẳng định thứ tư thì không. Việc lệch cặp ở mức ấy \emph{sinh ra} một
+khoảng cách cỡ ấy là một suy luận từ ba khẳng định kia, và chúng tôi đã kiểm nó
+bằng cách làm lệch một bộ ghép đúng theo đúng cách ấy --- đúng 75\% số ảnh, mỗi
+ảnh nhận toạ độ từ một lần rút độc lập của cùng phân bố biến đổi, dịch chuyển
+trung vị 25 pixel --- rồi huấn luyện lại qua năm hạt giống. Ở ngân sách tối ưu
+được khớp, việc này tốn $3{,}5$ điểm $[-7{,\,}6;\,+0{,\,}8]$: âm ở cả năm hạt
+giống, nhưng khoảng tin cậy chứa số không và còn xa mười chín. Chúng tôi báo cáo
+nó như một giới hạn của điều mình đã chứng minh được. Một cách đọc là các mục tiêu
+bị phá gây hại nhiều nhất khi head lấy gấp tám lần số bước trên chúng, mà đó đúng
+là chế độ nhánh đã công bố chạy và không phải chế độ chúng tôi kiểm; chúng tôi
+không muốn nhận cách đọc ấy chỉ vì nó tiện, và phiên bản khớp ngân sách của phép
+kiểm là phép đo hiển nhiên tiếp theo. Cách đọc còn lại là bộ đặc trưng này khác
+một bộ dựng lại ở một điểm nữa mà chúng tôi chưa xác định được, và khi đó lỗi lệch
+cặp là thật, đã được chứng minh, nhưng tự nó không phải lời giải thích.
 
 Một quan sát phụ đáng giữ vì nó là một phép đo chứ không phải một lời khám
 nghiệm. Nhánh thả ngân sách có độ lệch chuẩn theo hạt giống 3,0 điểm so với 0,8
@@ -1528,8 +1548,10 @@ chạy còn các file đặc trưng thì không. Vì vậy hai lần trích xu�
 trên cùng danh sách ảnh để lại một bộ đặc trưng trong đó một số ảnh mang toạ độ
 từ một dòng ngẫu nhiên và đặc trưng từ một dòng khác. Chúng tôi đã không đi tìm
 điều này, và chỉ tìm ra nó khi các phép đo ở mục~\ref{sec:tangcuong-vi} buộc
-phải tìm: bộ đã công bố bị lệch cặp đúng theo khuôn ấy, và lỗi lệch cặp chiếm
-khoảng mười chín trong 22,1 điểm.
+phải tìm: bộ đã công bố bị lệch cặp đúng theo khuôn ấy, và mười chín điểm còn
+lại trong 22,1 điểm là thuộc tính của bộ đặc trưng ấy --- dù như
+mục~\ref{sec:tangcuong-vi} ghi lại, làm lệch một bộ đúng ở cùng mức chỉ tái lập
+được một phần nhỏ của khoảng cách đó khi ngân sách tối ưu được khớp.
 
 \paragraph{Cái giá của cuộc kiểm toán, và việc chúng tôi đã làm.}
 Hai trong năm phát hiện là khiếm khuyết của chính tương phản: một kênh đầu vào
@@ -2212,12 +2234,15 @@ thích nghi được, hoá ra thay đổi ngân sách tối ưu hoá đồng th�
 liệu và cho hai kênh đầu vào hai phép biến đổi cường độ khác nhau; dựng lại qua
 hai mươi lần chạy sau khi bỏ những lỗi ấy, hình phạt 22 điểm của nó biến mất hoàn
 toàn, nên ở đó chúng tôi rút lại phép đo chứ không chỉ lời giải thích. Hai lỗi ấy
-chiếm ba trong 22 điểm. Mười chín điểm còn lại là một bộ đặc trưng trong đó ảnh
-tăng cường mang nhãn của những ảnh khác, do một hạt giống ngẫu nhiên bị thêm muối
-theo tiến trình và một đường tiếp tục mà mỗi cái tự nó đều vô hại; chính sự phá
-hoại đó giải thích luôn phép so sánh tinh chỉnh mà chúng tôi từng coi là xác
-nhận, vì pipeline ấy dựng đích của nó trong vòng lặp huấn luyện nên không thể
-thừa hưởng lỗi. Một nghiên
+chiếm ba trong 22 điểm. Mười chín điểm còn lại thuộc về bộ đặc trưng mà những
+nhánh ấy đã đọc, và bộ đặc trưng ấy lệch cặp một cách chứng minh được: ảnh tăng
+cường của nó mang nhãn của những ảnh khác, sản phẩm của một hạt giống ngẫu nhiên
+bị thêm muối theo tiến trình và một đường tiếp tục mà mỗi cái tự nó đều vô hại.
+Chính bộ đặc trưng ấy giải thích luôn phép so sánh tinh chỉnh mà chúng tôi từng
+coi là xác nhận, vì pipeline ấy dựng đích của nó trong vòng lặp huấn luyện nên
+không thể thừa hưởng lỗi. Chúng tôi dừng lại trước việc quy mười chín điểm cho
+riêng lỗi lệch cặp, vì làm lệch một bộ đúng ở cùng mức không tái lập được chúng
+khi ngân sách tối ưu được khớp. Một nghiên
 cứu báo cáo cả
 những phép kiểm nó không vượt qua, và cả những khiếm khuyết nó tìm thấy trong
 chính mình, thì cho người đọc một cách để cân nhắc những khẳng định nó đưa ra.

@@ -646,6 +646,25 @@ measure when the frozen arm is rebuilt with both original defects and correct
 pairing. The 22-to-3 gap we attributed to backbone adaptation was the cache. A
 confirmation obtained this way is not weak evidence but none.
 
+**What we can and cannot attribute to the mispairing itself.** Three of the
+statements above rest on measurement: the residual is a property of this cache,
+its augmented targets do not match the images they are stored with, and no other
+property we tested distinguishes it from a correctly paired cache. A fourth does
+not. That mispairing of this extent *produces* a gap of this size is an inference
+from those three, and we tested it by corrupting a correctly paired cache the same
+way — the same 75% of images, each given coordinates from an independent draw of
+the same transform distribution — and retraining over five seeds. At a matched
+optimiser budget this costs 3.5 points [−7.6, +0.8]: negative on all five seeds,
+but with an interval containing zero and far short of nineteen. We report it as a
+limit on what we have shown rather than omit it. One reading is that corrupted
+targets do most of their damage when the head takes eight times as many steps over
+them, which is the regime the published arm ran in and not the one we tested; we
+would rather not adopt that reading because it is convenient, and the
+budget-matched version of the test is running. The other is that this cache
+differs from a rebuilt one in some further way, in which case the mispairing is
+demonstrated but not by itself the explanation. Both readings are in the
+manuscript (Section 4.11).
+
 **What bounds the damage.** The mispairing reaches augmented variants only. The
 untransformed variant is stored with the undisplaced coordinate and scores 100%
 in both caches, so every arm that reads that variant alone — the unaugmented

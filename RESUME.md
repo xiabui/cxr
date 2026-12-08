@@ -1,47 +1,42 @@
-# Tiếp tục sau khi khởi động lại máy Mac
+# Noi tiep — 08/12/2026, 22:00
 
-Cập nhật macOS 07/12/2026. Watcher trên Mac đã tắt. **Máy chủ không ảnh hưởng.**
+## Dang chay tren may chu
+`bugmisrun.sh` phong **21:50 ngay 08/12**, 5 lan chay `bugmis_s0..4`,
+~90 phut/lan, **du kien xong ~05:20 ngay 09/12**.
 
-## Trạng thái máy chủ
+Theo doi: `~/.cxr/rs "cat ~/BUGMIS_DONE; grep -h CPM logs/bugmis_s*.log"`
 
-`pubrun.sh` chạy trên WSL2 (192.168.1.74:2222), **PPID = 1 — đã tách khỏi SSH**,
-nên nó chạy tiếp bất kể Mac này. Phóng 20:12 ngày 07/12, 6 lần chạy × ~88 phút,
-dự kiến xong **~05:00 ngày 08/12**.
+## Day la phep kiem gi
+Phep kiem khop giao thuc cho co che lech cap. Cache `features_fx_bugmis` =
+`fx_bug` + dung 116/154 anh bi lech (hat 12345, muoi `#mis`), chay
+`--variant-sampling all`. So voi `aug3_bug` **39,7 ± 2,0**.
 
-Mục đích: chạy lại ĐÚNG cấu hình đã công bố trên CHÍNH cache cũ `features_aug`
-(`--feat-dir features_aug --max-variants 8 --variant-sampling all --epochs 60`),
-seed 42 rồi 0–4. Tag `pub_*`, không ghi đè gì của bài.
+**DU DOAN VIET TRUOC:** neu lech cap la nguyen nhan cua 19 diem thi ra ~25
+(sut ~ -14). Neu ra ~37-40 thi phai RUT LAI phan quy 19 diem cho lech cap.
 
-Đã xong 2/6: **pub_s42 = 23,8 · pub_s0 = 25,2** (so với 21,2 đã công bố).
-Kết luận đang hình thành: khoảng cách 16 điểm so với `aug3_bug` (39,7 ± 2,0) là
-thuộc tính của cache cũ, KHÔNG phải một lần chạy may rủi.
+Lan truoc (`mis_s*`, khop ngan sach, cache `fx_gi`) cho **-3,5 [-7,6; +0,8]**,
+am 5/5 — du doan cua toi la -10..-18, SAI. Thiet ke do lech HAI truc so voi
+cap `pub` vs `aug3_bug`: sampling rule va quang hoc dung chung.
 
-## Lệnh kiểm trạng thái
+## Trang thai ban thao (an toan du ket qua di huong nao)
+main 40 trang, main_vi 41 trang, 28/28 cong dat. Da TACH RO ba bac khang dinh:
+- phan du la thuoc tinh cua cache — DA DO
+- cache lech cap, duoi muc ngau nhien — DA DO
+- lech cap GAY RA 19 diem — SUY LUAN, va co mot phep do chi nguoc
 
-Helper SSH nay ở `~/.cxr/rs` (bền, chmod 600 — `/tmp/cxr/rs` sẽ mất khi reboot).
+Doan moi `\paragraph{What we can and cannot attribute to the mispairing itself.}`
+trong `sec:aug` (va ban Viet tuong ung) neu ca hai cach doc. Khong co cho nao
+con khang dinh "mispairing accounts for nineteen points".
 
-```
-~/.cxr/rs 'ls -1 runs/scores_pub_s*.json | wc -l; pgrep -cf pubrun.sh; ls ~/PUB_DONE 2>/dev/null; grep -E "CPM=|### HONG" pubrun_main.log | tail -8'
-```
+## Khi co ket qua
+- Ra ~25: thay doan do bang khang dinh truc tiep, bo phan "cach doc con lai",
+  cap nhat abstract/conclusion/augaudit + ban Viet + thu phan hoi muc 10.
+- Ra ~37-40: giu khung hien tai, them so do, va noi ro gioi han tren cho
+  lech cap. Khong duoc im ve ket qua nay.
 
-SSH giới hạn số lần thử rất gắt — helper tự thử lại 6 lần cách nhau 15s.
-Nếu cổng 2222 nhận TCP nhưng reset trước banner thì WSL2 chưa bật sshd:
-`wsl -d Ubuntu -u root service ssh start` trên máy Windows đó.
-
-## Việc còn lại sau khi có đủ 5–6 hạt
-
-1. Gộp bootstrap: `seed_pooled_ci.py --a "runs/scores_aug3_bug_s?.json" --b "runs/scores_pub_s[0-4].json"` — kết quả ghi vào `runs/pubsweep_bug_vs_pub.txt` (script tự chạy ở cuối).
-2. Viết lại đoạn "phần dư" của `sec:aug` trong `paper/main.tex`. Câu hiện tại
-   **ĐÃ SAI**: "we have no account of why a configuration that scores 39.7 ± 2.0
-   when rebuilt scored 21.2 once" — chữ "once" không còn đúng, nó tái lập được.
-   Khung mới: khoảng cách gắn với CACHE, đã loại trừ tám thuộc tính, chưa biết
-   nguyên nhân.
-3. Đồng bộ đoạn đó sang `paper/main_vi.tex` (`sec:tangcuong-vi`), quy ước khoảng
-   `$[+0{,\,}7;\,+5{,\,}1]$`, cần **xelatex**.
-4. Thư phản hồi mục 10 và 13.
-5. Chạy `./make_submission.sh` ở gốc repo (KHÔNG tự kiểm bằng mắt).
-
-## Lưu ý vận hành đã học hôm nay
-
-- Watcher phải chừa biên ≥30% thời gian dự kiến.
-- Windows Update là nguồn chết khác với chế độ ngủ — phải hoãn cả hai cho job dài.
+## Viec con lai khac
+- Script quet trang thai du an (nguoi dung yeu cau, bi ngat) — CHUA LAM
+- Viec tay cua tac gia: DOI 4 tai lieu, tra r=0,999 trong Shiraishi 2000,
+  gioi han do dai cua tap chi, repo GitHub phai PUBLIC truoc khi nop
+- `paper/cover_letter_revision.md` con `[DATE]` va `[AUTHORS]`
+- KHONG tai `submission/cover_letter.pdf` (thu lan nop dau 16/09) cho ban sua

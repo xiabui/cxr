@@ -117,9 +117,10 @@ penalty for augmentation under a frozen backbone; rebuilt over twenty runs with
 the optimiser budget matched, one intensity transform per sample and
 reproducible seeding, that penalty disappears, and we withdraw the measurement
 and the explanation together. Two of those four compose into a feature cache
-whose augmented images carry other images' targets, which accounts for about
-nineteen of the 22.1 points and for the fine-tuning contrast that had appeared
-to confirm the explanation. No novelty is claimed for stratified evaluation
+whose augmented images carry other images' targets; the residual nineteen points
+are a property of that cache, as is the fine-tuning contrast that had appeared to
+confirm the explanation, though we cannot show that mispairing alone produces a
+gap of that size. No novelty is claimed for stratified evaluation
 or for the frozen-backbone observation, both reported previously.
 
 \medskip
@@ -1599,9 +1600,9 @@ the training loop and never writes a cache, so it cannot mispair them. Its
 penalty of 3.1 points therefore agrees, by an independent route, with the 3.1
 points we measure when we rebuild the frozen arm with both original defects and
 correct pairing. The 22-to-3 gap the paper attributed to backbone adaptation was
-the cache. The published 22.1-point penalty decomposes into roughly three points
-of real cost from the two confounds and roughly nineteen points of label
-corruption.
+the cache. Of the published 22.1-point penalty, roughly three points are a real
+cost carried by the two confounds and the remaining nineteen are a property of
+the cache those arms read.
 
 One consequence is worth stating because it bounds the damage. The mispairing
 reaches only the augmented variants. The untransformed variant is stored with
@@ -1610,6 +1611,26 @@ reads that variant alone --- which includes the unaugmented baseline and both
 arms of the bone-suppression contrast --- is
 unaffected. That the baseline reproduces to within a point across caches, 42.8
 here against the 43.3 reported earlier, is the visible form of the same fact.
+
+\paragraph{What we can and cannot attribute to the mispairing itself.}
+Three statements above rest on measurement: the residual is a property of this
+cache, the cache's augmented targets do not match the images they are stored
+with, and no other property we tested distinguishes it from a correctly paired
+one. A fourth does not. That mispairing of this extent \emph{produces} a gap of
+this size is an inference from those three, and we tested it by corrupting a
+correctly paired cache the same way --- the same 75\% of images, each given
+coordinates from an independent draw of the same transform distribution,
+displacing them by a median of 25 pixels --- and retraining over five seeds. At a
+matched optimiser budget this costs $3.5$ points $[-7.6,\,+0.8]$: negative on all
+five seeds, but with an interval containing zero and far short of nineteen. We
+report it as a limit on what we have shown. One reading is that corrupted targets
+do most of their damage when the head takes eight times as many steps over them,
+which is the regime the published arm ran in and not the regime we tested; we
+prefer not to adopt that reading on the strength of its convenience, and the
+budget-matched version of the test is the obvious next measurement. The other
+reading is that this cache differs from a rebuilt one in some further way we have
+not identified, in which case the mispairing is real, demonstrated, and not by
+itself the explanation.
 
 One side observation is worth keeping because it is a measurement rather than a
 post-mortem. The budget-unmatched arm has a per-seed standard deviation of 3.0
@@ -1753,7 +1774,10 @@ extractions over the same image list therefore leave a cache in which some
 images carry coordinates from one random stream and features from another. We
 had not looked for this, and we found it only after the measurements in
 Section~\ref{sec:aug} forced us to: the published cache is mispaired in exactly
-this pattern, and the mispairing accounts for about nineteen of the 22.1 points.
+this pattern, and the residual nineteen of the 22.1 points is a property of that
+cache --- though as Section~\ref{sec:aug} records, deliberately mispairing a
+correct cache to the same extent reproduces only a small part of that gap at a
+matched optimiser budget.
 
 \paragraph{What the audit cost, and what we did about it.}
 Two of the five findings are defects in the contrast itself: a second input
@@ -2452,12 +2476,15 @@ backbone's inability to adapt, varied optimiser budget alongside data diversity
 and gave its two input channels different intensity transforms; rebuilt over
 twenty runs with those faults removed, its 22-point penalty disappears
 altogether, so there we withdraw the measurement and not only the explanation.
-Those two faults account for three of the 22 points. The remaining nineteen are
-a feature cache in which augmented images carry other images' targets, produced
-by a process-salted random seed and a resume path that are each harmless alone;
-the same corruption explains the fine-tuning contrast we had taken as
-confirmation, since that pipeline builds its targets in the training loop and
-could not inherit the fault.
+Those two faults account for three of the 22 points. The remaining nineteen
+belong to the feature cache those arms read, and that cache is demonstrably
+mispaired: its augmented images carry other images' targets, the product of a
+process-salted random seed and a resume path that are each harmless alone. The
+same cache explains the fine-tuning contrast we had taken as confirmation, since
+that pipeline builds its targets in the training loop and could not inherit the
+fault. We stop short of attributing the nineteen points to the mispairing alone,
+because corrupting a correct cache to the same extent does not reproduce them at
+a matched optimiser budget.
 A study that reports the checks it failed, and the defects it found in itself,
 gives its reader a way to weigh the claims it makes.
 
