@@ -2446,3 +2446,84 @@ Reviewer #3 (phân tầng ẩn, phương sai đo chuẩn, phương pháp luận 
 
 **main 41 trang, main_vi 43, tracked-changes 43, 33/33 CỔNG ĐẠT.**
 Thư phản hồi: danh mục việc còn lại nay **TRỐNG**.
+
+### 14/12/2026 — SOÁT KỸ TOÀN BỘ: bản Việt THIẾU HAI BẢNG, trong đó có bảng chủ đạo
+
+Soát bằng máy, không bằng mắt. Phép đo hữu ích nhất: **trích mọi con số ở cả hai
+bản, chuẩn hoá thập phân, rồi tìm giá trị có ở bản này mà bằng 0 ở bản kia.**
+Đếm thô vô dụng (hai bản diễn đạt khác nhau), nhưng "vắng hoàn toàn" thì trúng.
+
+**Bản Việt thiếu đúng hai bảng** (16 so với 18):
+
+| Bảng | Nội dung | Vì sao nghiêm trọng |
+|---|---|---|
+| `tab:strat` | độ nhạy phân tầng LOOCV, 5 mức × 3 cấu hình | mục "Một minh hoạ" **không có minh hoạ nào** |
+| `tab:bone` | khử xương 5 hạt giống RAD-DINO | **bảng kết quả chủ đạo của cả bài** |
+
+Dấu vết dẫn tới: 83,3 / 68,4 / 73,7 / 75,0 / 58,3 (từ `tab:strat`) và 39,3 /
+40,2 / 42,0 / 44,7 (từ `tab:bone`) vắng mặt hoàn toàn ở bản Việt.
+
+**Nguyên nhân gốc là một lần tôi "sửa" sai.** Ghi chép 07/12 nói: *"Sửa một tham
+chiếu treo tôi tự tạo: `tab:minhhoa-vi` không tồn tại, mục dùng `tab:loocv-vi`."*
+Tôi đã chữa tham chiếu treo bằng cách trỏ sang bảng khác thay vì **dựng bảng còn
+thiếu**. Cổng "float mồ côi" không bắt được: nó kiểm bảng-không-ai-trỏ-tới, chứ
+không kiểm trỏ-tới-nhầm-bảng. Nay đã thêm `tab:phantang-vi` và `tab:khuxuong-vi`.
+
+**Quy tắc:** gặp `\ref` treo, hỏi "bảng này đáng lẽ phải TỒN TẠI chứ?" trước khi
+đổi đích. Đổi đích là cách sửa rẻ nhất và cũng là cách giấu mất nội dung.
+
+**Bốn lỗi khác của bản Việt, cùng một gốc — lượt đồng bộ chỉ quét mục MỚI:**
+
+1. **Mục 5 danh mục đóng góp còn nguyên khẳng định ĐÃ RÚT LẠI** — "rút lại cách
+   đọc theo cơ chế... *trong khi giữ lại phép đo*". Phép đo đã bị rút từ 06/12.
+2. **Thiếu hẳn mục đóng góp về gradient độ khó ngoại** (1.795 so với 12–50, gấp
+   36 đến 150 lần). Bản Việt 9 mục nhưng KHÔNG tương ứng 1:1 với 9 mục bản Anh.
+3. **Thiếu bốn đoạn Related Work** của mục 14 (bắt được nhờ so khoá trích dẫn:
+   Anh 18 khoá, Việt 13).
+4. **Abstract 1026 từ** so với 247 của bản Anh. Nay 383 (tiếng Việt dài hơn ~1,5
+   lần nên tỉ lệ này là khớp).
+
+**Hai quy ước nghìn lẫn lộn trong bản Việt:** `1.795` (chuẩn Việt) ở hầu hết chỗ
+nhưng `1{\kern0.08em}224` ở ba chỗ. Đã thống nhất về dấu chấm.
+
+### Sửa trong bản Anh (ba mục nhỏ)
+
+1. Mục 4.1 và 4.2 **không có `\label`** — không kiểm được bằng máy, và thư phản
+   hồi trích "Section 4.2". Đã thêm `sec:aggregate`, `sec:illustration`; xác minh
+   đúng là 4.1 và 4.2 từ `main.aux`.
+2. **Thư nói "Clopper–Pearson", bài chỉ viết "exact binomial".** Cùng một thứ,
+   nhưng người phản biện tra từ khoá sẽ không thấy. Đã đặt tên ở cả hai bản.
+3. Bài viết "0,175 mm và chúng tôi làm ở 512×512, tức 0,70 mm/px" — **bỏ bước
+   2048 px → 358,4 mm**, nên phép tính không tự chứng minh được. Bản Việt có bước
+   ấy. Đã thêm vào bản Anh.
+
+### LẦN THỨ NĂM CÙNG MỘT MẪU LỖI CỔNG KIỂM
+
+Tôi viết phép kiểm "mọi khẳng định trong thư phải tra được trong PDF" rồi dùng
+`grep -oi ".\{45\}odds.\{45\}"` — đòi 45 ký tự ngữ cảnh HAI BÊN. `pdftotext` tãi
+bảng thành từng dòng ngắn ("Odds ratio" đứng riêng một dòng), nên phép kiểm báo
+"KHÔNG THẤY" cho một bảng vẫn hiện đầy đủ ở trang 29. Hai báo động giả nữa cùng
+lượt: "Clopper" (bài dùng từ khác) và "404" (bài viết "did not resolve", chính
+xác hơn).
+
+Năm hình dạng của cùng một lỗi: (a) đòi CPM chạy lại trùng CPM đã lưu, (b) so độ
+dài danh sách FP, (c) đòi đặc trưng trùng bit qua lần dựng lại máy, (d) cổng dò
+sai tên file tag, (e) đòi ngữ cảnh cố định quanh chuỗi trong văn bản đã tãi.
+**Mẫu chung: tôi kiểm thứ dễ so, không kiểm thứ kết luận phụ thuộc vào.**
+
+### Những thứ đã soát và ĐẠT
+
+- **Số học nội tại, 25 phép**: 25+29+50+38+12=154; 154+93=247; 0,175×2048=358,4;
+  358,4/512=0,70; 1795/50=36 và /12=150; 100/50=2,0 và 100/12=8,3;
+  1224+361+207+3=1795; 826+600=1426; f=0,747 từ 0,507; √(3,6²+2,6²)=4,44 (đlc
+  hiệu 4,2 nằm DƯỚI, đúng như tương quan không âm bắt buộc); n=16,5; 39,7−23,3=16,4.
+- **Thư phản hồi**: mọi `Section N.N` và `Table N` khớp `main.aux`, 0 treo.
+- **Float mồ côi**: 0 ở cả hai bản.
+- **Quy ước khoảng**: 0 vi phạm `\,` ở bản Anh, 0 chỗ bản Việt dùng nhầm kiểu Anh.
+- **Cụm đã rút lại**: 0 ở cả hai bản. Ba chỗ bản Việt nhắc "hiệu chỉnh đa so
+  sánh" và một chỗ nhắc "nhiễu khởi tạo" đều là phần TỰ KHAI về bản nháp cũ —
+  đúng, giữ nguyên.
+- **Hình**: 4 hình, 4 nhãn, khớp cả hai bản.
+- `check_refs.py`: ĐẠT.
+
+**main 41 trang, main_vi 43, tracked-changes 43, 33/33 CỔNG ĐẠT.**

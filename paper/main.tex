@@ -639,6 +639,7 @@ seeds rather than many.
 \section{Results}
 
 \subsection{Aggregate Performance}
+\label{sec:aggregate}
 
 Table~\ref{tab:loocv} reports leave-one-out CPM. Aggregate performance
 increases across the three configurations.
@@ -696,6 +697,7 @@ Figure~\ref{fig:froc} plots the three configurations across the full operating
 range, which the single CPM summary compresses to one number per configuration.
 
 \subsection{An Illustration, Without Inference}
+\label{sec:illustration}
 
 Table~\ref{tab:strat} is what first motivated this study, and we keep it for
 that reason alone. In these early single-seed runs the configuration with bone
@@ -2126,7 +2128,8 @@ is, between zero and two detections out of 25. This includes the RAD-DINO
 configuration.
 
 What that does \emph{not} establish is worth stating first, because an earlier
-draft of this paper overstated it. With 25 nodules, an exact 95\% interval on a
+draft of this paper overstated it. With 25 nodules, an exact (Clopper--Pearson)
+95\% interval on a
 single detection runs from 0.1\% to 20.4\%, and on two detections from 1.0\% to
 26.0\%. The paired difference for bone suppression on this stratum is $-0.8$
 $[-8.6,\,+7.5]$ under the pooled ten-fold estimator, and $[-12.0,\,+11.5]$ under
@@ -2157,7 +2160,8 @@ its non-response is not an argument about robustness.
 Two explanations for the floor are available and we can separate neither with
 the present design. The first is that these lesions are intrinsically beyond
 the representation. The second is simply resolution. JSRT images are digitised
-at 0.175\,mm and we work at $512 \times 512$, which is 0.70\,mm per pixel; a
+at 0.175\,mm over 2048 px, a 358.4\,mm field of view, and we work at
+$512 \times 512$, which is 0.70\,mm per pixel; a
 5\,mm nodule then spans about 7 pixels and a 10\,mm nodule about 14. RAD-DINO
 uses $14 \times 14$ patches, so the smallest lesions in this stratum occupy
 roughly half a patch to one patch. The authors of RAD-DINO report in their own
