@@ -153,13 +153,13 @@ the subtle stratum.
 The JSRT dataset is unusual in permitting a direct test, because each nodule
 carries a subtlety rating from 1 (extremely subtle) to 5 (obvious) assigned by
 three independent chest radiologists. The scale carries some external support:
-in the database's own observer study, the mean confidence score of 20
-radiologists reading the same cases correlates with the assigned subtlety
-degree at $r = 0.999$~\cite{shiraishi2000jsrt}. A coefficient that high is
-only plausible for an aggregate quantity, and we read it as a correlation
-across the five category means rather than across individual nodules. On that
-reading it shows that the five levels are ordered as intended and well
-separated on average, but not that any one nodule is correctly placed. With that caveat, the
+in the database's own observer study, the mean confidence rating score of the
+20 participating radiologists correlates with the assigned subtlety degree at
+$r = 0.999$~\cite{shiraishi2000jsrt}. That coefficient is computed across the
+five category means --- five points, one per subtlety level --- and not across
+individual nodules. It therefore establishes that the five levels are ordered
+as intended and well separated on average, but not that any one nodule is
+correctly placed. With that caveat, the
 stratification axis is anchored to measured human detection difficulty rather
 than being an arbitrary partition. This paper uses that rating in two ways. We report
 sensitivity per stratum rather than in aggregate, and, more importantly, we
@@ -2168,6 +2168,16 @@ the two-level bootstrap of Section~\ref{sec:twolevel}. These data are
 compatible with no change and equally compatible with a moderate improvement.
 The correct reading is an absence of evidence that any configuration we tried
 raises this stratum, not evidence that the stratum resists intervention.
+
+The stratum is hard for readers as well as for models. In the database's own
+observer study the 20 participating radiologists reached $A_z = 0.57$ on the
+extremely subtle group, against $0.99$ on the obvious one~\cite{shiraishi2000jsrt}.
+An $A_z$ of $0.57$ is close to the $0.50$ of guessing. We draw no equivalence
+between that experiment and ours --- the reading task, the operating points and
+the scoring all differ --- but it does bear on how the floor should be read: a
+detector scoring near zero here is failing on cases where expert human
+performance was itself near chance, which is a reason to report the stratum
+separately rather than to treat a low number on it as anomalous.
 
 The clearest illustration of the floor comes from a run we have since
 withdrawn, which does not weaken it. In the defective augmented arm of

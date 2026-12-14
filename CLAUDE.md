@@ -2266,3 +2266,55 @@ Không còn TCP ở cổng 2222 trên CẢ `.74` lẫn `.66`: `Operation timed o
 
 Mọi kết quả cần thiết đã nằm trong bài trước khi mất máy. Phần GPU còn lại là
 TUỲ CHỌN, không phải điều kiện để nộp.
+
+### 14/12/2026 — r = 0,999 ĐÃ XÁC MINH TỪ TOÀN VĂN (tác giả gửi PDF)
+
+Shiraishi 2000, **trang 73 cột 1**, nguyên văn:
+
+> "The relationship between the degree of subtlety and the **average confidence
+> rating score (maximum = 50)**, which were obtained in ROC experiments indicated
+> a high correlation coefficient, **r = 0.999** (Fig. 4)."
+
+**Hình 4 vẽ ĐÚNG NĂM ĐIỂM**, trục hoành "Degree of Subtlety" 1–5, trục tung
+"Average Confidence Rating Score" 0–50, mỗi điểm có thanh sai số.
+
+→ Reviewer #3 đoán ĐÚNG. Cách đọc dè dặt của bài cũng đúng. Đã đổi từ
+"we read it as" sang khẳng định thẳng ở cả hai bản. Mục nhỏ 4 trong thư phản hồi:
+OUTSTANDING → **Done**, có trích nguyên văn. DOI đã thêm vào `refs.bib`.
+
+**Toàn văn xác nhận thêm (khỏi phải tra lại):**
+
+| Điều | Nguồn trong bài |
+|---|---|
+| 247 ảnh = 154 + 93 | Materials |
+| **13 cơ sở Nhật + 1 cơ sở Mỹ = 14** | Materials — bài ta ghi "14 medical centres" ĐÚNG |
+| 2048×2048, 0,175 mm, 12-bit, OD 0,0–3,5 | Materials |
+| Phân bố 25/29/50/38/12 | Materials — khớp y nguyên |
+| **BA bác sĩ gán subtlety theo đồng thuận** | Materials — khớp đính chính cũ |
+| 20 bác sĩ là nhóm ROC, 2–22 năm KN (TB 12,1) | Materials |
+| Kích thước: TB 17,3 mm, 4 nốt 31–60 mm | Materials + Bảng 2 |
+
+**Con số mới ĐÁNG GIÁ, đã đưa vào mục sàn:** Az theo từng mức (Hình 3) là
+0,990 / 0,960 / 0,876 / 0,753 / **0,568** (rõ ràng → cực khó thấy). Tức **chính
+20 bác sĩ cũng chỉ đạt Az ≈ 0,57 ở mức 1**, sát mức đoán mò 0,50. Đây là chỗ
+chống lưng mạnh cho mục sàn: mô hình cho số gần không ở tầng ấy đang thất bại
+trên những ca mà chuyên gia cũng sát ngẫu nhiên. Đã nêu kèm cảnh báo không đặt
+dấu bằng giữa hai thí nghiệm (nhiệm vụ đọc, điểm vận hành, cách tính điểm đều khác).
+
+**Lưu ý:** tóm tắt ghi dải Az "0,574 đến 0,991" còn Hình 3 ghi 0,568 và 0,990 —
+bài gốc tự không khớp. Bài ta viết **0,57** và **0,99**, làm tròn thì cả hai
+nguồn cùng ra, nên không dính vào mâu thuẫn ấy.
+
+### 14/12/2026 — LẠI BẮT ĐƯỢC LỖI BẢN VIỆT SÓT TỪ 28/11
+
+Bản Việt dòng 149 vẫn ghi "**bốn** đến tám điểm phần trăm" — đúng cụm bản Anh
+đã sửa thành "hai đến tám" từ 28/11 (mức 3 có 50 nốt → 2,0 điểm). Lần đồng bộ
+05/12 không bắt được vì chỉ quét các mục MỚI.
+
+Đây là **lần thứ hai** cùng một mẫu. Quy tắc viết lại cho gắt: sau khi sửa một
+con số hay một cách gọi tên ở bản Anh, phải grep cụm CŨ trên bản Việt NGAY
+trong cùng lượt, không để sang lượt đồng bộ sau. Lượt đồng bộ quét mục mới;
+nó không quét mục cũ chứa cụm đã bị thay.
+
+**main 41 trang, main_vi 42, 28/28 cổng đạt.** Việc tay còn lại rút xuống **2**:
+volume/pages/DOI cho bốn tài liệu, và giới hạn số từ abstract.
