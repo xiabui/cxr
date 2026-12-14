@@ -2318,3 +2318,58 @@ nó không quét mục cũ chứa cụm đã bị thay.
 
 **main 41 trang, main_vi 42, 28/28 cổng đạt.** Việc tay còn lại rút xuống **2**:
 volume/pages/DOI cho bốn tài liệu, và giới hạn số từ abstract.
+
+### 14/12/2026 — DANH MỤC TÀI LIỆU: TRA XONG, VÀ BẮT ĐƯỢC HAI LỖI TÁC GIẢ
+
+Bốn mục tác giả cần tra đã xong, **nhưng kiểm toán bằng script thì ra tám mục
+khác cũng thiếu trường** — cùng đúng điều Reviewer #3 phàn nàn mà lần trước
+tưởng đã xử lý. Đã sửa cả 12.
+
+| Mục | Thêm/sửa |
+|---|---|
+| `oakdenrayner2020hidden` | CHIL 2020, tr. 151–159, doi 10.1145/3368555.3384468 |
+| `bouthillier2021variance` | Proc. MLSys **3**, tr. 747–769; MLSys KHÔNG cấp DOI → dùng `url` |
+| `chakraborty1990freeresponse` | Radiology 174(3):873–881, doi 10.1148/radiology.174.3.2305073 |
+| `chakraborty2017observer` | CRC Press 2017, doi 10.1201/9781351228190 |
+| `perezgarcia2024raddino` | Nature MI **7**(1):119–130 |
+| `wang2017chestxray` | CVPR 2017 tr. 3462–3471 + DOI |
+| `woo2018cbam` | ECCV 2018 tr. 3–19 + DOI |
+| `sogancioglu2024node21` | TMI **43**(8):2839–2853 |
+| `nguyen2022vindr` | Sci Data **9**(1), số bài 429, + DOI |
+| `horry2023fullres` | tr. 143016–143036 |
+| `ibrahim2025bonesup` | JIIM **38**(6):4276–4292 |
+| `gusarev2017bonesup` | tr. 1–7 |
+| `juhasz2010bse` | doi 10.1007/978-3-642-13039-7_90, series IFMBE |
+
+**HAI LỖI THẬT, nặng hơn thiếu số trang:**
+
+1. **`horry2023fullres` thiếu hẳn một tác giả.** Ta ghi 9 người, bài có **10** —
+   thiếu **Mir, Hasan Saeed**, và Acharya bị đặt sai vị trí (bài để cuối).
+   Cũng phải là "Horry, Michael J." chứ không phải "Michael".
+2. **`gusarev2017bonesup` thiếu hẳn một tác giả.** Ta ghi 4, bài có **5** —
+   thiếu **Khattak, Asad Masood**.
+
+**BẪY SUÝT MẮC — danh sách tác giả arXiv KHÁC bản xuất bản.** Bouthillier trên
+arXiv v1 có **17** người (có Dmitriy Serdyuk, ghi "Naz Sepah"); bản MLSys chính
+thức có **16** người và ghi "Mohammadi Sepahvand, Nazanin". Nếu lấy từ arXiv thì
+đã **thêm một người không phải tác giả** vào danh mục. Quy tắc: lấy danh sách
+tác giả từ BIBTEX CỦA NƠI XUẤT BẢN, không lấy từ arXiv.
+
+**Ba mục còn thiếu DOI là ĐÚNG BẢN CHẤT, không phải sót:** `muthyala2026frozen`
+(preprint arXiv, đã xác minh 2606.11606 tồn tại, 9 tác giả khớp),
+`bouthillier2021variance` (MLSys không cấp DOI).
+
+Đổi tên khoá: `TODO-*` → `oakdenrayner2020hidden` / `bouthillier2021variance` /
+`chakraborty1990freeresponse`+`chakraborty2017observer`. Chỗ JAFROC nay trích
+**cả hai** — quyển 2017 cho các phép kiểm ý nghĩa mà câu trong bài nói tới, bài
+1990 cho nguồn gốc của tên JAFROC.
+
+**Công cụ nên giữ:** script kiểm toán `refs.bib` (regex quét từng entry, so với
+bộ trường bắt buộc theo `@type`). Nó bắt được tám mục mà mắt đã bỏ qua hai vòng.
+Chạy nó trước mỗi lần nộp.
+
+**Cũng sửa trong thư phản hồi:** mục nhỏ 13 còn ghi "32 trang so với 25" —
+nay **41 so với 25**, 22 mục con so với 17, 18 bảng so với 12. Bảng đối chiếu số
+bảng đã kiểm lại bằng script so với `main.aux`: **0 dòng lệch**.
+
+Việc tay còn lại rút xuống **MỘT**: giới hạn số từ abstract.

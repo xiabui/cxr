@@ -905,9 +905,13 @@ data — though neither has seen JSRT.
   worked case study documented closely enough — *including the analyses that failed
   and the defects we found in our own code* — that a reader can judge each step.
 
-**OUTSTANDING (bibliographic only):** the three new citations — Oakden-Rayner et al.
-(ACM CHIL 2020), Bouthillier et al. (MLSys 2021) and Chakraborty on JAFROC — are
-in `refs.bib` with authors and titles; volume, pages and DOI are being completed.
+The new citations are complete: Oakden-Rayner et al. (ACM CHIL 2020, pp. 151–159,
+doi:10.1145/3368555.3384468), Bouthillier et al. (Proc. MLSys 3, pp. 747–769, 2021 —
+MLSys issues no DOIs, so the entry carries the proceedings URL), and, for the FROC
+methodology, both Chakraborty & Winter (Radiology 174(3):873–881, 1990,
+doi:10.1148/radiology.174.3.2305073) for the origin of the free-response analysis and
+Chakraborty (CRC Press, 2017, doi:10.1201/9781351228190) for the significance-testing
+procedures the sentence refers to.
 
 ---
 
@@ -927,7 +931,7 @@ in `refs.bib` with authors and titles; volume, pages and DOI are being completed
 | 10 | Table 11 bin boundaries overlap | Defined as half-open: [11, 17), [17, 36). |
 | 11 | Contribution 8: "one to two orders of magnitude" | Corrected to "one to two" with the factor given (36 to 150). |
 | 12 | AMP underflow and GradScaler | Methods now states that loss scaling was not tried, that the run is short enough in full precision that the saving was not worth a second failure mode, and that this is a limitation of our setup rather than a claim about AMP. |
-| 13 | Rhetorical, self-referential register; repetition across sections | Accepted and acted on, with one honest caveat. We cut the two sentences quoted plus twelve more of the same kind ("this is the paper's own thesis applied to its experimental design", "which is the point", "we report this plainly because it bears on the paper's argument", and the "worth stating/recording" tic), and rewrote the Discussion and Conclusion to state conclusions rather than re-report figures: Discussion 1,617 to 1,364 words, Conclusion 587 to 431. On repetition we measured it rather than guessing — scanning the typeset body for repeated nine-word spans found three substantive duplications (the frozen-backbone explanation given twice, the exact-interval sentence twice, the seed-mean caveat twice), all now removed. What remains repeated is two lines of methodological boilerplate in table captions, which we have kept so that captions stand alone. **The caveat:** the paper is 32 pages against 25 as submitted, because this revision adds four Results sections, four tables and two Methods subsections that the reviews asked for. The compression recovered one page; it could not offset seven. If the editor sets a length, we will cut to it and say which analyses moved to supplementary material. |
+| 13 | Rhetorical, self-referential register; repetition across sections | Accepted and acted on, with one honest caveat. We cut the two sentences quoted plus twelve more of the same kind ("this is the paper's own thesis applied to its experimental design", "which is the point", "we report this plainly because it bears on the paper's argument", and the "worth stating/recording" tic), and rewrote the Discussion and Conclusion to state conclusions rather than re-report figures: Discussion 1,617 to 1,364 words, Conclusion 587 to 431. On repetition we measured it rather than guessing — scanning the typeset body for repeated nine-word spans found three substantive duplications (the frozen-backbone explanation given twice, the exact-interval sentence twice, the seed-mean caveat twice), all now removed. What remains repeated is two lines of methodological boilerplate in table captions, which we have kept so that captions stand alone. **The caveat:** the paper is 41 pages against 25 as submitted, because this revision adds five Results subsections (22 against 17) and six tables (18 against 12) that the reviews asked for, together with the experiments behind them. The compression recovered one page; it could not offset sixteen. If the editor sets a length, we will cut to it and say which analyses moved to supplementary material. |
 | 14 | Reference 8 (RAD-DINO) published in Nature Machine Intelligence (2025); check reference 5 | RAD-DINO updated to the published version with DOI 10.1038/s42256-024-00965-w; the arXiv title has no "RAD-DINO:" prefix and the corrected title is used. Volume and article number are being completed, as are reference 5's final details. More broadly: 6 of 13 entries lacked volume or pages and 8 lacked a DOI; the bibliography is being completed throughout. |
 | 15 | Ethics and data-use statement, including licence terms for the Kaggle redistributions | Done — see below, since the point deserves more than a table row. |
 
@@ -1058,7 +1062,6 @@ Figure numbering is unchanged.
 
 | Item | Reviewer point | Reason |
 |---|---|---|
-| Volume/pages/DOI for four references | Minor 14 | Bibliographic completion |
 | Length, if the journal sets one | Minor 13 | Awaiting a target; the compression pass is done |
 
 Three items listed as outstanding in our earlier draft of this letter are now

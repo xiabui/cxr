@@ -341,7 +341,7 @@ The general form of the problem this paper examines is known as hidden
 stratification: an aggregate metric computed over a population that contains
 clinically distinct subgroups can be high while performance on one of those
 subgroups is unacceptable, and nothing in the aggregate reveals
-it~\cite{TODO-oakdenrayner-chil2020}. That work frames the issue in terms of
+it~\cite{oakdenrayner2020hidden}. That work frames the issue in terms of
 subgroups that are not labelled at all, and proposes schema completion,
 algorithmic measurement and clustering as ways to surface them. Our setting is
 the easier one, in which the subgroup labels already exist: JSRT ships a
@@ -353,7 +353,7 @@ unstable to act on.
 \paragraph{Variance in machine-learning benchmarks.}
 The practice of reporting a single run, and the magnitude of what that
 conceals, has been examined systematically outside medical
-imaging~\cite{TODO-bouthillier-mlsys2021}. That work decomposes benchmark
+imaging~\cite{bouthillier2021variance}. That work decomposes benchmark
 variance into its sources --- initialisation, data order, data splits,
 hyperparameter choice --- and shows that accounting for them changes which
 methods appear to differ. Our measurements are consistent with it on a much
@@ -365,8 +365,8 @@ difference.
 The free-response paradigm has a substantial methodological literature of its
 own, including significance testing procedures for comparing modalities and
 readers that are considerably more developed than the bootstrap we
-use~\cite{TODO-chakraborty-jafroc}. We do not adopt JAFROC here because our
-comparisons are between algorithms on a fixed case set rather than between
+use~\cite{chakraborty1990freeresponse,chakraborty2017observer}. We do not
+adopt JAFROC here because our comparisons are between algorithms on a fixed case set rather than between
 readers, and because our central difficulty --- that per-stratum estimates on
 12 to 50 lesions are unstable --- is a sample-size problem that a more
 sophisticated test would not remove. A study comparing a candidate system
