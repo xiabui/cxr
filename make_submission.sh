@@ -141,6 +141,30 @@ print(sum(1 for line in t.splitlines() if VN & set(line)))
 ")
 gate "thư mục tài liệu không lẫn tiếng Việt" "$vn" 0
 
+# (8b) SO TU ABSTRACT. Huong dan tac gia cua JIIM: "Please provide an abstract
+#      of 150 to 250 words." Ban NOP LAN DAU dai 474 tu — vi pham nay co tu
+#      dau va khong ai bat, nen phai co cong kiem chu khong tin vao mat.
+#      Dem tren NGUON (bo lenh latex, coi moi cong thuc $...$ la mot tu),
+#      KHONG dem tren PDF: pdftotext tach cong thuc thanh nhieu manh.
+absw=$(python3 - <<'PYABS'
+import re, io
+s = io.open("paper/main.tex", encoding="utf-8").read()
+i = s.index(r"\begin{abstract}") + len(r"\begin{abstract}")
+j = s.index(r"\noindent\textbf{Keywords:}", i)   # tu khoa KHONG tinh vao gioi han
+t = s[i:j]
+t = re.sub(r"\$[^$]*\$", " X ", t)
+t = re.sub(r"\\[a-zA-Z]+\s*", "", t)
+t = re.sub(r"[{}~\\]", " ", t)
+t = t.replace("---", " ")
+print(len([w for w in t.split() if re.search(r"[A-Za-z0-9]", w)]))
+PYABS
+)
+if [ "$absw" -ge 150 ] && [ "$absw" -le 250 ]; then
+  grn "  ĐẠT   abstract trong 150-250 tu (dang co $absw)"
+else
+  red "  HỎNG  abstract $absw tu, tap chi yeu cau 150-250"; FAIL=1
+fi
+
 # (9) BẢN ẨN DANH KHÔNG ĐƯỢC LỘ GÌ. Cổng này quan trọng nhất trong cả script:
 #     lộ danh tính ở bản gửi phản biện là lỗi KHÔNG rút lại được — người phản
 #     biện đã đọc rồi. Kiểm trên BẢN IN, không phải file nguồn.
@@ -273,6 +297,96 @@ fi
 vi_leak=$(ls $OUT/figures_vector $OUT/figures_tiff $OUT/latex_source_flat 2>/dev/null | grep -c '_vi\.' || true)
 gate "thư mục tải lên không lẫn hình tiếng Việt" "$vi_leak" 0
 if [ $FAIL -ne 0 ]; then red " CÓ HÌNH TIẾNG VIỆT LẪN VÀO GÓI TẢI LÊN — dừng."; exit 1; fi
+
+echo
+echo "=============================================="
+echo " 7c. Bản tracked-changes (JIIM BẮT BUỘC cho bản sửa)"
+echo "=============================================="
+# Huong dan tac gia cua JIIM, muc General Information:
+#   "Revised manuscripts should be prepared with tracked-changes to clearly
+#    indicate all revisions made. Please upload only the tracked-changes
+#    version of the manuscript (a clean manuscript version is not required)."
+# Nen BAN NAY moi la ban nop, khong phai main.pdf.
+#
+# BASE = commit da nop lan dau. Doi khi nop lai lan nua thi phai doi.
+BASE=13ddaef
+D=$(mktemp -d)
+mkdir -p $D/old $D/new
+git show $BASE:paper/main.tex         > $D/old/main.tex
+git show $BASE:paper/declarations.tex > $D/old/declarations.tex 2>/dev/null || true
+cp $PAPER/main.tex $PAPER/declarations.tex $D/new/
+cp $PAPER/refs.bib $D/
+cp -r $PAPER/fig $D/ 2>/dev/null || true
+
+# --config PICTUREENV: coi ca moi table/tabular la mot KHOI khong danh dau ben
+# trong. Khong co no, latexdiff chen \DIFadd vao giua & va \\ cua bang
+# booktabs -> 200 loi "Misplaced \omit" va PDF hong. Da thu ca
+# --append-safecmd, con te hon (khong ra PDF).
+latexdiff --flatten --encoding=utf8 --math-markup=whole --graphics-markup=none \
+  --config 'PICTUREENV=picture|DIFnomarkup|table|table\*|tabular|tabular\*' \
+  $D/old/main.tex $D/new/main.tex > $D/tracked_changes.tex 2>/dev/null
+
+# Hai bang DA XOA trong lan sua nay (tab:unstable, tab:multi) chi con duoc \ref
+# tu phan GACH BO, nen chung treo. Gan lai dung so chung mang o ban DA NOP,
+# de nguoi phan bien doi chieu duoc voi ban ho da doc.
+python3 - "$D/tracked_changes.tex" <<'PYFIX'
+import sys, io
+p = sys.argv[1]
+s = io.open(p, encoding="utf-8").read()
+# \newlabel la lenh CHI DUNG DUOC TRONG PREAMBLE (LaTeX dua no vao
+# @onlypreamble sau khi doc .aux o \begin{document}). Chen sau
+# \begin{document} thi ra "Can be used only in preamble".
+inject = ("\\makeatletter\n"
+          "\\newlabel{tab:unstable}{{6}{1}{}{}{}}\n"
+          "\\newlabel{tab:multi}{{7}{1}{}{}{}}\n"
+          "\\makeatother\n")
+k = s.index("\\begin{document}")
+io.open(p, "w", encoding="utf-8").write(s[:k] + inject + s[k:])
+PYFIX
+
+# DUNG O CHE DO AN DANH. Tap chi noi chi tai len BAN NAY, nghia la NGUOI
+# PHAN BIEN se doc chinh no. Dung tu main.tex thuong thi no mang ten tac gia,
+# email va muc Declarations -> lo danh tinh, va lo o ban da gui di la loi
+# KHONG RUT LAI DUOC. Da kiem: ban khong \blind lo 5 chuoi nhan dang.
+( cd $D
+  for k in 1 2 3; do
+    pdflatex -interaction=nonstopmode -jobname=tracked_changes \
+      "\\def\\blind{}\\input{tracked_changes.tex}" > tc$k.log 2>&1
+    [ $k -eq 1 ] && bibtex tracked_changes > /dev/null 2>&1
+  done )
+
+tcerr=$( { grep -cE '^! ' $D/tracked_changes.log 2>/dev/null || true; } | head -1 )
+[ -f $D/tracked_changes.log ] || tcerr=99
+gate "bản tracked-changes dựng sạch" "$tcerr" 0
+tcundef=$( { grep -c 'Reference.*undefined' $D/tracked_changes.log 2>/dev/null || true; } | head -1 )
+[ -f $D/tracked_changes.log ] || tcundef=99
+gate "bản tracked-changes không ref treo" "$tcundef" 0
+tcleak=0
+for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "Tran Thi Quynh Nga" \
+         "Thu Dau Mot" "buivanxia10" "github.com/xiabui" "Declarations" \
+         "Tran Van On" "Phu Hoa" "Binh Duong"; do
+  n=$(pdftotext $D/tracked_changes.pdf - 2>/dev/null | grep -ic "$t" || true)
+  if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" xuất hiện $n lần"; tcleak=$((tcleak+1)); fi
+done
+gate "bản tracked-changes không lộ danh tính" "$tcleak" 0
+
+tcadd=$(grep -c 'DIFadd' $D/tracked_changes.tex)
+if [ "$tcadd" -lt 50 ]; then
+  red "  HỎNG  chỉ $tcadd chỗ đánh dấu thêm — latexdiff gần như không thấy thay đổi"; FAIL=1
+else
+  grn "  ĐẠT   $tcadd chỗ thêm, $(grep -c 'DIFdel' $D/tracked_changes.tex) chỗ bỏ"
+fi
+
+if [ -f $D/tracked_changes.pdf ]; then
+  cp $D/tracked_changes.pdf $OUT/upload_to_editorial_manager/1_manuscript_tracked_changes_blinded.pdf
+  cp $D/tracked_changes.tex $OUT/latex_source_flat/
+  grn "  xong: $(pdfinfo $D/tracked_changes.pdf | awk '/^Pages/{print $2}') trang"
+else
+  red "  HỎNG  khong dung duoc tracked_changes.pdf"; FAIL=1
+fi
+rm -rf $D
+
+if [ $FAIL -ne 0 ]; then red " BẢN TRACKED-CHANGES HỎNG — dừng."; exit 1; fi
 
 big=$(find $OUT -type f -size +25M | wc -l | tr -d ' ')
 if [ "$big" -gt 0 ]; then

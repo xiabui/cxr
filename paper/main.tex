@@ -62,66 +62,32 @@ A Reproducible Aggregate Gain with No Stable Stratified Attribution}}
 \textbf{Background.} Pulmonary nodule detection on chest radiographs is
 customarily summarised by one aggregate figure such as the competition
 performance metric (CPM). Because easy nodules outnumber hard ones, that figure
-is dominated by cases a radiologist would already have seen, and it is not
-known how much of a reported improvement reaches the cases that motivate
-computer-aided detection.
+is dominated by cases a radiologist would already have seen.
 
-\textbf{Methods.} Detection was evaluated on JSRT (247 images, 154 nodules)
-stratified by the five-level radiologist subtlety rating, under leave-one-out
-and ten-fold cross-validation, with a frozen RAD-DINO backbone and an
-NIH-pre-trained ResNet-34, and with bone suppression as the intervention. Every
-seeded result carries an image-level cluster bootstrap interval in which the
-operating threshold is recomputed within each resample. Five seeds were
-averaged before bootstrapping images, and for the principal contrast seeds and
-images were resampled jointly. Leakage through the suppression network, trained
-on the evaluation images, was tested with networks trained on disjoint halves.
-Generalisation was assessed on 1{,}426 VinDr-CXR images.
+\textbf{Methods.} Detection was evaluated on JSRT (247 images, 154 nodules),
+stratified by the five-level radiologist subtlety rating, under two
+cross-validation protocols, with bone suppression as the intervention. Every
+seeded result carries an image-level cluster bootstrap interval with the
+operating threshold recomputed in each resample; five seeds were
+averaged before resampling images. Generalisation was assessed on 1{,}426
+VinDr-CXR images.
 
-\textbf{Results.} Throughout, a figure in square brackets after an estimate is
-its 95\% confidence interval, written as [lower bound, upper bound]. Bone
-suppression, proposed but not tested by earlier stratified work on this
-dataset, raised aggregate CPM reproducibly: $+2.9$
-$[+0.7,\,+5.1]$ under ten-fold and $+4.3$ $[+0.7,\,+8.6]$ under leave-one-out,
-and this was not a leakage artefact ($-0.1$ $[-1.7,\,+1.2]$). Re-matching the same
-runs at four other hit tolerances, including three scaled to each nodule's
-diameter, left the gain between $+2.9$ and $+3.5$ points with every interval
-excluding zero. \emph{Which
-stratum} carried the gain did not reproduce: the two protocols disagreed, the
-same disagreement arose within ten-fold alone when only the seed changed, and
-no stratified difference survived a bootstrap resampling seeds as well as
-images. A single-run bootstrap gives $[-0.9,\,+6.3]$ --- a different estimand:
-one trained model, not the expected effect over training randomness. Detection
-of the most subtle stratum stayed between 0\%
-and 8\% throughout, but with 25 nodules these data are compatible with no
-improvement and with a moderate one alike. Externally the detector reached
-16.5\% $[14.7,\,18.3]$ against 43.3\% internally, and the bone-suppression
-channel that produced the internal gain was worth nothing there ($+0.0$
-$[-0.9,\,+0.8]$), while the difficulty ordering
-reproduced on 1{,}795 lesions: 13.6\% $[11.5,\,15.8]$ where one of three
-readers marked the lesion against 37.7\% $[30.5,\,44.2]$ where all three did,
-with reader agreement and lesion size independently predictive in a joint
-logistic model. One-of-three agreement mixes low conspicuity with possible
-spurious annotation, so that index bounds difficulty only loosely.
+\textbf{Results.} Bracketed figures are 95\% confidence intervals. Bone
+suppression raised aggregate CPM reproducibly, by $+2.9$ $[+0.7,\,+5.1]$ under
+ten-fold and $+4.3$ $[+0.7,\,+8.6]$ under leave-one-out; the gain held across five hit
+tolerances and was not a leakage artefact. \emph{Which} stratum
+carried it did not reproduce: the attribution moved when only the seed changed,
+and no stratified difference survived a bootstrap resampling seeds as well as
+images. Externally the detector reached 16.5\% $[14.7,\,18.3]$ against 43.3\%
+internally, and the bone-suppression channel was worth nothing there ($+0.0$
+$[-0.9,\,+0.8]$), while the difficulty ordering reproduced on 1{,}795 lesions.
 
-\textbf{Conclusions.} An aggregate detection metric can improve reproducibly
-while the improvement is confined to cases of least clinical interest, and the
-stratified attribution of such a gain is unstable at these sample sizes even
-where the aggregate effect is not. Studies on datasets of this size should
-report stratified figures with intervals, separate training from sampling
-uncertainty, and treat a per-stratum attribution as a claim requiring its own
-replication. Review of this manuscript also surfaced six defects in our own
-code, which we report with their mechanisms. Two unpaired and handicapped a
-cross-architecture contrast; all ten of its configurations were re-run and its
-null result held. Four compromised our largest reported effect, a 22.1-point
-penalty for augmentation under a frozen backbone; rebuilt over twenty runs with
-the optimiser budget matched, one intensity transform per sample and
-reproducible seeding, that penalty disappears, and we withdraw the measurement
-and the explanation together. Two of those four compose into a feature cache
-whose augmented images carry other images' targets; corrupting a correctly
-paired cache the same way reconstructs the published arm to within the seed
-noise, so the residual nineteen points are attributable to that mispairing, as
-is the fine-tuning contrast that had appeared to confirm the explanation. No novelty is claimed for stratified evaluation
-or for the frozen-backbone observation, both reported previously.
+\textbf{Conclusions.} An aggregate metric can improve reproducibly while the
+improvement is confined to cases of least clinical interest, and its
+stratified attribution is unstable at these sample sizes even where the
+aggregate effect is not. Review also surfaced six defects in our own
+code, reported with their mechanisms; four cost us our largest reported
+effect, now withdrawn.
 
 \medskip
 \noindent\textbf{Keywords:} chest radiography, nodule detection, subtlety

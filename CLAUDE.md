@@ -2373,3 +2373,76 @@ nay **41 so với 25**, 22 mục con so với 17, 18 bảng so với 12. Bảng 
 bảng đã kiểm lại bằng script so với `main.aux`: **0 dòng lệch**.
 
 Việc tay còn lại rút xuống **MỘT**: giới hạn số từ abstract.
+
+### 14/12/2026 — HƯỚNG DẪN TÁC GIẢ JIIM: HAI YÊU CẦU TA ĐANG VI PHẠM
+
+Tra trực tiếp `link.springer.com/journal/10278/submission-guidelines`.
+
+**1. Abstract: "Please provide an abstract of 150 to 250 words."**
+
+Bản **nộp lần đầu đã 474 từ**, sau khi sửa thành **639**. Vi phạm có từ đầu,
+không ai bắt (reviewer lẫn ban biên tập). Nay rút còn **247 từ**, giữ đủ: luận
+điểm, +2,9 [+0,7; +5,1] hai giao thức, quy kết phân tầng không tái lập, ngoại
+16,5 so với 43,3 và kênh khử xương bằng 0 ngoài tập, và khai sáu khiếm khuyết mã.
+Bỏ: đoạn giải thích ngoặc vuông, đoạn single-run estimand, chi tiết 1/3 bác sĩ,
+câu "no novelty claimed" (đã có trong Related Work).
+
+**Đã thêm cổng kiểm (mục 8b)** đếm trên NGUỒN, không trên PDF (pdftotext tách
+công thức thành nhiều mảnh). Bẫy: `s.index(r"\begin{abstract}")` không cộng
+`len(...)` thì `{abstract}` còn lại thành một "từ" → đếm dư 1.
+
+**2. "Revised manuscripts should be prepared with tracked-changes... Please
+upload only the tracked-changes version (a clean manuscript version is not
+required)."** — Gói nộp KHÔNG có bản này. Đã thêm **mục 7c** dựng bằng
+`latexdiff` so với commit đã nộp `13ddaef`.
+
+**Ba bẫy của latexdiff, đều đã mắc:**
+
+| Thử | Kết quả |
+|---|---|
+| `latexdiff --flatten` trơn | 200 lỗi `Misplaced \omit` — chèn `\DIFadd` vào giữa `&` và `\\` của bảng booktabs |
+| thêm `--append-safecmd=toprule,...` | **TỆ HƠN**: 101 lỗi, không ra PDF |
+| `--config 'PICTUREENV=...\|table\|tabular'` | **0 lỗi, 43 trang** — coi cả bảng là một khối không đánh dấu bên trong |
+
+**Và hai bẫy nữa:**
+- `\newlabel` CHỈ dùng được trong preamble (LaTeX đưa vào `@onlypreamble` sau
+  khi đọc `.aux` ở `\begin{document}`). Cần nó để gán lại số cũ cho
+  `tab:unstable`(6) và `tab:multi`(7) — hai bảng ĐÃ XOÁ, chỉ còn `\ref` trong
+  phần gạch bỏ nên treo.
+- `grep -c` trả **exit 1 khi đếm được 0**, nên `$(grep -c ... || echo 99)` nối
+  thêm dòng "99" vào biến → cổng báo `(là 0\n99, cần 0)`. Dùng
+  `$( { grep -c ... || true; } | head -1 )`.
+
+**RỦI RO NẶNG NHẤT, suýt lọt:** bản tracked-changes dựng từ `main.tex` thường
+**LỘ DANH TÍNH** — đã đo: lộ "Xia Bui Van", "Nga Tran Thi Quynh", "buivanxia10",
+"Thu Dau Mot", mục Declarations. Mà tạp chí nói chỉ tải lên bản NÀY, tức người
+phản biện đọc chính nó. Nay dựng với `\def\blind{}` và có **cổng chống lộ riêng**.
+File đổi tên thành `1_manuscript_tracked_changes_blinded.pdf`.
+
+**BASE=13ddaef trong script** — nếu nộp lại vòng nữa thì phải đổi.
+
+### 14/12/2026 — KIỂM TOÁN TOÀN BỘ TÀI LIỆU: `paper/check_refs.py`
+
+Script mới, chạy `python3 paper/check_refs.py` trước mỗi lần nộp. Ba phần:
+trường bắt buộc theo `@type`; **đối chiếu từng trường với Crossref theo DOI**
+(tiêu đề, volume, pages, năm, **SỐ TÁC GIẢ**, nơi đăng); và khớp khoá trích dẫn
+giữa `refs.bib`, `main.tex`, `main_vi.tex`.
+
+Kết quả hiện tại: **ĐẠT**. 12/14 mục có DOI khớp chính xác Crossref. Hai mục
+miễn trừ CÓ GHI LÝ DO trong `EXEMPT`. Hai mục trong `VENUE_OK` (Woo, Juhász)
+vì Crossref ghi theo series nhà xuất bản (LNCS / IFMBE) còn bib ghi tên hội
+nghị — cả hai đều đúng.
+
+**Chính phép so SỐ TÁC GIẢ bắt được hai lỗi mà hai vòng rà soát bằng mắt bỏ
+lọt.** Đó là lý do giữ script.
+
+**Phát hiện thêm: bản Việt THIẾU HẲN bốn đoạn Related Work** thêm cho mục 14 của
+Reviewer #3 (phân tầng ẩn, phương sai đo chuẩn, phương pháp luận FROC, định vị
+đóng góp). Bắt được nhờ so khoá trích dẫn: bản Anh dùng 18 khoá, bản Việt 13.
+Đã bổ sung. Nay **cả hai dùng đúng 17 khoá như nhau**, 0 khoá thừa, 0 khoá thiếu.
+
+(Khoá `#1` xuất hiện trong phép so là dương tính giả từ
+`\providecommand{\dcite}[2]{\cite{#1}}` ở dòng 29 — script đã lọc.)
+
+**main 41 trang, main_vi 43, tracked-changes 43, 33/33 CỔNG ĐẠT.**
+Thư phản hồi: danh mục việc còn lại nay **TRỐNG**.

@@ -290,6 +290,52 @@ JSRT nằm trong dữ liệu huấn luyện của NODE21~\cite{sogancioglu2024no
 không thể so sánh trực tiếp với các mô hình đã thấy dữ liệu huấn luyện NODE21,
 và chúng tôi không thực hiện phép so sánh nào như vậy.
 
+\paragraph{Phân tầng ẩn.}
+Dạng tổng quát của vấn đề bài này xem xét được gọi là phân tầng ẩn: một chỉ số
+gộp tính trên một quần thể chứa các nhóm con khác biệt về lâm sàng có thể cao
+trong khi hiệu năng ở một trong các nhóm con ấy là không chấp nhận
+được, và không gì trong chỉ số gộp để lộ điều đó~\cite{oakdenrayner2020hidden}.
+Công trình ấy đặt vấn đề ở các nhóm con \emph{hoàn toàn không được gán nhãn}, và
+đề xuất hoàn thiện lược đồ, đo bằng thuật toán và phân cụm như những cách làm
+chúng hiện ra. Bối cảnh của chúng tôi là bối cảnh dễ hơn, nơi nhãn nhóm con đã
+có sẵn: JSRT phát hành kèm mức độ khó thấy cho từng nốt, nên các tầng không phải
+đi tìm. Thứ chúng tôi thêm vào là điều xảy ra \emph{sau đó} --- rằng có nhãn thôi
+là chưa đủ, vì ở những cỡ mẫu này chính các ước lượng theo tầng cũng quá bất ổn
+để hành động theo.
+
+\paragraph{Phương sai trong đo chuẩn học máy.}
+Thói quen báo cáo một lần chạy duy nhất, và mức độ của điều mà thói quen ấy che
+giấu, đã được khảo sát có hệ thống bên ngoài lĩnh vực ảnh y
+khoa~\cite{bouthillier2021variance}. Công trình ấy phân rã phương sai của phép
+đo chuẩn thành các nguồn --- khởi tạo, thứ tự dữ liệu, cách chia dữ liệu, lựa
+chọn siêu tham số --- và cho thấy việc tính đến chúng làm thay đổi phương pháp
+nào \emph{có vẻ} khác nhau. Các phép đo của chúng tôi nhất quán với nó trên một
+bộ dữ liệu nhỏ hơn nhiều, và trải nghiệm của chúng tôi xác nhận khuyến nghị thực
+dụng của nó: thay đổi rẻ nhất mà có ích là chạy vài hạt giống trước khi tin vào
+một chênh lệch.
+
+\paragraph{Phương pháp luận FROC.}
+Mô hình đáp ứng tự do có một kho tài liệu phương pháp luận riêng khá đồ sộ, gồm
+cả các thủ tục kiểm định ý nghĩa để so sánh giữa các phương thức chụp và giữa
+các bác sĩ đọc, phát triển hơn hẳn phép bootstrap mà chúng tôi
+dùng~\cite{chakraborty1990freeresponse,chakraborty2017observer}. Chúng tôi không
+dùng JAFROC ở đây vì các phép so sánh của chúng tôi là giữa các thuật toán trên
+một tập ca cố định chứ không phải giữa các bác sĩ đọc, và vì khó khăn trung tâm
+của chúng tôi --- rằng ước lượng theo tầng trên 12 tới 50 tổn thương là bất ổn
+--- là một vấn đề cỡ mẫu mà một phép kiểm tinh vi hơn cũng không gỡ được. Một
+nghiên cứu so sánh một hệ thống ứng viên với bác sĩ X-quang thì sẽ cần bộ máy ấy.
+
+\paragraph{Bài này là cái gì.}
+Đặt cùng với cách định vị ở trên, đóng góp của bài là một nghiên cứu trường hợp
+được làm kỹ chứ không phải một phương pháp mới hay một mô hình đánh giá mới.
+Phân tích phân tầng trên chính bộ dữ liệu này đã có người làm; hạn chế của
+backbone đóng băng với tổn thương nhỏ đã được báo cáo; phương sai trong đo chuẩn
+đã được định lượng ở nơi khác. Thứ chúng tôi đưa ra là một ví dụ đã làm đến nơi
+trong một bối cảnh ảnh y khoa nơi tất cả những điều đó tương tác, được ghi chép
+đủ kỹ --- kể cả những phân tích thất bại và những khiếm khuyết chúng tôi tìm
+thấy trong chính mã của mình --- để người đọc có thể cân nhắc từng bước, và
+chúng tôi không nhận cho nó điều gì hơn thế.
+
 % =====================================================================
 \section{Dữ liệu và phương pháp}
 
