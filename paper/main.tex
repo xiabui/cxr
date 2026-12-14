@@ -117,10 +117,10 @@ penalty for augmentation under a frozen backbone; rebuilt over twenty runs with
 the optimiser budget matched, one intensity transform per sample and
 reproducible seeding, that penalty disappears, and we withdraw the measurement
 and the explanation together. Two of those four compose into a feature cache
-whose augmented images carry other images' targets; the residual nineteen points
-are a property of that cache, as is the fine-tuning contrast that had appeared to
-confirm the explanation, though we cannot show that mispairing alone produces a
-gap of that size. No novelty is claimed for stratified evaluation
+whose augmented images carry other images' targets; corrupting a correctly
+paired cache the same way reconstructs the published arm to within the seed
+noise, so the residual nineteen points are attributable to that mispairing, as
+is the fine-tuning contrast that had appeared to confirm the explanation. No novelty is claimed for stratified evaluation
 or for the frozen-backbone observation, both reported previously.
 
 \medskip
@@ -1444,9 +1444,16 @@ Each arm was run over five seeds and ten folds, paired on the same images
 frozen with the bone-suppression channel, paired image-level bootstrap
 ($B = 3000$) around the five-seed mean. All arms share one feature-extraction
 pipeline and one optimiser budget, and the geometry-only, intensity-only and
-combined caches carry identical affine parameters. The lower panel is the
-single-run contrast this table supersedes, retained because the Discussion and
-the response to review refer to it.}
+combined caches carry identical affine parameters. $^{\dagger}$The mispairing
+arm takes the cache of the row above it and gives 75\% of the images
+coordinates from an independent draw of the same transform distribution; the
+contrast that isolates pairing is therefore against that row, and it is
+$-16.5$ $[-20.9,\,-11.9]$, $p < 0.001$. Against the published cache rerun over
+the same five seeds it is $-1.8$ $[-5.4,\,+1.9]$, $p = 0.37$: the two are not
+distinguishable. We give these two rows no interval against the
+no-augmentation baseline because neither comparison bears on augmentation. The
+lower panel is the single-run contrast this table supersedes, retained because
+the Discussion and the response to review refer to it.}
 \label{tab:aug}
 \begin{tabular}{lccc}
 \toprule
@@ -1461,6 +1468,10 @@ ${}+{}$both                  & $44.5 \pm 0.8$ & $+1.6$ $[-0.8,\,+4.1]$          
 caches:}} \\
 ${}+{}$both, unmatched budget & $40.9 \pm 3.0$ & $-2.0$ $[-5.1,\,+0.9]$               & 1/5 \\
 \quad and split channel jitter & $39.7 \pm 2.0$ & $-3.1$ $[-6.2,\,-0.5]$              & 0/5 \\
+\quad and target mispairing$^{\dagger}$ & $23.3 \pm 1.3$ & see note                 & 0/5 \\
+\midrule
+\multicolumn{4}{l}{\emph{The published cache, rerun over five seeds:}} \\
+${}+{}$both (as published)   & $25.1 \pm 1.9$ & see note                             & 0/5 \\
 \midrule
 \multicolumn{4}{l}{\emph{Superseded --- single run at seed 42, two code defects
 present:}} \\
@@ -1530,7 +1541,9 @@ coordinate still succeeds most of the time, since the median nodule displacement
 of 19 pixels is smaller than the 21.4-pixel matching tolerance. Table~\ref{tab:pairing}
 gives the result. The two caches built here score 97\%. The published cache
 scores 50.7\%, which is below the chance level --- its augmented targets carry
-essentially no information about the images they are stored with.
+essentially no information about the images they are stored with. The third
+column, introduced below, is a correctly paired cache we corrupted on purpose to
+the same extent; it lands at 50.1\%.
 
 \begin{table}[t]
 \centering
@@ -1541,20 +1554,23 @@ cache records for that variant. Chance is 59\%, the rate obtained by labelling
 every variant with its untransformed coordinate. The lower panel splits the 154
 positive images into quartiles of the sorted image list, with the correctly
 paired cache serving as the control for how image difficulty varies along that
-list.}
+list. The third column is a correctly paired cache into which we deliberately
+introduced mispairing of the same extent, to test whether a defect of this size
+produces a gap of the size we observe.}
 \label{tab:pairing}
-\begin{tabular}{lcc}
+\begin{tabular}{lccc}
 \toprule
-& \texttt{features\_aug} (published) & \texttt{fx\_gi} (rebuilt) \\
+& \texttt{features\_aug} & \texttt{fx\_gi} & \texttt{fx\_bugmis} \\
+& (published) & (rebuilt) & (corrupted) \\
 \midrule
-Untransformed variant     & 100\%   & 100\% \\
-Augmented variants 1--7   & 50.7\%  & 97.1\% \\
+Untransformed variant     & 100\%   & 100\%  & 100\% \\
+Augmented variants 1--7   & 50.7\%  & 97.1\% & 50.1\% \\
 \midrule
-\multicolumn{3}{l}{\emph{By quartile of the sorted image list:}} \\
-images 1--38    & 59.8\% & 99.6\% \\
-images 39--76   & 69.2\% & 97.7\% \\
-images 77--114  & 35.0\% & 97.0\% \\
-images 115--154 & 39.6\% & 94.3\% \\
+\multicolumn{4}{l}{\emph{By quartile of the sorted image list:}} \\
+images 1--38    & 59.8\% & 99.6\% & 57.9\% \\
+images 39--76   & 69.2\% & 97.7\% & 42.9\% \\
+images 77--114  & 35.0\% & 97.0\% & 51.5\% \\
+images 115--154 & 39.6\% & 94.3\% & 48.2\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1612,25 +1628,50 @@ arms of the bone-suppression contrast --- is
 unaffected. That the baseline reproduces to within a point across caches, 42.8
 here against the 43.3 reported earlier, is the visible form of the same fact.
 
-\paragraph{What we can and cannot attribute to the mispairing itself.}
+\paragraph{The mispairing accounts for the gap.}
 Three statements above rest on measurement: the residual is a property of this
 cache, the cache's augmented targets do not match the images they are stored
 with, and no other property we tested distinguishes it from a correctly paired
-one. A fourth does not. That mispairing of this extent \emph{produces} a gap of
-this size is an inference from those three, and we tested it by corrupting a
-correctly paired cache the same way --- the same 75\% of images, each given
-coordinates from an independent draw of the same transform distribution,
-displacing them by a median of 25 pixels --- and retraining over five seeds. At a
-matched optimiser budget this costs $3.5$ points $[-7.6,\,+0.8]$: negative on all
-five seeds, but with an interval containing zero and far short of nineteen. We
-report it as a limit on what we have shown. One reading is that corrupted targets
-do most of their damage when the head takes eight times as many steps over them,
-which is the regime the published arm ran in and not the regime we tested; we
-prefer not to adopt that reading on the strength of its convenience, and the
-budget-matched version of the test is the obvious next measurement. The other
-reading is that this cache differs from a rebuilt one in some further way we have
-not identified, in which case the mispairing is real, demonstrated, and not by
-itself the explanation.
+one. That mispairing of this extent \emph{produces} a gap of this size was an
+inference from those three, so we tested it by corrupting a correctly paired
+cache the same way --- the same 75\% of images, each given coordinates from an
+independent draw of the same transform distribution, displacing them by a median
+of 25 pixels --- and retraining over five seeds.
+
+Our first attempt at that test was a design error of the kind this paper is
+about. The residual was measured between two arms differing in exactly one
+factor, pairing: both read unshared photometric parameters and both train at the
+unmatched budget. We built the control on a cache with shared photometric
+parameters and ran it at the matched budget, so it differed from the contrast it
+was meant to explain on two axes at once. At the matched budget the corruption
+costs $3.5$ points $[-7.6,\,+0.8]$, negative on all five seeds but with an
+interval containing zero. Rather than reason from that figure we rebuilt the
+control to match: the same corruption applied to the cache carrying the two
+original defects, trained at the same unmatched budget.
+
+It reconstructs the published arm. The corrupted cache scores $23.3 \pm 1.3$
+against $39.7 \pm 2.0$ for its correctly paired twin, a paired difference of
+$-16.5$ $[-20.9,\,-11.9]$, $p < 0.001$, negative on all five seeds; the same
+quantity measured on the published cache is $-14.6$ $[-19.2,\,-10.0]$. The two
+caches are not distinguishable from one another --- $-1.8$ $[-5.4,\,+1.9]$,
+$p = 0.37$ on the aggregate, with every stratified interval containing zero ---
+and on the pairing probe they sit at 50.1\% and 50.7\% against 97.4\% for the
+uncorrupted cache. The stratified signature reproduces too, including its one
+null: levels 2 to 5 lose between 14 and 30 points in both, while level 1 loses
+$1.6$ $[-6.7,\,+2.3]$ in the reconstruction against $2.4$ $[-7.7,\,+2.7]$ in
+the published cache, a stratum already at the floor having nothing further to
+lose.
+
+Two things follow. The residual is attributable to the mispairing rather than
+merely coincident with it, which makes the accounting above a measurement: the
+directly measured cost is 14.6 points on the published cache and 16.5 when we
+reconstruct it deliberately, against a residual of roughly nineteen obtained by
+differencing a single published run from a rebuilt five-seed mean. And the
+damage interacts with the optimiser budget, $3.5$ points at the matched budget
+against $16.5$ at eight times the steps: corrupted targets cost most where the
+head is given the most opportunity to fit them. We had offered that interaction
+as a reading we declined to adopt because it was convenient. It is now measured,
+and the reason to state it is that the measurement exists.
 
 One side observation is worth keeping because it is a measurement rather than a
 post-mortem. The budget-unmatched arm has a per-seed standard deviation of 3.0
@@ -1774,10 +1815,10 @@ extractions over the same image list therefore leave a cache in which some
 images carry coordinates from one random stream and features from another. We
 had not looked for this, and we found it only after the measurements in
 Section~\ref{sec:aug} forced us to: the published cache is mispaired in exactly
-this pattern, and the residual nineteen of the 22.1 points is a property of that
-cache --- though as Section~\ref{sec:aug} records, deliberately mispairing a
-correct cache to the same extent reproduces only a small part of that gap at a
-matched optimiser budget.
+this pattern, and the residual nineteen of the 22.1 points is attributable to
+it --- deliberately mispairing a correct cache to the same extent reconstructs
+the published arm, as Section~\ref{sec:aug} records, at the optimiser budget
+that arm actually ran at.
 
 \paragraph{What the audit cost, and what we did about it.}
 Two of the five findings are defects in the contrast itself: a second input
@@ -2479,12 +2520,13 @@ altogether, so there we withdraw the measurement and not only the explanation.
 Those two faults account for three of the 22 points. The remaining nineteen
 belong to the feature cache those arms read, and that cache is demonstrably
 mispaired: its augmented images carry other images' targets, the product of a
-process-salted random seed and a resume path that are each harmless alone. The
-same cache explains the fine-tuning contrast we had taken as confirmation, since
-that pipeline builds its targets in the training loop and could not inherit the
-fault. We stop short of attributing the nineteen points to the mispairing alone,
-because corrupting a correct cache to the same extent does not reproduce them at
-a matched optimiser budget.
+process-salted random seed and a resume path that are each harmless alone.
+Corrupting a correctly paired cache the same way reconstructs the published arm
+--- indistinguishable from it on the aggregate, on all five strata and on a
+direct pairing probe --- so the nineteen points are attributable to the
+mispairing and not merely coincident with it. The same cache explains the
+fine-tuning contrast we had taken as confirmation, since that pipeline builds
+its targets in the training loop and could not inherit the fault.
 A study that reports the checks it failed, and the defects it found in itself,
 gives its reader a way to weigh the claims it makes.
 

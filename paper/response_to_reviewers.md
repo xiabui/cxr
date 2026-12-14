@@ -646,24 +646,49 @@ measure when the frozen arm is rebuilt with both original defects and correct
 pairing. The 22-to-3 gap we attributed to backbone adaptation was the cache. A
 confirmation obtained this way is not weak evidence but none.
 
-**What we can and cannot attribute to the mispairing itself.** Three of the
-statements above rest on measurement: the residual is a property of this cache,
-its augmented targets do not match the images they are stored with, and no other
-property we tested distinguishes it from a correctly paired cache. A fourth does
-not. That mispairing of this extent *produces* a gap of this size is an inference
-from those three, and we tested it by corrupting a correctly paired cache the same
-way — the same 75% of images, each given coordinates from an independent draw of
-the same transform distribution — and retraining over five seeds. At a matched
-optimiser budget this costs 3.5 points [−7.6, +0.8]: negative on all five seeds,
-but with an interval containing zero and far short of nineteen. We report it as a
-limit on what we have shown rather than omit it. One reading is that corrupted
-targets do most of their damage when the head takes eight times as many steps over
-them, which is the regime the published arm ran in and not the one we tested; we
-would rather not adopt that reading because it is convenient, and the
-budget-matched version of the test is running. The other is that this cache
-differs from a rebuilt one in some further way, in which case the mispairing is
-demonstrated but not by itself the explanation. Both readings are in the
-manuscript (Section 4.11).
+**The mispairing accounts for the gap.** Three of the statements above rest on
+measurement: the residual is a property of this cache, its augmented targets do
+not match the images they are stored with, and no other property we tested
+distinguishes it from a correctly paired cache. That mispairing of this extent
+*produces* a gap of this size was an inference from those three, so we tested it
+by corrupting a correctly paired cache the same way — the same 75% of images,
+each given coordinates from an independent draw of the same transform
+distribution — and retraining over five seeds.
+
+Our first attempt at that test was a design error of exactly the kind this
+manuscript is about, and we record it because the reviewer is entitled to see
+it. The residual was measured between two arms differing in one factor, pairing:
+both read unshared photometric parameters and both train at the unmatched
+budget. We built the control on a cache with *shared* photometric parameters and
+ran it at the *matched* budget — off on two axes at once. At the matched budget
+the corruption costs 3.5 points [−7.6, +0.8], negative on all five seeds but
+with an interval containing zero. Rather than reason from that figure we
+rebuilt the control to match the contrast it was meant to explain.
+
+It reconstructs the published arm:
+
+| Cache | Pairing probe | CPM (5 seeds) |
+|---|---|---|
+| `features_aug` (published) | 50.7% | 25.1 ± 1.9 |
+| `fx_bugmis` (corrupted to match) | 50.1% | 23.3 ± 1.3 |
+| `fx_bug` (same code, correct pairing) | 97.4% | 39.7 ± 2.0 |
+
+Paired, image-level, B = 3000: corrupted against its correctly paired twin,
+**−16.5 [−20.9, −11.9]**, p < 0.001, negative on 5/5; the same quantity on the
+published cache, −14.6 [−19.2, −10.0]. The published and deliberately corrupted
+caches are **not distinguishable from one another**: −1.8 [−5.4, +1.9], p = 0.37
+on the aggregate, with every stratified interval containing zero. The
+stratified signature reproduces including its one null — levels 2 to 5 lose
+between 14 and 30 points in both, while level 1 loses 1.6 [−6.7, +2.3] against
+2.4 [−7.7, +2.7], a stratum already at the floor having nothing further to lose.
+
+Two things follow, and both are in the manuscript (Section 4.11). The residual
+is attributable to the mispairing rather than merely coincident with it. And the
+damage interacts with the optimiser budget — 3.5 points at the matched budget
+against 16.5 at eight times the steps — which is itself a result: corrupted
+targets cost most where the head is given the most opportunity to fit them. We
+had offered that interaction as a reading we declined to adopt because it was
+convenient; it is now measured.
 
 **What bounds the damage.** The mispairing reaches augmented variants only. The
 untransformed variant is stored with the undisplaced coordinate and scores 100%

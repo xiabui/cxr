@@ -2188,3 +2188,81 @@ lệch cặp.
 Giá trị của kết quả `one`-sampling được giữ bất kể: nó cho thấy cùng mức lệch cặp
 chỉ đáng −3,5 khi head lấy 1/8 số bước. Đó là một phép đo về tương tác, không
 phải một kết quả rỗng.
+
+### 09/12/2026 — LỆCH CẶP KHỚP GIAO THỨC: **DỰ ĐOÁN ĐÚNG**, CƠ CHẾ ĐƯỢC XÁC NHẬN
+
+`bugmisrun.sh` xong 05:19. Cache `fx_bug` + ĐÚNG 116 ảnh bị lệch (cùng hạt 12345,
+cùng muối `#mis`) + `--variant-sampling all` — khác `aug3_bug` đúng MỘT yếu tố.
+
+| Hạt | 0 | 1 | 2 | 3 | 4 | TB ± đlc |
+|---|---|---|---|---|---|---|
+| CPM | 21,2 | 23,5 | 24,0 | 23,1 | 24,7 | **23,3 ± 1,3** |
+
+Dự đoán viết trước: ≈25 thì cách đọc (a) đúng. **Ra 23,3. ĐÚNG**, sau ba lần sai
+liên tiếp.
+
+**Ba phép so sánh, đều bắt cặp theo ảnh, B=3000:**
+
+| Đối chiếu | Hiệu | KTC 95% | p | dấu |
+|---|---|---|---|---|
+| lệch cặp so với bộ sinh đôi ghép đúng | **−16,5** | [−20,9; −11,9] | <0,001 | 0/5 |
+| bộ ĐÃ CÔNG BỐ so với cùng bộ sinh đôi | −14,6 | [−19,2; −10,0] | <0,001 | 0/5 |
+| **đã công bố so với lệch cặp có chủ ý** | **−1,8** | **[−5,4; +1,9]** | **0,37** | — |
+
+**Hai bộ KHÔNG PHÂN BIỆT ĐƯỢC VỚI NHAU** — mọi khoảng phân tầng đều chứa 0.
+
+**Chữ ký phân tầng tái lập, kể cả cái rỗng:**
+
+| Mức | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| đã công bố | −2,4 | −15,9 | −14,8 | −20,5 | −21,7 |
+| lệch cặp có chủ ý | −1,6 | −19,3 | −13,6 | −22,6 | −30,0 |
+
+Mức 1 không nhúc nhích ở CẢ HAI (khoảng chứa 0) — nhóm đã ở sàn thì không còn gì
+để mất. Đây là chi tiết thuyết phục nhất: không chỉ con số tổng khớp, mà cả HÌNH
+DẠNG khớp, kể cả chỗ nó bằng không.
+
+**Cổng kiểm đã đặt trước ĐẠT:** phép kiểm nhất quán nhãn trên `fx_bugmis` cho
+**50,1%** (tứ phân vị 57,9/42,9/51,5/48,2) so với 50,7% của bộ đã công bố và
+97,4% của `fx_bug`. Mức ngẫu nhiên 59%.
+
+**Kết luận: mười chín điểm QUY ĐƯỢC cho lỗi lệch cặp**, không chỉ trùng thời.
+Làm lệch một bộ đúng theo cùng cách DỰNG LẠI được nhánh đã công bố trên cả ba
+trục: phép kiểm ghép cặp, CPM, và cả năm nhóm phân tầng.
+
+**Và thiệt hại TƯƠNG TÁC với ngân sách tối ưu hoá** — 3,5 điểm ở ngân sách khớp
+so với 16,5 ở gấp tám lần số bước. Hôm 08/12 tôi nêu tương tác này như một cách
+đọc và TỪ CHỐI nhận vì nó tiện. Nay nó là phép đo. Giữ đúng thứ tự ấy: từ chối
+trước, đo sau, rồi mới nhận.
+
+**Đã viết vào bài:** `sec:aug` đoạn `The mispairing accounts for the gap` (thay
+đoạn `What we can and cannot attribute`, có TỰ KHAI lỗi thiết kế lệch hai trục),
+`tab:pairing` thêm cột `fx_bugmis`, `tab:aug` thêm hai dòng (lệch cặp 23,3 và bộ
+đã công bố chạy 5 hạt 25,1) kèm ghi chú dấu thập; tóm tắt, mục kiểm toán, kết
+luận nay nói "quy được" thay vì "là thuộc tính của". Bản Việt đồng bộ đủ 6 chỗ.
+Thư phản hồi mục 10 viết lại kèm bảng ba dòng.
+**main 41 trang, main_vi 41, 28/28 CỔNG ĐẠT. Số bảng KHÔNG dịch** (aug=11,
+pairing=12, ft=13) nên bảng đối chiếu trong thư vẫn đúng.
+
+**Hai dòng mới của `tab:aug` CHƯA có khoảng tin cậy so với mốc không tăng cường**
+— máy chủ tắt trước khi chạy được `none` so với `bugmis`/`pub`. Ghi chú dấu thập
+nói rõ vì sao không ghi (hai phép so sánh ấy không nói gì về tăng cường), nên
+bài vẫn đứng. Nếu muốn bổ sung:
+```
+python seed_pooled_ci.py --a 'runs/scores_aug3_none_s*.json' --b 'runs/scores_bugmis_s*.json' --B 3000
+python seed_pooled_ci.py --a 'runs/scores_aug3_none_s*.json' --b 'runs/scores_pub_s[0-4].json' --B 3000
+```
+
+### 14/12/2026 — MÁY CHỦ TẮT HẲN (khác hai lần trước)
+
+Không còn TCP ở cổng 2222 trên CẢ `.74` lẫn `.66`: `Operation timed out` rồi
+`Host is down`. Phân biệt ba chữ ký:
+
+| Chữ ký | Nghĩa |
+|---|---|
+| nhận TCP, reset/timeout TRƯỚC banner | Windows sống, WSL2 hoặc sshd chết → `wsl -d Ubuntu -u root service ssh start` |
+| `Operation timed out` rồi `Host is down` | máy TẮT hoặc rời mạng → không sửa được từ xa |
+| `Permission denied` liên tiếp | giới hạn số lần thử, chèn `sleep` rồi thử lại |
+
+Mọi kết quả cần thiết đã nằm trong bài trước khi mất máy. Phần GPU còn lại là
+TUỲ CHỌN, không phải điều kiện để nộp.

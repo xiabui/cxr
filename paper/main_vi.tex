@@ -102,10 +102,11 @@ hình phạt 22,1 điểm cho tăng cường dữ liệu dưới backbone đóng
 hai mươi lần chạy với ngân sách tối ưu hoá được khớp, một phép biến đổi cường độ
 cho mỗi mẫu và cách gieo tái lập được, hình phạt ấy biến mất, và chúng tôi rút
 lại cả phép đo lẫn lời giải thích. Hai trong bốn khiếm khuyết ấy ghép lại thành
-một bộ đặc trưng mà các ảnh tăng cường mang nhãn của những ảnh khác; mười chín
-điểm dư là thuộc tính của bộ đặc trưng ấy, cũng như phép so sánh tinh chỉnh mà
-chúng tôi đã tưởng là xác nhận cho lời giải thích --- dù chúng tôi không chứng
-minh được rằng chỉ riêng lỗi lệch cặp sinh ra khoảng cách cỡ đó. Đây là một nghiên cứu về phương pháp đánh giá,
+một bộ đặc trưng mà các ảnh tăng cường mang nhãn của những ảnh khác; làm lệch
+một bộ ghép đúng theo đúng cách ấy dựng lại được nhánh đã công bố trong phạm vi
+nhiễu hạt giống, nên mười chín điểm dư quy được cho chính lỗi lệch cặp ấy, cũng
+như phép so sánh tinh chỉnh mà chúng tôi đã tưởng là xác nhận cho lời giải
+thích. Đây là một nghiên cứu về phương pháp đánh giá,
 không phải một hệ thống lâm sàng được đề xuất; chúng tôi không nhận bất kỳ tính
 mới nào cho việc đánh giá phân tầng, cũng như cho quan sát về mô hình nền đóng
 băng --- cả hai đều đã được công bố trước.
@@ -1225,9 +1226,16 @@ Mỗi nhánh chạy trên năm hạt giống và mười fold, bắt cặp trên
 RAD-DINO đóng băng kèm kênh khử xương, bootstrap bắt cặp theo ảnh
 ($B = 3000$) quanh trung bình năm hạt giống. Mọi nhánh dùng chung một đường
 trích xuất đặc trưng và một ngân sách tối ưu, và ba bộ đặc trưng chỉ-hình-học,
-chỉ-cường-độ, cả-hai mang tham số affine giống hệt nhau. Panel dưới là tương
-phản chạy đơn mà bảng này thay thế, được giữ lại vì phần Thảo luận và thư phản
-hồi còn tham chiếu tới nó.}
+chỉ-cường-độ, cả-hai mang tham số affine giống hệt nhau. $^{\dagger}$Nhánh lệch
+cặp lấy bộ đặc trưng của dòng ngay trên nó và cho 75\% số ảnh toạ độ từ một lần
+rút độc lập của cùng phân bố biến đổi; vì vậy tương phản tách riêng cách ghép là
+so với dòng ấy, và nó bằng $-16{,}5$ $[-20{,\,}9;\,-11{,\,}9]$, $p < 0{,}001$.
+So với bộ đã công bố chạy lại trên cùng năm hạt giống thì nó bằng $-1{,}8$
+$[-5{,\,}4;\,+1{,\,}9]$, $p = 0{,}37$: hai bên không phân biệt được với nhau.
+Chúng tôi không ghi khoảng tin cậy so với mốc không tăng cường cho hai dòng này
+vì cả hai phép so sánh đều không nói gì về tăng cường dữ liệu. Panel dưới là
+tương phản chạy đơn mà bảng này thay thế, được giữ lại vì phần Thảo luận và thư
+phản hồi còn tham chiếu tới nó.}
 \label{tab:tangcuong-vi}
 \begin{tabular}{lccc}
 \toprule
@@ -1242,6 +1250,10 @@ ${}+{}$cả hai               & $44{,}5 \pm 0{,}8$ & $+1{,}6$ $[-0{,\,}8;\,+4{,\
 trưng:}} \\
 ${}+{}$cả hai, thả ngân sách  & $40{,}9 \pm 3{,}0$ & $-2{,}0$ $[-5{,\,}1;\,+0{,\,}9]$    & 1/5 \\
 \quad và tách nhiễu hai kênh  & $39{,}7 \pm 2{,}0$ & $-3{,}1$ $[-6{,\,}2;\,-0{,\,}5]$    & 0/5 \\
+\quad và lệch cặp nhãn$^{\dagger}$ & $23{,}3 \pm 1{,}3$ & xem ghi chú                     & 0/5 \\
+\midrule
+\multicolumn{4}{l}{\emph{Bộ đặc trưng đã công bố, chạy lại qua năm hạt giống:}} \\
+${}+{}$cả hai (như đã công bố) & $25{,}1 \pm 1{,}9$ & xem ghi chú                         & 0/5 \\
 \midrule
 \multicolumn{4}{l}{\emph{Đã bị thay thế --- chạy đơn ở hạt giống 42, còn hai
 khiếm khuyết mã:}} \\
@@ -1310,7 +1322,8 @@ trúng phần lớn thời gian, bởi dịch chuyển nốt trung vị 19 pixel
 ghép 21,4 pixel. Bảng~\ref{tab:ghepcap-vi} cho kết quả. Hai bộ dựng ở đây đạt
 97\%. Bộ đã công bố đạt 50,7\%, tức \emph{dưới} mức ngẫu nhiên --- các mục tiêu
 có biến hình của nó hầu như không mang thông tin nào về những ảnh chúng được lưu
-cùng.
+cùng. Cột thứ ba, giới thiệu ở dưới, là một bộ ghép đúng mà chúng tôi cố ý làm
+lệch ở cùng mức; nó rơi vào 50,1\%.
 
 \begin{table}[t]
 \centering
@@ -1320,20 +1333,23 @@ mà đỉnh của nó rơi vào trong dung sai 21,4 pixel của toạ độ mà 
 cho biến thể đó. Mức ngẫu nhiên là 59\%, tỉ lệ thu được khi dán cho mọi biến thể
 toạ độ chưa biến hình của nó. Panel dưới chia 154 ảnh dương tính thành các tứ
 phân vị của danh sách ảnh đã sắp, với bộ ghép đúng làm đối chứng cho việc độ khó
-của ảnh biến thiên thế nào dọc danh sách đó.}
+của ảnh biến thiên thế nào dọc danh sách đó. Cột thứ ba là một bộ ghép đúng mà
+chúng tôi cố ý đưa vào mức lệch cặp tương đương, để kiểm xem một khiếm khuyết cỡ
+ấy có sinh ra khoảng cách cỡ chúng tôi quan sát được hay không.}
 \label{tab:ghepcap-vi}
-\begin{tabular}{lcc}
+\begin{tabular}{lccc}
 \toprule
-& \texttt{features\_aug} (đã công bố) & \texttt{fx\_gi} (dựng lại) \\
+& \texttt{features\_aug} & \texttt{fx\_gi} & \texttt{fx\_bugmis} \\
+& (đã công bố) & (dựng lại) & (làm lệch) \\
 \midrule
-Biến thể không biến hình  & 100\%   & 100\% \\
-Biến thể có biến hình 1--7 & 50,7\%  & 97,1\% \\
+Biến thể không biến hình  & 100\%   & 100\%  & 100\% \\
+Biến thể có biến hình 1--7 & 50,7\%  & 97,1\% & 50,1\% \\
 \midrule
-\multicolumn{3}{l}{\emph{Theo tứ phân vị của danh sách ảnh đã sắp:}} \\
-ảnh 1--38    & 59,8\% & 99,6\% \\
-ảnh 39--76   & 69,2\% & 97,7\% \\
-ảnh 77--114  & 35,0\% & 97,0\% \\
-ảnh 115--154 & 39,6\% & 94,3\% \\
+\multicolumn{4}{l}{\emph{Theo tứ phân vị của danh sách ảnh đã sắp:}} \\
+ảnh 1--38    & 59,8\% & 99,6\% & 57,9\% \\
+ảnh 39--76   & 69,2\% & 97,7\% & 42,9\% \\
+ảnh 77--114  & 35,0\% & 97,0\% & 51,5\% \\
+ảnh 115--154 & 39,6\% & 94,3\% & 48,2\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1388,24 +1404,47 @@ tăng cường và \emph{cả hai nhánh} của tương phản khử xương ---
 hưởng. Việc mốc ấy tái lập trong vòng một điểm giữa hai bộ đặc trưng, 42,8 ở đây
 so với 43,3 báo cáo trước đó, là hình thức nhìn thấy được của cùng sự thật ấy.
 
-\paragraph{Điều gì quy được và không quy được cho chính lỗi lệch cặp.}
+\paragraph{Lỗi lệch cặp giải thích được khoảng cách ấy.}
 Ba khẳng định ở trên dựa trên phép đo: phần dư là thuộc tính của bộ đặc trưng
 này, các mục tiêu có biến hình của nó không khớp với những ảnh chúng được lưu
 cùng, và không thuộc tính nào khác mà chúng tôi kiểm phân biệt được nó với một bộ
-ghép đúng. Khẳng định thứ tư thì không. Việc lệch cặp ở mức ấy \emph{sinh ra} một
-khoảng cách cỡ ấy là một suy luận từ ba khẳng định kia, và chúng tôi đã kiểm nó
-bằng cách làm lệch một bộ ghép đúng theo đúng cách ấy --- đúng 75\% số ảnh, mỗi
-ảnh nhận toạ độ từ một lần rút độc lập của cùng phân bố biến đổi, dịch chuyển
-trung vị 25 pixel --- rồi huấn luyện lại qua năm hạt giống. Ở ngân sách tối ưu
-được khớp, việc này tốn $3{,}5$ điểm $[-7{,\,}6;\,+0{,\,}8]$: âm ở cả năm hạt
-giống, nhưng khoảng tin cậy chứa số không và còn xa mười chín. Chúng tôi báo cáo
-nó như một giới hạn của điều mình đã chứng minh được. Một cách đọc là các mục tiêu
-bị phá gây hại nhiều nhất khi head lấy gấp tám lần số bước trên chúng, mà đó đúng
-là chế độ nhánh đã công bố chạy và không phải chế độ chúng tôi kiểm; chúng tôi
-không muốn nhận cách đọc ấy chỉ vì nó tiện, và phiên bản khớp ngân sách của phép
-kiểm là phép đo hiển nhiên tiếp theo. Cách đọc còn lại là bộ đặc trưng này khác
-một bộ dựng lại ở một điểm nữa mà chúng tôi chưa xác định được, và khi đó lỗi lệch
-cặp là thật, đã được chứng minh, nhưng tự nó không phải lời giải thích.
+ghép đúng. Việc lệch cặp ở mức ấy \emph{sinh ra} một khoảng cách cỡ ấy là một
+suy luận từ ba khẳng định kia, nên chúng tôi đã kiểm nó bằng cách làm lệch một bộ
+ghép đúng theo đúng cách ấy --- đúng 75\% số ảnh, mỗi ảnh nhận toạ độ từ một lần
+rút độc lập của cùng phân bố biến đổi, dịch chuyển trung vị 25 pixel --- rồi
+huấn luyện lại qua năm hạt giống.
+
+Lần thử đầu tiên của phép kiểm ấy là một lỗi thiết kế đúng loại mà bài này đang
+bàn. Phần dư được đo giữa hai nhánh khác nhau đúng một yếu tố là cách ghép: cả
+hai đều đọc tham số quang học không dùng chung và cả hai đều huấn luyện ở ngân
+sách không khớp. Chúng tôi lại dựng đối chứng trên một bộ có tham số quang học
+\emph{dùng chung} và chạy nó ở ngân sách \emph{được khớp}, tức lệch khỏi tương
+phản mà nó định giải thích trên hai trục cùng lúc. Ở ngân sách được khớp, cùng
+mức làm lệch ấy tốn $3{,}5$ điểm $[-7{,\,}6;\,+0{,\,}8]$, âm ở cả năm hạt giống
+nhưng khoảng tin cậy chứa số không. Thay vì lập luận từ con số đó, chúng tôi dựng
+lại đối chứng cho khớp: cùng cách làm lệch ấy áp cho bộ đặc trưng mang hai khiếm
+khuyết gốc, huấn luyện ở cùng ngân sách không khớp.
+
+Nó dựng lại được nhánh đã công bố. Bộ bị làm lệch đạt $23{,}3 \pm 1{,}3$ so với
+$39{,}7 \pm 2{,}0$ của bộ sinh đôi ghép đúng, hiệu số bắt cặp
+$-16{,}5$ $[-20{,\,}9;\,-11{,\,}9]$, $p < 0{,}001$, âm ở cả năm hạt giống; cùng
+đại lượng ấy đo trên bộ đã công bố là $-14{,}6$ $[-19{,\,}2;\,-10{,\,}0]$. Hai bộ
+đặc trưng \emph{không phân biệt được với nhau}: $-1{,}8$
+$[-5{,\,}4;\,+1{,\,}9]$, $p = 0{,}37$ ở chỉ số tổng thể, và mọi khoảng phân tầng
+đều chứa số không. Trên phép kiểm ghép cặp chúng nằm ở 50,1\% và 50,7\% so với
+97,4\% của bộ không bị làm lệch. Chữ ký phân tầng cũng tái lập, kể cả cái rỗng
+duy nhất của nó: mức 2 đến 5 mất từ 14 tới 30 điểm ở cả hai, còn mức 1 mất
+$1{,}6$ $[-6{,\,}7;\,+2{,\,}3]$ ở bản dựng lại so với $2{,}4$
+$[-7{,\,}7;\,+2{,\,}7]$ ở bộ đã công bố, vì một nhóm vốn đã ở mức sàn thì không
+còn gì để mất thêm.
+
+Hai điều theo sau. Phần dư quy được cho lỗi lệch cặp chứ không chỉ trùng thời
+với nó, nên cách hạch toán ở trên là một phép đo. Và thiệt hại tương tác với
+ngân sách tối ưu hoá --- $3{,}5$ điểm ở ngân sách được khớp so với $16{,}5$ ở
+gấp tám lần số bước --- bản thân điều đó cũng là một kết quả: mục tiêu bị phá
+gây hại nhiều nhất ở nơi head được cho nhiều cơ hội khớp chúng nhất. Chúng tôi
+từng nêu tương tác ấy như một cách đọc mà mình từ chối nhận vì nó tiện. Nay nó
+đã được đo.
 
 Một quan sát phụ đáng giữ vì nó là một phép đo chứ không phải một lời khám
 nghiệm. Nhánh thả ngân sách có độ lệch chuẩn theo hạt giống 3,0 điểm so với 0,8
@@ -1549,9 +1588,9 @@ trên cùng danh sách ảnh để lại một bộ đặc trưng trong đó m�
 từ một dòng ngẫu nhiên và đặc trưng từ một dòng khác. Chúng tôi đã không đi tìm
 điều này, và chỉ tìm ra nó khi các phép đo ở mục~\ref{sec:tangcuong-vi} buộc
 phải tìm: bộ đã công bố bị lệch cặp đúng theo khuôn ấy, và mười chín điểm còn
-lại trong 22,1 điểm là thuộc tính của bộ đặc trưng ấy --- dù như
-mục~\ref{sec:tangcuong-vi} ghi lại, làm lệch một bộ đúng ở cùng mức chỉ tái lập
-được một phần nhỏ của khoảng cách đó khi ngân sách tối ưu được khớp.
+lại trong 22,1 điểm quy được cho chính lỗi ấy --- làm lệch một bộ đúng ở cùng
+mức dựng lại được nhánh đã công bố, như mục~\ref{sec:tangcuong-vi} ghi lại, ở
+đúng ngân sách tối ưu hoá mà nhánh ấy đã chạy.
 
 \paragraph{Cái giá của cuộc kiểm toán, và việc chúng tôi đã làm.}
 Hai trong năm phát hiện là khiếm khuyết của chính tương phản: một kênh đầu vào
@@ -2240,9 +2279,10 @@ cường của nó mang nhãn của những ảnh khác, sản phẩm của mộ
 bị thêm muối theo tiến trình và một đường tiếp tục mà mỗi cái tự nó đều vô hại.
 Chính bộ đặc trưng ấy giải thích luôn phép so sánh tinh chỉnh mà chúng tôi từng
 coi là xác nhận, vì pipeline ấy dựng đích của nó trong vòng lặp huấn luyện nên
-không thể thừa hưởng lỗi. Chúng tôi dừng lại trước việc quy mười chín điểm cho
-riêng lỗi lệch cặp, vì làm lệch một bộ đúng ở cùng mức không tái lập được chúng
-khi ngân sách tối ưu được khớp. Một nghiên
+không thể thừa hưởng lỗi. Làm lệch một bộ ghép đúng theo cùng cách ấy dựng lại
+được nhánh đã công bố --- không phân biệt được với nó ở chỉ số tổng thể, ở cả
+năm nhóm phân tầng, và ở một phép kiểm ghép cặp trực tiếp --- nên mười chín điểm
+ấy quy được cho lỗi lệch cặp chứ không chỉ trùng thời với nó. Một nghiên
 cứu báo cáo cả
 những phép kiểm nó không vượt qua, và cả những khiếm khuyết nó tìm thấy trong
 chính mình, thì cho người đọc một cách để cân nhắc những khẳng định nó đưa ra.
