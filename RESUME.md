@@ -1,42 +1,57 @@
-# Noi tiep — 08/12/2026, 22:00
+# Noi tiep — 14/12/2026
 
-## Dang chay tren may chu
-`bugmisrun.sh` phong **21:50 ngay 08/12**, 5 lan chay `bugmis_s0..4`,
-~90 phut/lan, **du kien xong ~05:20 ngay 09/12**.
+## Trang thai: MOI THI NGHIEM DA XONG VA DA VAO BAI
 
-Theo doi: `~/.cxr/rs "cat ~/BUGMIS_DONE; grep -h CPM logs/bugmis_s*.log"`
+Khong con gi dang chay. Khong con thi nghiem nao LA DIEU KIEN de nop.
 
-## Day la phep kiem gi
-Phep kiem khop giao thuc cho co che lech cap. Cache `features_fx_bugmis` =
-`fx_bug` + dung 116/154 anh bi lech (hat 12345, muoi `#mis`), chay
-`--variant-sampling all`. So voi `aug3_bug` **39,7 ± 2,0**.
+- `main.tex` **41 trang**, `main_vi.tex` **41 trang**, **28/28 cong dat**
+- Da commit het (`4c0770d`), cay lam viec sach
+- Goi nop dung lai duoc bang `./make_submission.sh`
 
-**DU DOAN VIET TRUOC:** neu lech cap la nguyen nhan cua 19 diem thi ra ~25
-(sut ~ -14). Neu ra ~37-40 thi phai RUT LAI phan quy 19 diem cho lech cap.
+## Viec cuoi cung da lam (09/12, xac nhan co che lech cap)
 
-Lan truoc (`mis_s*`, khop ngan sach, cache `fx_gi`) cho **-3,5 [-7,6; +0,8]**,
-am 5/5 — du doan cua toi la -10..-18, SAI. Thiet ke do lech HAI truc so voi
-cap `pub` vs `aug3_bug`: sampling rule va quang hoc dung chung.
+Cache `fx_bugmis` = `fx_bug` + dung 116 anh lech + `all`-sampling → **23,3 ± 1,3**.
+- so voi bo sinh doi ghep dung: **−16,5 [−20,9; −11,9]**, p<0,001, am 5/5
+- bo DA CONG BO so voi cung bo sinh doi: −14,6 [−19,2; −10,0]
+- **da cong bo so voi lech cap co chu y: −1,8 [−5,4; +1,9], p=0,37** → khong
+  phan biet duoc voi nhau, moi khoang phan tang chua 0
+- cong kiem: phep kiem nhat quan nhan 50,1% so voi 50,7% (da cong bo) va 97,4%
 
-## Trang thai ban thao (an toan du ket qua di huong nao)
-main 40 trang, main_vi 41 trang, 28/28 cong dat. Da TACH RO ba bac khang dinh:
-- phan du la thuoc tinh cua cache — DA DO
-- cache lech cap, duoi muc ngau nhien — DA DO
-- lech cap GAY RA 19 diem — SUY LUAN, va co mot phep do chi nguoc
+→ **Muoi chin diem QUY DUOC cho loi lech cap.** Da viet vao ca hai ban thao va
+thu phan hoi muc 10.
 
-Doan moi `\paragraph{What we can and cannot attribute to the mispairing itself.}`
-trong `sec:aug` (va ban Viet tuong ung) neu ca hai cach doc. Khong co cho nao
-con khang dinh "mispairing accounts for nineteen points".
+## Con lai: CHI VIEC LAM TAY cua tac gia
 
-## Khi co ket qua
-- Ra ~25: thay doan do bang khang dinh truc tiep, bo phan "cach doc con lai",
-  cap nhat abstract/conclusion/augaudit + ban Viet + thu phan hoi muc 10.
-- Ra ~37-40: giu khung hien tai, them so do, va noi ro gioi han tren cho
-  lech cap. Khong duoc im ve ket qua nay.
+1. **Tra bai Shiraishi 2000**: r = 0,999 tinh tren CAI GI (nam trung binh nhom
+   hay tung not). Dang de la "chung toi doc no la...". Day la khang dinh ve cong
+   trinh nguoi khac nen khong duoc doan.
+2. **Bon tai lieu thieu volume/pages/DOI**: Oakden-Rayner CHIL 2020, Bouthillier
+   MLSys 2021, Chakraborty JAFROC, RAD-DINO.
+3. **Gioi han so tu cua abstract** — tra tren trang tap chi.
+4. **Kho GitHub phai PUBLIC** truoc khi bam nop.
+5. **Thu gui ban bien tap**: `paper/cover_letter_revision.md` con `[DATE]` va
+   `[AUTHORS]`. `submission/cover_letter.pdf` la thu cua lan nop DAU (16/09) —
+   KHONG tai len cho ban sua. Dung o nhap thu rieng trong luong nop bai, **KHONG**
+   tai len duoi dang Supplementary Material (nguoi phan bien xem duoc, ma cuoi
+   thu co ten/dia chi/dien thoai tac gia).
 
-## Viec con lai khac
-- Script quet trang thai du an (nguoi dung yeu cau, bi ngat) — CHUA LAM
-- Viec tay cua tac gia: DOI 4 tai lieu, tra r=0,999 trong Shiraishi 2000,
-  gioi han do dai cua tap chi, repo GitHub phai PUBLIC truoc khi nop
-- `paper/cover_letter_revision.md` con `[DATE]` va `[AUTHORS]`
-- KHONG tai `submission/cover_letter.pdf` (thu lan nop dau 16/09) cho ban sua
+Han nop lai: **09/01/2027**. Ban sua phai nop bang .tex, dung
+`submission/latex_source_flat/`.
+
+## May chu
+
+**TAT HAN tu truoc 14/12** — khong con TCP o cong 2222 tren ca `.74` lan `.66`
+(`Operation timed out` → `Host is down`). Khac voi lan WSL2 chet (nhan TCP nhung
+reset truoc banner). Khong sua duoc tu xa.
+
+Neu bat lai va muon bo sung (TUY CHON, khong can de nop): hai khoang tin cay con
+thieu cho hai dong moi cua `tab:aug`, so voi moc khong tang cuong —
+```
+python seed_pooled_ci.py --a 'runs/scores_aug3_none_s*.json' --b 'runs/scores_bugmis_s*.json' --B 3000
+python seed_pooled_ci.py --a 'runs/scores_aug3_none_s*.json' --b 'runs/scores_pub_s[0-4].json' --B 3000
+```
+Ghi chu dau thap trong bang da noi ro vi sao khong ghi hai khoang ay, nen bai
+dung vung ma khong can chung.
+
+Truoc moi job dai: tam dung Windows Update (da giet hai lan chay) va tat che do
+ngu. Day la HAI nguon chet khac nhau.
