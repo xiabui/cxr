@@ -2654,3 +2654,39 @@ góp — và đó là kết quả ĐÁNG GIÁ HƠN, vì nó nói hiệu ứng kh
 kiến trúc thứ hai. Nếu ra rỗng có lực: mục 4.5 đổi từ "không chứng minh được
 với n=5, cần ~16" thành "đã chạy đủ 16, và vẫn không có". Cả hai đều công bố
 được; cái thứ hai là bài tự thực hành khuyến nghị số 3 của chính nó.
+
+### 15/12/2026 — BẢN VIỆT PHẦN HÌNH VÀ CLAIM: ĐÃ XONG TỪ TRƯỚC, NAY CÓ CỔNG
+
+Đi kiểm lại vì hai dòng "**Chưa làm:** đồng bộ bản Việt" (dòng 1818) và
+"**CÒN LẠI:** đồng bộ bản Việt" (dòng 2099) vẫn nằm trong file này. Cả hai là
+ghi chép LỊCH SỬ của ngày 06/12 và 08/12, đã bị các mục sau thay thế — nhưng
+đọc rời ra thì chúng vẫn trông như việc tồn đọng.
+
+Thực tế: commit `17278e9` đã sửa `main_vi.tex` 61 dòng, gồm cả hai chú thích
+hình, hai câu trong thân bài, đoạn bất đối xứng hình-vs-bảng, abstract nêu đích
+danh công nghệ, và `\paragraph{Hướng dẫn báo cáo.}`. Kiểm lại bằng máy: 12/12
+phép parity đạt.
+
+**Cũng kiểm luôn hình thứ ba:** `fig_forest` chỉ vẽ hiệu số khử xương
+(A=plain so B=unet) qua 5 hạt giống, không dính nhánh tăng cường;
+`fig:vindrcases` là lưới ca VinDr. Nên chỉ Hình 1 và 2 cần sửa, đã sửa đủ.
+
+**Thêm cổng 7e (bốn cổng, tổng 44).** Bản Việt đã trôi khỏi bản Anh BA lần
+(28/11, 05/12, 14/12), lần nào cũng bắt bằng tay và lần nào cũng sót thêm một
+vòng, vì lượt đồng bộ chỉ quét các mục MỚI. Cổng đo bốn thứ: hai bản cùng số
+hình; không chú thích hình nào nhắc tăng cường; cả hai có đoạn giải thích vì
+sao bảng giữ dòng cũ còn hình thì bỏ dấu; cả hai abstract nêu đích danh công
+nghệ (mục 1 của CLAIM).
+
+Cổng này trả lời được câu hỏi bắt buộc "hỏng thì điều gì SAI về mặt khoa học":
+hai bản sẽ khẳng định khác nhau về việc hình vẽ những cấu hình nào — mà một
+đường đã vẽ không mang theo được lời cảnh báo, nên đó là một quy kết sai chứ
+không phải một lỗi trình bày.
+
+**Đã thử đối chứng** thay vì chỉ xem nó báo ĐẠT: tiêm lại cụm
+"The augmentation arm is shown for reference" vào chú thích Hình 1 trên một bản
+sao thì cổng trả về 0 và bắt được. Đây là thứ năm lần đặt cổng sai trước đây
+thiếu.
+
+Hai dòng "chưa làm" ở trên GIỮ NGUYÊN — sửa nhật ký đã ghi theo ngày là xoá mất
+dấu vết của việc gì tồn đọng lúc nào. Mục này là cái đính chính.

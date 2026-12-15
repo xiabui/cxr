@@ -449,6 +449,67 @@ else
 fi
 rm -rf $C
 
+# ---------------------------------------------------------------------------
+echo
+echo " 7e. Hai ban noi cung mot dieu ve HINH"
+# Ban tieng Viet da troi khoi ban tieng Anh BA lan (28/11, 05/12, 14/12), lan
+# nao cung bat bang tay va lan nao cung sot them mot vong. Luot dong bo quet
+# cac muc MOI; no khong quet cac muc CU chua cum da bi thay the.
+#
+# Cong nay hoi dung cau hoi "hong thi dieu gi SAI ve mat khoa hoc": hai ban se
+# KHANG DINH KHAC NHAU ve viec hinh ve nhung cau hinh nao. Mot duong da ve
+# khong mang theo duoc loi canh bao, nen mot chu thich sai o mot ban la mot
+# quy kết sai, khong phai mot loi trinh bay.
+#
+# Do tren NGUON chu khong tren PDF: pdftotext tai chu thich thanh nhieu dong
+# ngan, va cong doi ngu canh co dinh quanh mot chuoi trong van ban da tai
+# chinh la hinh dang thu nam cua loi dat cong sai da ghi trong CLAUDE.md.
+read -r pf_nfig pf_cap pf_para pf_abs <<EOF
+$(python3 - "$PAPER" <<'PYEOF'
+import re, sys, os
+d = sys.argv[1]
+en = open(os.path.join(d, 'main.tex'), encoding='utf-8').read()
+vi = open(os.path.join(d, 'main_vi.tex'), encoding='utf-8').read()
+
+def cap(src, lab):
+    i = src.index(lab)
+    j = src.rindex(r'\begin{figure}', 0, i)
+    k = src.index(r'\end{figure}', i)
+    return src[j:k]
+
+nfig = int(len(re.findall(r'\\label\{fig:[^}]+\}', en))
+           == len(re.findall(r'\\label\{fig:[^}]+\}', vi)))
+
+# Khong chu thich nao cua hai hinh chinh duoc nhac toi tang cuong du lieu:
+# nhanh do chay tren cache lech cap va da bi rut lai.
+bad = 0
+for lab, src, words in [('{fig:froc}', en, ['augmentation']),
+                        ('{fig:strat}', en, ['augmentation']),
+                        ('{fig:froc-vi}', vi, ['tăng cường']),
+                        ('{fig:strat-vi}', vi, ['tăng cường'])]:
+    if any(w in cap(src, lab) for w in words):
+        bad += 1
+capg = int(bad == 0)
+
+# Doan giai thich vi sao BANG giu dong cu con HINH thi bo dau.
+para = int('without reading its caption' in en and 'không đọc chú thích' in vi)
+
+# CLAIM muc 1: the loai cong nghe AI phai co trong tieu de va/hoac tom tat.
+def abstract(s):
+    return s[s.index(r'\begin{abstract}'):s.index(r'\end{abstract}')]
+ea, va = abstract(en), abstract(vi)
+abs_ok = int(all(k in ea for k in ('RAD-DINO', 'ResNet-34', 'convolutional'))
+             and all(k in va for k in ('RAD-DINO', 'ResNet-34', 'tích chập')))
+
+print(nfig, capg, para, abs_ok)
+PYEOF
+)
+EOF
+gate "hai bản cùng số hình"                 "$pf_nfig" 1
+gate "không chú thích hình nào nhắc tăng cường" "$pf_cap"  1
+gate "cả hai có đoạn bảng-giữ-hình-bỏ"      "$pf_para" 1
+gate "cả hai abstract nêu đích danh công nghệ" "$pf_abs"  1
+
 if [ $FAIL -ne 0 ]; then red " BẢNG KIỂM CLAIM HỎNG — dừng."; exit 1; fi
 
 big=$(find $OUT -type f -size +25M | wc -l | tr -d ' ')
