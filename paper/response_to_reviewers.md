@@ -1025,6 +1025,46 @@ the redistributions we used.
 
 ---
 
+## Changes we made that no reviewer asked for
+
+Four, all disclosed here so they are not discovered as surprises.
+
+**1. Figures 1 and 2 no longer plot the augmented arm.** In the submitted
+version both figures carried three RAD-DINO configurations, the third being the
+augmentation run we now show to have trained on a mispaired feature cache
+(Major 10). We have withdrawn that measurement, and a reader who takes in a
+figure without reading its caption reads a ranking of three configurations, one
+of which no longer stands. We kept the superseded numbers in Tables 11 and 13,
+where a caveat sits in the cell beside them, and removed them from the figures,
+where it cannot. The two remaining arms are the same runs as before, resampled
+with the same seed; nothing else in either figure changed. The reasoning is
+stated in Section 4.13 so the asymmetry is on the record.
+
+**2. The abstract now names the method.** Neither the title nor the abstract
+previously said what kind of system was evaluated. A reader searching for
+deep-learning nodule detection would not have found the paper, and CLAIM item 1
+requires the category of technology in the title or abstract. The Methods
+sentence now names the convolutional heat-map detector, the frozen
+self-supervised vision-transformer features, and the ResNet-34 backbone. The
+abstract is 249 words, within the journal's 150–250 range; it was 474 words as
+submitted, which we did not notice at the time and correct here.
+
+**3. A completed CLAIM 2024 checklist is supplied as Online Resource 1,** with a
+statement in Declarations, following the journal's instruction that adherence to
+an EQUATOR-hosted reporting guideline be summarised in a Declarations statement.
+Filling it was not a formality: it is what caught the omission in point 2. Two
+items are answered **no** rather than marked not applicable — item 21, intended
+sample size, because there was none and we instead report what that cost us; and
+item 36, demographic characteristics, because none of the four datasets releases
+them. Item 38 is answered yes for discrimination and explicitly not for
+calibration. Each of the three is explained in a paragraph of its own.
+
+**4. The checklist is referenced by section number, not page number,** because
+the blinded and unblinded manuscripts paginate differently and the reviewers see
+the blinded one.
+
+---
+
 ## Table numbering
 
 Six tables were added in revision and two removed, so most numbers have moved.

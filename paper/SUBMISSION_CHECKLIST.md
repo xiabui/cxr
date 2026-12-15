@@ -107,12 +107,19 @@ vào trang tạp chí trên link.springer.com rồi bấm "Submit manuscript".
 
 | File | Nội dung |
 |---|---|
+| `1_manuscript_tracked_changes_blinded.pdf` | **Bản nộp của vòng sửa.** Tạp chí nói rõ chỉ tải lên bản này, không cần bản sạch. Đã dựng ở chế độ ẩn danh vì người phản biện đọc chính nó. |
 | `1_title_page.pdf` | Tiêu đề, tác giả, đơn vị công tác, email, **và toàn bộ Declarations** |
-| `2_manuscript_blinded.pdf` | Bản thảo đã gỡ tên tác giả, đơn vị, email, link GitHub và Declarations |
-| `3_cover_letter.md` | Thư gửi ban biên tập (chuyển sang PDF hoặc dán vào ô web) |
+| `2_manuscript_blinded.pdf` | Bản thảo sạch đã gỡ tên tác giả, đơn vị, email, link GitHub và Declarations. Vòng sửa **không bắt buộc** file này; giữ để đối chiếu. |
+| `3_cover_letter.pdf` | Thư gửi ban biên tập. **KHÔNG tải lên dưới dạng Supplementary Material** — cuối thư có tên, địa chỉ, số điện thoại. Dùng ô nhập thư riêng trong luồng nộp bài. |
+| `ESM_1_CLAIM_checklist.pdf` | Online Resource 1 — bảng kiểm CLAIM 2024 đã điền, 44 mục. Tải lên dưới dạng **Supplementary Information**, đặt tên đúng `ESM_1`. Cũng dựng ẩn danh. |
 
-Hai file đầu lấy phần Declarations từ **cùng một** `declarations.tex`, nên không
-có nguy cơ hai bản lệch nhau.
+`1_title_page.pdf` và `2_manuscript_blinded.pdf` lấy phần Declarations từ
+**cùng một** `declarations.tex`, nên không có nguy cơ hai bản lệch nhau.
+
+- [ ] Khi nộp `ESM_1`, hướng dẫn của Springer đòi mỗi file phụ lục ghi tiêu đề
+      bài, tên tạp chí và tên tác giả. Ta **cố ý bỏ tên tác giả** ở vòng phản
+      biện vì file này người phản biện đọc được. Bổ sung tên khi bài được chấp
+      nhận — xây lại bằng `pdflatex paper/claim_checklist.tex` (không `\def\blind{}`).
 
 - [ ] Nếu tạp chí **không** phản biện kín hai chiều, có thể nộp
       `manuscript/manuscript_full.pdf` thay cho bản ẩn danh. Kiểm

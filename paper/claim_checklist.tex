@@ -1,0 +1,172 @@
+% ESM_1 — CLAIM 2024 checklist, filled.
+% Dung \def\blind{} de dung ban khong co ten tac gia (vong phan bien).
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.18}
+
+\newcommand{\Y}{Yes}
+\newcommand{\N}{No}
+\newcommand{\NA}{N/A}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Online Resource 1 --- CLAIM 2024 checklist}\\[4pt]
+{\itshape Bone Suppression for Nodule Detection in Chest Radiographs:
+A Reproducible Aggregate Gain with No Stable Stratified Attribution}\\[2pt]
+Journal of Imaging Informatics in Medicine
+\ifdefined\blind\else\\[2pt] X.\ Bui Van, N.\ Tran Thi Quynh\fi
+\end{center}
+
+\textbf{Instrument.} Checklist for Artificial Intelligence in Medical Imaging
+(CLAIM), 2024 Update: Tejani AS, Klontzas ME, Gatti AA, Mongan JT, Moy L,
+Park SH, Kahn CE Jr, for the CLAIM 2024 Update Panel.
+\textit{Radiology: Artificial Intelligence} 2024;6(4):e240300.
+\href{https://doi.org/10.1148/ryai.240300}{doi:10.1148/ryai.240300}.
+Original instrument: Mongan J, Moy L, Kahn CE Jr.
+\textit{Radiol Artif Intell} 2020;2(2):e200029.
+
+\textbf{How to read this table.} Item wording is abbreviated; the authoritative
+text is in the instrument above. Responses are \Y{} / \N{} / \NA{} as the 2024
+Update prescribes. Locations are given as \emph{section numbers}, not page
+numbers, because the blinded and unblinded manuscripts paginate differently.
+Items answered \N{} are listed in full at the end of this document rather than
+left unexplained; we have not marked an item \NA{} to avoid answering \N{}.
+
+\textbf{One note on terminology.} The 2024 Update prefers ``external testing''
+to ``external validation''. The manuscript was written before we adopted this
+checklist and uses ``external validation'' throughout, including in a section
+heading. The two refer to the same procedure here: a single application of a
+frozen, JSRT-trained detector to VinDr-CXR, with no tuning of any kind on the
+external cohort.
+
+\footnotesize
+\begin{longtable}{@{}p{0.6cm}p{8.6cm}p{1.2cm}p{5.6cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Item (abbreviated)} & \textbf{Resp.} & \textbf{Where reported} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Item (abbreviated)} & \textbf{Resp.} & \textbf{Where reported} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\multicolumn{4}{@{}l}{\textbf{Title and Abstract}}\\
+1 & Identified as a study of AI methodology, with the category of technology named & \Y & Title; Abstract (self-supervised vision-transformer features, convolutional detector) \\
+2 & Structured summary of design, methods, results and conclusions & \Y & Abstract \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Introduction}}\\
+3 & Scientific/clinical background, including intended use and role of the AI approach & \Y & Sec.~1; Sec.~2 \\
+4 & Study aims, objectives and hypotheses & \Y & Sec.~1 (final paragraph, contribution list) \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Methods --- Study Design}}\\
+5 & Prospective or retrospective & \Y & Sec.~3.1: retrospective throughout; all four datasets are existing public collections \\
+6 & Study goal: design, intended use, type of prediction, target & \Y & Sec.~1; Sec.~3.2; Sec.~3.5 (nodule localisation, FROC/CPM) \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Methods --- Data}}\\
+7 & Data sources, with links; fit to the intended population & \Y & Sec.~3.1; Declarations, ``Data availability'' and ``Data use and licensing'' (access route recorded for each of the four datasets) \\
+8 & Inclusion and exclusion criteria; how cases were identified & \Y & Sec.~3.1; Sec.~4.14 (VinDr: \texttt{Nodule/Mass} class, IoU merge of three readers, 1{,}426 images) \\
+9 & Preprocessing, reproducibly described, with software versions & \Y & Sec.~3.2; Sec.~3.4; Declarations, ``Code availability'' \\
+10 & Whether subsets of the raw data were selected, and how & \Y & Sec.~3.1 (BSE-JSRT covers 241 of 247 JSRT images); Sec.~4.14 \\
+11 & De-identification & \NA & All four datasets were released de-identified by their originators; we received no identifiable data and performed no de-identification. Sec.~3.1; Declarations, ``Ethics approval'' \\
+12 & Handling of missing data & \Y & Sec.~3.1; Sec.~4.14 (three of 1{,}795 VinDr lesions merge to an impossible reader count and are excluded from the stratified analysis, not from the aggregate) \\
+13 & Image acquisition protocol & \Y & Sec.~3.1 (JSRT: $2048\times2048$, 0.175\,mm, 12-bit); Sec.~4.16 (resolution arithmetic). For VinDr we worked from a redistributed $512\times512$ PNG release and did not read acquisition parameters from the source DICOM; Sec.~4.14 \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Methods --- Reference Standard}}\\
+14 & Definition of the method used to obtain the reference standard & \Y & Sec.~3.1 (JSRT: CT-confirmed nodules, consensus subtlety grade); Sec.~4.14 (VinDr: bounding boxes) \\
+15 & Rationale for the reference standard, with its errors and limitations & \Y & Sec.~3.1; Sec.~4.14; Sec.~6 (\texttt{Nodule/Mass} pools masses, so the target differs from JSRT) \\
+16 & Source, number and qualifications of annotators & \Y & Sec.~3.1 (JSRT: three radiologists by consensus; the 20-radiologist panel is the separate ROC study that validated the scale); Sec.~4.14 (VinDr: three independent radiologists) \\
+17 & Annotation of the test set, replicably described & \Y & Sec.~3.5; Sec.~4.14 (IoU merge procedure) \\
+18 & Inter- and intra-rater variability & \Y & Sec.~3.1 ($r=0.999$ between grade and mean confidence score across the five grades); Sec.~4.15 (reader agreement used as an explicit difficulty axis on 1{,}795 lesions) \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Methods --- Data Partitions}}\\
+19 & How data were assigned to partitions; proportions and their justification & \Y & Sec.~3.5 (ten-fold and leave-one-out); Sec.~3.4 (the seed also reshuffles the partition, which we state explicitly) \\
+20 & Level at which partitions are disjoint & \Y & Sec.~3.5: image level. Neither dataset releases patient identifiers, so image level is the finest level we can verify; JSRT contains one nodule per image (Sec.~6) \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Methods --- Testing Data}}\\
+21 & Intended sample size and how it was determined & \N & See note (a) \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Methods --- Model}}\\
+22 & Detailed model description, or code as a supplement & \Y & Sec.~3.2; Sec.~3.3; Declarations, ``Code availability'' \\
+23 & Software libraries, frameworks and packages, with versions & \Y & Sec.~3.4; Sec.~4.8 (library drift across a machine rebuild is reported as a variance source) \\
+24 & Initialisation of model parameters, including transfer-learning sources & \Y & Sec.~3.2; Sec.~4.5 (two-channel \texttt{conv1} adaptation of the NIH checkpoint, and the defect that preceded it) \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Methods --- Training}}\\
+25 & Training approach: augmentation, stopping, hyperparameters, objective & \Y & Sec.~3.4, which also states that no hyperparameter search was run and that the fixed values came from earlier development on the same data, so they are not independent of it; Sec.~4.11 (augmentation implementation, seeding and optimiser-step budget) \\
+26 & How the final model was selected & \Y & Sec.~3.4: a fixed epoch budget with no early stopping and no selection among detector checkpoints; every reported number is cross-validated. The bone-suppression U-Net is the one component trained against a held-out split (10\% of the 241 pairs) \\
+27 & Ensembling technique & \NA & No ensembling. Seed averaging is an analysis step over independent runs, not an ensemble; Sec.~3.6 \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Methods --- Evaluation}}\\
+28 & Metrics addressing the clinically important characteristics & \Y & Sec.~3.5 (FROC, CPM, per-stratum sensitivity at a common operating point); Sec.~2 for comparison with published models \\
+29 & Statistical measures of significance and uncertainty; software and version & \Y & Sec.~3.6 (image-level cluster bootstrap with the threshold recomputed inside each resample; two-level bootstrap); Declarations, ``Code availability'' \\
+30 & Robustness or sensitivity analysis & \Y & Sec.~4.8 (five hit tolerances); Sec.~4.7 (leakage control); Sec.~4.3--4.4 (run-to-run variance); Sec.~4.14 (box-margin sweep) \\
+31 & Methods for explainability or interpretability & \NA & None applied. Sec.~4.15 reports a failure analysis instead \\
+32 & Evaluation on internal data & \Y & Sec.~4.1--4.13 \\
+33 & Testing on external data & \Y & Sec.~4.14--4.15 (VinDr-CXR; structural differences in label definition and hit criterion stated in Sec.~4.14 and Sec.~6) \\
+34 & Clinical trial registration & \NA & Not a clinical trial; no human participants were prospectively enrolled \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Results --- Data}}\\
+35 & Numbers included and excluded, with a flow diagram & \Y & Sec.~3.1; Sec.~4.14. Counts are given in the text and tables; no flow diagram is drawn, the selection being two steps deep \\
+36 & Demographic and clinical characteristics per partition and dataset & \N & See note (b) \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Results --- Model Performance}}\\
+37 & Performance against the reference standard on all partitions and subgroups & \Y & Tables~3--18; per-subtlety and per-reader-agreement subgroups throughout \\
+38 & Estimates of performance and their precision & \Y & Sec.~3.6; every seeded result carries a bootstrap interval. Calibration is not reported --- see the note on calibration below \\
+39 & Failure analysis of incorrect results & \Y & Sec.~4.15; Fig.~4 (sixteen external cases, with the evaluation code's own assignment rule reproduced exactly in the rendering) \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Discussion}}\\
+40 & Study limitations & \Y & Sec.~6, in four numbered parts; further limitations stated at the point of each result \\
+41 & Implications for practice, including intended use and clinical role & \Y & Sec.~5; Sec.~7 \\[2pt]
+
+\multicolumn{4}{@{}l}{\textbf{Other Information}}\\
+42 & Reference to the full study protocol or additional technical details & \Y & Declarations, ``Code availability'': analysis scripts, per-image raw scores and the exact reproduction commands \\
+43 & Availability of software, trained model and data & \Y & Declarations, ``Code availability'' and ``Data availability''. Reproducibility gaps in our own released metadata are stated in Sec.~4.13 \\
+44 & Sources of funding and the role of funders & \Y & Declarations, ``Funding'' \\
+\end{longtable}
+
+\normalsize
+
+\section*{Items answered \N{}, in full}
+
+\textbf{(a) Item 21 --- intended sample size.} There was none. JSRT contains 247
+images and we used all of them; VinDr-CXR supplied 1{,}426 after the selection
+described in Section~4.14. No power calculation preceded either experiment. We
+report the consequence rather than conceal it: the seed budget for the second
+architecture was set from the effect we hoped to detect rather than from the
+dispersion of the arm we were looking for it in, and Section~4.5 gives the
+calculation that follows from the measured dispersion --- about sixteen seeds,
+against the five we ran. The stratified analyses rest on 12 to 50 nodules per
+level, and the manuscript's central claim is that attribution at that size is
+not stable.
+
+\textbf{(b) Item 36 --- demographic and clinical characteristics.} Not
+available. None of the four datasets releases patient age, sex, or clinical
+context in a form tied to the images we used, so we cannot report
+characteristics per partition, and we cannot test for demographic bias. What we
+can characterise, we do: nodule size, subtlety grade and reader agreement are
+reported per stratum and per dataset. The absence is a real limitation for any
+claim about who the detector fails, and Section~6 states it.
+
+\section*{A note on calibration (item 38)}
+
+Item 38 is answered \Y{} because the estimates and their precision are reported
+in full. Calibration, which the item names as one of two acceptable forms, is
+not. The study's estimand is
+localisation sensitivity at fixed false-positive rates, and the detector's
+output is a heat map whose peaks are thresholded by an operating point
+recomputed within every bootstrap resample; there is no per-case probability to
+calibrate. Discrimination is reported in full, with intervals, throughout
+Section~4.
+
+\end{document}

@@ -41,18 +41,19 @@ cách quy kết vững theo nhóm độ khó thấy}}
 \begin{abstract}
 \noindent
 \textbf{Đặt vấn đề.} Việc phát hiện nốt phổi trên X-quang ngực thường được tóm
-tắt bằng một con số gộp duy nhất, chẳng hạn chỉ số hiệu năng cạnh tranh (CPM).
+tắt bằng một con số gộp duy nhất là chỉ số hiệu năng cạnh tranh (CPM).
 Vì nốt dễ nhiều hơn nốt khó, con số ấy bị chi phối bởi chính những ca mà bác sĩ
 X-quang vốn đã nhìn thấy.
 
-\textbf{Phương pháp.} Việc phát hiện được đánh giá trên JSRT (247 ảnh, 154 nốt),
-phân tầng theo thang độ khó thấy năm mức do bác sĩ X-quang gán, dưới hai giao
-thức kiểm chéo, với khử bóng xương làm can thiệp. Mọi kết quả có gieo hạt đều
-kèm một khoảng bootstrap cụm theo ảnh, trong đó ngưỡng vận hành được tính lại ở
-từng lần lấy mẫu lại; năm hạt giống được trung bình trước khi lấy mẫu lại theo
-ảnh. Khả năng tổng quát hoá được đánh giá trên 1.426 ảnh VinDr-CXR.
+\textbf{Phương pháp.} Một bộ phát hiện dạng bản đồ nhiệt tích chập, đặt trên
+đặc trưng tự giám sát đóng băng của một bộ biến hình thị giác (RAD-DINO) và
+trên một nền ResNet-34, được đánh giá trên JSRT (247 ảnh, 154 nốt) dưới hai
+giao thức kiểm chéo, phân tầng theo thang độ khó thấy năm mức do bác sĩ X-quang
+gán, với khử bóng xương làm can thiệp. Mọi kết quả có gieo hạt đều kèm một
+khoảng bootstrap cụm theo ảnh, trong đó ngưỡng được tính lại ở từng lần lấy mẫu
+lại, trên năm hạt giống đã lấy trung bình. Khả năng tổng quát hoá được đánh giá trên 1.426 ảnh VinDr-CXR.
 
-\textbf{Kết quả.} Các con số trong ngoặc vuông là khoảng tin cậy 95\%. Khử bóng
+\textbf{Kết quả.} Ngoặc vuông là khoảng tin cậy 95\%. Khử bóng
 xương nâng CPM tổng thể một cách lặp lại được, $+2{,}9$
 $[+0{,\,}7;\,+5{,\,}1]$ dưới 10-fold và $+4{,}3$ $[+0{,\,}7;\,+8{,\,}6]$ dưới
 bỏ-một; mức tăng giữ nguyên qua năm dung sai ghép trúng và không phải tạo tác
@@ -67,8 +68,8 @@ thì tái lập được trên 1.795 tổn thương.
 khi mức cải thiện ấy chỉ gói gọn ở những ca ít giá trị lâm sàng nhất, và cách
 quy kết theo nhóm của nó là bất ổn ở những cỡ mẫu này ngay cả khi hiệu ứng tổng
 thể thì không. Vòng phản biện cũng làm lộ ra sáu khiếm khuyết trong chính mã
-nguồn của chúng tôi, được báo cáo kèm cơ chế; bốn trong số đó khiến chúng tôi
-mất hiệu ứng lớn nhất từng báo cáo, nay đã rút lại.
+nguồn của chúng tôi; bốn trong số đó khiến chúng tôi mất hiệu ứng lớn nhất
+từng báo cáo, nay đã rút lại.
 
 \end{abstract}
 
@@ -609,10 +610,9 @@ $[+0{,\,}7;\,+5{,\,}1]$ thu được từ năm hạt giống dưới 10-fold. Hi
 \begin{figure}[t]
 \centering
 \includegraphics{fig/fig_froc_vi.pdf}
-\caption{Đường cong FROC của ba cấu hình RAD-DINO (10-fold). Dải tô là khoảng
-tin cậy bootstrap 95\% theo ảnh. Đường có khử xương và đường 3 kênh chồng lấn
-trên phần lớn dải; cấu hình có tăng cường tách hẳn khỏi cả hai. Kiểu nét và dấu
-mã hoá cấu hình bên cạnh màu, nên hình vẫn đọc được khi in đen trắng.
+\caption{Đường cong FROC của hai cấu hình RAD-DINO (10-fold). Dải tô là khoảng
+tin cậy bootstrap 95\% theo ảnh. Hai đường chồng lấn trên phần lớn dải. Kiểu nét
+và dấu mã hoá cấu hình bên cạnh màu, nên hình vẫn đọc được khi in đen trắng.
 \emph{Các dải này KHÔNG bắt cặp và không nên dùng để phân định phép tương phản.}
 Mỗi dải là khoảng tin cậy trên đường cong của riêng một cấu hình, nên hai dải
 chồng nhau không hàm ý hiệu số bắt cặp chứa số không: việc bắt cặp loại bỏ phần
@@ -623,8 +623,8 @@ thấy ở đây.}
 \label{fig:froc-vi}
 \end{figure}
 
-Hình~\ref{fig:froc-vi} vẽ ba cấu hình trên toàn dải điểm vận hành, phần mà một
-con số CPM duy nhất nén lại thành một giá trị cho mỗi cấu hình.
+Hình~\ref{fig:froc-vi} vẽ cả hai cấu hình trên toàn dải điểm vận hành, phần mà
+một con số CPM duy nhất nén lại thành một giá trị cho mỗi cấu hình.
 
 \subsection{Một minh hoạ, không kèm suy luận}
 \label{sec:minhhoa-vi}
@@ -759,16 +759,11 @@ khoảng tin cậy bootstrap 95\% theo ảnh. Các khoảng đều rộng ở m�
 lấn gần như khắp nơi --- và đó chính là điều đáng nói: với 12--50 nốt mỗi nhóm,
 chênh lệch ở cỡ thường được công bố như cải tiến là không phân giải được.
 \emph{Điểm rút ra:} cấu hình 3 kênh và cấu hình khử xương không tách được ở bất
-kỳ mức nào; cấu hình có tăng cường tách khỏi cả hai ở mức 3, 4 và 5. Đường tăng
-cường là lần chạy đã bị thay thế thuộc panel dưới của
-Bảng~\ref{tab:tangcuong-vi}, mang các khiếm khuyết nêu ở
-Mục~\ref{sec:kiemtoan-vi}; hình được giữ lại vì đối tượng của nó là \emph{độ
-rộng} của các khoảng này chứ không phải thứ tự xếp hạng các cấu hình, và một
-nhánh tăng cường đã sửa cũng không làm khoảng nào hẹp lại.}
+kỳ mức nào.}
 \label{fig:strat-vi}
 \end{figure}
 
-Hình~\ref{fig:strat-vi} là góc nhìn phân tầng của một tập lần chạy khác --- ba
+Hình~\ref{fig:strat-vi} là góc nhìn phân tầng của một tập lần chạy khác --- hai
 cấu hình RAD-DINO có gieo hạt, không phải các cấu hình của
 Bảng~\ref{tab:loocv-vi} --- và được đưa vào đây vì nó là dạng khiến độ rộng
 của các khoảng khó bị bỏ qua.
@@ -1690,6 +1685,16 @@ có bản này phải thấy được rằng một hiệu ứng 22 điểm, báo
 và năm điểm vận hành loại trừ số không, vẫn có thể là tạo tác của hai dòng mã
 --- mà không dòng nào tự mình gây hại, và không dòng nào ném ra lỗi.
 
+Với các hình thì chúng tôi quyết định ngược lại, và sự bất đối xứng đó là có
+chủ ý. Hình~\ref{fig:froc-vi} và Hình~\ref{fig:strat-vi} có vẽ nhánh tăng cường
+đã bị thay thế trong bản chúng tôi đã nộp, nay thì không. Một dòng bảng mang
+được lời cảnh báo của nó ngay ở ô bên cạnh; một đường cong đã vẽ ra thì không,
+và người đọc tiếp nhận hình mà không đọc chú thích sẽ đọc ra một bảng xếp hạng
+ba cấu hình, mà một trong số đó chúng tôi đã rút lại. Chỗ nào lời cảnh báo không
+đi theo được dấu vẽ, chúng tôi bỏ dấu vẽ đi. Ngoài ra không có gì trong hai hình
+thay đổi: hai nhánh còn lại vẫn là đúng các lần chạy ấy, lấy mẫu lại với cùng
+một hạt giống.
+
 \subsection{Kiểm định ngoại trên VinDr-CXR}
 \label{sec:ngoai-vi}
 
@@ -2441,6 +2446,14 @@ bản phân phối lại mà chúng tôi đã dùng. Ở đâu giấy phép củ
 hiển thị là \emph{Unknown}, hoặc là một giấy phép thoáng do người khác chứ không
 phải nhóm gốc gán, chúng tôi coi điều khoản của nhóm gốc là cái có hiệu lực
 ràng buộc.
+
+\paragraph{Hướng dẫn báo cáo.}
+Nghiên cứu này được báo cáo đối chiếu với Bảng kiểm cho Trí tuệ nhân tạo trong
+Chẩn đoán hình ảnh (CLAIM), bản cập nhật 2024. Bảng kiểm đã điền được cung cấp
+dưới dạng Online Resource 1. Hai mục được trả lời \emph{không} thay vì đánh dấu
+là không áp dụng --- không có cỡ mẫu định trước, và không thể mô tả đặc điểm
+nhân khẩu học từ các bộ dữ liệu này --- cả hai đều được giải thích đầy đủ trong
+tài liệu đó, cùng với một mục chúng tôi chỉ báo cáo được một phần.
 
 \paragraph{Tính khả dụng của mã nguồn.} Mã phân tích, bao gồm công cụ bootstrap
 và chạy nhiều hạt giống, có tại \url{https://github.com/xiabui/cxr}. Các phân

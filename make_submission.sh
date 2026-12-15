@@ -388,6 +388,69 @@ rm -rf $D
 
 if [ $FAIL -ne 0 ]; then red " BẢN TRACKED-CHANGES HỎNG — dừng."; exit 1; fi
 
+echo
+echo "=============================================="
+echo " 7d. Online Resource 1 — bảng kiểm CLAIM 2024"
+echo "=============================================="
+# Huong dan tac gia JIIM, muc "Standards of reporting": "Authors are
+# recommended to adhere to the minimum reporting guidelines hosted by the
+# EQUATOR Network... The above should be summarized in a statement and placed
+# in a 'Declarations' section". CLAIM khong nam trong danh sach tren trang do,
+# nhung no la bang kiem rieng cho AI trong chan doan hinh anh.
+#
+# DUNG O CHE DO AN DANH, cung ly do voi ban tracked-changes: nguoi phan bien
+# doc file nay.
+C=$(mktemp -d)
+cp $PAPER/claim_checklist.tex $C/
+( cd $C
+  for k in 1 2; do
+    pdflatex -interaction=nonstopmode -jobname=claim_checklist \
+      "\\def\\blind{}\\input{claim_checklist.tex}" > cl$k.log 2>&1
+  done )
+
+clerr=$( { grep -cE '^! ' $C/claim_checklist.log 2>/dev/null || true; } | head -1 )
+[ -f $C/claim_checklist.log ] || clerr=99
+gate "bảng kiểm CLAIM dựng sạch" "$clerr" 0
+
+clleak=0
+for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "buivanxia10" \
+         "Thu Dau Mot" "Binh Duong"; do
+  n=$(pdftotext $C/claim_checklist.pdf - 2>/dev/null | grep -ic "$t" || true)
+  if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" xuất hiện $n lần"; clleak=$((clleak+1)); fi
+done
+gate "bảng kiểm CLAIM không lộ danh tính" "$clleak" 0
+
+# Moi muc 1..44 phai co mot dong. Dem dong bang bat dau bang so.
+clitems=$(grep -cE '^[0-9]+ & ' $PAPER/claim_checklist.tex)
+gate "bảng kiểm đủ 44 mục" "$clitems" 44
+
+# Moi muc phai co mot trong ba cau tra loi CLAIM 2024 cho phep.
+clresp=$(grep -E '^[0-9]+ & ' $PAPER/claim_checklist.tex | grep -cE '& \\(Y|N|NA)\{?\} &|& \\(Y|N|NA) &')
+gate "mỗi mục có đúng một đáp án Yes/No/N-A" "$clresp" 44
+
+# Moi muc tra loi No phai co phan giai thich o cuoi. Neu khong thi no la mot
+# muc bi bo lung, dung cai ma bang kiem sinh ra de bat.
+clno=$(grep -cE '^[0-9]+ & .* & \\N & ' $PAPER/claim_checklist.tex)
+clnote=$(grep -cE '^\\textbf\{\(.\) Item ' $PAPER/claim_checklist.tex)
+gate "mỗi mục trả lời No có đoạn giải thích riêng" "$clnote" "$clno"
+
+# Ban thao phai THUC SU tro toi file nay, o ca hai ban.
+cles=$(grep -c 'Online Resource 1' $PAPER/declarations.tex)
+gate "bản Anh có trỏ tới Online Resource 1" "$cles" 1
+clesvi=$(grep -c 'Online Resource 1' $PAPER/main_vi.tex)
+gate "bản Việt có trỏ tới Online Resource 1" "$clesvi" 1
+
+if [ -f $C/claim_checklist.pdf ]; then
+  cp $C/claim_checklist.pdf $OUT/upload_to_editorial_manager/ESM_1_CLAIM_checklist.pdf
+  cp $PAPER/claim_checklist.tex $OUT/latex_source_flat/
+  grn "  xong: $(pdfinfo $C/claim_checklist.pdf | awk '/^Pages/{print $2}') trang, $clitems mục, $clno mục trả lời No"
+else
+  red "  HỎNG  khong dung duoc claim_checklist.pdf"; FAIL=1
+fi
+rm -rf $C
+
+if [ $FAIL -ne 0 ]; then red " BẢNG KIỂM CLAIM HỎNG — dừng."; exit 1; fi
+
 big=$(find $OUT -type f -size +25M | wc -l | tr -d ' ')
 if [ "$big" -gt 0 ]; then
   ylw "  CẢNH BÁO: $big file vượt 25 MB, nhiều hệ thống nộp bài sẽ chặn:"

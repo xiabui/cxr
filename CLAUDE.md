@@ -2527,3 +2527,85 @@ sai tên file tag, (e) đòi ngữ cảnh cố định quanh chuỗi trong văn 
 - `check_refs.py`: ĐẠT.
 
 **main 41 trang, main_vi 43, tracked-changes 43, 33/33 CỔNG ĐẠT.**
+
+### 15/12/2026 — HƯỚNG DẪN JIIM TRA LẠI ĐẦY ĐỦ: KHÔNG CÓ GIỚI HẠN ĐỘ DÀI
+
+Đọc trọn trang `link.springer.com/journal/10278/submission-guidelines` (phải
+qua browser pane — WebFetch bị chuyển hướng sang `idp.springer.com`, tưởng là
+tường đăng nhập nhưng thật ra trang vẫn mở được trong trình duyệt).
+
+| Điều | Hướng dẫn nói gì |
+|---|---|
+| Độ dài bài | **Không nêu bất kỳ giới hạn nào** — không trang, không số từ, không số bảng/hình |
+| Abstract | 150–250 từ |
+| Cấp tiêu đề | **tối đa BA cấp** (ta dùng section/subsection/paragraph — đạt, 0 `subsubsection`) |
+| Thứ tự phần | Abstract, Introduction, Materials and Methods, Results, Discussion, Conclusions |
+| Bảng kiểm báo cáo | "recommended to adhere to the minimum reporting guidelines hosted by the EQUATOR Network", và **phải tóm tắt thành một câu đặt trong mục Declarations**. Danh sách nêu CONSORT/STROBE/PRISMA/STARD/TRIPOD/CARE/AGREE/SQUIRE/CHEERS/ARRIVE. **CLAIM KHÔNG có trong danh sách** |
+| Phụ lục | gọi là "Online Resource", đặt tên `ESM_1.pdf`, thân bài phải trích dẫn đến |
+
+**Hệ quả quan trọng:** lời khuyên "rút bài xuống 20–25 trang, đẩy phần kiểm toán
+mã sang ESM" **không có cơ sở trong hướng dẫn của tạp chí**. Và nó có rủi ro
+thật: phần dài thêm chính là phần Reviewer #3 yêu cầu, đẩy sang phụ lục trông
+như giấu đi thứ họ đòi. Thư phản hồi đã khai thẳng 41 trang so với 25.
+
+### 15/12/2026 — HÌNH 1 VÀ 2 BỎ NHÁNH TĂNG CƯỜNG ĐÃ BỊ THAY THẾ
+
+Cả hai hình vẫn vẽ nhánh tăng cường chạy trên cache lệch cặp, dưới nhãn
+"+ augmentation". Hình 2 có chú thích cảnh báo; **Hình 1 thì KHÔNG có một chữ
+nào**. Tôi đã quyết định hồi 06/12 là "giữ hình vì mục đích của nó là độ rộng
+khoảng". Quyết định đó sai sau khi biết cơ chế: nhãn ấy nay là nhãn SAI — đường
+đó không đo tăng cường, nó đo một cache hỏng.
+
+**Quy tắc rút ra, viết luôn vào bài:** một DÒNG BẢNG mang được lời cảnh báo ở ô
+bên cạnh; một ĐƯỜNG ĐÃ VẼ thì không. Chỗ nào lời cảnh báo không đi theo được
+dấu vẽ, bỏ dấu vẽ đi. Vì vậy bảng giữ số cũ (Bảng 11 và 13 có panel dưới), hình
+thì bỏ.
+
+Sửa trong `plot_figures.py`: thêm cờ `--with-superseded-aug` (mặc định TẮT) chứ
+không xoá mã, để dựng lại hình của bản nộp đầu khi cần. **Hai nhánh còn lại
+KHÔNG đổi một bit**: `rng` dùng chung chạy tuần tự plain → unet → aug, bỏ phần
+tử CUỐI không chạm được vào hai phần tử trước. Đây là lập luận trên chính mã,
+không phải phỏng đoán.
+
+Kiểm cả `submission/figures_tiff/`: TIFF có được dựng lại (froc 559,8K → 470,8K),
+không phải bản cũ còn sót.
+
+### 15/12/2026 — BẢNG KIỂM CLAIM 2024 BẮT ĐƯỢC MỘT LỖI THẬT
+
+Dùng **CLAIM 2024 Update** (Tejani và cs., Radiol Artif Intell 2024;6(4):e240300,
+doi 10.1148/ryai.240300) — **44 mục**, đáp án Yes/No/N/A. KHÔNG dùng bản 2020
+(42 mục). Bản 2024 còn đổi thuật ngữ: ưa "external testing" hơn "external
+validation" (bài ta dùng từ cũ, đã nêu rõ trong chính bảng kiểm).
+
+**Mục 1 KHÔNG ĐẠT:** "phải nêu thể loại công nghệ AI trong tiêu đề và/hoặc tóm
+tắt". Tiêu đề không có, và **tóm tắt cũng không có một chữ nào** về học sâu,
+mạng tích chập hay transformer. Người tìm "deep learning nodule detection" sẽ
+không ra bài. Đã sửa câu Phương pháp của abstract để nêu đích danh bộ phát hiện
+tích chập, đặc trưng tự giám sát RAD-DINO và nền ResNet-34 — và phải CẮT chỗ
+khác để giữ trong 250 từ (nay 249).
+
+Hai mục trả lời **No**, có đoạn giải thích riêng: mục 21 (không có cỡ mẫu định
+trước) và mục 36 (bốn bộ dữ liệu đều không công bố nhân khẩu học). Mục 38 trả
+lời Yes cho phân định nhưng nói rõ không có hiệu chuẩn.
+
+**Bốn khẳng định tôi viết theo trí nhớ rồi phải sửa sau khi tra bản thảo:**
+mục 13 (không được khẳng định VinDr "không công bố" tham số chụp — ta chỉ không
+đọc chúng), mục 20 (KHÔNG được nói "một ảnh một bệnh nhân" — bài chỉ nói một
+nốt một ảnh, và không bộ nào công bố mã bệnh nhân), mục 25 (phải nêu siêu tham
+số KHÔNG độc lập với dữ liệu test), mục 26 (U-Net khử xương CÓ tập validation
+10%, bộ phát hiện thì không).
+
+### 15/12/2026 — MỘT CỔNG KIỂM ĐẶT ĐÚNG, VÀ NÓ BẮT ĐƯỢC LỖI CỦA TÔI NGAY
+
+Cổng mới trong mục 7d: "số đoạn giải thích phải BẰNG số mục trả lời No". Nó báo
+`(là 3, cần 2)` — tôi viết ba ghi chú (a)(b)(c) nhưng chỉ đánh No cho hai mục;
+ghi chú (c) nói về mục 38 vốn trả lời Yes. Bảng và phần ghi chú mâu thuẫn nhau.
+
+Đây là đối chứng cho năm lần đặt cổng SAI đã ghi ở trên: cổng này đo đúng thứ
+kết luận phụ thuộc vào (bảng kiểm có tự nhất quán không), nên nó sinh lợi ngay
+lần chạy đầu. Trước khi viết một cổng, vẫn là câu hỏi đó: cổng này hỏng thì
+điều gì SAI về mặt khoa học?
+
+**Gói nộp nay có 40 cổng** (33 + 7 cổng CLAIM). `ESM_1_CLAIM_checklist.pdf` dựng
+ở chế độ ẩn danh, có cổng chống lộ danh tính riêng — vì người phản biện đọc được
+file phụ lục. Phải thêm lại tên tác giả khi bài được chấp nhận.

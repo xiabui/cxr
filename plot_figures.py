@@ -139,7 +139,10 @@ def _save(fig, out, name, L):
 def fig_strat(runs, out, B, seed, L):
     fig, ax = plt.subplots(figsize=(3.4, 2.7))
     rng = np.random.RandomState(seed)
-    offs = {"plain": -0.18, "unet": 0.0, "aug": 0.18}
+    # Giãn cách phụ thuộc SỐ nhánh: hai nhánh thì đặt đối xứng quanh mức,
+    # ba nhánh thì giữ đúng vị trí của bản nộp lần đầu.
+    offs = ({"plain": -0.18, "unet": 0.0, "aug": 0.18} if len(runs) == 3
+            else {"plain": -0.12, "unet": 0.12})
     for key, (label, d) in runs.items():
         obs, bt, rates, subs = boot_curves(d, B, rng)
         xs = np.array(subs, float) + offs[key]
@@ -224,8 +227,16 @@ def main(a):
     runs = {
         "plain": (L["plain"], load_scores("runs/scores_raddino_plain.json")),
         "unet":  (L["unet"],  load_scores("runs/scores_unet_kfold.json")),
-        "aug":   (L["aug"],      load_scores("runs/scores_unetaug_kfold.json")),
     }
+    # Nhánh tăng cường KHÔNG được vẽ mặc định. `scores_unetaug_kfold.json` là
+    # lần chạy trên cache `features_aug` bị LỆCH CẶP (ảnh nhận toạ độ của ảnh
+    # khác; xem mục kiểm toán trong bài). Nó tái lập được trên chính cache ấy,
+    # nên nó là một phép đo hợp lệ VỀ CÁI CACHE ĐÓ — nhưng vẽ nó cạnh hai cấu
+    # hình lành lặn, dưới nhãn "+ augmentation", là dán nhãn sai: người đọc
+    # lướt hình sẽ đọc ra "tăng cường làm xấu 22 điểm", kết luận bài đã RÚT
+    # LẠI. Cờ dưới đây chỉ để dựng lại hình của bản nộp lần đầu.
+    if a.with_superseded_aug:
+        runs["aug"] = (L["aug"], load_scores("runs/scores_unetaug_kfold.json"))
     seeds = {k: d.get("seed") for k, (_, d) in runs.items()}
     assert len(set(seeds.values())) == 1, f"LỆCH SEED giữa các cấu hình: {seeds}"
     print(f"Tất cả cấu hình dùng seed {next(iter(seeds.values()))}")
@@ -246,6 +257,9 @@ if __name__ == "__main__":
     p.add_argument("--formats", default="pdf",
                    help="danh sách ngăn cách bằng dấu phẩy: pdf,eps,tiff,png. PDF vector là mặc định và là lựa chọn tốt nhất; chỉ thêm tiff/eps khi tạp chí bắt buộc.")
     p.add_argument("--dpi", type=int, default=600)
+    p.add_argument("--with-superseded-aug", action="store_true",
+                   help="vẽ thêm nhánh tăng cường chạy trên cache lệch cặp. "
+                        "CHỈ để dựng lại hình của bản nộp lần đầu; mặc định TẮT.")
     a = p.parse_args()
     globals()["FORMATS"] = [x.strip().lower()
                             for x in a.formats.split(",") if x.strip()]

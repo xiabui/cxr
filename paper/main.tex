@@ -59,20 +59,20 @@ A Reproducible Aggregate Gain with No Stable Stratified Attribution}}
 % =====================================================================
 \begin{abstract}
 \noindent
-\textbf{Background.} Pulmonary nodule detection on chest radiographs is
-customarily summarised by one aggregate figure such as the competition
-performance metric (CPM). Because easy nodules outnumber hard ones, that figure
+\textbf{Background.} Nodule detection on chest radiographs is customarily
+summarised by one aggregate figure, the competition performance metric (CPM). Because easy nodules outnumber hard ones, that figure
 is dominated by cases a radiologist would already have seen.
 
-\textbf{Methods.} Detection was evaluated on JSRT (247 images, 154 nodules),
-stratified by the five-level radiologist subtlety rating, under two
-cross-validation protocols, with bone suppression as the intervention. Every
-seeded result carries an image-level cluster bootstrap interval with the
-operating threshold recomputed in each resample; five seeds were
-averaged before resampling images. Generalisation was assessed on 1{,}426
+\textbf{Methods.} A convolutional heat-map detector on frozen self-supervised
+vision-transformer features (RAD-DINO), and on a ResNet-34 backbone, was
+evaluated on JSRT (247 images, 154 nodules) under two cross-validation
+protocols, stratified by the five-level radiologist subtlety rating, with bone
+suppression as the intervention. Every seeded result carries an image-level
+cluster bootstrap interval with the threshold recomputed in each resample, over
+five averaged seeds. Generalisation was assessed on 1{,}426
 VinDr-CXR images.
 
-\textbf{Results.} Bracketed figures are 95\% confidence intervals. Bone
+\textbf{Results.} Brackets are 95\% confidence intervals. Bone
 suppression raised aggregate CPM reproducibly, by $+2.9$ $[+0.7,\,+5.1]$ under
 ten-fold and $+4.3$ $[+0.7,\,+8.6]$ under leave-one-out; the gain held across five hit
 tolerances and was not a leakage artefact. \emph{Which} stratum
@@ -86,8 +86,7 @@ $[-0.9,\,+0.8]$), while the difficulty ordering reproduced on 1{,}795 lesions.
 improvement is confined to cases of least clinical interest, and its
 stratified attribution is unstable at these sample sizes even where the
 aggregate effect is not. Review also surfaced six defects in our own
-code, reported with their mechanisms; four cost us our largest reported
-effect, now withdrawn.
+code; four cost us our largest reported effect, now withdrawn.
 
 \medskip
 \noindent\textbf{Keywords:} chest radiography, nodule detection, subtlety
@@ -678,10 +677,9 @@ magnitude with the $+2.9$ $[+0.7,\,+5.1]$ obtained from five seeds under ten-fol
 \begin{figure}[t]
 \centering
 \includegraphics{fig/fig_froc.pdf}
-\caption{FROC curves for three RAD-DINO configurations (ten-fold). Shaded bands
-are 95\% image-level bootstrap intervals. The bone-suppressed and 3-channel
-curves overlap across most of the range; the augmented configuration is
-separated from both throughout. Line style and marker encode configuration in
+\caption{FROC curves for two RAD-DINO configurations (ten-fold). Shaded bands
+are 95\% image-level bootstrap intervals. The two curves overlap across most of
+the range. Line style and marker encode configuration in
 addition to colour, so the figure survives greyscale printing.
 \emph{The bands are unpaired and should not be used to judge the contrast.}
 Each band is the interval on one configuration's own curve, so two overlapping
@@ -693,7 +691,7 @@ overlap visible here.}
 \label{fig:froc}
 \end{figure}
 
-Figure~\ref{fig:froc} plots the three configurations across the full operating
+Figure~\ref{fig:froc} plots both configurations across the full operating
 range, which the single CPM summary compresses to one number per configuration.
 
 \subsection{An Illustration, Without Inference}
@@ -741,16 +739,12 @@ bootstrap intervals. The intervals are wide at every level and overlap almost
 everywhere: at 12--50 nodules per stratum, differences of the size usually
 reported as improvements cannot be resolved. \emph{Takeaway:}
 the 3-channel and bone-suppressed configurations are not separable at any
-level; the augmented configuration separates from both at levels 3, 4 and 5.
-The augmented curve is the superseded run of Table~\ref{tab:aug}'s lower panel,
-carrying the defects of Section~\ref{sec:augaudit}; the figure is retained
-because its subject is the width of these intervals and not the ranking of
-configurations, and a corrected augmented arm would narrow nothing.}
+level.}
 \label{fig:strat}
 \end{figure}
 
 Figure~\ref{fig:strat} is the stratified view of a different set of runs --- the
-three seeded RAD-DINO configurations, not the configurations of
+two seeded RAD-DINO configurations, not the configurations of
 Table~\ref{tab:strat} --- and it is included here because it is the form in
 which the width of the intervals is hard to overlook. We stress what the
 level-1 column of Table~\ref{tab:strat} does \emph{not} show. The difference between
@@ -1817,6 +1811,15 @@ reader who has only this version should be able to see that a 22-point effect
 reported with a tight interval and five operating points excluding zero can be
 an artefact of two lines of code --- neither of which is harmful alone, and
 neither of which raised an error.
+
+The figures take the opposite decision, and the asymmetry is deliberate.
+Figures~\ref{fig:froc} and~\ref{fig:strat} plotted the superseded augmented arm
+in the version we submitted and no longer do. A table row can carry its caveat
+in the cell beside it; a plotted curve cannot, and a reader who takes in a
+figure without reading its caption reads a ranking of three configurations, one
+of which we have withdrawn. Where the caveat cannot travel with the mark, we
+removed the mark. Nothing else in either figure changed: the two remaining
+arms are the same runs, resampled with the same seed.
 
 \subsection{External Validation on VinDr-CXR}
 \label{sec:external}
