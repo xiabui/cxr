@@ -2609,3 +2609,48 @@ lần chạy đầu. Trước khi viết một cổng, vẫn là câu hỏi đó
 **Gói nộp nay có 40 cổng** (33 + 7 cổng CLAIM). `ESM_1_CLAIM_checklist.pdf` dựng
 ở chế độ ẩn danh, có cổng chống lộ danh tính riêng — vì người phản biện đọc được
 file phụ lục. Phải thêm lại tên tác giả khi bài được chấp nhận.
+
+### 15/12/2026 — MÁY CHỦ MỞ LẠI, PHÓNG 11 HẠT GIỐNG ResNet (tổng 16)
+
+Máy sống ở `192.168.1.74` (banner `OpenSSH_10.2p1`), GPU rảnh 855/6144 MiB,
+không job nào chạy. **Tôi đã kết luận nhầm là máy còn tắt** — chữ ký 14/12 là
+`Host is down`, nhưng người dùng đã bật lại mà tôi không kiểm lại trước khi
+báo cáo. Quy tắc: trước khi nói "máy chủ không dùng được", PROBE lại, đừng dựa
+vào kết quả của lần kiểm trước.
+
+Một lỗi đọc nữa cùng lượt: tôi chạy `ls runs/ | grep ^scores_resnet | tail -25`
+rồi kết luận `scores_resnet2_base_s*` bị THIẾU. Thực ra `tail` cắt mất phần
+đầu danh sách. Dùng `tail` trên đầu ra đã sắp xếp rồi suy ra "không có" là
+cùng một họ lỗi với các cổng kiểm sai trước đây.
+
+**`resnetrun4.sh`** — hạt 5..15, 22 lần chạy, cùng tag `resnet2_{base,bs}_s{N}`
+nên `glob s*` gom đủ 16. Đã kiểm `seed_pooled_ci.py` ghép theo
+`sorted(glob)` + `zip`, mà hai danh sách sắp xếp giống hệt nhau (chỉ khác
+`base`/`bs` ở cùng vị trí), nên `base_s10` vẫn ghép đúng `bs_s10` dù thứ tự từ
+điển là s0, s1, s10, s11… **Lưu ý: cột "seed" mà script in ra là CHỈ SỐ VỊ TRÍ,
+không phải số hạt giống.** Vòng lặp từng hạt của tôi in số thật.
+
+**Ba cổng chặn trước khi chạy, đều đã ĐẠT:**
+1. Hai config khác đúng các khoá `in_channels` + `resume_dir` — kiểm theo TÊN
+   KHOÁ, không đếm số dòng diff.
+2. `images_bs`: 247 file, tên khớp, **0 cặp giống hệt ảnh gốc**. Đây là cổng
+   chặn cái bẫy `src/dataset.py:65` (thiếu ảnh khử xương thì âm thầm
+   `img_bs = img.copy()`, và nhánh "khử xương" sẽ đo đúng SỐ KHÔNG).
+3. Pickle của lần chạy chưa xong bị XOÁ chứ không resume — `set_seed()` gọi
+   một lần trước vòng fold nên resume giữa đường làm lệch dòng RNG và mất bắt
+   cặp. Lần này cổng TỰ XOÁ thay vì `exit 1`, vì job chạy 2 ngày không có người
+   trực; vòng lặp vẫn bỏ qua các lần đã có `scores_*.json`, nên **phóng lại là
+   tiếp tục được**, không mất phần đã xong.
+
+**DỰ ĐOÁN VIẾT TRƯỚC (lần 5).** Với 5 hạt: −0,2 ± 4,2, gộp −0,2 [−2,8; +2,5].
+Tôi đoán 16 hạt cho ước lượng điểm trong khoảng **−1,5 đến +1,5** và khoảng
+gộp vẫn CHỨA 0, tức kết quả rỗng được giữ nhưng nay CÓ LỰC. Căn cứ: 3/5 nguồn
+nhiễu đã loại (bắt cặp đã sửa, conv1 đã trải, cùng máy), và ước lượng điểm đã
+dịch từ +0,7 về −0,2 sau khi sửa thiên lệch vốn bất lợi cho nhánh khử xương —
+không còn cơ chế nào tôi biết để kéo nó lên +2,9 như RAD-DINO.
+
+Nếu ra **dương và loại 0**: phải viết lại `sec:arch`, tóm tắt, danh mục đóng
+góp — và đó là kết quả ĐÁNG GIÁ HƠN, vì nó nói hiệu ứng khử xương tái lập sang
+kiến trúc thứ hai. Nếu ra rỗng có lực: mục 4.5 đổi từ "không chứng minh được
+với n=5, cần ~16" thành "đã chạy đủ 16, và vẫn không có". Cả hai đều công bố
+được; cái thứ hai là bài tự thực hành khuyến nghị số 3 của chính nó.
