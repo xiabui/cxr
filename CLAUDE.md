@@ -2690,3 +2690,40 @@ thiếu.
 
 Hai dòng "chưa làm" ở trên GIỮ NGUYÊN — sửa nhật ký đã ghi theo ngày là xoá mất
 dấu vết của việc gì tồn đọng lúc nào. Mục này là cái đính chính.
+
+### 16/12/2026 — CHỮ KÝ THỨ TƯ: `ConnectTimeout` KHÔNG phủ bước trao đổi banner
+
+19:12 ngày 16/12: `nc -z -w 6 192.168.1.74 2222` **thành công**, nhưng đọc banner
+treo tới hết 8 giây. `.66` cho `Host is down`. Tức chữ ký thứ nhất đã ghi —
+Windows sống và vẫn forward cổng, phía sau không còn sshd.
+
+**Điều MỚI, phải nhớ:** `~/.cxr/rs` dùng `-o ConnectTimeout=40`, mà tuỳ chọn đó
+chỉ phủ `connect()`. Ở chữ ký này `connect()` THÀNH CÔNG, chỗ treo nằm sau nó.
+Nên helper không báo lỗi sau 40 giây như tưởng — nó treo **vô hạn**. Đã thấy
+chùm `sshpass` với `ELAPSED 12:45:17`, tức treo gần 13 tiếng.
+
+Hệ quả: mỗi lượt kiểm định kỳ tốn 16 phút rồi trả về output RỖNG, và không có
+dòng nào nói vì sao. Cách đúng: **bọc ngoài bằng `timeout 60`** và thêm
+`-o ServerAliveInterval=10 -o ServerAliveCountMax=3`.
+
+**Phân biệt chữ ký mà không tốn một lần đăng nhập SSH:** `nc -z -w 6 IP 2222`
+kiểm bắt tay TCP, rồi `exec 3<>/dev/tcp/IP/2222 && head -c 60 <&3` đọc banner.
+Hai phép này không chạm tới lớp xác thực nên không dính giới hạn số lần thử.
+Luôn probe bằng chúng TRƯỚC khi gọi `rs`.
+
+| nc | banner | kết luận |
+|---|---|---|
+| thành công | có banner | sshd sống, lỗi nằm ở xác thực hoặc ở job |
+| thành công | treo/rỗng | Windows sống, WSL2 hoặc sshd chết |
+| `Host is down` | — | máy tắt hoặc rời mạng |
+
+**Bẫy lặp lại lần thứ hai trong cùng việc:** tôi lại đưa `| tail -10` vào đường
+ống chính của một lệnh chạy dài, nên file output rỗng suốt 16 phút và không đọc
+được gì giữa chừng. Đúng quy tắc đã ghi 28/11. Lần này nó còn che mất chính
+thông tin cần nhất.
+
+**Nguyên nhân chưa biết.** Người dùng đã hoãn Windows Update từ 15/12, nên đây
+là nguồn chết THỨ BA, khác cả ngủ lẫn update. Nếu chỉ sshd chết thì
+`resnetrun4.sh` vẫn chạy; nếu WSL2 xuống thì job chết. Chỉ phân biệt được khi
+vào lại. Job phóng 19:46:49 ngày 15/12, sshd ngừng quanh 06:27 ngày 16/12 →
+chạy được ~10,7 giờ trong kế hoạch ~53 giờ.
