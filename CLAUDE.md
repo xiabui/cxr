@@ -2727,3 +2727,18 @@ là nguồn chết THỨ BA, khác cả ngủ lẫn update. Nếu chỉ sshd ch�
 `resnetrun4.sh` vẫn chạy; nếu WSL2 xuống thì job chết. Chỉ phân biệt được khi
 vào lại. Job phóng 19:46:49 ngày 15/12, sshd ngừng quanh 06:27 ngày 16/12 →
 chạy được ~10,7 giờ trong kế hoạch ~53 giờ.
+
+**Bổ sung cùng ngày — pipe còn LÀM SAI MÃ THOÁT, không chỉ nuốt output.**
+Lệnh treo trả về lúc 19:2x: `Read from remote host ...: Operation timed out`,
+`client_loop: send disconnect: Broken pipe`, **`[exited with code 0]`**. Thất bại
+hoàn toàn mà mã thoát bằng 0, vì `| tail -10` thay mã thoát của `ssh` bằng mã
+thoát của `tail`. Mọi cổng kiểm bắt theo `$?` sẽ đọc thành "thành công". Đây là
+nửa thứ hai của quy tắc 28/11, trước đây chỉ ghi vế "nuốt traceback": trong zsh
+và bash mặc định, mã thoát của một pipeline là mã thoát của lệnh CUỐI. Cần
+`set -o pipefail` hoặc bỏ hẳn pipe.
+
+`client_loop:` chỉ in ra khi phiên ĐÃ thiết lập xong, nên lần đó ssh có kết nối
+và xác thực được rồi mới mất máy giữa chừng. `service ssh stop` không giết phiên
+đang mở; WSL2 xuống thì có. Bằng chứng nghiêng về WSL2 sập, tức job chết theo —
+nhưng mới là suy luận từ một dòng lỗi, phải xác nhận bằng `pgrep -cf resnetrun4`
+khi vào lại.
