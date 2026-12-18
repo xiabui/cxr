@@ -189,10 +189,14 @@ CONTROL (reproducing the old mechanism):
   2-channel arm: [-0.3944, -0.3433, 1.8322]   -> DIFFERENT
 ```
 
-**The corrected re-run, completed.** All ten configurations were re-run from
-scratch with the fixed code; nothing from the defective version is carried
-forward. Table 4 now reports the corrected contrast, with the superseded run in a
-lower panel so the two can be compared.
+**The corrected re-run, completed — and then extended to sixteen seeds.** All
+configurations were re-run from scratch with the fixed code; nothing from the
+defective version is carried forward. The previous revision reported the first
+five seeds. Because the seed-budget calculation in that same section said sixteen
+were needed (comment 4 below), we have since run the remaining eleven, so the
+contrast is now reported at the count our own calculation specified rather than at
+a third of it. Table 4 gives all sixteen, with the five-seed summary and the
+superseded defective run in lower panels so all three can be compared.
 
 | Seed | Baseline | + bone supp. | Δ |
 |---|---|---|---|
@@ -201,36 +205,70 @@ lower panel so the two can be compared.
 | 2 | 32.8 | 34.6 | +1.8 |
 | 3 | 36.1 | 34.2 | −1.9 |
 | 4 | 34.1 | 28.9 | −5.2 |
-| **Mean ± SD** | **32.2 ± 3.6** | **32.0 ± 2.6** | **−0.2 ± 4.2** |
-| Pooled, image bootstrap | | | **−0.2 [−2.8, +2.5]**, p = 0.91 |
+| 5 | 30.4 | 35.2 | +4.8 |
+| 6 | 30.6 | 35.3 | +4.7 |
+| 7 | 31.5 | 37.9 | +6.4 |
+| 8 | 33.2 | 34.6 | +1.4 |
+| 9 | 32.8 | 32.7 | −0.1 |
+| 10 | 29.1 | 34.5 | +5.4 |
+| 11 | 35.9 | 29.9 | −6.1 |
+| 12 | 36.7 | 35.4 | −1.3 |
+| 13 | 37.3 | 32.7 | −4.7 |
+| 14 | 30.6 | 36.7 | +6.1 |
+| 15 | 26.8 | 30.1 | +3.2 |
+| **Mean ± SD** | **32.2 ± 3.3** | **33.4 ± 2.7** | **+1.2 ± 4.3** |
+| Pooled, image bootstrap | | | **+1.2 [−0.6, +3.0]**, p = 0.20 |
+| *Seeds 0–4 only, as in the previous revision* | 32.2 ± 3.6 | 32.0 ± 2.6 | −0.2 ± 4.2 |
 
-Two things follow, and we report both.
+Seeds 0–4 reproduce the previous revision's figures exactly, so the eleven new
+seeds are the only thing that changed.
+
+Three things follow, and we report all three.
 
 **The reviewer's diagnostic was right about the mechanism.** With the random
 stream repaired, the between-arm correlation moves from r ≈ −0.75 to **r ≈
-+0.09**, and the SD of the difference, 4.20, now falls *below* the root sum of
-squares of the arm SDs, 4.40 — as any non-negatively-correlated pair must. The
-arithmetic anomaly that prompted this audit is gone. We note that +0.09 at five
-seeds is also indistinguishable from zero and well short of the +0.66 seen on
-RAD-DINO, where a frozen encoder leaves much less of the network free to diverge
-between arms.
+−0.02** over sixteen seeds, and the SD of the difference, 4.3, sits at the root
+sum of squares of the arm SDs, 4.26 — as an uncorrelated pair must. The
+arithmetic anomaly that prompted this audit is gone, and at sixteen seeds that
+statement no longer depends on r having been estimated from five points. The two
+arms are, for practical purposes, independent runs that happen to share a seed,
+and far from the +0.66 seen on RAD-DINO, where a frozen encoder leaves most of
+the network identical between arms.
 
 **The null result survived, and we were wrong about which way the fix would
 push.** Our earlier reply to this comment stated that the defect direction made
 the corrected contrast "if anything, more favourable to bone suppression than
 what we reported." It was not: repairing a bias that ran *against* the
-bone-suppressed arm moved the point estimate from +0.7 to −0.2. We do not read
-that movement as meaningful — both estimates are indistinguishable from zero and
-their intervals overlap over nearly their whole length — but the prediction was
-ours and it did not hold, so we withdraw it here rather than leave it standing in
-the record of this exchange.
+bone-suppressed arm moved the five-seed point estimate from +0.7 to −0.2. We do
+not read that movement as meaningful — both estimates are indistinguishable from
+zero and their intervals overlap over nearly their whole length — but the
+prediction was ours and it did not hold, so we withdraw it here rather than leave
+it standing in the record of this exchange.
+
+**Five seeds did not pin down even the sign, which is worth stating plainly.**
+The point estimate moved again on the eleven new seeds, from −0.2 to +1.2. Both
+figures are indistinguishable from zero and nothing in the conclusion turns on the
+move, but the sign reversed. A five-seed estimate on this architecture did not
+establish the direction of the difference, let alone its size — a concrete
+instance of the reviewer's own concern about this contrast's power, and one we
+would not have been able to report had we not run the larger budget.
 
 Consequently the conclusion we withdrew in the previous revision is **reinstated
 on valid evidence**: bone suppression is not demonstrable on this second
-architecture, and that statement now rests on a contrast that is paired and
-equally initialised. Section 4.5 is retitled accordingly and states explicitly
-that "not demonstrable" is not "absent" — the interval spans zero in both
-directions and is wide enough to contain the RAD-DINO effect of +2.9.
+architecture, and that statement now rests on a contrast that is paired, equally
+initialised, and run at the budgeted seed count. Section 4.5 is retitled
+accordingly and states explicitly that "not demonstrable" is not "absent" — the
+interval spans zero and its upper end still reaches the RAD-DINO effect of +2.9.
+
+**One addition we made unprompted.** Section 4.5 now also reports the five
+per-stratum differences for this contrast. Two of them exclude zero (+2.8
+[+0.5, +5.9] at p = 0.015 in the most subtle stratum and +3.6 [+0.0, +7.2] at
+p = 0.047 in the middle one); neither survives Benjamini–Hochberg across the five
+strata (q = 0.075 and 0.117). We include them because withholding a nominally
+positive stratified finding from a null section would be selective reporting, and
+we decline to interpret them for the reason the paper gives throughout. One of the
+two falls in the stratum Section 4.16 reports as unimproved, which we note
+explicitly.
 
 ### 4. The seed-budget calculation (Eq. 1)
 
@@ -251,14 +289,27 @@ did not carry one out. The equation is presented as a planning heuristic.
 
 **One correction to our own earlier reasoning here.** We had expected σ_d = 3.84
 to be inflated by the lost pairing, so that n ≈ 14 would prove an overestimate for
-a correctly paired design. The corrected runs show the opposite: σ_d is **4.2**,
-not lower, because the restored correlation is only +0.09 and near-zero
-correlation buys almost nothing against an independent-arms expectation of 4.4.
-Equation 1 now uses σ_d = 4.2 and returns **n ≈ 16**. Five seeds were therefore
-roughly a third of what this contrast needed, not a half. The underlying point the
+a correctly paired design. The corrected runs show the opposite: σ_d is **4.3**,
+not lower, because the restored correlation is only −0.02 and near-zero
+correlation buys almost nothing against an independent-arms expectation of 4.26.
+Equation 1 returns **n ≈ 17** at the realised σ_d. The underlying point the
 reviewer makes — that the seed budget was set from the expected effect size rather
 than from the run-to-run variance of the arm being tested — holds more strongly
 after the fix than before it.
+
+**We have now run that budget, and the reviewer's second caution is the one that
+bit.** Sixteen seeds are reported in comment 3 above. Two consequences are worth
+recording. First, σ_d came out at 4.3 rather than the 4.2 estimated from five
+points, which moves the requirement to n ≈ 17 — the first caution, about
+estimating σ_d from a handful of runs, applying to our own estimate of it.
+Second, and more substantively, the reviewer is right that no seed budget fixes
+the test we actually use: at sixteen seeds the pooled image-level interval is
+[−0.6, +3.0], which **still contains the 2.9-point effect the experiment was
+built to detect.** Running the budgeted seeds made the null powered against
+training noise; it did not make it decisive against the effect transferring, and
+the remaining width comes from the 247 evaluation images. Section 4.5 now says
+this explicitly, which is a sharper statement of the reviewer's point than our
+previous reply managed.
 
 ### 5. "Replication" across CV protocols
 
@@ -1109,13 +1160,19 @@ ten runs re-executed with peak coordinates retained, rematched at five
 tolerances; the aggregate gain holds at +2.9 to +3.5 points throughout, while the
 stratified pattern does not), the augmentation re-runs (Major 10, thirty runs,
 new Section 4.11 and Table 11), and the corrected ResNet contrast (Majors 3 and
-4, all ten configurations).
+4, all thirty-two configurations).
 
 The corrected ResNet cross-architecture runs (Majors 3 and 4) are **no longer
-outstanding**: all ten configurations completed and Table 4 now reports them. The
-result is −0.2 [−2.8, +2.5], the between-arm correlation the reviewer flagged has
-moved from −0.75 to +0.09, and the conclusion previously withdrawn is reinstated
-on valid evidence.
+outstanding**, and we went past what was asked: having computed in the previous
+revision that this contrast needed sixteen seeds, we ran the eleven that were
+missing rather than leave the calculation as advice to others. Table 4 now reports
+all sixteen. The result is +1.2 [−0.6, +3.0], p = 0.20, the between-arm
+correlation the reviewer flagged has moved from −0.75 to −0.02, and the
+conclusion previously withdrawn is reinstated on valid evidence. Two further
+observations came out of the larger budget and are reported in Section 4.5: the
+point estimate changed sign between five seeds and sixteen, and the pooled
+interval still reaches +2.9 at its upper end, so the limiting factor there is the
+evaluation set rather than the number of training runs.
 
 We are grateful for a review that improved the paper by subtraction. Four of its
 questions were about what a number depended on rather than whether it was

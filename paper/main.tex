@@ -60,32 +60,33 @@ A Reproducible Aggregate Gain with No Stable Stratified Attribution}}
 \begin{abstract}
 \noindent
 \textbf{Background.} Nodule detection on chest radiographs is customarily
-summarised by one aggregate figure, the competition performance metric (CPM). Because easy nodules outnumber hard ones, that figure
-is dominated by cases a radiologist would already have seen.
+summarised by one aggregate figure, the competition performance metric (CPM). Because easy nodules predominate, that figure
+is dominated by cases a radiologist would already see.
 
 \textbf{Methods.} A convolutional heat-map detector on frozen self-supervised
-vision-transformer features (RAD-DINO), and on a ResNet-34 backbone, was
+vision-transformer features (RAD-DINO), and on ResNet-34, was
 evaluated on JSRT (247 images, 154 nodules) under two cross-validation
 protocols, stratified by the five-level radiologist subtlety rating, with bone
 suppression as the intervention. Every seeded result carries an image-level
 cluster bootstrap interval with the threshold recomputed in each resample, over
-five averaged seeds. Generalisation was assessed on 1{,}426
-VinDr-CXR images.
+five averaged seeds and sixteen on ResNet-34. Generalisation used
+1{,}426 VinDr-CXR images.
 
-\textbf{Results.} Brackets are 95\% confidence intervals. Bone
+\textbf{Results.} Brackets are 95\% CIs. Bone
 suppression raised aggregate CPM reproducibly, by $+2.9$ $[+0.7,\,+5.1]$ under
 ten-fold and $+4.3$ $[+0.7,\,+8.6]$ under leave-one-out; the gain held across five hit
-tolerances and was not a leakage artefact. \emph{Which} stratum
-carried it did not reproduce: the attribution moved when only the seed changed,
+tolerances and was not a leakage artefact. On ResNet-34 it was undemonstrated
+($+1.2$ $[-0.6,\,+3.0]$). \emph{Which} stratum
+carried it did not reproduce: the attribution moved with the seed alone,
 and no stratified difference survived a bootstrap resampling seeds as well as
 images. Externally the detector reached 16.5\% $[14.7,\,18.3]$ against 43.3\%
-internally, and the bone-suppression channel was worth nothing there ($+0.0$
+internally, the bone-suppression channel being worth nothing there ($+0.0$
 $[-0.9,\,+0.8]$), while the difficulty ordering reproduced on 1{,}795 lesions.
 
 \textbf{Conclusions.} An aggregate metric can improve reproducibly while the
 improvement is confined to cases of least clinical interest, and its
 stratified attribution is unstable at these sample sizes even where the
-aggregate effect is not. Review also surfaced six defects in our own
+aggregate is not. Review surfaced six defects in our own
 code; four cost us our largest reported effect, now withdrawn.
 
 \medskip
@@ -162,16 +163,24 @@ Our contributions:
         and cross-validation-partition variance --- which we find comparable in
         magnitude to the effects under study: per-arm standard deviations of
         1.0 and 1.4 CPM points on the frozen foundation model against an effect
-        of 2.9.
+        of 2.9, and 3.3 and 2.7 on ResNet-34, where the per-seed difference
+        spans 12.5 points.
   \item Two defects found in our own code during peer review, each reported
         with the mechanism, the fix, and what it costs the claims that rested
         on it: a random-number stream whose length depended on the input
         channel count, which silently unpaired a five-seed paired comparison;
         and a pre-trained first-layer kernel discarded on a shape mismatch,
-        which handicapped one arm of that comparison systematically. All ten
+        which handicapped one arm of that comparison systematically. All
         configurations were re-run after the fixes. The between-arm correlation
-        the reviewer had flagged as anomalous, $-0.75$, moved to $+0.09$, and
+        the reviewer had flagged as anomalous, $-0.75$, moved to $-0.02$, and
         the null result it had cast doubt on held.
+  \item A second architecture run at the seed count our own design calculation
+        specified, rather than at the count we had first chosen. Sixteen seeds
+        return $+1.2$ $[-0.6,\,+3.0]$, so bone suppression remains
+        undemonstrated there --- and the pooled interval still reaches the
+        2.9-point effect it was built to detect, which locates the remaining
+        obstacle in the 247 evaluation images rather than in the number of
+        training runs. At five seeds the point estimate had the opposite sign.
   \item A retraction of this paper's largest reported effect. An audit of our
         augmentation pipeline, requested in review, found two confounds in the
         contrast --- an eightfold difference in optimiser steps under a fixed
@@ -764,12 +773,16 @@ configuration $43.3 \pm 1.4$ CPM.
 This matters for how the remaining results must be read, and the magnitude
 differs sharply by architecture. Across five seeds the two RAD-DINO arms have
 standard deviations of 1.0 and 1.4 CPM points (observed ranges 2.6 and 2.8),
-while the ResNet-34 baseline arm has a standard deviation of 3.6 and a range of
-9.4 (Section~\ref{sec:arch}). Even the smallest of these is comparable to the
-effect sizes commonly reported as improvements on this benchmark, so a single
-training run cannot establish one; on the noisier architecture, where the
-baseline arm alone spans more than nine CPM points across seeds, a single run
-says almost nothing.
+while across sixteen seeds the ResNet-34 arms have standard deviations of 3.3
+and 2.7 and ranges of 10.6 and 9.0 (Section~\ref{sec:arch}). Even the smallest
+of these is comparable to the effect sizes commonly reported as improvements on
+this benchmark, so a single training run cannot establish one; on the noisier
+architecture, where the baseline arm alone spans more than ten CPM points
+across seeds, a single run says almost nothing. The two counts are not
+interchangeable, and the asymmetry is deliberate: five seeds resolve a
+2.9-point effect against a standard deviation of 1.0, whereas on ResNet-34 the
+same target against a standard deviation of 4.3 required sixteen, which is why
+sixteen were run there.
 
 An earlier draft of this work quoted a single figure of ``roughly four points''
 for initialisation spread. That figure came from one pair of runs (36.5 against
@@ -847,16 +860,24 @@ data gives $+2.8$ with an interval of $[-0.9,\,+6.3]$, which contains zero. The
 effect is not absent in that analysis --- it is obscured by training noise that
 the pooled estimator removes.
 
-\subsection{A Second Architecture: Two Code Defects, and the Corrected
-Contrast}
+\subsection{A Second Architecture: Two Code Defects, and a Null Result at
+Sixteen Seeds}
 \label{sec:arch}
 
 An effect that holds for one backbone may be a property of that backbone rather
 than of the input representation. We therefore repeated the contrast on
-ResNet-34 under the same protocol: ten-fold cross-validation, five seeds,
-per-image scores retained, and exactly one factor varied --- the second input
-channel. Attention was disabled in both arms, so that this comparison, unlike
-the ResNet rows of Table~\ref{tab:loocv}, changes one thing at a time.
+ResNet-34 under the same protocol: ten-fold cross-validation, per-image scores
+retained, and exactly one factor varied --- the second input channel. Attention
+was disabled in both arms, so that this comparison, unlike the ResNet rows of
+Table~\ref{tab:loocv}, changes one thing at a time.
+
+This experiment has been run twice at two seed budgets, and the reason is part
+of the result. The first revision ran five seeds, observed a per-seed spread
+large enough that five could not resolve the effect being sought, and reported
+the seed count that would be needed. This revision ran that count. The
+calculation and the eleven additional seeds are reported below in the order they
+happened, because the second run is the paper acting on its own
+recommendation rather than recommending it to others.
 
 The first version of this experiment was invalid, and peer review of this
 manuscript is what exposed it. Because the diagnosis depends on the defects, we
@@ -880,7 +901,9 @@ pseudo-random values proportional to that count --- 3{,}136 for one channel and
 and the output head are constructed, so the two arms received differently
 initialised decoders and heads despite sharing a seed. They were not paired
 runs at all but independent ones, and at five seeds an $r$ of $-0.75$ is
-unremarkable noise about zero.
+unremarkable noise about zero. Sixteen seeds now put that correlation at
+$-0.02$, which is what an unpaired comparison of two arms looks like once the
+estimate is no longer dominated by sampling error in $r$ itself.
 
 The second was systematic and ran against the bone-suppressed arm. Pre-trained
 weights were transferred by exact shape match, so the two-channel first
@@ -902,11 +925,13 @@ version is carried forward.
 
 \begin{table}[t]
 \centering
-\caption{Bone suppression on ResNet-34 (NIH-pre-trained encoder), five seeds,
-ten-fold cross-validation, attention disabled in both arms, after both defects
-described in this section were fixed. The lower panel gives the superseded
-run for comparison. Compare Table~\ref{tab:bone}, which is the same contrast on
-RAD-DINO and whose note on rounding applies here too.}
+\caption{Bone suppression on ResNet-34 (NIH-pre-trained encoder), sixteen
+seeds, ten-fold cross-validation, attention disabled in both arms, after both
+defects described in this section were fixed. Seeds 0--4 are the five reported
+in the previous revision and reproduce its figures exactly; the middle panel
+gives that five-seed summary, the lower panel the superseded defective run.
+Compare Table~\ref{tab:bone}, which is the same contrast on RAD-DINO and whose
+note on rounding applies here too.}
 \label{tab:arch}
 \begin{tabular}{lccc}
 \toprule
@@ -917,12 +942,28 @@ Seed & Baseline & + bone supp. & $\Delta$ \\
 2 & 32.8 & 34.6 & $+1.8$ \\
 3 & 36.1 & 34.2 & $-1.9$ \\
 4 & 34.1 & 28.9 & $-5.2$ \\
+5 & 30.4 & 35.2 & $+4.8$ \\
+6 & 30.6 & 35.3 & $+4.7$ \\
+7 & 31.5 & 37.9 & $+6.4$ \\
+8 & 33.2 & 34.6 & $+1.4$ \\
+9 & 32.8 & 32.7 & $-0.1$ \\
+10 & 29.1 & 34.5 & $+5.4$ \\
+11 & 35.9 & 29.9 & $-6.1$ \\
+12 & 36.7 & 35.4 & $-1.3$ \\
+13 & 37.3 & 32.7 & $-4.7$ \\
+14 & 30.6 & 36.7 & $+6.1$ \\
+15 & 26.8 & 30.1 & $+3.2$ \\
 \midrule
+Mean $\pm$ SD & $32.2 \pm 3.3$ & $33.4 \pm 2.7$ & $+1.2 \pm 4.3$ \\
+\midrule
+\multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+1.2$ $[-0.6,\,+3.0]$ \\
+\midrule
+\multicolumn{4}{l}{\emph{Seeds 0--4 only, as reported in the previous
+revision}} \\
 Mean $\pm$ SD & $32.2 \pm 3.6$ & $32.0 \pm 2.6$ & $-0.2 \pm 4.2$ \\
-\midrule
 \multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $-0.2$ $[-2.8,\,+2.5]$ \\
 \midrule
-\multicolumn{4}{l}{\emph{Superseded: same ten configurations with the two
+\multicolumn{4}{l}{\emph{Superseded: the first five configurations with the two
 defects present}} \\
 Mean $\pm$ SD & $34.1 \pm 2.6$ & $34.8 \pm 1.4$ & $+0.7 \pm 3.8$ \\
 \multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+0.7$ $[-2.4,\,+3.9]$ \\
@@ -930,52 +971,70 @@ Mean $\pm$ SD & $34.1 \pm 2.6$ & $34.8 \pm 1.4$ & $+0.7 \pm 3.8$ \\
 \end{tabular}
 \end{table}
 
-\paragraph{The corrected contrast.}
-Averaged over five seeds the baseline reaches 32.2\% CPM and the
-bone-suppressed arm 32.0\%, a difference of $-0.2$ points with an interval of
-$[-2.8,\,+2.5]$ and $p = 0.91$, positive in two of five seeds
-(Table~\ref{tab:arch}). On this architecture the effect is not demonstrable.
-One seed of the five does reach a nominally significant positive difference
-($+5.8$ $[+0.4,\,+11.7]$, $p = 0.036$); among five uncorrected per-seed
-comparisons that is unremarkable, and it is the same per-seed instability
-documented in Section~\ref{sec:unstable} appearing in the aggregate metric
-rather than in a stratum.
+\paragraph{The corrected contrast at the budgeted seed count.}
+Averaged over sixteen seeds the baseline reaches 32.2\% CPM and the
+bone-suppressed arm 33.4\%, a difference of $+1.2$ points with an interval of
+$[-0.6,\,+3.0]$ and $p = 0.20$, positive in nine of sixteen seeds
+(Table~\ref{tab:arch}). On this architecture the effect is not demonstrable,
+and that statement now rests on the number of runs the design calculation
+called for rather than on a third of it.
+
+Three of the sixteen seeds reach a nominally significant positive difference
+and a fourth is on the boundary ($+5.8$, $+6.4$ and $+6.1$ at $p = 0.036$,
+$0.036$ and $0.046$; $-6.1$ at $p = 0.051$). Among sixteen uncorrected
+per-seed comparisons three nominal hits at $\alpha = 0.05$ are close to what
+chance delivers, and the fourth points the other way. This is the per-seed
+instability documented in Section~\ref{sec:unstable} appearing in the aggregate
+metric rather than in a stratum: any single run of this configuration, reported
+alone, could have been presented as a significant gain, a significant loss, or
+nothing at all.
+
+\paragraph{Five seeds did not pin down even the sign.}
+The point estimate moved from $-0.2$ at five seeds to $+1.2$ at sixteen. Both
+are indistinguishable from zero and their intervals overlap over nearly their
+whole length, so nothing about the conclusion turns on the move --- but the
+sign reversed, and that is worth stating plainly rather than smoothing over. A
+five-seed estimate on this architecture did not establish the direction of the
+difference, let alone its size. Seeds 0--4 reproduce the previous revision's
+figures exactly, so the movement is the eleven new seeds and not a change in
+the code or the machine.
 
 \paragraph{The fix confirms the diagnosis without changing the conclusion.}
 Two things follow from the corrected run, and they point in different
 directions. The first is that the reviewer's diagnostic was right about the
 mechanism: with the random stream repaired, the between-arm correlation moves
-from $r \approx -0.75$ to $r \approx +0.09$, and the standard deviation of the
-difference, 4.20, now falls \emph{below} the root sum of squares of the arm
-standard deviations, 4.40, as a non-negatively-correlated pair must. The
-anomaly that prompted the audit is gone. It is also no longer anticorrelated in
-the other direction: $+0.09$ at five seeds is indistinguishable from zero, and
-well short of the $+0.66$ seen on RAD-DINO, where a frozen encoder leaves far
-less of the network free to diverge between arms.
+from $r \approx -0.75$ to $r \approx -0.02$ over sixteen seeds, and the
+standard deviation of the difference, 4.3, falls at the root sum of squares of
+the arm standard deviations, 4.26, as an uncorrelated pair must. The anomaly
+that prompted the audit is gone, and at sixteen seeds that statement no longer
+depends on $r$ having been estimated from five points. The two arms of this
+contrast are, for practical purposes, independent runs that happen to share a
+seed; they are far from the $+0.66$ seen on RAD-DINO, where a frozen encoder
+leaves most of the network identical between arms and little free to diverge.
 
-The second is that the null result survived. Repairing a bias that ran
-\emph{against} the bone-suppressed arm did not make the effect appear; the point
-estimate moved from $+0.7$ to $-0.2$. We do not read that movement as the fix
-making matters worse --- both estimates are indistinguishable from zero and
-their intervals overlap over nearly their whole length --- but it does mean the
-conclusion we withdrew in the first revision is reinstated on valid evidence
-rather than rescued by it. Bone suppression is not demonstrable on this second
-architecture, and that statement now rests on a contrast that is paired and
-equally initialised.
+The second is that the null result survived both the fix and the larger seed
+budget. Repairing a bias that ran \emph{against} the bone-suppressed arm did
+not make the effect appear, and neither did eleven more seeds. The conclusion
+we withdrew in the first revision is reinstated on valid evidence rather than
+rescued by it. Bone suppression is not demonstrable on this second
+architecture, and that statement now rests on a contrast that is paired,
+equally initialised, and run at the seed count the design calculation
+specified.
 
 The distinction between that statement and ``the effect is absent'' is the
 whole of what the data support, and it turns on the spread. Per-seed
-differences on ResNet-34 have a standard deviation of 4.2 points against 1.0 on
-RAD-DINO, and its individual seeds range from $-5.2$ to $+5.8$ --- a span of
-11.1 points, roughly four times the effect being looked for. The arms
+differences on ResNet-34 have a standard deviation of 4.3 points against 1.0 on
+RAD-DINO, and its individual seeds range from $-6.1$ to $+6.4$ --- a span of
+12.5 points, more than four times the effect being looked for. The arms
 themselves are no steadier: the baseline arm alone has a standard deviation of
-3.6 and a range of 9.4 CPM points across seeds. Correct pairing did not reduce
-this spread; it slightly reduced the difference standard deviation, from 3.8 to
-4.2 against an independent-arms expectation of 4.4, which is all that near-zero
-correlation can buy. The two pooled intervals, $[+0.7,\,+5.1]$ on RAD-DINO and
-$[-2.8,\,+2.5]$ here, overlap across most of their length. Nothing here
-establishes that the architectures respond differently; a single experiment
-merely succeeded on one and failed on the other.
+3.3 and a range of 10.6 CPM points across seeds, the bone-suppressed arm 2.7
+and 9.0. Neither correct pairing nor the larger budget reduced this spread ---
+the difference standard deviation sits at 4.3 against an independent-arms
+expectation of 4.26, which is all that near-zero correlation permits. The two
+pooled intervals, $[+0.7,\,+5.1]$ on RAD-DINO and $[-0.6,\,+3.0]$ here, still
+overlap, and the upper end here still reaches the RAD-DINO point estimate of
+$+2.9$. Nothing here establishes that the architectures respond differently; a
+single experiment merely succeeded on one and failed on the other.
 
 The design was underpowered, by a quantifiable amount. Treating the per-seed
 differences as a one-sample problem, the number of seeds needed to detect a
@@ -988,34 +1047,60 @@ n \;\approx\; \frac{(z_{1-\alpha/2} + z_{1-\beta})^{2}\,\sigma_d^{2}}{\delta^{2}
 \end{equation}
 %
 which at $\alpha = 0.05$, $\beta = 0.2$, $\sigma_d = 4.2$ and $\delta = 2.9$
-gives $n \approx 16$. Five were run, matching the number that sufficed on
-RAD-DINO, where $\sigma_d = 1.0$ and the same calculation returns $n \approx 1$.
-Three cautions apply to this calculation, and together they mean it should be
-read as a rough planning heuristic rather than a power analysis. It is a normal
-approximation that ignores the extra uncertainty in estimating $\sigma_d$ from
-five points. It treats the per-seed differences as a one-sample problem on a
-fixed image set, so it speaks to training variance alone, whereas the inference
-we actually draw is an image-level bootstrap interval on the seed-averaged
-difference --- and the width of that interval has a floor set by image sampling
-however many seeds are run, so sixteen seeds would not by themselves deliver
-80\% power for the test we use. And it assumes the true ResNet effect equals the
-RAD-DINO estimate of 2.9 points, which is the very assumption the section goes
-on to criticise. A design calculation for the two-level estimator of
+gave $n \approx 16$ against the five that had been run --- five being the number
+that sufficed on RAD-DINO, where $\sigma_d = 1.0$ and the same calculation
+returns $n \approx 1$. The original seed budget was therefore set from the size
+of the expected effect rather than from the run-to-run variance of the arm being
+tested, a variance not known until that arm had been run and which the defective
+version of this experiment understated. A quantity estimated on one
+configuration was assumed to transfer to another.
+
+Sixteen seeds have since been run, and two things about the calculation are
+worth recording now that its prediction can be checked. The realised per-seed
+standard deviation is 4.3 rather than 4.2, which moves the requirement to
+$n \approx 17$: the estimate of $\sigma_d$ from five points was itself
+uncertain, which was the first of the three cautions we attached to the formula
+and is the one that bit. And the second caution bit harder. The formula treats
+the per-seed differences as a one-sample problem on a fixed image set, so it
+speaks to training variance alone, whereas the inference we actually draw is an
+image-level bootstrap interval on the seed-averaged difference --- and the width
+of that interval has a floor set by image sampling however many seeds are run.
+That floor is now visible: at sixteen seeds the pooled interval is
+$[-0.6,\,+3.0]$, which still contains the 2.9-point RAD-DINO effect the
+experiment was built to detect. Running the budgeted seeds made the null
+\emph{powered against training noise}; it did not make it decisive against the
+effect transferring, and no seed budget alone would have. The third caution
+stands unchanged: the calculation assumes the true ResNet effect equals the
+RAD-DINO estimate, which is the very assumption this section goes on to
+criticise. A design calculation for the two-level estimator of
 Section~\ref{sec:twolevel} would have to budget seeds and images jointly; we did
-not carry one out. The seed budget was set from the size of the expected effect
-rather than from the run-to-run variance of the arm being tested --- a variance
-that was not known until the arm had been run, and that the defective version
-of this experiment understated. A quantity estimated on one configuration was
-assumed to transfer to another.
+not carry one out.
+
+\paragraph{Two strata exclude zero and neither survives correction.}
+The per-stratum differences at 1.0 FP/image over the sixteen seeds are $+2.8$
+$[+0.5,\,+5.9]$, $-1.5$ $[-6.4,\,+2.5]$, $+3.6$ $[+0.0,\,+7.2]$, $+2.6$
+$[-1.9,\,+7.1]$ and $-2.6$ $[-9.4,\,+2.8]$ from the most to the least subtle
+stratum. Two intervals exclude zero, at $p = 0.015$ and $0.047$. Applying the
+Benjamini--Hochberg procedure across the five strata --- the same correction
+used in Section~\ref{sec:unstable} --- returns $q = 0.075$ and $q = 0.117$, so
+neither survives. We report these figures because withholding a nominally
+positive stratified result from a null section would be selective reporting,
+and we decline to interpret them for the reason the rest of this paper gives.
+One of the two is the most subtle stratum, the group Section~\ref{sec:floor}
+reports as unimproved on 25 nodules; a nominal gain there that does not
+survive correction on a second architecture is an instance of this paper's
+argument, not an exception to it.
 
 The consequence for the paper's claims is a narrowing. The bone-suppression
 result is established on one backbone. A second architecture, tested with one
-factor varied and five seeds, does not reproduce it and does not refute it
-either: the interval spans zero in both directions and is wide enough to
-contain the RAD-DINO effect. What the data support is an effect of the
+factor varied and at the budgeted sixteen seeds, does not reproduce it and does
+not refute it either: the interval spans zero and still reaches the RAD-DINO
+effect at its upper end. What the data support is an effect of the
 bone-suppressed channel in combination with a particular frozen encoder.
-Whether it is a property of the channel alone is open, and a second experiment
-at this seed budget is not the instrument that would settle it.
+Whether it is a property of the channel alone is open, and we can now say
+something more specific about why this experiment does not settle it: the
+obstacle is not the number of training runs, which we have supplied, but the
+247 images they are all evaluated on.
 
 Two cautions about the word \emph{replication} apply throughout, and we use it
 only in the narrower of the two senses available. Ten-fold and leave-one-out
@@ -2249,8 +2334,8 @@ consistency property that held by construction and could be tested directly. For
 the ResNet contrast it was a between-arm correlation that should have been
 positive and was negative, visible only because per-seed values were tabulated
 rather than summarised as a mean and a standard deviation; after the fix it is
-$+0.09$ --- no longer anomalous, and no longer informative either, which is what
-a repaired diagnostic looks like. For the augmentation cache it was the
+$-0.02$ over sixteen seeds --- no longer anomalous, and no longer informative
+either, which is what a repaired diagnostic looks like. For the augmentation cache it was the
 requirement that a detector trained on untransformed images still find the
 nodule in the transformed ones, which a correct cache satisfies at 97\% and the
 published cache failed at below chance. Both checks are cheap, deterministic and
@@ -2369,7 +2454,10 @@ examples.
         expected effect.} Run two or three seeds, estimate $\sigma_d$, then
         apply Equation~\ref{eq:seeds} --- and budget seeds and images jointly if
         the inference is a two-level one. A budget carried over from a quieter
-        arm is how a null result gets manufactured.
+        arm is how a null result gets manufactured. We followed this
+        recommendation on our own second architecture after first violating it:
+        five seeds gave $-0.2$, the budgeted sixteen gave $+1.2$, and the
+        conclusion held while the sign did not.
   \item \textbf{Treat a per-stratum attribution as a separate claim needing its
         own replication.} Ours moved across three strata on a change of seed,
         and no stratified difference survived resampling seeds and images
@@ -2405,13 +2493,14 @@ examples.
         one that unfreezing bought no aggregate accuracy here.
   \item \textbf{One experiment re-run and one attribution withdrawn in
         revision.} The ResNet cross-architecture contrast was first run with two
-        code defects that unpaired its arms and handicapped one of them; all ten
+        code defects that unpaired its arms and handicapped one of them; all
         configurations were re-run after the fixes, and the corrected contrast
-        is the one reported. It gives $-0.2$ $[-2.8,\,+2.5]$, so the effect
-        remains undemonstrated on a second architecture --- but the interval is
-        wide enough to contain the RAD-DINO effect, and five seeds against a
-        per-seed spread of 4.2 points is roughly a third of the seeds that
-        contrast would need. The augmentation contrast was confounded with
+        is the one reported. At the budgeted sixteen seeds it gives $+1.2$
+        $[-0.6,\,+3.0]$, so the effect remains undemonstrated on a second
+        architecture --- but the interval still reaches the RAD-DINO effect at
+        its upper end, so even a correctly budgeted seed count does not make
+        this contrast decisive; the remaining width comes from the 247
+        evaluation images. The augmentation contrast was confounded with
         optimiser budget and with an inconsistency between its two input
         channels, and its feature cache can neither be regenerated nor
         trusted, since two of the defects compose into targets stored against
@@ -2492,10 +2581,12 @@ smallest lesions span roughly one $14 \times 14$ patch of the backbone we use.
 
 Several of this paper's checks returned nothing, and all are reported. The
 cross-architecture contrast proved to rest on two defects in our own code; the
-corrected re-run of all ten configurations returns $-0.2$ $[-2.8,\,+2.5]$, so
-the effect is still undemonstrated on a second architecture, and the diagnostic
-anomaly that exposed the defects --- a between-arm correlation of $-0.75$ ---
-is gone. The augmentation contrast, which we had read as isolating a frozen
+corrected re-run, extended to the sixteen seeds our own design calculation
+called for, returns $+1.2$ $[-0.6,\,+3.0]$, so the effect is still
+undemonstrated on a second architecture, and the diagnostic anomaly that
+exposed the defects --- a between-arm correlation of $-0.75$ --- is gone. That
+interval still reaches the effect it was built to detect, which says the
+limit there is the evaluation set and not the number of training runs. The augmentation contrast, which we had read as isolating a frozen
 backbone's inability to adapt, varied optimiser budget alongside data diversity
 and gave its two input channels different intensity transforms; rebuilt over
 twenty runs with those faults removed, its 22-point penalty disappears

@@ -232,8 +232,17 @@ if command -v pandoc >/dev/null 2>&1; then
            --resource-path=.:fig --metadata reference-section-title="Tài liệu tham khảo" 2>/dev/null
     rm -f main_docx.tex main_vi_docx.tex )
   # Editorial Manager khong nhan .md — thu phai la PDF hoac Word.
-  ( cd $PAPER && pandoc cover_letter.md -o cover_letter.pdf \
-      -V geometry:margin=2.5cm -V fontsize=11pt --pdf-engine=pdflatex 2>/dev/null )
+  # THU CUA BAN SUA, khong phai cover_letter.md (thu nop lan dau 16/09).
+  # xelatex chu KHONG pdflatex: thu co U+2212 MINUS SIGN, pdflatex nem loi
+  # Unicode roi KHONG sinh file — va vi stderr bi nuot, ban cu con lai nguyen
+  # cho nen script tung bao "xong" trong khi khong doi duoc gi.
+  rm -f $PAPER/cover_letter.pdf
+  ( cd $PAPER && pandoc cover_letter_revision.md -o cover_letter.pdf \
+      -V geometry:margin=2.5cm -V fontsize=11pt --pdf-engine=xelatex 2>/dev/null )
+  if [ ! -s $PAPER/cover_letter.pdf ]; then
+    red "  HỎNG: không dựng được cover_letter.pdf từ cover_letter_revision.md"
+    FAIL=$((FAIL+1))
+  fi
   grn "  CXR_paper_EN.docx, CXR_paper_VI.docx, cover_letter.pdf"
 else
   ylw "  BỎ QUA: chưa cài pandoc  (brew install pandoc)"
@@ -288,15 +297,43 @@ if [ $FAIL -ne 0 ]; then red " GÓI PHẲNG HỎNG — dừng."; exit 1; fi
 
 cl=$OUT/upload_to_editorial_manager/3_cover_letter.pdf
 if [ -f "$cl" ]; then
-  gate "thư không còn chỗ trống phải điền" \
-       "$(pdftotext "$cl" - | grep -cE '\[(NGÀY|TẠP CHÍ|TỔNG BIÊN TẬP|DATE|JOURNAL)\]')" 0
+  # Chi [DATE] la viec tay con lai (tac gia chon ngay bam nop). Moi cho trong
+  # KHAC deu la loi, nen cong do rieng chung — neu do ca [DATE] thi cong nay
+  # hong vinh vien va lan sau se bi bo qua that.
+  gate "thư không còn chỗ trống nào ngoài [DATE]" \
+       "$( { pdftotext "$cl" - | grep -oE '\[(NGÀY|TẠP CHÍ|TỔNG BIÊN TẬP|JOURNAL|AUTHORS|TÁC GIẢ)\]' | wc -l | tr -d ' '; } | head -1 )" 0
+  if pdftotext "$cl" - | grep -q '\[DATE\]'; then
+    ylw "  VIỆC TAY: điền [DATE] vào paper/cover_letter_revision.md trước khi nộp"
+  fi
+  # Bay da mac mot lan: goi tung chua THU NOP LAN DAU duoi ten 3_cover_letter.pdf.
+  # Cong chi do cho trong thi KHONG bat duoc, vi thu cu khong co cho trong nao.
+  # Phai do NOI DUNG: thu cua ban sua PHAI co ma ban sua, va KHONG duoc mang
+  # tieu de cu.
+  gate "thư là thư BẢN SỬA (có mã JDIM-D-26-04244)" \
+       "$( { pdftotext "$cl" - | grep -c 'JDIM-D-26-04244'; } | head -1 )" 1
+  # LAN DAU TOI DAT CONG NAY SAI: do chuoi 'Aggregate Gains Replicate'. Thu ban
+  # sua TRICH DAN tieu de cu de giai thich viec doi, nen cong bao dong gia.
+  # Phep do dung la THU CO MO TA BAI HIEN TAI KHONG — do tieu de MOI phai co
+  # mat, va phan dau dac trung cua tieu de CU phai vang.
+  clt=$(pdftotext "$cl" - | tr '\n' ' ' | tr -s ' ')
+  gate "thư nêu tiêu đề MỚI" \
+       "$( printf '%s' "$clt" | grep -c 'A Reproducible Aggregate Gain with No Stable' || true )" 1
+  gate "thư không dùng tiêu đề CŨ làm tiêu đề bài" \
+       "$( printf '%s' "$clt" | grep -c 'Subtlety-Stratified Evaluation of Nodule Detection' || true )" 0
 else
   ylw "  CẢNH BÁO: chưa dựng được cover_letter.pdf"
 fi
 
 vi_leak=$(ls $OUT/figures_vector $OUT/figures_tiff $OUT/latex_source_flat 2>/dev/null | grep -c '_vi\.' || true)
 gate "thư mục tải lên không lẫn hình tiếng Việt" "$vi_leak" 0
-if [ $FAIL -ne 0 ]; then red " CÓ HÌNH TIẾNG VIỆT LẪN VÀO GÓI TẢI LÊN — dừng."; exit 1; fi
+# FAIL la BIEN DEM TICH LUY, nen thong bao nay tung quy moi that bai truoc do
+# cho "hinh tieng Viet lan vao goi" — mot loi quy ket sai lam nguoi doc di tim
+# nham cho. Chi dung khi vi_leak that su khac 0; con lai bao chung chung.
+if [ "$vi_leak" -ne 0 ]; then
+  red " CÓ HÌNH TIẾNG VIỆT LẪN VÀO GÓI TẢI LÊN — dừng."; exit 1
+elif [ $FAIL -ne 0 ]; then
+  red " CÓ CỔNG HỎNG Ở TRÊN — dừng. Đọc dòng HỎNG gần nhất."; exit 1
+fi
 
 echo
 echo "=============================================="

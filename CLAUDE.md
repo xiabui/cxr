@@ -2834,3 +2834,49 @@ panel dưới cho bản bị thay thế); `sec:noise` cập nhật đlc nhánh c
 3,6) và biên độ; tóm tắt, danh mục đóng góp, Thảo luận, Hạn chế, Kết luận; bản
 Việt 7 chỗ tương ứng; thư phản hồi mục 3 và 4. Số n≈16 nay là việc ĐÃ LÀM chứ
 không phải đề xuất.
+
+### 18/12/2026 — 16 HẠT GIỐNG ĐÃ VÀO BÀI, VÀ GÓI NỘP ĐANG CHỨA **THƯ NỘP LẦN ĐẦU**
+
+Viết xong kết quả 16 hạt vào cả hai bản và thư phản hồi. **main 42 trang,
+main_vi 45, tracked-changes 44, 47/47 CỔNG ĐẠT.** Số mục và số bảng **KHÔNG
+dịch** (arch=4.5, tab:arch=4, aug=11, pairing=12, ft=13) nên bảng đối chiếu
+trong thư vẫn đúng — kiểm bằng script so với `main.aux`, 0 tham chiếu treo.
+
+Chỗ đã sửa trong bài: `sec:arch` đổi tên thành "A Second Architecture: Two Code
+Defects, and a Null Result at Sixteen Seeds", `tab:arch` 16 dòng + hai panel
+(5 hạt của bản sửa trước, và bản lỗi), ba đoạn mới (ngân sách hạt giống, dấu
+đảo, phân tầng kèm BH), `sec:noise`, tóm tắt (250 từ chẵn), đóng góp (thêm một
+mục), khuyến nghị 3, Thảo luận, Hạn chế, Kết luận; bản Việt đủ 9 chỗ tương ứng.
+
+**BẪY THẬT TÌM RA KHI DỰNG LẠI GÓI — `submission/upload_to_editorial_manager/
+3_cover_letter.pdf` LÀ THƯ NGÀY 16/09, MANG TIÊU ĐỀ CŨ.** `make_submission.sh`
+dòng 235 dựng từ `cover_letter.md` (thư lần đầu) chứ không phải
+`cover_letter_revision.md`. Cổng duy nhất về thư chỉ dò chỗ trống `[DATE]`, mà
+thư cũ **không có chỗ trống nào** nên nó ĐẠT. 44 cổng đạt trong khi gói chứa
+đúng thứ CLAUDE.md đã cảnh báo không được tải lên.
+
+Đã sửa ba thứ:
+1. Dựng từ `cover_letter_revision.md`, **bằng `xelatex` chứ không `pdflatex`** —
+   thư có `U+2212 MINUS SIGN`, pdflatex ném lỗi Unicode rồi KHÔNG sinh file, mà
+   `2>/dev/null` nuốt lỗi nên bản cũ còn nguyên và script vẫn in "xong". Nay
+   `rm -f` trước, và kiểm `-s` sau.
+2. Hai cổng mới: thư phải có mã **JDIM-D-26-04244**, và phải nêu tiêu đề MỚI mà
+   không dùng tiêu đề CŨ làm tiêu đề bài. Đối chứng trên chính thư cũ: hỏng cả
+   hai.
+3. Thông báo cuối mục 7b quy MỌI thất bại thành "CÓ HÌNH TIẾNG VIỆT LẪN VÀO
+   GÓI" vì `FAIL` là biến đếm tích luỹ — một lỗi quy kết sai làm người đọc đi
+   tìm nhầm chỗ. Nay chỉ dùng khi `vi_leak` thật sự khác 0.
+
+Cũng cập nhật `cover_letter_revision.md`: mục 2 còn ghi "withdrawn pending a
+corrected re-run" (đã chạy xong), mục 3 còn ghi "retain the measurement" (đã rút
+từ 06/12), và đoạn cuối còn ghi "bốn phân tích còn tồn đọng" (nay trống). Đã
+điền `[AUTHORS]`; **`[DATE]` vẫn là việc tay** và cổng nay cảnh báo riêng nó chứ
+không coi là lỗi — một cổng hỏng vĩnh viễn thì lần sau sẽ bị bỏ qua thật.
+
+**LẦN THỨ SÁU ĐẶT CỔNG SAI, trong cùng lượt.** Cổng đầu tôi viết là "văn bản
+không chứa chuỗi `Aggregate Gains Replicate`". Thư bản sửa **TRÍCH DẪN** tiêu đề
+cũ để giải thích việc đổi, nên cổng báo động giả. Phép đo đúng là "thư có mô tả
+bài HIỆN TẠI không": tiêu đề mới phải có mặt, phần đầu đặc trưng của tiêu đề cũ
+(`Subtlety-Stratified Evaluation of Nodule Detection`) phải vắng. Mẫu chung vẫn
+y nguyên: **đo thứ dễ so (có chứa chuỗi) thay vì thứ kết luận phụ thuộc vào
+(chuỗi ấy đóng vai trò gì).**
