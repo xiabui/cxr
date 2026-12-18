@@ -2763,3 +2763,28 @@ mới đo được.
 
 Lưu ý phụ: `nc -z -w 4` trên macOS KHÔNG luôn tôn trọng `-w` ở host không phản
 hồi — lệnh dò `.66` chạy quá 30 giây. Bọc ngoài bằng `timeout` cả với `nc`.
+
+### 18/12/2026 (tối) — TÔI CHẨN ĐOÁN NHẦM "MÁY TẮT": thủ phạm là giao diện mạng ở ĐẦU NÀY
+
+Một lượt kiểm cho `nc: Operation timed out` + `arp -n 192.168.1.74` → **`no entry`**.
+Tôi báo là máy tắt hoặc rời mạng (chữ ký thứ ba). **Sai.** Lượt sau đó `.74` trả
+lời bình thường, ARP có MAC thật — và điểm khác biệt duy nhất là **giao diện**:
+lượt báo "no entry" ghi `on en0`, lượt sau ghi `on en8`. Máy Mac đã chuyển mạng
+(Wi-Fi sang Ethernet hoặc ngược lại); bảng ARP của giao diện mới còn rỗng và mọi
+gói đi sai đường ra.
+
+**Chữ ký thứ ba thiếu một điều kiện:** `Host is down` / `no entry` chỉ có nghĩa
+"máy chủ rời mạng" khi giao diện mạng ở ĐẦU NÀY không đổi giữa hai lần đo. Phải
+ghi kèm tên giao diện: `arp -n IP` đã in sẵn (`on en0` / `on en8`), và
+`route get IP | grep interface` cho biết gói sẽ đi đường nào. Khác tên giao diện
+so với lần trước → đo lại, đừng kết luận.
+
+Trạng thái thật của máy chủ lúc này, xác nhận bằng `ssh -v -o BatchMode=yes`
+(không chạm mật khẩu, không tốn lần thử xác thực):
+`Connection established.` → **`kex_exchange_identification: read: Connection
+reset by peer`**. Đúng chữ ký thứ nhất: Windows sống, vẫn forward 2222, phía sau
+không có sshd. Vẫn cần gõ ở Windows: `wsl -d Ubuntu -u root service ssh start`.
+
+Lần thứ sáu cùng một mẫu lỗi: tôi đọc một phép đo dễ lấy (`arp` báo no entry) mà
+không kiểm điều kiện mà kết luận PHỤ THUỘC VÀO (phép đo có đi qua cùng một
+đường mạng không).
