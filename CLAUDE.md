@@ -2788,3 +2788,49 @@ không có sshd. Vẫn cần gõ ở Windows: `wsl -d Ubuntu -u root service ssh
 Lần thứ sáu cùng một mẫu lỗi: tôi đọc một phép đo dễ lấy (`arp` báo no entry) mà
 không kiểm điều kiện mà kết luận PHỤ THUỘC VÀO (phép đo có đi qua cùng một
 đường mạng không).
+
+### 18/12/2026 — 16 HẠT GIỐNG ResNet XONG (job xong 17/12 21:47). **DỰ ĐOÁN ĐÚNG**
+
+Job sống sót qua đợt mất sshd — suy luận "WSL2 sập kéo job chết" hôm 16/12 SAI.
+`~/RESNET4_DONE` ghi 17/12 21:47:12; 22 file mới + 10 cũ = 32, đủ 16 hạt × 2 nhánh.
+
+| | A: cơ sở | B: + khử xương | Hiệu |
+|---|---|---|---|
+| TB ± đlc (16 hạt) | **32,2 ± 3,3** | **33,4 ± 2,7** | **+1,2 ± 4,3** |
+
+Bootstrap gộp theo ảnh **+1,2 [−0,6; +3,0]**, p = 0,201 (B=3000); B=2000 cho cùng
+khoảng, p = 0,187. Dương 9/16. t theo hạt: t=1,11, [−0,9; +3,3].
+
+Từng hạt (nhãn THẬT, từ vòng lặp riêng — KHÔNG phải cột "seed" của
+`seed_pooled_ci.py`, cột đó là chỉ số vị trí theo `sorted(glob)`):
+s0 −1,4 · s1 +5,8 · s2 +1,8 · s3 −1,9 · s4 −5,2 · s5 +4,8 · s6 +4,7 · s7 +6,4 ·
+s8 +1,4 · s9 −0,1 · s10 +5,4 · s11 −6,1 · s12 −1,3 · s13 −4,7 · s14 +6,1 · s15 +3,2
+
+**Dự đoán 15/12: ước lượng điểm −1,5…+1,5 và khoảng gộp vẫn chứa 0. ĐÚNG cả hai
+vế** (+1,2; khoảng chứa 0). Lần đúng thứ hai sau ba lần sai liên tiếp.
+
+**Hạt 0–4 tái lập KHỚP TUYỆT ĐỐI** giá trị 5-hạt đã ghi (−1,4/+5,8/+1,8/−1,9/−5,2).
+Cùng máy, cùng thư viện thì khớp đến chữ số in ra — khác hẳn việc so với các lần
+chạy TRƯỚC khi dựng lại máy.
+
+**Dị thường số học của Reviewer #3 đóng lại hẳn:** √(3,3²+2,7²) = 4,26 so với đlc
+hiệu số 4,3 → tương quan hai nhánh **−0,02**, bằng 0 ở n=16 (ở n=5 là +0,09).
+
+**Hai mục phân tầng loại 0, KHÔNG diễn giải:**
+
+| Mức | Hiệu | KTC 95% | p | **BH q** |
+|---|---|---|---|---|
+| 1 cực khó | +2,8 | [+0,5; +5,9] | 0,015 | **0,075** |
+| 3 trung bình | +3,6 | [+0,0; +7,2] | 0,047 | **0,117** |
+| 2 / 4 / 5 | −1,5 / +2,6 / −2,6 | chứa 0 | 0,41 / 0,25 / 0,36 | 0,411 |
+
+Không mục nào sống sót BH (cùng ngưỡng bài đã dùng cho phép kiểm dị biệt giao
+thức). Mức 1 là chính nhóm sàn 25 nốt — một kết quả dương ở đó, không sống sót
+hiệu chỉnh, là **ví dụ minh hoạ cho luận điểm của bài**, không phải ngoại lệ.
+
+**Việc viết lại (CHƯA LÀM):** `sec:arch` đổi từ "không chứng minh được với n=5,
+cần ~16" sang "đã chạy đủ 16, vẫn không có"; `tab:arch` thay 5 hạt bằng 16 (giữ
+panel dưới cho bản bị thay thế); `sec:noise` cập nhật đlc nhánh cơ sở 3,3 (trước
+3,6) và biên độ; tóm tắt, danh mục đóng góp, Thảo luận, Hạn chế, Kết luận; bản
+Việt 7 chỗ tương ứng; thư phản hồi mục 3 và 4. Số n≈16 nay là việc ĐÃ LÀM chứ
+không phải đề xuất.
