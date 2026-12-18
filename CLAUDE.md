@@ -2742,3 +2742,24 @@ và xác thực được rồi mới mất máy giữa chừng. `service ssh sto
 đang mở; WSL2 xuống thì có. Bằng chứng nghiêng về WSL2 sập, tức job chết theo —
 nhưng mới là suy luận từ một dòng lỗi, phải xác nhận bằng `pgrep -cf resnetrun4`
 khi vào lại.
+
+### 18/12/2026 — Cùng chữ ký, nhưng probe rẻ có HAI dạng khác nhau
+
+Kiểm lại lúc ~01:3x và ~09:4x ngày 18/12: máy **vẫn ở chữ ký thứ nhất**. ARP cho
+`.74` có MAC thật (`a0:80:69:f5:ce:27`) → máy nằm trên mạng; `.66` incomplete →
+IP cũ đã bỏ hẳn, đừng dò nữa.
+
+`ssh -v` một lần (có `BatchMode=yes` nên không chạm tới mật khẩu, không tốn lần
+thử xác thực) cho đúng câu cần: `Connection established.` rồi
+**`Connection timed out during banner exchange`**, rc=255.
+
+**Điều MỚI, phải ghi vào bảng chữ ký:** probe `/dev/tcp` + `head -c 60` không
+phải lúc nào cũng treo. Lần cron 01:3x cho **rc=124** (treo, bị `timeout` cắt);
+ba lần liên tiếp lúc 09:4x cho **rc=0 với 0 byte** (kết nối đóng ngay). Hai dạng
+cùng nghĩa, nhưng nếu cổng kiểm chỉ xem `rc` thì **rc=0 đọc nhầm thành "có
+banner"**. Phải xét CẢ `rc` LẪN số byte: có banner = rc 0 **và** bytes > 0.
+Prompt của cron đã viết "banner treo/**rỗng**" nên vẫn đúng, nhưng lý do thì nay
+mới đo được.
+
+Lưu ý phụ: `nc -z -w 4` trên macOS KHÔNG luôn tôn trọng `-w` ở host không phản
+hồi — lệnh dò `.66` chạy quá 30 giây. Bọc ngoài bằng `timeout` cả với `nc`.
