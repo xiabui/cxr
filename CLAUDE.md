@@ -3056,3 +3056,34 @@ nhắc về việc đã xong từ tháng 9, tức chính lỗi người dùng v�
 vĩnh viễn thì lần sau sẽ bị bỏ qua thật.
 
 **59/59 CỔNG ĐẠT.**
+
+### 19/12/2026 — ĐƯỜNG ĐI ZENODO (tra từ chính trang trợ giúp, không theo trí nhớ)
+
+Người dùng không tìm thấy chỗ nối GitHub. **Nó KHÔNG nằm trong Settings** —
+đó là lý do. Thứ tự đúng, ba bước ở ba chỗ:
+
+1. **menu hồ sơ ở thanh đầu trang → Linked accounts** → `Connect` cạnh GitHub.
+   Nối luôn ORCID ở đây thì bản ghi tự mang `0009-0008-0566-6131`.
+2. **menu hồ sơ → GitHub** (mục này chỉ hiện SAU bước 1) → `Sync now` → tìm
+   `xiabui/cxr` → gạt công tắc → **tải lại trang**.
+3. **menu hồ sơ → GitHub → chọn kho → `Create release`.** Zenodo chỉ lưu trữ
+   khi có *release*, KHÔNG lưu theo commit.
+
+Zenodo cấp **hai** DOI: một cho từng phiên bản và một *concept DOI* trỏ về mọi
+phiên bản. Bài phải trích **concept DOI** — khôi phục được máy chủ rồi phát hành
+thêm bản thì nó vẫn trỏ đúng.
+
+`help.zenodo.org` đổi slug: `/docs/vcs/enable-repository/` (không phải
+`enable-a-repository`), `/docs/vcs/archive-software/vcs-upload/`,
+`/docs/profile/linking-accounts/`. Trang `linking-github-repository` là 404.
+
+**`CITATION.cff` đã thêm vào gốc kho.** Zenodo ĐỌC file này để điền tiêu đề,
+tác giả và ORCID cho bản ghi; không có nó thì bản ghi lấy `xiabui/cxr` làm tiêu
+đề. Dạng tên theo đúng dạng đã chốt: `family-names: "Bui Van"` +
+`given-names: "Xia"` → trích dẫn ra *Bui Van, X.*, khớp hồ sơ Scopus.
+
+**CHƯA CÓ GIẤY PHÉP, và đó là quyết định của tác giả.** Kho không có `LICENSE`,
+GitHub báo `license: None`, và Declarations chỉ bàn giấy phép của BỐN BỘ DỮ LIỆU
+chứ không nêu giấy phép cho mã nguồn và điểm thô của chính nhóm. Không có giấy
+phép nghĩa là mặc định bảo lưu mọi quyền — mâu thuẫn với một gói phát hành nhằm
+mục đích tái lập. Zenodo bắt chọn giấy phép lúc tạo release. Tôi KHÔNG tự chọn.

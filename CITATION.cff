@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this code or these detection scores, please cite the work below."
+title: >-
+  Analysis code and per-image detection scores for "Bone Suppression for Nodule
+  Detection in Chest Radiographs: A Reproducible Aggregate Gain with No Stable
+  Stratified Attribution"
+type: software
+authors:
+  - family-names: "Bui Van"
+    given-names: "Xia"
+    orcid: "https://orcid.org/0009-0008-0566-6131"
+    affiliation: "Thu Dau Mot University, Vietnam"
+  - family-names: "Tran Thi Quynh"
+    given-names: "Nga"
+    affiliation: "Thu Dau Mot University, Vietnam"
+repository-code: "https://github.com/xiabui/cxr"
+abstract: >-
+  Analysis code and per-image raw detection scores supporting a
+  subtlety-stratified evaluation of bone suppression for nodule detection on
+  chest radiographs. The scores are grouped by image, which is what makes the
+  study's resampling scheme reproducible: the bootstrap resamples by image
+  rather than by nodule and recomputes the FROC operating threshold inside each
+  resample, so every released interval can be recalculated without retraining.
+  No imaging is redistributed here, only the authors' own detection scores and
+  analysis code. Scores are included for the five-seed frozen-backbone
+  comparison, both cross-validation protocols, the partial fine-tuning contrast
+  and the external testing on VinDr-CXR; an index in the score directory records
+  which file supports which table in the manuscript. Scores for the sixteen-seed
+  second-architecture comparison, the suppression-leakage control, the tolerance
+  sweep, the reimplemented augmentation arms and the label-consistency check
+  were produced on a machine the authors subsequently lost access to and are not
+  included.
+keywords:
+  - chest radiography
+  - pulmonary nodule detection
+  - bone suppression
+  - subtlety stratification
+  - FROC analysis
+  - bootstrap confidence intervals
+  - reproducibility
