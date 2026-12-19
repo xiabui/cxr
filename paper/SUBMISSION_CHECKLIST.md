@@ -21,28 +21,46 @@ Cần rút ra bốn thông tin:
 - [ ] Định dạng hình bắt buộc (bài đang có sẵn **cả vector PDF/EPS lẫn TIFF**)
 - [ ] Phản biện kín một chiều hay hai chiều — quyết định mục 0.3
 
-### 0.2 Kho mã nguồn — PUBLIC rồi, nhưng ĐÓNG BĂNG ở lần nộp đầu
+### 0.2 Kho mã nguồn — ĐÃ ĐẨY, còn chờ DOI Zenodo
 
-Kho `https://github.com/xiabui/cxr` **đã public từ 16/09** (kiểm 19/12:
-`private=false`, HTTP 200). Đó không phải chỗ hổng. Chỗ hổng là:
+Kho `https://github.com/xiabui/cxr` public từ 16/09, và từ **19/12 đã có đủ**
+(kiểm từ ngoài qua API, không phải từ máy này):
 
-- `pushed_at` vẫn là **2026-09-16** — **86 trên 117 commit chưa đẩy**, tức toàn
-  bộ ba tháng làm bản sửa không có trên kho.
-- **`runs/` nằm trong `.gitignore`** (dòng 6 và 26) nên chưa bao giờ được commit.
-  Trên đĩa có 61 file `.json` / 21 MB; trên kho có **0**.
-- Declarations in thẳng: *"Per-image raw detection scores are released with the
-  code, so every confidence interval reported here can be recomputed without
-  retraining."* Câu đó **hiện đang sai**, và người phản biện kiểm được trong một
-  cú bấm.
-- Các file điểm của bản sửa (`resnet2_*`, `aug3_*`, `pub_*`, `bugmis_*`, `tol*`)
-  **không có trên máy này** — chúng nằm trên máy chủ.
-- `jsrt_tolerance.py` được bài nhắc đích danh nhưng chỉ tồn tại trên máy chủ.
+| Đo | Trước 19/12 | Nay |
+|---|---|---|
+| `pushed_at` | 2026-09-16 | 2026-12-19 |
+| commit chưa đẩy | 86 | **0** |
+| file điểm trên kho | 0 | **61** + chỉ mục |
+| `license` | None | **MIT** |
 
-- [ ] Đẩy 86 commit
-- [ ] Bỏ `runs/` khỏi `.gitignore` và commit 61 file điểm đang có
-- [ ] Lấy các file điểm còn lại + `jsrt_tolerance.py` từ máy chủ, hoặc thôi nhắc
-      tên script đó trong bài
-- [ ] Mở link ở cửa sổ ẩn danh để chắc chắn người ngoài xem được
+- [x] Đẩy toàn bộ commit của bản sửa.
+- [x] `runs/` bỏ khỏi `.gitignore` (nay là `runs/*` + `!runs/*.json`), 61 file
+      điểm đã commit. Quét trước khi đẩy: 0 mật khẩu, 0 IP, 0 đường dẫn tuyệt
+      đối trong trường `config`.
+- [x] `runs/README.md` ánh xạ từng họ file sang từng bảng, số bảng lấy từ
+      `main.aux`.
+- [x] `LICENSE` MIT + `CITATION.cff` (GitHub đã phân tích được: hiện nút *Cite
+      this repository*, dựng ra `Bui Van, X., & Tran Thi Quynh, N.`).
+- [x] Ba câu quá lời đã sửa — bài **không còn** hứa "every/all intervals", mà
+      nêu đúng phần nào tái tạo được.
+- [ ] **Tạo release trên Zenodo rồi cắm concept DOI vào bài.** Ba bước, ba chỗ
+      khác nhau trong Zenodo, và bước 1 là điều kiện của bước 2:
+      1. menu hồ sơ (thanh đầu trang) → **Linked accounts** → `Connect` cạnh
+         GitHub. Nối luôn ORCID ở đây thì bản ghi tự mang mã của bạn.
+      2. menu hồ sơ → **GitHub** (mục này chỉ hiện SAU bước 1) → `Sync now` →
+         tìm `xiabui/cxr` → gạt công tắc → **tải lại trang**.
+      3. menu hồ sơ → GitHub → chọn kho → **`Create release`**. Zenodo chỉ lưu
+         trữ khi có *release*, KHÔNG lưu theo commit.
+
+      Nó cấp **hai** DOI. Trích **concept DOI** (trỏ về mọi phiên bản), không
+      trích DOI của một phiên bản — khôi phục được máy chủ rồi phát hành thêm
+      bản thì concept DOI vẫn đúng. Đưa tôi mã DOI, tôi cắm vào `declarations.tex`
+      và mục Reproducibility của cả hai bản.
+- [ ] Lấy các file điểm còn thiếu từ máy chủ (`resnet2_*`, `aug3_*`, `pub_*`,
+      `bugmis_*`, `tol*`) và hai script `jsrt_tolerance.py`, `test_aug_fix.py`.
+      **Không còn chặn việc nộp**: bài nay nêu thẳng chúng không có trong gói
+      phát hành, thay vì hứa là có.
+- [x] Mở link ở cửa sổ ẩn danh — đã kiểm qua API không đăng nhập.
 
 ### 0.3 Nếu tạp chí phản biện kín hai chiều
 
