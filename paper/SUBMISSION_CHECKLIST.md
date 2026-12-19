@@ -21,7 +21,7 @@ Cần rút ra bốn thông tin:
 - [ ] Định dạng hình bắt buộc (bài đang có sẵn **cả vector PDF/EPS lẫn TIFF**)
 - [ ] Phản biện kín một chiều hay hai chiều — quyết định mục 0.3
 
-### 0.2 Kho mã nguồn — ĐÃ ĐẨY, còn chờ DOI Zenodo
+### 0.2 Kho mã nguồn — ĐÃ ĐẨY, ĐÃ LƯU TRỮ, ĐÃ CẮM DOI
 
 Kho `https://github.com/xiabui/cxr` public từ 16/09, và từ **19/12 đã có đủ**
 (kiểm từ ngoài qua API, không phải từ máy này):
@@ -43,33 +43,51 @@ Kho `https://github.com/xiabui/cxr` public từ 16/09, và từ **19/12 đã có
       this repository*, dựng ra `Bui Van, X., & Tran Thi Quynh, N.`).
 - [x] Ba câu quá lời đã sửa — bài **không còn** hứa "every/all intervals", mà
       nêu đúng phần nào tái tạo được.
-- [ ] **Tạo release trên Zenodo rồi cắm concept DOI vào bài.** Ba bước, ba chỗ
-      khác nhau trong Zenodo, và bước 1 là điều kiện của bước 2:
-      1. menu hồ sơ (thanh đầu trang) → **Linked accounts** → `Connect` cạnh
-         GitHub. Nối luôn ORCID ở đây thì bản ghi tự mang mã của bạn.
-      2. menu hồ sơ → **GitHub** (mục này chỉ hiện SAU bước 1) → `Sync now` →
-         tìm `xiabui/cxr` → gạt công tắc → **tải lại trang**.
-      3. menu hồ sơ → GitHub → chọn kho → **`Create release`**. Zenodo chỉ lưu
-         trữ khi có *release*, KHÔNG lưu theo commit.
+- [x] **Release Zenodo v1.0.0 + concept DOI đã cắm vào bài** (19/12/2026).
 
-      Nó cấp **hai** DOI. Trích **concept DOI** (trỏ về mọi phiên bản), không
-      trích DOI của một phiên bản — khôi phục được máy chủ rồi phát hành thêm
-      bản thì concept DOI vẫn đúng. Đưa tôi mã DOI, tôi cắm vào `declarations.tex`
-      và mục Reproducibility của cả hai bản.
+      | | |
+      |---|---|
+      | concept DOI (**dùng cái này**) | `10.5281/zenodo.25409806` |
+      | DOI của phiên bản v1.0.0 | `10.5281/zenodo.25409807` |
+      | commit được lưu trữ | `e3d8a46` = HEAD = origin/main |
+      | nội dung ảnh chụp | 61 file điểm + `runs/README.md` + `LICENSE` + `CITATION.cff` |
+
+      **Bẫy đã mắc và đã bắt:** mã in to ở đầu trang bản ghi Zenodo là DOI của
+      MỘT phiên bản. Concept DOI nằm ở cột phải, khung **Versions**, trong câu
+      *"You can cite all versions by using the DOI…"*. Hai mã chỉ chênh nhau 1,
+      nên nhìn lướt rất dễ lấy nhầm. Xác minh bằng API chứ đừng đoán:
+      `curl -s https://zenodo.org/api/records/<id>` trả về cả `doi` lẫn
+      `conceptdoi`.
+
+      Bản ghi đã kiểm: tiêu đề lấy đúng từ `CITATION.cff` (không phải
+      `xiabui/cxr`), `license: mit-license`, `type: software`, ORCID
+      `0009-0008-0566-6131` gắn đúng tên.
+
+      Đã cắm vào `declarations.tex`, mục Reproducibility của `main.tex` và
+      `main_vi.tex`. Mã DOI nay nằm trong **cả năm** danh sách token chống lộ
+      danh tính của `make_submission.sh` — nó phân giải tới một bản ghi mang
+      tên tác giả, nên nó là thông tin định danh y như link GitHub. Kiểm sau
+      khi dựng: xuất hiện ở `1_title_page.pdf` (ban biên tập đọc), **0 lần** ở
+      cả bốn file người phản biện đọc và 0 lần trong PDF mà EM dựng từ
+      `source/`.
 - [ ] Lấy các file điểm còn thiếu từ máy chủ (`resnet2_*`, `aug3_*`, `pub_*`,
       `bugmis_*`, `tol*`) và hai script `jsrt_tolerance.py`, `test_aug_fix.py`.
       **Không còn chặn việc nộp**: bài nay nêu thẳng chúng không có trong gói
       phát hành, thay vì hứa là có.
 - [x] Mở link ở cửa sổ ẩn danh — đã kiểm qua API không đăng nhập.
 
-### 0.3 Nếu tạp chí phản biện kín hai chiều
+### 0.3 Phản biện kín hai chiều — ĐÃ XỬ LÝ, không còn việc
 
-Link GitHub mang tên tài khoản `xiabui` sẽ lộ danh tính ngay.
+Link GitHub và concept DOI đều mang thông tin định danh. Cả hai nằm trong
+nhánh `\else` của `\ifdefined\blind`, nên:
 
-- [ ] Tải bản chụp kho lên **Zenodo** hoặc **Figshare** (miễn phí, có DOI)
-- [ ] Thay link trong `main.tex` bằng DOI ẩn danh, dựng lại
-- [ ] Chuẩn bị thêm bản thảo đã gỡ tên tác giả và đơn vị công tác
-- [ ] Đổi lại link GitHub sau khi bài được nhận
+- [x] Bản ẩn danh nói rõ URL được giữ lại ở trang bìa, không in link.
+- [x] Nguồn `.tex` nộp lên EM mang `\def\blind{}` **ngay trong file** (không
+      phải truyền ở dòng lệnh), nên EM tự biên dịch cũng ra bản ẩn danh. Đã
+      kiểm độc lập: biên dịch trơn `source/main.tex` và
+      `source/tracked_changes.tex` cho 0 DOI, 0 tên tác giả, 0 email.
+- [ ] **Sau khi bài được nhận:** bỏ `\def\blind{}` khỏi nguồn và dựng lại
+      `ESM_1` có tên tác giả.
 
 ---
 

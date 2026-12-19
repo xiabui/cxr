@@ -3087,3 +3087,48 @@ GitHub báo `license: None`, và Declarations chỉ bàn giấy phép của BỐ
 chứ không nêu giấy phép cho mã nguồn và điểm thô của chính nhóm. Không có giấy
 phép nghĩa là mặc định bảo lưu mọi quyền — mâu thuẫn với một gói phát hành nhằm
 mục đích tái lập. Zenodo bắt chọn giấy phép lúc tạo release. Tôi KHÔNG tự chọn.
+
+### 19/12/2026 — ZENODO v1.0.0: CONCEPT DOI ĐÃ CẮM, VÀ MÃ ĐẦU TIÊN NHẬN ĐƯỢC LÀ MÃ SAI
+
+| | |
+|---|---|
+| concept DOI (**bài trích cái này**) | `10.5281/zenodo.25409806` |
+| DOI phiên bản v1.0.0 | `10.5281/zenodo.25409807` |
+| commit lưu trữ | `e3d8a46` = HEAD = origin/main |
+
+**Mã tác giả đưa lúc đầu là `…807`, tức DOI của MỘT phiên bản.** Mã in to ở đầu
+trang bản ghi Zenodo là mã phiên bản; concept DOI nằm ở cột phải, khung
+**Versions**, trong câu *"You can cite all versions by using the DOI…"*. Hai mã
+chênh nhau đúng 1 nên nhìn lướt là lấy nhầm.
+
+**Cách xác minh, rẻ và dứt khoát:** `curl -s https://zenodo.org/api/records/<id>`
+trả về CẢ `doi` LẪN `conceptdoi`. Đừng suy ra bằng cách trừ 1 — Zenodo không bảo
+đảm quan hệ đó. Cũng đừng tin con mắt trên trang.
+
+Bản ghi đã kiểm qua API: tiêu đề lấy đúng từ `CITATION.cff` (không rơi về
+`xiabui/cxr`), `license: mit-license`, `type: software`, ORCID gắn đúng tên.
+Ảnh chụp zip mang tên `xiabui-cxr-e3d8a46`, đối chiếu `git ls-tree` ở commit đó:
+**61 file điểm**, `LICENSE`, `CITATION.cff`, `runs/README.md` đều có. Tức thứ
+Declarations hứa đúng là thứ nằm trong bản lưu trữ vĩnh viễn.
+
+**DOI LÀ THÔNG TIN ĐỊNH DANH, ngang link GitHub** — nó phân giải tới một bản ghi
+mang tên hai tác giả và ORCID. Đã thêm `zenodo.25409806` vào **cả năm** danh sách
+token chống lộ của `make_submission.sh`, và đặt DOI vào nhánh `\else` của
+`\ifdefined\blind`. Kiểm sau khi dựng: 1 lần ở `1_title_page.pdf` (ban biên tập
+đọc), **0 lần** ở cả bốn file người phản biện đọc.
+
+**Phép kiểm đáng giữ — biên dịch nguồn ĐÚNG CÁCH EM SẼ LÀM.** Vừa đưa một chuỗi
+định danh mới vào `source/*.tex` thì phải kiểm lại chính thứ được nộp, không
+kiểm file script tự dựng (lỗi dạng (g) ngày 19/12). Chép `source/` sang thư mục
+tạm, chạy `pdflatex` TRƠN (không truyền `\def\blind{}`): ra 0 DOI, 0 tên tác giả,
+0 email — vì `\def\blind{}` nằm NGAY TRONG file nguồn.
+
+**Bẫy định dạng:** thêm URL dài vào đoạn Reproducibility bản Việt làm tràn lề
+**59pt** — và dòng tràn KHÔNG phải dòng chứa URL, mà là cụm `\texttt{}` ở xa
+phía dưới, vì chèn vào giữa đoạn làm dòng chảy lại toàn bộ. Sửa bằng
+`\begin{sloppypar}` quanh cả đoạn, như bản Anh vốn đã có. Nhắc lại: cổng tràn lề
+chỉ cho biết ĐOẠN nào hỏng, không cho biết câu nào gây ra.
+
+**59/59 cổng đạt.** main 42 trang, main_vi 46, tracked-changes 44, thư phản hồi
+21, ESM_1 3, trang bìa 3. Việc tay còn **MỘT**: tải lên theo luồng Revise
+Submission.
