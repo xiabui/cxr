@@ -2942,3 +2942,68 @@ có cổng chống lộ riêng.
 Gói nay 6 file, **51/51 cổng đạt**. main 42 trang, main_vi 45, tracked-changes
 44, thư phản hồi 21 trang. Việc tay còn **ba**: điền `[DATE]` vào CẢ HAI thư,
 mở kho GitHub sang public, và tải lên đúng luồng Revise Submission.
+
+### 19/12/2026 — AN DANH NAM TRÊN DÒNG LỆNH, KHÔNG NẰM TRONG FILE. VÒNG SỬA NỘP MÃ NGUỒN, NÊN ĐÓ LÀ LỖ THẬT
+
+Điền ngày 19/12/2026 vào cả hai thư, rồi rà lại toàn bộ. Lần rà này tìm ra lỗi
+**nặng nhất của cả gói**, và nó thuộc loại không rút lại được.
+
+**Cả dự án ẩn danh bằng cách truyền `\def\blind{}` CHO pdflatex.** Bản thân file
+nguồn chỉ có dòng chú thích `%% \def\blind{}` kèm lời dặn "uncomment before
+submitting" — một chỉ dẫn cho người đọc mà không có gì cưỡng chế. Vòng sửa này
+nộp **mã nguồn**, và Editorial Manager **tự biên dịch nguồn** rồi đưa PDF cho
+người phản biện.
+
+Đã đo, không suy đoán: biên dịch `source/tracked_changes.tex` bằng pdflatex trơn
+ra bản **45 trang CÓ tên tác giả, đơn vị công tác, email và link GitHub**. Mọi
+cổng ẩn danh của script vẫn ĐẠT trong khi thứ thật sự được nộp thì lộ. Cổng cũ
+kiểm `main_blinded.pdf` — một file **do script dựng**, không phải file được nộp.
+
+**Hai lỗi nữa trong cùng file `tracked_changes.tex`, cùng một gốc:** nó được chép
+vào `latex_source_flat/` **SAU** khi `flatten_source.py` chạy, nên không hề đi
+qua hai phép xử lý mà gói phẳng dựa vào:
+- **Chú thích tiếng Việt còn nguyên**, kể cả dòng "tất cả trích dẫn đang là CHỖ
+  TRỐNG" từ bản nháp đầu tiên (nay sai), và cả đường dẫn thư mục tạm trên máy này.
+- **Hình gọi theo `fig/...`** trong khi gói phẳng để mọi file một cấp → nguồn đã
+  nộp dựng ra **43 trang với BỐN khung hình RỖNG**. Lỗi này có từ trước, bị che
+  vì mục 7c dựng thử trong thư mục tạm CÓ `fig/`.
+
+**Bản sửa:** một bước python chèn `\def\blind{}` ngay sau `\documentclass` (chèn
+theo vị trí `\documentclass`, KHÔNG dựa vào sự tồn tại của dòng chú thích —
+latexdiff không giữ khối `%%` đó), bóc chú thích, và viết lại đường dẫn hình.
+Kiểm độc lập sau khi sửa: **44 trang, 0 lỗi, 0 hình thiếu, 0 ref treo, 0 `[?]`,
+626 dấu thêm / 400 dấu bỏ, không lộ gì.**
+
+**LẦN THỨ BẢY CÙNG MẪU LỖI CỔNG KIỂM, và lần này cổng của chính tôi sập ngay.**
+Cổng EM đầu tiên tôi viết chỉ đo **sự lộ**, không đo **nguồn có dùng được
+không** — nên bản thảo dựng ra thiếu bốn hình vẫn qua. Phải thêm hai cổng nữa
+(0 lỗi biên dịch, 0 dòng `not found: using draft`). Bảy hình dạng của cùng một
+lỗi: (a) đòi CPM chạy lại trùng CPM đã lưu, (b) so độ dài danh sách FP, (c) đòi
+đặc trưng trùng bit qua lần dựng lại máy, (d) dò sai tên file tag, (e) đòi ngữ
+cảnh cố định quanh chuỗi trong văn bản đã tãi, (f) đo sự có mặt của tiêu đề cũ
+thay vì vai trò của nó, (g) đo sự lộ mà không đo tính dùng được.
+**Quy tắc mới, cụ thể hơn: cổng phải kiểm THỨ ĐƯỢC NỘP, không kiểm thứ script
+dựng ra để tự xem.**
+
+**Thư mục nộp gom về một chỗ** (mục 7f mới): `upload_to_editorial_manager/` nay
+có đủ 6 PDF + `source/` + `0_HUONG_DAN_TAI_LEN.md` ánh xạ từng file sang từng mục
+trong form. Bốn cổng mới, đã đối chứng bằng cách tiêm lại lỗi: thư mục đúng 8 mục
+(thiếu một file phải nộp → hỏng; lẫn một file không được nộp → hỏng), `source/`
+trùng khít `latex_source_flat/` (sửa một dòng → hỏng), không lẫn hình tiếng Việt,
+không còn `[DATE]`.
+
+**Đã rà và ĐẠT:** `check_refs.py`; 15 phép số học nội tại; 0 tham chiếu treo
+trong cả hai thư (đối chiếu `main.aux`); bảng đối chiếu khớp aux (8 bảng mới,
+2 bảng xoá, 18 bảng); quy ước khoảng (EN 0 vi phạm `\,`, VI 0 chỗ dùng nhầm kiểu
+Anh); hai bản cùng 4 hình / 18 bảng / 17 khoá trích dẫn thật.
+
+**Ba báo động giả của chính phép rà, ghi lại để khỏi đuổi lại:** cụm "Declarations"
+trong thư phản hồi và ESM_1 là **đúng** — bản ẩn danh bỏ mục Declarations nên thư
+phải trích lại nội dung cho người phản biện, còn ESM_1 thì tham chiếu tới mục đó.
+Cụm "initialisation spread/variance" trong `main.tex` nằm trong đoạn **tự khai**
+về con số "bốn điểm" cũ và trong Methods giải thích thuật ngữ. Khoá `#1` lệch
+giữa hai bản là `\providecommand{\dcite}[2]{\cite{#1}}`.
+
+**58/58 CỔNG ĐẠT.** main 42 trang, main_vi 45, tracked-changes 44, thư phản hồi
+21, ESM_1 3, trang bìa 3. Việc tay còn **HAI**: mở kho GitHub sang public, và
+tải lên theo đúng luồng Revise Submission.

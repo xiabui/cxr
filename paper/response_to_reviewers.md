@@ -4,7 +4,7 @@
 **Title:** Bone Suppression for Nodule Detection in Chest Radiographs: A Reproducible Aggregate Gain with No Stable Stratified Attribution  
 **Previous title:** Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs: Aggregate Gains Replicate, Their Stratified Attribution Does Not (changed as explained under Major 5)  
 **Journal:** Journal of Imaging Informatics in Medicine  
-**Date:** [DATE]
+**Date:** 19 December 2026
 
 ---
 

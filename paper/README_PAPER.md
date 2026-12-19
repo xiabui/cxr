@@ -134,8 +134,8 @@ Hai mục **bắt buộc**, thiếu là bài mất chỗ đứng:
 
 | Khoá | Là bài nào | Vì sao bắt buộc |
 |---|---|---|
-| `TODO-subtlety-prior` | Bài dùng encoder-decoder full-resolution phân tích JSRT theo subtlety, **đề xuất khử xương** làm hướng khắc phục | Toàn bộ định vị của bài ta là *kiểm chứng đề xuất họ để ngỏ*. Không có nó, ta thành người tự nhận nghĩ ra đánh giá phân tầng — đúng điều `CLAUDE.md` mục 9 cấm |
-| `TODO-frozen-foundation-2026` | Bài 2026 công bố độc lập việc mô hình nền đóng băng làm mất tín hiệu tổn thương nhỏ | Ta **tái lập** kết quả này. Không dẫn thì thành tuyên bố phát hiện mới |
+| `horry2023fullres` | Bài dùng encoder-decoder full-resolution phân tích JSRT theo subtlety, **đề xuất khử xương** làm hướng khắc phục | Toàn bộ định vị của bài ta là *kiểm chứng đề xuất họ để ngỏ*. Không có nó, ta thành người tự nhận nghĩ ra đánh giá phân tầng — đúng điều `CLAUDE.md` mục 9 cấm |
+| `muthyala2026frozen` | Bài 2026 công bố độc lập việc mô hình nền đóng băng làm mất tín hiệu tổn thương nhỏ | Ta **tái lập** kết quả này. Không dẫn thì thành tuyên bố phát hiện mới |
 
 ---
 

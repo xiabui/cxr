@@ -120,6 +120,12 @@ trên đúng dòng đó.
       tracked-changes**, nên file nguồn tương ứng là `tracked_changes.tex` (kèm
       `refs.bib`, `main.bbl` và bốn file hình trong cùng thư mục). Mở form rồi xem
       nó đòi gì — chỗ này tôi không chắc thay bạn được.
+- [ ] **Nguồn đã BAKED ẩn danh.** `\def\blind{}` nay nằm TRONG file, không phải
+      trên dòng lệnh. Lý do: Editorial Manager tự biên dịch nguồn rồi đưa PDF cho
+      người phản biện, nên nguồn để `%% \def\blind{}` dạng chú thích sẽ dựng ra
+      bản CÓ tên tác giả, đơn vị công tác và email. Đã kiểm bằng cách biên dịch
+      `source/tracked_changes.tex` bằng pdflatex trơn: 44 trang, 0 lỗi, 0 hình
+      thiếu, không lộ gì. Tên tác giả nằm ở `1_title_page.pdf`, đúng chỗ của nó.
 
 ### 2.0 Bộ file tải lên
 

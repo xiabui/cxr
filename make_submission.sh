@@ -589,7 +589,135 @@ gate "không chú thích hình nào nhắc tăng cường" "$pf_cap"  1
 gate "cả hai có đoạn bảng-giữ-hình-bỏ"      "$pf_para" 1
 gate "cả hai abstract nêu đích danh công nghệ" "$pf_abs"  1
 
-if [ $FAIL -ne 0 ]; then red " BẢNG KIỂM CLAIM HỎNG — dừng."; exit 1; fi
+if [ $FAIL -ne 0 ]; then red " CÓ CỔNG HỎNG Ở TRÊN — dừng. Đọc dòng HỎNG gần nhất."; exit 1; fi
+
+# ---------------------------------------------------------------------------
+echo
+echo "=============================================="
+echo " 7f. Thư mục nộp — đúng bộ tải lên, không gì khác"
+echo "=============================================="
+# Thu quyet dinh doi ban sua nop bang MA NGUON .tex, nen bo tai len khong chi la
+# PDF. Truoc day nguon nam o latex_source_flat/ con PDF nam o thu muc khac, phai
+# nhat tu hai cho. Nay gom vao MOT thu muc, va co cong chong lech giua hai ban.
+UP=$OUT/upload_to_editorial_manager
+
+# AN DANH PHAI NAM TRONG FILE, KHONG PHAI TREN DONG LENH.
+# Ca du an an danh bang cach truyen \def\blind{} cho pdflatex, con ban than
+# file chi CHU THICH dong ay kem loi dan "uncomment before submitting" — mot
+# chi dan cho nguoi doc ma khong co gi cuong che. Vong sua nay nop MA NGUON, va
+# Editorial Manager tu bien dich nguon roi dua PDF cho nguoi phan bien. Da do:
+# bien dich source/tracked_changes.tex bang pdflatex tron ra ban 45 trang CO
+# ten tac gia, don vi cong tac va email. Moi cong an danh cua script van dat
+# trong khi thu that su duoc nop thi lo. Nen bo chu thich ngay trong file.
+python3 - "$OUT/latex_source_flat" <<'PYBLIND'
+import io, os, re, sys
+sys.path.insert(0, os.getcwd())
+from flatten_source import strip_comments
+d = sys.argv[1]
+for name in ("main.tex", "tracked_changes.tex"):
+    f = os.path.join(d, name)
+    if not os.path.isfile(f):
+        continue
+    t = io.open(f, encoding="utf-8").read()
+    # tracked_changes.tex duoc chep vao SAU khi flatten_source.py chay, nen no
+    # chua he bi boc chu thich: preamble con mang ghi chep lam viec bang tieng
+    # Viet (ke ca dong "tat ca trich dan dang la CHO TRONG" tu ban nhap dau
+    # tien, nay sai) va ca duong dan thu muc tam tren may nay.
+    if name == "tracked_changes.tex":
+        t = strip_comments(t)
+        t = re.sub(r"\{fig/([^}]*)\}", r"{\1}", t)
+    # Bo chu thich cho cong tac an danh neu no o dang %%, con khong thi CHEN
+    # thang sau \documentclass. Dung chen theo vi tri \documentclass chu dung
+    # dua vao su ton tai cua dong chu thich: latexdiff khong giu khoi %% do.
+    if re.search(r"^\\def\\blind\{\}$", t, re.M) is None:
+        t2 = re.sub(r"^(%%\s*)(\\def\\blind\{\})$", r"\2", t, count=1, flags=re.M)
+        if t2 == t:
+            t2 = re.sub(r"^(\\documentclass[^\n]*)$",
+                        r"\1\n\\def\\blind{}", t, count=1, flags=re.M)
+        t = t2
+    io.open(f, "w", encoding="utf-8").write(t)
+    print("   an danh baked:", name)
+PYBLIND
+rm -rf $UP/source && mkdir -p $UP/source
+cp $OUT/latex_source_flat/* $UP/source/
+
+cat > $UP/0_HUONG_DAN_TAI_LEN.md <<'IDX'
+# Bộ tải lên — Editorial Manager, vòng SỬA
+
+Vào **Submissions Needing Revision → Revise Submission** trên dòng
+JDIM-D-26-04244. **Không** dùng "Submit New Manuscript".
+
+| File | Mục trong form | Ai đọc được |
+|---|---|---|
+| `1_manuscript_tracked_changes_blinded.pdf` | Manuscript — thay file cũ, xoá bản sạch | Người phản biện |
+| `1_title_page.pdf` | Title Page | Chỉ ban biên tập |
+| `2_manuscript_blinded.pdf` | không bắt buộc ở vòng sửa; giữ để đối chiếu | — |
+| `3_cover_letter.pdf` | ô nhập thư riêng của luồng nộp | Chỉ ban biên tập |
+| `4_response_to_reviewers.pdf` | Response to Reviewers | **Người phản biện** |
+| `ESM_1_CLAIM_checklist.pdf` | Supplementary Information, tên đúng `ESM_1` | Người phản biện |
+| `source/` | mã nguồn LaTeX nếu form đòi — xem dưới | — |
+
+**Hai lá thư đi hai đường.** Thư gửi ban biên tập có địa chỉ và số điện thoại ở
+cuối, nên vào ô nhập thư riêng, **không** vào Supplementary Material. Thư phản
+hồi thì ngược lại: người phản biện phải đọc được nó.
+
+**Mã nguồn.** `source/` là bản phẳng, mọi file một cấp, không ký tự ngoài ASCII,
+đã bóc sạch chú thích tiếng Việt. Tạp chí nói chỉ nộp bản tracked-changes, nên
+file chính là `tracked_changes.tex`; `main.tex` để kèm. Cần cả `refs.bib`,
+`main.bbl`, `declarations.tex` và bốn file hình `fig_*.pdf` trong cùng thư mục.
+
+**Đọc bản PDF do hệ thống tự dựng lại trước khi bấm nộp** — đó mới là bản người
+phản biện đọc.
+IDX
+
+# Cong: thu muc chua DUNG bo file mong doi. Hong thi hoac thieu file phai nop,
+# hoac lan file khong duoc nop — ca hai deu la loi that, nen cong nay do dung
+# thu ket luan phu thuoc vao.
+exp="0_HUONG_DAN_TAI_LEN.md 1_manuscript_tracked_changes_blinded.pdf 1_title_page.pdf 2_manuscript_blinded.pdf 3_cover_letter.pdf 4_response_to_reviewers.pdf ESM_1_CLAIM_checklist.pdf source"
+got=$( cd $UP && ls | sort | tr '\n' ' ' | sed 's/ $//' )
+wan=$( printf '%s' "$exp" | tr ' ' '\n' | sort | tr '\n' ' ' | sed 's/ $//' )
+if [ "$got" = "$wan" ]; then
+  grn "  ĐẠT   thư mục nộp đúng $(printf '%s' "$wan" | wc -w | tr -d ' ') mục, không thừa không thiếu"
+else
+  red "  HỎNG  thư mục nộp sai bộ file"
+  echo "    có  : $got"
+  echo "    cần : $wan"
+  FAIL=$((FAIL+1))
+fi
+
+# Cong: ban nguon trong thu muc nop PHAI trung khit latex_source_flat/. Hai ban
+# cua cung mot thu la cho de troi nhat, va troi roi thi khong biet ban nao se
+# duoc tai len.
+gate "nguồn trong thư mục nộp khớp bản đã dựng thử" \
+     "$( diff -rq $OUT/latex_source_flat $UP/source 2>&1 | wc -l | tr -d ' ' )" 0
+# Cong mo phong DUNG viec Editorial Manager lam: bien dich nguon da tai len,
+# khong truyen them gi. Day la phep do thu ket luan phu thuoc vao (nguoi phan
+# bien co nhin thay ten tac gia khong), chu khong phai thu script cua ta lam.
+EM=$(mktemp -d); cp $UP/source/* $EM/
+( cd $EM
+  pdflatex -interaction=nonstopmode tracked_changes.tex >/dev/null 2>&1
+  bibtex tracked_changes >/dev/null 2>&1
+  pdflatex -interaction=nonstopmode tracked_changes.tex >/dev/null 2>&1 )
+emleak=0
+for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "Tran Thi Quynh Nga" \
+         "Thu Dau Mot" "buivanxia10" "github.com/xiabui" "Binh Duong" "Phu Hoa"; do
+  n=$(pdftotext $EM/tracked_changes.pdf - 2>/dev/null | grep -ic "$t" || true)
+  if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" x$n"; emleak=$((emleak+1)); fi
+done
+[ -s $EM/tracked_changes.pdf ] || { red "    nguồn không tự dựng được"; emleak=99; }
+gate "nguồn tự dựng (như EM làm) KHÔNG lộ danh tính" "$emleak" 0
+gate "nguồn tự dựng không lỗi biên dịch" \
+     "$( { grep -cE '^! ' $EM/tracked_changes.log 2>/dev/null || true; } | head -1 )" 0
+gate "nguồn tự dựng không thiếu hình" \
+     "$( { grep -c 'not found: using draft' $EM/tracked_changes.log 2>/dev/null || true; } | head -1 )" 0
+rm -rf $EM
+
+gate "thư mục nộp không lẫn hình tiếng Việt" \
+     "$( ls -R $UP | grep -c '_vi\.' || true )" 0
+gate "thư mục nộp không còn chỗ trống ngày" \
+     "$( for f in $UP/3_cover_letter.pdf $UP/4_response_to_reviewers.pdf; do pdftotext "$f" - ; done | grep -c '\[DATE\]' || true )" 0
+
+if [ $FAIL -ne 0 ]; then red " THƯ MỤC NỘP HỎNG — dừng."; exit 1; fi
 
 big=$(find $OUT -type f -size +25M | wc -l | tr -d ' ')
 if [ "$big" -gt 0 ]; then
