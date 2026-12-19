@@ -243,7 +243,18 @@ if command -v pandoc >/dev/null 2>&1; then
     red "  HỎNG: không dựng được cover_letter.pdf từ cover_letter_revision.md"
     FAIL=$((FAIL+1))
   fi
-  grn "  CXR_paper_EN.docx, CXR_paper_VI.docx, cover_letter.pdf"
+  # THU PHAN HOI NGUOI PHAN BIEN. Voi mot vong Major Revisions day la tai lieu
+  # trung tam — nguoi phan bien doc no truoc ca ban thao. Script tung KHONG dung
+  # no bao gio, nen goi tai len thieu han file quan trong nhat ma 44 cong van dat.
+  # xelatex, y nhu thu kia: file co 204 ky tu ngoai ASCII.
+  rm -f $PAPER/response_to_reviewers.pdf
+  ( cd $PAPER && pandoc response_to_reviewers.md -o response_to_reviewers.pdf \
+      -V geometry:margin=2.2cm -V fontsize=10pt --pdf-engine=xelatex 2>/dev/null )
+  if [ ! -s $PAPER/response_to_reviewers.pdf ]; then
+    red "  HỎNG: không dựng được response_to_reviewers.pdf"
+    FAIL=$((FAIL+1))
+  fi
+  grn "  CXR_paper_EN.docx, CXR_paper_VI.docx, cover_letter.pdf, response_to_reviewers.pdf"
 else
   ylw "  BỎ QUA: chưa cài pandoc  (brew install pandoc)"
 fi
@@ -260,6 +271,7 @@ mkdir -p $OUT/upload_to_editorial_manager
 cp $PAPER/title_page.pdf        $OUT/upload_to_editorial_manager/1_title_page.pdf
 cp $PAPER/main_blinded.pdf      $OUT/upload_to_editorial_manager/2_manuscript_blinded.pdf
 cp $PAPER/cover_letter.pdf      $OUT/upload_to_editorial_manager/3_cover_letter.pdf 2>/dev/null
+cp $PAPER/response_to_reviewers.pdf $OUT/upload_to_editorial_manager/4_response_to_reviewers.pdf 2>/dev/null
 # CHI hinh ban tieng Anh moi duoc vao thu muc tai len. Hinh _vi co nhan truc
 # bang tieng Viet — tai nham len Springer la nguoi phan bien nhan duoc hinh ho
 # khong doc duoc, va loi do khong nhin ra khi luot danh sach file.
@@ -322,6 +334,36 @@ if [ -f "$cl" ]; then
        "$( printf '%s' "$clt" | grep -c 'Subtlety-Stratified Evaluation of Nodule Detection' || true )" 0
 else
   ylw "  CẢNH BÁO: chưa dựng được cover_letter.pdf"
+fi
+
+rr=$OUT/upload_to_editorial_manager/4_response_to_reviewers.pdf
+if [ -f "$rr" ]; then
+  rrt=$(pdftotext "$rr" - | tr '\n' ' ' | tr -s ' ')
+  # Cung phep do nhu thu kia: thu co mo ta ban thao HIEN TAI khong.
+  gate "thư phản hồi có mã bản sửa" \
+       "$( printf '%s' "$rrt" | grep -c 'JDIM-D-26-04244' || true )" 1
+  # KHAC thu gui ban bien tap o mot diem: o day tieu de CU duoc phep xuat hien,
+  # vi thu NEN noi cho nguoi phan bien biet tieu de da doi. Nen cong do VAI TRO
+  # (dong "Title:" mang tieu de nao) chu khong do SU CO MAT cua chuoi — dung cai
+  # bay da mac voi cover letter hom qua.
+  gate "dòng Title: của thư mang tiêu đề MỚI" \
+       "$( grep -c '^\*\*Title:\*\* Bone Suppression for Nodule Detection' \
+            $PAPER/response_to_reviewers.md || true )" 1
+  gate "thư phản hồi không còn hai bảng đối chiếu" \
+       "$( grep -c '^| Submitted | Revised' $PAPER/response_to_reviewers.md || true )" 1
+  # Nguoi PHAN BIEN doc file nay, nen no phai an danh y nhu ban thao.
+  rrleak=0
+  for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "Tran Thi Quynh Nga" \
+           "Thu Dau Mot" "buivanxia10" "github.com/xiabui" "Binh Duong" "Phu Hoa"; do
+    n=$(printf '%s' "$rrt" | grep -ic "$t" || true)
+    if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" xuất hiện $n lần"; rrleak=$((rrleak+1)); fi
+  done
+  gate "thư phản hồi không lộ danh tính" "$rrleak" 0
+  if printf '%s' "$rrt" | grep -q '\[DATE\]'; then
+    ylw "  VIỆC TAY: điền [DATE] vào paper/response_to_reviewers.md trước khi nộp"
+  fi
+else
+  ylw "  CẢNH BÁO: chưa dựng được response_to_reviewers.pdf"
 fi
 
 vi_leak=$(ls $OUT/figures_vector $OUT/figures_tiff $OUT/latex_source_flat 2>/dev/null | grep -c '_vi\.' || true)

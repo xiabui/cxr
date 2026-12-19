@@ -1,8 +1,9 @@
 # Response to Reviewers
 
-**Manuscript:** JDIM-D-26-04244 (submitted as JDIM-S-26-05248)
-**Title:** Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs
-**Journal:** Journal of Imaging Informatics in Medicine
+**Manuscript:** JDIM-D-26-04244 (submitted as JDIM-S-26-05248)  
+**Title:** Bone Suppression for Nodule Detection in Chest Radiographs: A Reproducible Aggregate Gain with No Stable Stratified Attribution  
+**Previous title:** Subtlety-Stratified Evaluation of Nodule Detection in Chest Radiographs: Aggregate Gains Replicate, Their Stratified Attribution Does Not (changed as explained under Major 5)  
+**Journal:** Journal of Imaging Informatics in Medicine  
 **Date:** [DATE]
 
 ---
@@ -24,12 +25,16 @@ Four things changed substantively:
    the same +2.9 gain as before. The central finding is not a leakage artefact.
 
 2. **Two code defects are disclosed and fixed** (Majors 3, 4). The cross-architecture
-   contrast was neither paired nor equally initialised. The conclusion that rested
-   on it is withdrawn pending a corrected re-run.
+   contrast was neither paired nor equally initialised. We re-ran the contrast after
+   fixing both, at the sixteen seeds our own power calculation had asked for, and
+   the conclusion is reinstated on valid evidence: +1.2 [-0.6, +3.0], p = 0.20.
 
 3. **The augmentation contrast is confounded** (Major 10). We audited the code
    after this reviewer asked us to rule out implementation problems, and found
-   two. The measurement stands; the mechanistic reading does not, and is withdrawn.
+   two, then a third that proved decisive. Neither the mechanistic reading nor the
+   measurement survives: the 22-point penalty was a feature cache whose images and
+   labels had been paired across two concurrent extraction processes, and we
+   reproduce it by corrupting a clean cache the same way.
 
 4. **All per-stratum attribution is withdrawn** (Majors 1, 5, 6). A two-level
    bootstrap, a per-seed decomposition and a heterogeneity test all point the same
@@ -37,38 +42,18 @@ Four things changed substantively:
    makes that the claim instead of choosing between attributions.
 
 Section and table references are to the **revised** manuscript, whose numbering
-has shifted: four sections and four tables are new. Where a reviewer cited a
-number from the submitted version we give both. Items we could not complete are
-marked **OUTSTANDING** with the reason.
+has shifted: five Results subsections and eight tables are new, and two tables
+were deleted. Where a reviewer cited a number from the submitted version we give
+both; the full table concordance is at the end of this letter, generated from the
+manuscript's own cross-reference file rather than compiled by hand. Nothing is
+outstanding.
 
-Concordance for the tables the reviewers cite by number:
-
-| Submitted | Revised | Content |
-|---|---|---|
-| Table 1 | Table 1 | Leave-one-out aggregate performance |
-| Table 2 | Table 2 | Stratified sensitivity, single-seed illustration |
-| Table 3 | Table 3 | Bone suppression, five seeds, ten-fold |
-| Table 4 | Table 4 | Same contrast on ResNet-34 — now the corrected re-run, with the superseded version in a lower panel |
-| Table 5 | Table 8 | Bone-suppression gain by subtlety |
-| Table 6 | Table 10 | Protocol comparison, now a heterogeneity test with all intervals |
-| Table 7 | — | Multiplicity table, **deleted** |
-| Table 8 | Table 11 | Augmentation contrast, now all five strata |
-| Table 9 | Table 12 | Partial unfreezing |
-| Table 10 | Table 13 | VinDr match-tolerance sweep |
-| Table 11 | Table 15 | VinDr stratified two ways |
-| Table 12 | Table 17 | VinDr size x agreement, now with intervals in every cell |
-| — | Table 5 | Two-level bootstrap (new) |
-| — | Table 6 | U-Net leakage experiment (new) |
-| — | Table 7 | JSRT hit-tolerance sweep (new, item 9) |
-| — | Table 9 | Per-seed stratified differences (new) |
-| — | Table 14 | External bone-suppression channel control (new) |
-| — | Table 16 | VinDr logistic regression (new) |
-
-Three section titles also changed where the old title asserted what the section
-no longer claims: 4.5 is now "A Second Architecture: Two Code Defects, and the
-Corrected Contrast", 4.9 is "Which Stratum Benefits Is Not Stable at This
-Sample Size" (it previously blamed the protocol), and 4.11 is "Unfreezing the
-Backbone Removes Most of the Penalty, but the Test Is Confounded".
+Several section titles also changed where the old title asserted what the section
+no longer claims: 4.5 is now "A Second Architecture: Two Code Defects, and a Null
+Result at Sixteen Seeds", 4.10 is "Which Stratum Benefits Is Not Stable at This
+Sample Size" (it previously blamed the protocol), 4.11 is "Augmentation,
+Reimplemented: The Penalty Was a Corrupted Feature Cache", and 4.12 is "Partial
+Fine-Tuning: A Contrast Between a Corrupted Cache and a Clean One".
 
 ---
 
@@ -982,8 +967,8 @@ procedures the sentence refers to.
 | 10 | Table 11 bin boundaries overlap | Defined as half-open: [11, 17), [17, 36). |
 | 11 | Contribution 8: "one to two orders of magnitude" | Corrected to "one to two" with the factor given (36 to 150). |
 | 12 | AMP underflow and GradScaler | Methods now states that loss scaling was not tried, that the run is short enough in full precision that the saving was not worth a second failure mode, and that this is a limitation of our setup rather than a claim about AMP. |
-| 13 | Rhetorical, self-referential register; repetition across sections | Accepted and acted on, with one honest caveat. We cut the two sentences quoted plus twelve more of the same kind ("this is the paper's own thesis applied to its experimental design", "which is the point", "we report this plainly because it bears on the paper's argument", and the "worth stating/recording" tic), and rewrote the Discussion and Conclusion to state conclusions rather than re-report figures: Discussion 1,617 to 1,364 words, Conclusion 587 to 431. On repetition we measured it rather than guessing — scanning the typeset body for repeated nine-word spans found three substantive duplications (the frozen-backbone explanation given twice, the exact-interval sentence twice, the seed-mean caveat twice), all now removed. What remains repeated is two lines of methodological boilerplate in table captions, which we have kept so that captions stand alone. **The caveat:** the paper is 41 pages against 25 as submitted, because this revision adds five Results subsections (22 against 17) and six tables (18 against 12) that the reviews asked for, together with the experiments behind them. The compression recovered one page; it could not offset sixteen. If the editor sets a length, we will cut to it and say which analyses moved to supplementary material. Separately, we found on re-reading the author instructions that our abstract had exceeded the journal's 150–250 word limit since first submission (474 words then, and longer after this revision's additions); it is now 247 words, and the build script gates on the limit so it cannot drift again. |
-| 14 | Reference 8 (RAD-DINO) published in Nature Machine Intelligence (2025); check reference 5 | RAD-DINO updated to the published version with DOI 10.1038/s42256-024-00965-w; the arXiv title has no "RAD-DINO:" prefix and the corrected title is used. Volume and article number are being completed, as are reference 5's final details. More broadly: 6 of 13 entries lacked volume or pages and 8 lacked a DOI; the bibliography is being completed throughout. |
+| 13 | Rhetorical, self-referential register; repetition across sections | Accepted and acted on, with one honest caveat. We cut the two sentences quoted plus twelve more of the same kind ("this is the paper's own thesis applied to its experimental design", "which is the point", "we report this plainly because it bears on the paper's argument", and the "worth stating/recording" tic), and rewrote the Discussion and Conclusion to state conclusions rather than re-report figures: Discussion 1,617 to 1,364 words, Conclusion 587 to 431. On repetition we measured it rather than guessing — scanning the typeset body for repeated nine-word spans found three substantive duplications (the frozen-backbone explanation given twice, the exact-interval sentence twice, the seed-mean caveat twice), all now removed. What remains repeated is two lines of methodological boilerplate in table captions, which we have kept so that captions stand alone. **The caveat:** the paper is 42 pages against 25 as submitted, because this revision adds five Results subsections (22 against 17) and six tables (18 against 12) that the reviews asked for, together with the experiments behind them. The compression recovered one page; it could not offset seventeen. If the editor sets a length, we will cut to it and say which analyses moved to supplementary material. Separately, we found on re-reading the author instructions that our abstract had exceeded the journal's 150–250 word limit since first submission (474 words then, and longer after this revision's additions); it is now 248 words, and the build script gates on the limit so it cannot drift again. |
+| 14 | Reference 8 (RAD-DINO) published in Nature Machine Intelligence (2025); check reference 5 | RAD-DINO updated to the published version with DOI 10.1038/s42256-024-00965-w; the arXiv title has no "RAD-DINO:" prefix and the corrected title is used. Volume and article number are supplied, as are reference 5's. More broadly: 6 of 13 entries lacked volume or pages and 8 lacked a DOI; the whole bibliography has now been completed and machine-audited against Crossref by DOI, which also caught two author lists of our own that were short by one name each. |
 | 15 | Ethics and data-use statement, including licence terms for the Kaggle redistributions | Done — see below, since the point deserves more than a table row. |
 
 ---
@@ -1151,19 +1136,17 @@ Figure numbering is unchanged.
 
 ## Summary of outstanding items
 
-None. Every point raised by both reviewers has been addressed in the manuscript,
-and the three items this letter previously listed as outstanding are complete.
+None. Every point raised by both reviewers has been addressed in the manuscript.
 
-Three items listed as outstanding in our earlier draft of this letter are now
-**complete**: the JSRT hit-tolerance sweep (Major 9, new Section 4.8 and Table 7 —
+The three items our earlier draft of this letter listed as outstanding are now
+complete: the JSRT hit-tolerance sweep (Major 9, new Section 4.8 and Table 7 —
 ten runs re-executed with peak coordinates retained, rematched at five
 tolerances; the aggregate gain holds at +2.9 to +3.5 points throughout, while the
 stratified pattern does not), the augmentation re-runs (Major 10, thirty runs,
 new Section 4.11 and Table 11), and the corrected ResNet contrast (Majors 3 and
 4, all thirty-two configurations).
 
-The corrected ResNet cross-architecture runs (Majors 3 and 4) are **no longer
-outstanding**, and we went past what was asked: having computed in the previous
+On the last of those we went past what was asked: having computed in the previous
 revision that this contrast needed sixteen seeds, we ran the eleven that were
 missing rather than leave the calculation as advice to others. Table 4 now reports
 all sixteen. The result is +1.2 [−0.6, +3.0], p = 0.20, the between-arm

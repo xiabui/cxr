@@ -2880,3 +2880,65 @@ bài HIỆN TẠI không": tiêu đề mới phải có mặt, phần đầu đ�
 (`Subtlety-Stratified Evaluation of Nodule Detection`) phải vắng. Mẫu chung vẫn
 y nguyên: **đo thứ dễ so (có chứa chuỗi) thay vì thứ kết luận phụ thuộc vào
 (chuỗi ấy đóng vai trò gì).**
+
+### 19/12/2026 — GÓI NỘP THIẾU HẲN THƯ PHẢN HỒI, VÀ THƯ ẤY TỤT LẠI BẢY CHỖ
+
+Người dùng hỏi làm bước 3 (tải lên Editorial Manager) thế nào. Đi kiểm gói thì
+**bước 3 chưa làm được**: `make_submission.sh` **không hề dựng**
+`paper/response_to_reviewers.md` (1.179 dòng, 12.154 từ) — grep tên file trong
+script ra 0 dòng. Gói chỉ có 5 PDF. Với vòng Major Revisions, thư phản hồi là
+tài liệu người phản biện đọc TRƯỚC cả bản thảo. **44 cổng đạt trong khi thiếu
+file quan trọng nhất** — không cổng nào hỏi "thư phản hồi đâu".
+
+**Bảy chỗ tụt lại trong chính thư ấy** (đều là di tích của các lượt sửa trước):
+
+1. **Dòng `Title:` mang tiêu đề CŨ** — đúng lỗi tôi vừa đặt cổng cho thư gửi ban
+   biên tập hôm 18/12. Tôi đặt cổng cho MỘT file mà không quét file còn lại cùng
+   loại. Nay thêm dòng `Previous title:` (thư NÊN nói tiêu đề đã đổi).
+2. **HAI bảng đối chiếu số bảng, MÂU THUẪN nhau.** Bảng ở cuối đã dựng lại từ
+   `main.aux` hôm 14/12; bảng ở đầu thì không, nên nó còn mang đánh số TRƯỚC khi
+   thêm `tab:pairing` (08/12) làm mọi số từ 12 trở đi dịch +1. Người phản biện
+   tra "Table 11" nhận HAI câu trả lời khác nhau từ cùng một lá thư. Đã xoá bản
+   stale, trỏ tới bản dựng từ aux.
+3. **Ba tiêu đề mục: hai sai, một lệch số.** Thư ghi 4.5 là "and the Corrected
+   Contrast" (nay là "a Null Result at Sixteen Seeds"), 4.11 là "Unfreezing the
+   Backbone…" (nay là "The Penalty Was a Corrupted Feature Cache"), và gọi
+   "Which Stratum Benefits…" là 4.9 trong khi nó là **4.10**.
+4. **Mục tóm tắt 2** còn ghi kết luận ResNet "withdrawn pending a corrected
+   re-run" — đã chạy xong 16 hạt và kết luận đã phục hồi.
+5. **Mục tóm tắt 3** còn ghi "The measurement stands" — phép đo đã mất từ 06/12.
+6. **Mục 14** còn ghi thư mục tài liệu "is being completed throughout" — xong từ
+   14/12, và chính `check_refs.py` bắt được hai danh sách tác giả thiếu người.
+7. Số trang 41→42, abstract 247→**248 từ**, "offset sixteen"→seventeen,
+   "four sections and four tables are new"→**năm mục con và tám bảng, hai bảng
+   bị xoá** (22 so với 17 mục con, 18 so với 12 bảng — đếm từ aux).
+
+**Năm cổng mới, đã đối chứng bằng cách tiêm lại từng lỗi:** thư có mã bản sửa
+(1), dòng `Title:` mang tiêu đề mới (bản tiêm lỗi ra 0), đúng MỘT bảng đối chiếu
+(bản tiêm ra 2), không lộ danh tính (bản tiêm bắt được), và cảnh báo `[DATE]`.
+
+**Cổng tiêu đề của thư phản hồi đặt KHÁC cổng của thư gửi ban biên tập, có
+lý do.** Ở thư gửi ban biên tập, tiêu đề cũ được phép xuất hiện vì thư TRÍCH DẪN
+nó; ở đây cũng vậy. Nên cả hai cổng đều đo **vai trò** (dòng `Title:` mang tiêu
+đề nào) chứ không đo **sự có mặt** của chuỗi. Đây là bản sửa đúng cho mẫu lỗi đã
+lặp sáu lần.
+
+**Lỗi trình bày, bắt được vì đã ĐỌC bản in chứ không chỉ xem cổng:** pandoc coi
+xuống dòng thường là dấu cách, nên khối tiêu đề thư dính thành một đoạn chạy dài
+— thứ đầu tiên ban biên tập đọc. Sửa bằng hai dấu cách cuối dòng (ngắt dòng cứng
+của markdown). Cổng không bắt được loại này; chỉ mở file ra nhìn mới thấy.
+
+**Checklist cũng viết cho LẦN NỘP ĐẦU, không phải vòng sửa.** Thêm mục 2.-1:
+vào **Submissions Needing Revision → Revise Submission**, tuyệt đối không
+"Submit New Manuscript" (tạo hồ sơ thứ hai, vòng phản biện cũ không nối vào
+được); hệ thống mang sẵn file cũ sang nên phải THAY và XOÁ từng mục. Sửa đường
+dẫn chết `manuscript/manuscript.pdf` (file thật tên `manuscript_full.pdf`).
+
+**Hai lá thư đi HAI đường, đã ghi rõ vào checklist:** thư gửi ban biên tập vào ô
+nhập thư riêng (có địa chỉ, số điện thoại — bài học 16/09); thư phản hồi vào mục
+Response to Reviewers, **người phản biện phải đọc được nó**, nên dựng ẩn danh và
+có cổng chống lộ riêng.
+
+Gói nay 6 file, **51/51 cổng đạt**. main 42 trang, main_vi 45, tracked-changes
+44, thư phản hồi 21 trang. Việc tay còn **ba**: điền `[DATE]` vào CẢ HAI thư,
+mở kho GitHub sang public, và tải lên đúng luồng Revise Submission.

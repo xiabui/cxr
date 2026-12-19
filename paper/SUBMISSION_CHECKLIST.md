@@ -101,6 +101,26 @@ Hệ thống: `https://www.editorialmanager.com/jdim/default2.aspx`
 Mã ngắn `jdim` thường được giữ sau khi tạp chí đổi tên, nhưng nếu link hỏng thì
 vào trang tạp chí trên link.springer.com rồi bấm "Submit manuscript".
 
+### 2.-1 VÒNG SỬA: vào đúng luồng, đừng nộp mới
+
+**Lần này là bản sửa của JDIM-D-26-04244, không phải bài mới.** Đăng nhập với vai
+**Author**, vào mục **Submissions Needing Revision**, bấm **Revise Submission**
+trên đúng dòng đó.
+
+- [ ] **KHÔNG** dùng "Submit New Manuscript". Nó tạo hồ sơ thứ hai, ban biên tập
+      thấy hai bản trùng, và vòng phản biện cũ không nối vào được.
+- [ ] Hệ thống mang sẵn danh sách file của lần nộp đầu sang. Việc của bạn là
+      **thay thế từng mục**, không điền lại từ đầu. Nhớ **xoá** mục nào không còn
+      dùng — bản sạch của lần nộp đầu là một ví dụ.
+- [ ] Các bước dưới đây của mục 2.0 nói "Article type", "đề xuất người phản biện",
+      "chọn subscription" thường **không hỏi lại** ở vòng sửa. Nếu có hỏi thì trả
+      lời y như lần đầu — nhất là **subscription, không phải open access**.
+- [ ] Thư quyết định ghi bản sửa phải nộp bằng **mã nguồn .tex, không nhận PDF**.
+      Nguồn phẳng ở `latex_source_flat/`. Tạp chí nói chỉ nộp **bản
+      tracked-changes**, nên file nguồn tương ứng là `tracked_changes.tex` (kèm
+      `refs.bib`, `main.bbl` và bốn file hình trong cùng thư mục). Mở form rồi xem
+      nó đòi gì — chỗ này tôi không chắc thay bạn được.
+
 ### 2.0 Bộ file tải lên
 
 `make_submission.sh` đã gom sẵn ở `submission/upload_to_editorial_manager/`:
@@ -111,7 +131,14 @@ vào trang tạp chí trên link.springer.com rồi bấm "Submit manuscript".
 | `1_title_page.pdf` | Tiêu đề, tác giả, đơn vị công tác, email, **và toàn bộ Declarations** |
 | `2_manuscript_blinded.pdf` | Bản thảo sạch đã gỡ tên tác giả, đơn vị, email, link GitHub và Declarations. Vòng sửa **không bắt buộc** file này; giữ để đối chiếu. |
 | `3_cover_letter.pdf` | Thư gửi ban biên tập. **KHÔNG tải lên dưới dạng Supplementary Material** — cuối thư có tên, địa chỉ, số điện thoại. Dùng ô nhập thư riêng trong luồng nộp bài. |
+| `4_response_to_reviewers.pdf` | **Trả lời từng điểm của người phản biện.** Tài liệu trung tâm của vòng sửa. Vào mục **Response to Reviewers** trong luồng Revise Submission (ô nhập hoặc file đính kèm, tuỳ form). Dựng ẩn danh vì người phản biện đọc chính nó. |
 | `ESM_1_CLAIM_checklist.pdf` | Online Resource 1 — bảng kiểm CLAIM 2024 đã điền, 44 mục. Tải lên dưới dạng **Supplementary Information**, đặt tên đúng `ESM_1`. Cũng dựng ẩn danh. |
+
+**Hai lá thư đi hai đường, đừng đổi chỗ.** Thư gửi ban biên tập là thư riêng
+cho ban biên tập và có thông tin liên hệ ở cuối — bài học 16/09 là không tải
+nó lên như Supplementary Material. Thư phản hồi thì ngược lại: người phản biện
+**phải** đọc được nó, nên nó đi vào mục Response to Reviewers và được dựng ẩn
+danh.
 
 `1_title_page.pdf` và `2_manuscript_blinded.pdf` lấy phần Declarations từ
 **cùng một** `declarations.tex`, nên không có nguy cơ hai bản lệch nhau.
@@ -131,7 +158,9 @@ vào trang tạp chí trên link.springer.com rồi bấm "Submit manuscript".
       định bạn trả 0 đồng hay gần 5.000 USD. Hệ thống thường hỏi ở bước gần
       cuối và chọn sẵn open access. Đọc kỹ.
 - [ ] Article type: **Original Research** (hoặc tên tương đương)
-- [ ] Tải `manuscript/manuscript.pdf`
+- [ ] Tải bản thảo. Vòng nộp đầu: `manuscript/manuscript_full.pdf`. Vòng sửa:
+      `upload_to_editorial_manager/1_manuscript_tracked_changes_blinded.pdf`,
+      hoặc nguồn `.tex` nếu form đòi — xem mục 2.-1
 - [ ] Tải hình rời nếu tạp chí yêu cầu — dùng `figures_vector/` trước, chỉ dùng
       `figures_tiff/` khi form từ chối vector
 - [ ] Dán tóm tắt và từ khoá vào ô riêng (hệ thống không tự rút từ PDF)

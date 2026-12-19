@@ -2,7 +2,7 @@
 
 **[DATE]**
 
-To the Editor-in-Chief
+To the Editor-in-Chief  
 Journal of Imaging Informatics in Medicine
 
 Dear Editor,
