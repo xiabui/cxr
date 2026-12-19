@@ -14,6 +14,7 @@ authors:
     given-names: "Nga"
     affiliation: "Thu Dau Mot University, Vietnam"
 repository-code: "https://github.com/xiabui/cxr"
+license: MIT
 abstract: >-
   Analysis code and per-image raw detection scores supporting a
   subtlety-stratified evaluation of bone suppression for nodule detection on
