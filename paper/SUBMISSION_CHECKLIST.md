@@ -21,16 +21,28 @@ Cần rút ra bốn thông tin:
 - [ ] Định dạng hình bắt buộc (bài đang có sẵn **cả vector PDF/EPS lẫn TIFF**)
 - [ ] Phản biện kín một chiều hay hai chiều — quyết định mục 0.3
 
-### 0.2 Mở kho mã nguồn sang PUBLIC
+### 0.2 Kho mã nguồn — PUBLIC rồi, nhưng ĐÓNG BĂNG ở lần nộp đầu
 
-Bài đã in thẳng câu "code is available at `https://github.com/xiabui/cxr`".
-Câu đó **hiện đang sai** nếu kho còn riêng tư, và trong bản thảo không còn ghi
-chú nào nhắc bạn nữa.
+Kho `https://github.com/xiabui/cxr` **đã public từ 16/09** (kiểm 19/12:
+`private=false`, HTTP 200). Đó không phải chỗ hổng. Chỗ hổng là:
 
-- [ ] Chuyển kho sang public
+- `pushed_at` vẫn là **2026-09-16** — **86 trên 117 commit chưa đẩy**, tức toàn
+  bộ ba tháng làm bản sửa không có trên kho.
+- **`runs/` nằm trong `.gitignore`** (dòng 6 và 26) nên chưa bao giờ được commit.
+  Trên đĩa có 61 file `.json` / 21 MB; trên kho có **0**.
+- Declarations in thẳng: *"Per-image raw detection scores are released with the
+  code, so every confidence interval reported here can be recomputed without
+  retraining."* Câu đó **hiện đang sai**, và người phản biện kiểm được trong một
+  cú bấm.
+- Các file điểm của bản sửa (`resnet2_*`, `aug3_*`, `pub_*`, `bugmis_*`, `tol*`)
+  **không có trên máy này** — chúng nằm trên máy chủ.
+- `jsrt_tolerance.py` được bài nhắc đích danh nhưng chỉ tồn tại trên máy chủ.
+
+- [ ] Đẩy 86 commit
+- [ ] Bỏ `runs/` khỏi `.gitignore` và commit 61 file điểm đang có
+- [ ] Lấy các file điểm còn lại + `jsrt_tolerance.py` từ máy chủ, hoặc thôi nhắc
+      tên script đó trong bài
 - [ ] Mở link ở cửa sổ ẩn danh để chắc chắn người ngoài xem được
-- [ ] Kiểm tra `runs/scores_*.json` có trong kho — đó là thứ làm cho câu
-      "mọi khoảng tin cậy tính lại được" thành sự thật
 
 ### 0.3 Nếu tạp chí phản biện kín hai chiều
 

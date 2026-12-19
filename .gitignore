@@ -3,7 +3,11 @@ data/
 features_aug/
 features_raddino/
 checkpoints/
-runs/
+# runs/: GIU file diem tho (.json) — Declarations hua "per-image raw
+# detection scores are released with the code". Chan pickle/log/thu muc con.
+runs/*
+!runs/*.json
+!runs/README.md
 runs_10fold/
 loocv_*/
 *.npy
@@ -23,7 +27,6 @@ paper/*.log
 paper/*.out
 paper/*.pdf
 paper/fig/*.png
-runs/
 
 # docx xuat ra de quet trung lap, tai tao duoc bang lenh trong README_PAPER.md
 paper/*.docx
