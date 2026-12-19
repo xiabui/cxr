@@ -3007,3 +3007,52 @@ giữa hai bản là `\providecommand{\dcite}[2]{\cite{#1}}`.
 **58/58 CỔNG ĐẠT.** main 42 trang, main_vi 45, tracked-changes 44, thư phản hồi
 21, ESM_1 3, trang bìa 3. Việc tay còn **HAI**: mở kho GitHub sang public, và
 tải lên theo đúng luồng Revise Submission.
+
+### 19/12/2026 — ĐÃ ĐẨY ĐIỂM THÔ LÊN KHO CÔNG KHAI, VÀ MỘT CỔNG ĐẶT ĐÚNG CHỖ
+
+Kho `github.com/xiabui/cxr` **public từ 16/09** — tôi đã ba lượt bảo người dùng
+"mở kho sang public" mà chưa hề probe. Họ sửa. Việc thật khác hẳn: kho đóng băng
+ở `pushed_at 2026-09-16`, **86 commit chưa đẩy**, và `runs/` bị `.gitignore`
+chặn ở **hai** dòng (6 và 26) nên **chưa bao giờ được commit**. Declarations in
+ra một khẳng định kiểm được trong một cú bấm — *"per-image raw detection scores
+are released with the code"* — và nó **đang sai trong bản công khai**.
+
+Đã đẩy 87 commit (`96aa130..49d41b4`) kèm 61 file điểm, 21 MB. Xác nhận từ ngoài:
+`runs/` có 62 mục trên GitHub.
+
+**Quét trước khi đẩy:** 0 mật khẩu, 0 địa chỉ IP, 0 đường dẫn tuyệt đối trong
+trường `config` của mọi file điểm. `.gitignore` nay là `runs/*` + `!runs/*.json`
++ `!runs/README.md`, vẫn chặn pickle/log/thư mục con hàng GB.
+
+**`seed_pooled_ci.json` lưu ở B=500 trong khi bài báo cáo B=3000.** Dựng lại
+bằng `--B 3000 --seed 0`: **+2,9 [+0,6; +5,0] p=0,013** so với [+0,7; +5,1]
+p=0,012 trong bài. Lệch 0,1 ở mỗi biên là nhiễu RNG bootstrap, đúng cỡ bài đã
+khai cho phân tích hai tầng. **KHÔNG dò hạt RNG để ép khớp** — đó đúng là lỗi
+bài đang phê. Hạt mặc định là 0 và CÓ gieo, nên file phát hành tái lập đúng
+bằng một lệnh, và bản B=500 cũ lấy lại được bằng `--B 500 --seed 0`.
+
+`runs/README.md` ánh xạ từng họ file sang từng bảng (**số bảng lấy từ
+`main.aux`**, không đếm tay; đã kiểm cả 18 số và cả 21 tên file được nhắc đều
+tồn tại), kèm ba ghi chú thật thà: trường `variants` ghi số CÓ SẴN chứ không
+phải số ĐƯỢC DÙNG; chênh lệch 0,1 ở trên; và điểm của vòng sửa (`resnet2_*`,
+`aug3_*`, `pub_*`, `bugmis_*`, `tol*`) **không có trong gói** vì nằm trên máy
+chủ đã mất quyền truy cập.
+
+**ORCID `0009-0008-0566-6131`** (tác giả liên hệ) vào `paper/title_page.tex`.
+Chữ số kiểm tra MOD 11-2 hợp lệ — phép kiểm này tại chỗ và bắt được lỗi gõ.
+**KHÔNG tra `orcid.org`**: làm vậy là gửi định danh cá nhân của người dùng ra
+dịch vụ ngoài, mà checksum đã đủ cho lỗi gõ; việc liếc tên để lại cho tác giả.
+Đã thêm mã vào **cả năm** vòng cổng chống lộ danh tính. Kiểm sau khi dựng: ORCID
+xuất hiện **đúng một lần**, ở `1_title_page.pdf` (ban biên tập đọc), **0 lần** ở
+cả bốn file người phản biện đọc và 0 trong `source/`.
+
+**CỔNG MỚI (mục 8), và lần này đặt ĐÚNG ngay từ đầu.** Dòng cuối script trước
+đây in *"Quan trọng nhất: kho GitHub phải PUBLIC trước khi bấm nộp"* — một lời
+nhắc về việc đã xong từ tháng 9, tức chính lỗi người dùng vừa sửa tôi. Thay bằng
+`git ls-files 'runs/*.json'`: nó đo **thứ khẳng định khoa học phụ thuộc vào**
+(file điểm có được git theo dõi không), không đo thứ dễ đo (kho có public không).
+Đối chứng trong một kho tạm: `runs/` bị chặn → đếm 0 → HỎNG; sau khi sửa → 1 →
+ĐẠT. Thêm một dòng CHÚ Ý (không phải HỎNG) khi còn commit chưa đẩy — cổng hỏng
+vĩnh viễn thì lần sau sẽ bị bỏ qua thật.
+
+**59/59 CỔNG ĐẠT.**

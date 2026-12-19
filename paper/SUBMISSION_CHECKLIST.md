@@ -63,8 +63,14 @@ Link GitHub mang tên tài khoản `xiabui` sẽ lộ danh tính ngay.
       `Thu Dau Mot University, Vietnam`. Springer thường đòi cả thành phố và
       tỉnh. Bạn rõ tên đơn vị hành chính hiện hành hơn tôi — bổ sung nếu form
       bắt buộc.
-- [ ] **ORCID** cho cả hai tác giả. Miễn phí, đăng ký ở orcid.org mất năm phút,
-      và nhiều tạp chí Springer bắt buộc với tác giả liên hệ.
+- [x] **ORCID tác giả liên hệ đã điền**: `0009-0008-0566-6131`, trên trang bìa
+      (`paper/title_page.tex`). Chữ số kiểm tra MOD 11-2 hợp lệ. Tôi KHÔNG tra
+      orcid.org để xác nhận tên — làm vậy là gửi định danh cá nhân của bạn ra
+      dịch vụ ngoài; bạn tự mở `orcid.org/0009-0008-0566-6131` liếc tên một
+      lần là đủ. Đã thêm mã này vào cả NĂM cổng chống lộ danh tính, vì người
+      phản biện đọc bản ẩn danh.
+- [ ] **ORCID cho Nga Tran Thi Quynh** — chưa có. Miễn phí, năm phút ở orcid.org.
+      Không bắt buộc với đồng tác giả, nhưng Editorial Manager có ô riêng.
 - [ ] **Email**. Đang là Gmail. Nếu có email theo tên miền trường thì dùng nó —
       một số biên tập viên coi đó là tín hiệu xác thực đơn vị công tác.
 - [ ] Đồng tác giả đã đọc và **đồng ý** với bản cuối. Mục Author contributions

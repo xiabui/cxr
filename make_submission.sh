@@ -178,7 +178,7 @@ gate "trang bìa không có [?]"        "$(pdftotext $PAPER/title_page.pdf - | g
 echo "--- bản thảo ẩn danh ---"
 leak=0
 for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "Tran Thi Quynh Nga" \
-         "Thu Dau Mot" "buivanxia10" \
+         "Thu Dau Mot" "0009-0008-0566-6131" "buivanxia10" \
          "github.com/xiabui" "X.B.V." "N.T.T.Q." "Declarations" \
          "Tran Van On" "Phu Hoa" "Binh Duong" "989" "+84"; do
   n=$(pdftotext $PAPER/main_blinded.pdf - 2>/dev/null | grep -ic "$t")
@@ -354,7 +354,7 @@ if [ -f "$rr" ]; then
   # Nguoi PHAN BIEN doc file nay, nen no phai an danh y nhu ban thao.
   rrleak=0
   for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "Tran Thi Quynh Nga" \
-           "Thu Dau Mot" "buivanxia10" "github.com/xiabui" "Binh Duong" "Phu Hoa"; do
+           "Thu Dau Mot" "0009-0008-0566-6131" "buivanxia10" "github.com/xiabui" "Binh Duong" "Phu Hoa"; do
     n=$(printf '%s' "$rrt" | grep -ic "$t" || true)
     if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" xuất hiện $n lần"; rrleak=$((rrleak+1)); fi
   done
@@ -442,7 +442,7 @@ tcundef=$( { grep -c 'Reference.*undefined' $D/tracked_changes.log 2>/dev/null |
 gate "bản tracked-changes không ref treo" "$tcundef" 0
 tcleak=0
 for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "Tran Thi Quynh Nga" \
-         "Thu Dau Mot" "buivanxia10" "github.com/xiabui" "Declarations" \
+         "Thu Dau Mot" "0009-0008-0566-6131" "buivanxia10" "github.com/xiabui" "Declarations" \
          "Tran Van On" "Phu Hoa" "Binh Duong"; do
   n=$(pdftotext $D/tracked_changes.pdf - 2>/dev/null | grep -ic "$t" || true)
   if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" xuất hiện $n lần"; tcleak=$((tcleak+1)); fi
@@ -493,7 +493,7 @@ gate "bảng kiểm CLAIM dựng sạch" "$clerr" 0
 
 clleak=0
 for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "buivanxia10" \
-         "Thu Dau Mot" "Binh Duong"; do
+         "Thu Dau Mot" "0009-0008-0566-6131" "Binh Duong"; do
   n=$(pdftotext $C/claim_checklist.pdf - 2>/dev/null | grep -ic "$t" || true)
   if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" xuất hiện $n lần"; clleak=$((clleak+1)); fi
 done
@@ -700,7 +700,7 @@ EM=$(mktemp -d); cp $UP/source/* $EM/
   pdflatex -interaction=nonstopmode tracked_changes.tex >/dev/null 2>&1 )
 emleak=0
 for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "Tran Thi Quynh Nga" \
-         "Thu Dau Mot" "buivanxia10" "github.com/xiabui" "Binh Duong" "Phu Hoa"; do
+         "Thu Dau Mot" "0009-0008-0566-6131" "buivanxia10" "github.com/xiabui" "Binh Duong" "Phu Hoa"; do
   n=$(pdftotext $EM/tracked_changes.pdf - 2>/dev/null | grep -ic "$t" || true)
   if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" x$n"; emleak=$((emleak+1)); fi
 done
@@ -733,4 +733,20 @@ echo "=============================================="
 du -sh $OUT/* 2>/dev/null
 echo
 ylw "CÒN LẠI LÀ VIỆC LÀM TAY — đọc $OUT/SUBMISSION_CHECKLIST.md"
-ylw "Quan trọng nhất: kho GitHub phải PUBLIC trước khi bấm nộp."
+
+# Declarations in ra mot khang dinh kiem duoc trong mot cu bam: diem tho
+# duoc phat hanh kem ma nguon. Cong nay do dung thu do — file diem CO duoc
+# git theo doi khong — chu khong do thu de do (kho co public khong).
+echo
+echo "=============================================="
+echo " 8. Điểm thô có thật sự được phát hành không"
+echo "=============================================="
+tracked=$( { git ls-files 'runs/*.json' | wc -l || true; } | tr -d ' ' )
+if [ "$tracked" -gt 0 ]; then grn "  ĐẠT   điểm thô được git theo dõi ($tracked file)"
+else red "  HỎNG  KHÔNG file điểm nào được git theo dõi — Declarations hứa có"; FAIL=1; fi
+
+unpushed=$( { git rev-list --count @{u}..HEAD 2>/dev/null || echo 0; } | tr -d ' ' )
+if [ "$unpushed" != "0" ]; then
+  ylw "  CHÚ Ý: $unpushed commit chưa đẩy. Người phản biện thấy bản trên GitHub,"
+  ylw "         không phải bản ở đây. Chạy: git push origin main"
+fi
