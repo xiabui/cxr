@@ -908,6 +908,25 @@ mispairing described under item 10. All three are stated in Methods and in the
 Reproducibility section, and the released code writes the three missing fields and
 seeds from a `crc32` instead.
 
+**A fourth gap, found while preparing the release itself.** The repository our
+Declarations and Reproducibility section point to had never actually received the
+score files: the directory holding them was excluded by a `.gitignore` entry, so
+the public repository stood as it had at first submission while the manuscript
+said that every interval could be recomputed from released scores. It now carries
+the per-image scores for the five-seed frozen-backbone comparison, for both
+cross-validation protocols, for the fine-tuning contrast and for the external
+testing, together with an index recording which file supports which table. The
+runs behind Tables 4, 6, 7 and 12, and behind the reimplemented arms of Table 11,
+were produced on a machine we lost access to during this revision and are not in
+the release; two scripts the paper names, `jsrt_tolerance.py` and
+`test_aug_fix.py`, are on that same machine. The manuscript now states which
+scores are released and which are not, in place of the earlier claim that all of
+them were. We note also that one released file, the seed-pooled interval, was
+stored at B = 500 and has been regenerated at the B = 3000 the paper reports; it
+gives +2.9 [+0.6, +5.0] against the published [+0.7, +5.1], a difference of 0.1 at
+each bound that is the width of bootstrap RNG drift at this B. We did not search
+for an RNG seed reproducing the published bound.
+
 **On RAD-DINO pre-training contamination:** confirmed, and now in Related Work.
 Table D.1 of the RAD-DINO report names six sources — BRAX, CheXpert, MIMIC-CXR,
 ChestX-ray14, PadChest, and a private in-house cohort of 90,000 — totalling

@@ -2552,13 +2552,24 @@ tầng), \texttt{perseed\_strat.py} (hiệu số phân tầng theo từng hạt 
 \texttt{protocol\_heterogeneity.py} (hiệu của hiệu giữa hai giao thức),
 \texttt{unet\_leakage.py} (thí nghiệm hai nửa rời nhau),
 \texttt{vindr\_regression.py} và \texttt{vindr\_crosstab\_ci.py} (hồi quy ngoại
-và khoảng tin cậy từng ô), \texttt{test\_pairing\_fix.py}, vốn tái hiện hai
-khiếm khuyết mã nguồn ở Mục~\ref{sec:kientruc-vi} và xác nhận bản sửa,
+và khoảng tin cậy từng ô), và \texttt{test\_pairing\_fix.py}, vốn tái hiện hai
+khiếm khuyết mã nguồn ở Mục~\ref{sec:kientruc-vi} và xác nhận bản sửa. Hai
+script nữa được bài này nhắc tên nhưng \emph{không} nằm trong gói phát hành:
 \texttt{jsrt\_tolerance.py}, vốn ghép lại các đỉnh đã lưu ở năm dung sai của
 Mục~\ref{sec:dungsai-vi}, và \texttt{test\_aug\_fix.py}, vốn tái hiện các khiếm
 khuyết của mã tăng cường ở Mục~\ref{sec:kiemtoan-vi} và xác nhận bản sửa chúng.
-Điểm thô theo từng ảnh được phát hành cùng mã nguồn, nên mọi khoảng tin cậy báo
-cáo ở đây đều tính lại được mà không cần huấn luyện lại.
+Cả hai được viết trên một máy mà chúng tôi sau đó mất quyền truy cập, và việc
+khôi phục còn dang dở.
+
+Mã nguồn ghi điểm thô theo từng ảnh cho mọi lần chạy. Những điểm đó được phát
+hành cho phép so sánh năm hạt giống với backbone đóng băng, cho cả hai giao thức
+kiểm chứng chéo, cho tương phản tinh chỉnh và cho kiểm định ngoại, nên các
+khoảng tin cậy rút ra từ chúng tính lại được mà không cần huấn luyện lại; một
+bảng chỉ mục trong thư mục điểm của kho ghi file nào đỡ cho bảng nào. Các lần
+chạy đứng sau phép so sánh mười sáu hạt giống trên kiến trúc thứ hai, phép đối
+chứng rò rỉ khử xương, phép quét dung sai, các nhánh tăng cường đã cài đặt lại
+và phép kiểm nhất quán nhãn đều nằm trên chính máy đã mất, và điểm của chúng
+chưa được phát hành.
 
 Một lỗ hổng trong chuỗi xuất xứ đó đáng nêu thẳng, vì nó đã tốn thời gian của
 chúng tôi trong lần sửa này và sẽ tốn của người đọc nhiều hơn. Các file kết quả

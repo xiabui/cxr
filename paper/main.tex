@@ -212,10 +212,12 @@ Our contributions:
         stratum, a factor of 36 to 150).
 \end{enumerate}
 
-Every configuration we draw a conclusion from was run with a fixed seed and
-its per-image scores retained, so all intervals in this paper can be recomputed
-from the released scores without retraining. One analysis was not
-recomputable that way: the released score files store matched and unmatched
+Every configuration we draw a conclusion from was run with a fixed seed and its
+per-image scores retained, so every interval in this paper was recomputed from
+stored scores rather than from a re-run. Which of those score files we are in a
+position to release is set out in the Reproducibility section; the rest sit on a
+machine we lost access to during the revision. One analysis was not
+recomputable from scores at all: the score files store matched and unmatched
 scores but not peak coordinates, so the hit tolerance could not be varied after
 the fact and Section~\ref{sec:tol} required re-running the configurations with
 geometry retained. Those runs store peak coordinates and nodule geometry, so
@@ -2626,14 +2628,24 @@ protocols), \texttt{unet\_leakage.py} (the disjoint-half suppression
 experiment), \texttt{vindr\_regression.py} and \texttt{vindr\_crosstab\_ci.py}
 (the external regression and cell intervals), and
 \texttt{test\_pairing\_fix.py}, which reproduces the two code defects of
-Section~\ref{sec:arch} and verifies the fix, \texttt{jsrt\_tolerance.py}, which
-rematches stored peaks at the five tolerances of Section~\ref{sec:tol}, and
-\texttt{test\_aug\_fix.py}, which reproduces the augmentation defects of
-Section~\ref{sec:augaudit} and verifies their repair. The earlier tooling
-(\texttt{bootstrap\_ci.py}, \texttt{run\_seeds.py}) is unchanged.
+Section~\ref{sec:arch} and verifies the fix. The earlier tooling
+(\texttt{bootstrap\_ci.py}, \texttt{run\_seeds.py}) is unchanged. Two further
+scripts are described in this paper but are \emph{not} in the release:
+\texttt{jsrt\_tolerance.py}, which rematches stored peaks at the five
+tolerances of Section~\ref{sec:tol}, and \texttt{test\_aug\_fix.py}, which
+reproduces the augmentation defects of Section~\ref{sec:augaudit} and verifies
+their repair. Both were written on a machine we subsequently lost access to,
+and recovering them is pending.
 \end{sloppypar}
-Per-image raw detection scores are written for every run, so all intervals in
-this paper can be recomputed without retraining.
+The code writes per-image raw detection scores for every run. Those scores are
+released for the five-seed frozen-backbone comparison, for both
+cross-validation protocols, for the fine-tuning contrast and for the external
+testing, so the intervals drawn from them can be recomputed without
+retraining; an index in the repository's score directory records which released
+file supports which table. The runs behind the sixteen-seed second-architecture
+comparison, the suppression-leakage control, the tolerance sweep, the
+reimplemented augmentation arms and the label-consistency check are on the same
+lost machine, and their scores are not yet released.
 
 One gap in that provenance is worth stating, because it cost us time during
 this revision and would cost a reader more. The per-run result files record the

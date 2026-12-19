@@ -105,9 +105,17 @@ full in that document, as is the one item we report only in part.
 
 \paragraph{Code availability.}
 Analysis code, including the bootstrap and multi-seed tooling, is available at
-\url{https://github.com/xiabui/cxr}. Per-image raw detection scores are released
-with the code, so every confidence interval reported here can be recomputed
-without retraining.
+\url{https://github.com/xiabui/cxr}, whose score directory carries an index
+recording which released file supports which table. Per-image raw detection
+scores are released there for the five-seed frozen-backbone comparison, for
+both cross-validation protocols, for the fine-tuning contrast and for the
+external testing, so the intervals drawn from those runs can be recomputed
+without retraining. Scores for the sixteen-seed second-architecture
+comparison, the suppression-leakage control, the tolerance sweep, the
+reimplemented augmentation arms and the label-consistency check are not
+released, and neither are two scripts this paper names,
+\texttt{jsrt\_tolerance.py} and \texttt{test\_aug\_fix.py}: all were produced
+on a machine we subsequently lost access to. Recovering them is pending.
 
 \paragraph{Use of generative artificial intelligence.}
 During the preparation of this work the authors used Claude (Anthropic) for
