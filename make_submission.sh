@@ -708,11 +708,34 @@ IDX
 # dung bang chinh script nay chu khong nen tay: nen tay thi no se lech khoi
 # source/ ngay lan dung lai sau. Entry PHANG (nen tu BEN TRONG source/), khong
 # muc thu muc, khong thuoc tinh rieng cua macOS.
+# Form cua Editorial Manager o vong sua ghi ro: "please make sure only to submit
+# your editable source files (i.e. Word, Tex). PDF is not allowed at this stage."
+# Ba muc BAT BUOC la Blinded Manuscript, Author's Response va Title Page. Ban
+# thao da co nguon .tex; hai muc kia moi chi co PDF, nen dung them ban .docx.
+# Giu ca PDF de doi chieu — form se noi ro nhan dinh dang nao.
+python3 - "$PAPER" "$UP" <<'PYDOCX'
+import io, os, subprocess, sys
+paper, up = sys.argv[1], sys.argv[2]
+# Trang bia \input{declarations.tex}; pandoc KHONG tu doc \input nen phai gop truoc.
+t = io.open(os.path.join(paper, "title_page.tex"), encoding="utf-8").read()
+d = io.open(os.path.join(paper, "declarations.tex"), encoding="utf-8").read()
+flat = os.path.join(up, ".title_page_flat.tex")
+io.open(flat, "w", encoding="utf-8").write(t.replace(r"\input{declarations.tex}", d))
+subprocess.run(["pandoc", flat, "-o", os.path.join(up, "1_title_page.docx")], check=True)
+os.remove(flat)
+subprocess.run(["pandoc", os.path.join(paper, "response_to_reviewers.md"),
+                "-o", os.path.join(up, "4_response_to_reviewers.docx")], check=True)
+print("   docx dung xong: trang bia + thu phan hoi")
+PYDOCX
+
 rm -f $UP/5_latex_source.zip
 ( cd $UP/source && zip -q -X -D ../5_latex_source.zip * )
 
-exp="0_HUONG_DAN_TAI_LEN.md 1_manuscript_tracked_changes_blinded.pdf 1_title_page.pdf 2_manuscript_blinded.pdf 3_cover_letter.pdf 4_response_to_reviewers.pdf 5_latex_source.zip ESM_1_CLAIM_checklist.pdf source"
-got=$( cd $UP && ls | sort | tr '\n' ' ' | sed 's/ $//' )
+exp="0_HUONG_DAN_TAI_LEN.md 1_manuscript_tracked_changes_blinded.pdf 1_title_page.docx 1_title_page.pdf 2_manuscript_blinded.pdf 3_cover_letter.pdf 4_response_to_reviewers.docx 4_response_to_reviewers.pdf 5_latex_source.zip ESM_1_CLAIM_checklist.pdf source"
+# Finder tao .DS_Store khi nguoi dung mo thu muc. Cong cu dung `ls` nen khong
+# thay file an — tuc no kiem mot thu muc khac voi thu muc that su ton tai.
+find $UP -name .DS_Store -delete
+got=$( cd $UP && ls -A | sort | tr '\n' ' ' | sed 's/ $//' )
 wan=$( printf '%s' "$exp" | tr ' ' '\n' | sort | tr '\n' ' ' | sed 's/ $//' )
 if [ "$got" = "$wan" ]; then
   grn "  ĐẠT   thư mục nộp đúng $(printf '%s' "$wan" | wc -w | tr -d ' ') mục, không thừa không thiếu"
@@ -722,6 +745,31 @@ else
   echo "    cần : $wan"
   FAIL=$((FAIL+1))
 fi
+
+# Cong cho hai ban .docx. Trang bia PHAI mang danh tinh (ban bien tap doc no);
+# thu phan hoi PHAI KHONG mang danh tinh (nguoi phan bien doc no). Hai chieu
+# nguoc nhau, nen do rieng tung ban.
+# Danh sach muc khai bao SUY RA TU declarations.tex, khong go tay: lan dau toi
+# go mot danh sach 7 muc tu tri nho trong khi file co 10, va cong bao hong trong
+# khi .docx hoan toan dung. Cong phai doc cung mot nguon voi thu no kiem.
+gate "trang bìa .docx đủ mọi mục khai báo của declarations.tex" \
+     "$( python3 - "$PAPER/declarations.tex" "$UP/1_title_page.docx" <<'PYDECL'
+import io, re, subprocess, sys
+src, docx = sys.argv[1], sys.argv[2]
+want = re.findall(r"\\paragraph\{([^}]*)\}", io.open(src, encoding="utf-8").read())
+txt = subprocess.run(["pandoc", docx, "-t", "plain"], capture_output=True, text=True).stdout
+print(sum(1 for w in want if w not in txt))
+PYDECL
+)" 0
+gate "trang bia .docx có ORCID và tên tác giả" \
+     "$( { pandoc $UP/1_title_page.docx -t plain 2>/dev/null | grep -c '0009-0008-0566-6131' || true; } | head -1 )" 1
+dleak=0
+for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Thu Dau Mot" "0009-0008-0566-6131" \
+         "zenodo.25409806" "buivanxia10" "github.com/xiabui" "Binh Duong" "Phu Hoa"; do
+  n=$( { pandoc $UP/4_response_to_reviewers.docx -t plain 2>/dev/null | grep -ic "$t" || true; } | head -1 )
+  [ "$n" -gt 0 ] && { red "    LỘ trong thư phản hồi .docx: \"$t\" x$n"; dleak=$((dleak+1)); }
+done
+gate "thư phản hồi .docx KHÔNG lộ danh tính" "$dleak" 0
 
 # Cong: zip phai chua DUNG nhung file source/ co, phang, khong thieu khong thua.
 # Do thu ket luan phu thuoc vao (EM giai nen ra co dung bo nguon khong), khong

@@ -3272,3 +3272,47 @@ Kiểm bản cuối từ chính file zip: 11 file, chỉ pdflatex → **44 trang
 `[?]`, có mục References**.
 
 **63/63 cổng đạt.**
+
+### 20/12/2026 — FORM EM VÒNG SỬA: "PDF is not allowed at this stage"
+
+Mở được form mới biết, không đoán được từ trước:
+
+- **Ba mục BẮT BUỘC**: Blinded Manuscript, Author's Response to Reviewers'
+  Comments, Title Page.
+- **"only to submit your editable source files (i.e. Word, Tex). PDF is not
+  allowed at this stage."** Mà trang bìa và thư phản hồi của ta chỉ có bản PDF.
+  Đã dựng thêm `1_title_page.docx` và `4_response_to_reviewers.docx` bằng pandoc
+  trong chính `make_submission.sh`. Giữ cả PDF để đối chiếu.
+- **Zip được chấp nhận**: *"individually or as a single zip file"*.
+- **`LaTeX Supporting File(s)` bị giới hạn theo ĐUÔI FILE** (`*.sty, *.bib,
+  *.bbl, *.nls`) — nó hiện cho `refs.bib` nhưng KHÔNG hiện cho `fig_*.pdf`.
+  Nên bốn hình phải chọn **Figure**. Lời khuyên trước đó của tôi ("để hình ở
+  LaTeX Supporting File cho khỏi bị đổi tên") là bất khả.
+
+`title_page.tex` có `\input{declarations.tex}` mà **pandoc không tự đọc
+`\input`**, phải gộp trước rồi mới chuyển.
+
+**Hai chiều ẩn danh NGƯỢC NHAU, nên gác riêng:** trang bìa PHẢI mang tên tác
+giả và ORCID (ban biên tập đọc); thư phản hồi PHẢI KHÔNG mang (người phản biện
+đọc). Đã kiểm: `response_to_reviewers.md` sạch từ gốc, 0/9 token.
+
+**LẦN THỨ TÁM ĐẶT CỔNG SAI — và lần này nó báo hỏng một file hoàn toàn đúng.**
+Tôi viết cổng "trang bìa .docx đủ **7** mục khai báo" với danh sách gõ tay từ
+trí nhớ. `declarations.tex` thật ra có **10** `\paragraph`, và chuỗi
+"Consent to participate" không khớp vì mục đầy đủ là "Consent to participate
+and for publication." Cổng báo HỎNG trong khi .docx không thiếu gì.
+
+**Bản sửa, và đây là dạng đúng cho mọi cổng loại này:** suy danh sách TỪ CHÍNH
+NGUỒN (`re.findall(r"\\paragraph\{([^}]*)\}", declarations.tex)`) rồi đếm mục
+nào vắng trong .docx. Cổng và thứ nó kiểm nay đọc cùng một nguồn, nên không
+trôi được. Đối chứng ba cách: nguyên bản 0; giấu một mục khỏi docx → 1; thêm
+một mục vào .tex → 1.
+
+**Quy tắc bổ sung:** cổng không được chứa một danh sách gõ tay về nội dung của
+file khác. Nếu phải gõ, nó sẽ sai vào ngày file kia thay đổi — hoặc ngay hôm nay.
+
+**`.DS_Store`:** Finder tạo khi người dùng mở thư mục nộp; cổng kiểm kho dùng
+`ls` nên KHÔNG thấy file ẩn, tức nó kiểm một thư mục khác thư mục thật. Đổi
+sang `ls -A` + `find -delete`.
+
+**66/66 cổng đạt.** Gói 11 mục.
