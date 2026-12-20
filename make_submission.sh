@@ -655,7 +655,8 @@ JDIM-D-26-04244. **Không** dùng "Submit New Manuscript".
 | `3_cover_letter.pdf` | ô nhập thư riêng của luồng nộp | Chỉ ban biên tập |
 | `4_response_to_reviewers.pdf` | Response to Reviewers | **Người phản biện** |
 | `ESM_1_CLAIM_checklist.pdf` | Supplementary Information, tên đúng `ESM_1` | Người phản biện |
-| `source/` | mã nguồn LaTeX nếu form đòi — xem dưới | — |
+| `source/` | mã nguồn LaTeX, 10 file cùng một cấp | — |
+| `5_latex_source.zip` | **thay cho `source/`** nếu form chỉ nhận một file nguồn | — |
 
 **Hai lá thư đi hai đường.** Thư gửi ban biên tập có địa chỉ và số điện thoại ở
 cuối, nên vào ô nhập thư riêng, **không** vào Supplementary Material. Thư phản
@@ -673,7 +674,14 @@ IDX
 # Cong: thu muc chua DUNG bo file mong doi. Hong thi hoac thieu file phai nop,
 # hoac lan file khong duoc nop — ca hai deu la loi that, nen cong nay do dung
 # thu ket luan phu thuoc vao.
-exp="0_HUONG_DAN_TAI_LEN.md 1_manuscript_tracked_changes_blinded.pdf 1_title_page.pdf 2_manuscript_blinded.pdf 3_cover_letter.pdf 4_response_to_reviewers.pdf ESM_1_CLAIM_checklist.pdf source"
+# Mot so cau hinh Editorial Manager chi nhan MOT file nguon. Nen kem ban nen,
+# dung bang chinh script nay chu khong nen tay: nen tay thi no se lech khoi
+# source/ ngay lan dung lai sau. Entry PHANG (nen tu BEN TRONG source/), khong
+# muc thu muc, khong thuoc tinh rieng cua macOS.
+rm -f $UP/5_latex_source.zip
+( cd $UP/source && zip -q -X -D ../5_latex_source.zip * )
+
+exp="0_HUONG_DAN_TAI_LEN.md 1_manuscript_tracked_changes_blinded.pdf 1_title_page.pdf 2_manuscript_blinded.pdf 3_cover_letter.pdf 4_response_to_reviewers.pdf 5_latex_source.zip ESM_1_CLAIM_checklist.pdf source"
 got=$( cd $UP && ls | sort | tr '\n' ' ' | sed 's/ $//' )
 wan=$( printf '%s' "$exp" | tr ' ' '\n' | sort | tr '\n' ' ' | sed 's/ $//' )
 if [ "$got" = "$wan" ]; then
@@ -684,6 +692,21 @@ else
   echo "    cần : $wan"
   FAIL=$((FAIL+1))
 fi
+
+# Cong: zip phai chua DUNG nhung file source/ co, phang, khong thieu khong thua.
+# Do thu ket luan phu thuoc vao (EM giai nen ra co dung bo nguon khong), khong
+# do thu de dem (kich thuoc, so byte).
+gate "zip nguồn khớp source/ và phẳng" \
+     "$( python3 - "$UP" <<'PYZIP'
+import os, sys, zipfile
+up = sys.argv[1]
+want = sorted(os.listdir(os.path.join(up, "source")))
+with zipfile.ZipFile(os.path.join(up, "5_latex_source.zip")) as z:
+    got = sorted(z.namelist())
+flat = all("/" not in n for n in got)
+print(0 if (got == want and flat and got) else 1)
+PYZIP
+)" 0
 
 # Cong: ban nguon trong thu muc nop PHAI trung khit latex_source_flat/. Hai ban
 # cua cung mot thu la cho de troi nhat, va troi roi thi khong biet ban nao se

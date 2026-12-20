@@ -3180,3 +3180,43 @@ primary"), vì bản tracked-changes sẽ hiện thay đổi đó và Reviewer #
 Số mục KHÔNG dịch (4.5, 4.8–4.13) nên bảng đối chiếu trong thư vẫn đúng. Quét
 trùng lặp cụm 9 từ sau khi sửa: 0 chỗ còn trùng ở vùng mã nguồn/giấy phép.
 **59/59 cổng đạt.** main 42 trang, main_vi 46, ẩn danh 40, tracked-changes 44.
+
+### 20/12/2026 — ZIP MÃ NGUỒN: dựng bằng script, không nén tay
+
+Một số cấu hình Editorial Manager chỉ nhận MỘT file nguồn. Đã thêm
+`5_latex_source.zip` vào gói nộp — nhưng dựng bằng chính `make_submission.sh`,
+không nén tay: nén tay thì lần dựng lại sau nó sẽ lệch khỏi `source/` ngay, và
+lúc đó không ai biết bản nào được tải lên.
+
+```
+rm -f $UP/5_latex_source.zip
+( cd $UP/source && zip -q -X -D ../5_latex_source.zip * )
+```
+
+Nén từ BÊN TRONG `source/` nên entry phẳng; `-D` bỏ mục thư mục, `-X` bỏ thuộc
+tính riêng của macOS. Đã kiểm: giải nén ra 10 file cùng cấp, 0 thư mục con.
+
+**Phép kiểm thật sự quan trọng là biên dịch bản giải nén y như EM sẽ làm** —
+`pdflatex` trơn, không truyền gì: **44 trang, 0 lỗi, 0 hình thiếu, 0 lộ danh
+tính**, khớp đúng PDF trong gói. Nếu EM dựng ra 43 trang không dấu sửa thì nó
+đã lấy `main.tex` chứ không phải `tracked_changes.tex`.
+
+**Cổng mới (tổng 60), đối chứng bốn cách rồi mới tin:**
+
+| Tình huống | Kết quả |
+|---|---|
+| nguyên bản | 0 (đạt) |
+| thêm file vào `source/` | 1 (bắt được) |
+| thêm file vào zip | 1 (bắt được) |
+| zip có thư mục con | 1 (bắt được) |
+
+Lần đầu thử "thêm file vào zip" tôi dùng `zip ... /etc/hostname`, `zip` từ chối
+với *"Nothing to do!"* nên cổng trả 0 và trông như **hỏng**. Suýt kết luận cổng
+sai trong khi phép tiêm mới là thứ không chạy. Quy tắc: khi đối chứng một cổng,
+phải kiểm rằng **phép tiêm lỗi đã thật sự xảy ra**, không chỉ xem cổng trả gì.
+
+Cổng đo thứ kết luận phụ thuộc vào (EM giải nén ra có đúng bộ nguồn không), chứ
+không đo thứ dễ đếm (kích thước, số byte) — tránh đúng bảy hình dạng lỗi cổng đã
+ghi ở trên.
+
+**60/60 cổng đạt.**
