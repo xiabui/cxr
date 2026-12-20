@@ -1,6 +1,6 @@
 # Cover letter — revised manuscript
 
-**19 December 2026**
+**20 December 2026**
 
 To the Editor-in-Chief  
 Journal of Imaging Informatics in Medicine

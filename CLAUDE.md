@@ -3220,3 +3220,23 @@ không đo thứ dễ đếm (kích thước, số byte) — tránh đúng bảy
 ghi ở trên.
 
 **60/60 cổng đạt.**
+
+### 20/12/2026 — NGÀY TRÊN THƯ: cổng CẢNH BÁO, không phải cổng HỎNG
+
+Hai lá thư đề 19/12 trong khi nộp ngày 20/12. Chỉ có đúng hai chỗ mang ngày
+(`cover_letter_revision.md` dòng 3, `response_to_reviewers.md` dòng 7); bản
+thảo, trang bìa và ESM_1 không có ngày nào.
+
+Thêm cổng so ngày trên thư với `date "+%-d %B %Y"`, **dạng CẢNH BÁO** chứ không
+phải HỎNG: gói được dựng lại nhiều lần trước ngày nộp thật, nên một cổng hỏng
+mỗi lần như thế sẽ bị bỏ qua thật — đúng lý do cổng `[DATE]` cũng để ở dạng
+cảnh báo. Khi khớp thì in dòng ĐẠT, nên nó vẫn là một xác nhận chủ động chứ
+không im lặng.
+
+Đối chứng: tiêm lại ngày 19/12 → in `CHÚ Ý: 3_cover_letter.pdf đề ngày
+"19 December 2026", hôm nay là "20 December 2026"`. Khôi phục → ĐẠT.
+
+**KHÔNG đổi `publication_date` của bản ghi Zenodo (2026-12-19)** — release thật
+sự xảy ra hôm 19, và đó là dữ kiện chứ không phải chỗ trống cần điền.
+
+**61/61 cổng đạt.** Gói: 6 PDF + `5_latex_source.zip` + `source/` + hướng dẫn.

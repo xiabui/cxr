@@ -317,6 +317,20 @@ if [ -f "$cl" ]; then
   if pdftotext "$cl" - | grep -q '\[DATE\]'; then
     ylw "  VIỆC TAY: điền [DATE] vào paper/cover_letter_revision.md trước khi nộp"
   fi
+  # Ngay trong thu phai la ngay BAM NOP, khong phai ngay dung goi. Day la CANH
+  # BAO chu khong phai HONG: goi thuong duoc dung lai nhieu lan truoc ngay nop,
+  # va mot cong hong vinh vien thi lan sau se bi bo qua that.
+  today=$(date "+%-d %B %Y")
+  stale=0
+  for lt in "$cl" $OUT/upload_to_editorial_manager/4_response_to_reviewers.pdf; do
+    [ -f "$lt" ] || continue
+    d=$( { pdftotext "$lt" - | grep -oE '[0-9]{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) 20[0-9]{2}' | head -1; } || true )
+    if [ -n "$d" ] && [ "$d" != "$today" ]; then
+      ylw "  CHÚ Ý: $(basename $lt) đề ngày \"$d\", hôm nay là \"$today\""
+      stale=1
+    fi
+  done
+  [ "$stale" = "0" ] && grn "  ĐẠT   hai lá thư đề đúng ngày hôm nay ($today)"
   # Bay da mac mot lan: goi tung chua THU NOP LAN DAU duoi ten 3_cover_letter.pdf.
   # Cong chi do cho trong thi KHONG bat duoc, vi thu cu khong co cho trong nao.
   # Phai do NOI DUNG: thu cua ban sua PHAI co ma ban sua, va KHONG duoc mang
