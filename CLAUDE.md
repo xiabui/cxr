@@ -577,6 +577,8 @@ Digital Imaging). Mô hình **subscription**, không mất phí.
 | Mã bản thảo | **JDIM-S-26-05248** |
 | Nộp lần đầu | 16/09/2026 |
 | Reviewers Assigned | 24/09/2026 |
+| Major Revisions | 25/11/2026 (mã thư quyết định **JDIM-D-26-04244**) |
+| **Nộp bản sửa R1** | **20/12/2026** — sớm hơn hạn 09/01/2027 hai mươi ngày |
 
 Article Type: Original Paper · Section: Scientific Imaging Informatics
 
@@ -3316,3 +3318,70 @@ file khác. Nếu phải gõ, nó sẽ sai vào ngày file kia thay đổi — h
 sang `ls -A` + `find -delete`.
 
 **66/66 cổng đạt.** Gói 11 mục.
+
+### 20/12/2026 — **ĐÃ NỘP BẢN SỬA R1.** Những gì học được từ chính cái form
+
+Nộp qua **Submissions Needing Revision → Revise Submission** trên
+JDIM-D-26-04244, ngày 20/12/2026, sớm hơn hạn 09/01/2027 hai mươi ngày.
+
+**Bộ file đã nộp và item type (ghi lại cho vòng sau):**
+
+| File | Item type |
+|---|---|
+| `source/tracked_changes.tex` | Blinded Manuscript |
+| `source/tracked_changes.bbl` · `source/refs.bib` | LaTeX Supporting File(s) |
+| 4 × `source/fig_*.pdf` | Figure |
+| `1_title_page.docx` | Title Page |
+| `4_response_to_reviewers.docx` | Author's Response to Reviewers' Comments |
+| `ESM_1_CLAIM_checklist.pdf` | Supplementary Material |
+| thư gửi ban biên tập | dán vào ô **Comments** (không phải file) |
+
+**KHÔNG nộp:** `main.tex`, `main.bbl`, `declarations.tex`, `claim_checklist.tex`
+(hai file `\documentclass` cùng lúc thì EM có thể dựng nhầm file),
+`2_manuscript_blinded.pdf`, `5_latex_source.zip` (đã tải từng file).
+
+**BỐN điều chỉ biết khi mở form, không đoán được từ trước:**
+
+1. **"PDF is not allowed at this stage"** — chỉ nhận nguồn sửa được (Word, Tex).
+   Ba mục BẮT BUỘC là Blinded Manuscript, Author's Response, Title Page; hai mục
+   sau ta mới có PDF nên phải dựng `.docx`.
+2. **`LaTeX Supporting File(s)` lọc theo ĐUÔI FILE** (`*.sty, *.bib, *.bbl,
+   *.nls`). Nó không hiện cho `.pdf`, nên hình phải chọn **Figure**.
+3. **Ô Comments mang sẵn THƯ NỘP LẦN ĐẦU (16/09)** — không trống. Thư cũ mang
+   tiêu đề cũ và SÁU khẳng định bài đã rút lại (bốn điểm dao động, hiệu chỉnh đa
+   so sánh, "0–8% under every configuration", khung hai giao thức, câu "every
+   confidence interval", và cả hai dòng số trang `1`/`2` lọt vào khi dán từ PDF).
+   Phải `Cmd+A` xoá sạch rồi dán mới. **Mọi ô mang nội dung cũ đều phải coi là
+   nội dung PHẢI THAY, không phải nội dung mặc định.**
+4. **Manuscript Data cũng mang tiêu đề và abstract CŨ.** Dòng tác giả, tiêu đề
+   và abstract của bài xuất bản lấy từ đây chứ không lấy từ `.tex`.
+
+**PDF hệ thống dựng: 82 trang, và đó là bình thường** — nó ghép NĂM tài liệu:
+trang bìa hành chính + thư (1–3), **bản thảo (4–47, đúng 44 trang)**, phiếu
+Supplementary (48), thư phản hồi (49–78), trang bìa (79–82). Phần dựng từ Word
+khác phông so với phần LaTeX vì EM chuyển từng mục bằng một bộ chuyển riêng —
+không phải lỗi.
+
+**Đã kiểm trên chính PDF đó trước khi duyệt:**
+
+| Phép đo | Kết quả |
+|---|---|
+| Bản thảo | 44 trang, khớp đúng bản dựng ở máy |
+| Trích dẫn | 17 mục `[1]`–`[17]`, **0 chỗ `[?]`** → `tracked_changes.bbl` đã ăn |
+| Hình | 4 hình trong thân bài (trang 15–16, 24) + 17 ảnh raster |
+| Dấu sửa latexdiff | còn nguyên, đỏ gạch / xanh gạch dưới |
+| **Lộ danh tính trang 4–47** | **0** |
+
+**Không kiểm được từ file này:** bản người phản biện nhận là một lần dựng KHÁC,
+EM tự loại mục Title Page ra. Ẩn danh ở đây là ẩn danh theo CẤU TRÚC (tên nằm ở
+một mục riêng, và nguồn đã nướng sẵn `\def\blind{}` bên trong file), không phải
+nhờ một bước lọc nào của ta.
+
+**Việc cho vòng sau, nếu có R2:** `BASE=13ddaef` trong bước dựng tracked-changes
+phải đổi thành commit của lần nộp R1 này; nếu không, bản diff sẽ hiện lại toàn
+bộ thay đổi của R1 mà người phản biện đã đọc rồi. Và `ESM_1` phải dựng lại CÓ
+tên tác giả khi bài được chấp nhận.
+
+**Lịch chờ, suy từ chính vòng đầu:** nộp → phân công phản biện 8 ngày → quyết
+định 10 tuần. Vòng sửa thường nhanh hơn. Đáng hỏi tạp chí nếu đứng ở
+*Editor Invited* quá 3–4 tuần; *Under Review* kéo dài là bình thường.

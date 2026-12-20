@@ -1,5 +1,15 @@
 # Quy trình nộp bài — làm theo đúng thứ tự
 
+> **ĐÃ NỘP R1 — 20/12/2026.** JDIM-D-26-04244, qua luồng Revise Submission,
+> sớm hơn hạn 09/01/2027 hai mươi ngày. PDF hệ thống dựng đã kiểm trước khi
+> duyệt: bản thảo 44 trang, 17 mục tài liệu, 0 chỗ `[?]`, 4 hình trong thân
+> bài, 0 lộ danh tính ở trang 4–47.
+>
+> Danh sách dưới đây giữ lại cho vòng sau. Hai việc PHẢI làm nếu có R2:
+> đổi `BASE=13ddaef` sang commit của lần nộp này, và dựng lại `ESM_1` CÓ tên
+> tác giả khi bài được chấp nhận.
+
+
 `./make_submission.sh` lo phần dựng và kiểm tra tự động. File này là phần
 **máy không làm thay được**.
 
