@@ -3240,3 +3240,35 @@ không im lặng.
 sự xảy ra hôm 19, và đó là dữ kiện chứ không phải chỗ trống cần điền.
 
 **61/61 cổng đạt.** Gói: 6 PDF + `5_latex_source.zip` + `source/` + hướng dẫn.
+
+### 20/12/2026 — LỖ THẬT TÌM RA KHI MỞ FORM: không có `tracked_changes.bbl`
+
+Dropdown item type của Editorial Manager có 8 mục, trong đó **LaTeX Supporting
+File(s) (if applicable; *.sty, *.bib, *.bbl, *.nls etc.)** — danh sách đuôi file
+KHÔNG có `.tex`. Nghĩa là file `.tex` chính đi vào mục **Blinded Manuscript**,
+còn mục kia chỉ dành cho file phụ trợ. Và **không có mục nào cho thư gửi ban
+biên tập** → xác nhận thư ấy vào ô Comments, đúng bài học 16/09.
+
+**Lỗ thật, phát hiện nhờ mô phỏng đúng cái EM làm:** `tracked_changes.tex` dùng
+`\bibliography{refs}`, mà lệnh đó đòi `<jobname>.bbl`. Gói chỉ có `main.bbl`.
+Nếu EM chạy **pdflatex không kèm bibtex** — rất thường gặp — thì:
+
+| | pdflatex + bibtex | **chỉ pdflatex** |
+|---|---|---|
+| trang | 44 | **43** |
+| chỗ `[?]` | 0 | **26** |
+| mục References | có | **không có** |
+
+Bài mất sạch danh mục tài liệu, mà cổng cũ KHÔNG bắt được vì nó tự chạy bibtex
+— tức nó mô phỏng trường hợp TỐT thay vì trường hợp xấu nhất. Đúng mẫu lỗi cổng
+đã ghi bảy lần: **đo thứ mình kiểm soát, không đo thứ bên kia thật sự làm.**
+
+**Bản sửa:** script nay sinh `.bbl` cho TỪNG jobname (`tracked_changes.bbl` và
+`main.bbl`) rồi đưa vào gói nguồn. Cổng mô phỏng EM đổi sang chạy **pdflatex
+trơn ba lượt, không bibtex**, và thêm hai phép đo mới: 0 chỗ `[?]`, và số trang
+phải BẰNG `1_manuscript_tracked_changes_blinded.pdf`.
+
+Kiểm bản cuối từ chính file zip: 11 file, chỉ pdflatex → **44 trang, 0 chỗ
+`[?]`, có mục References**.
+
+**63/63 cổng đạt.**

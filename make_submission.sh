@@ -652,6 +652,22 @@ for name in ("main.tex", "tracked_changes.tex"):
     io.open(f, "w", encoding="utf-8").write(t)
     print("   an danh baked:", name)
 PYBLIND
+# Editorial Manager co the chi chay pdflatex, KHONG chay bibtex. Da do: bien
+# dich tron khong bibtex thi bai mat SACH danh muc tai lieu — 26 cho [?], khong
+# co muc References, 43 trang. \bibliography{refs} doi dung <jobname>.bbl, nen
+# main.bbl KHONG cuu duoc tracked_changes.tex. Sinh san .bbl cho tung jobname.
+BB=$(mktemp -d); cp $OUT/latex_source_flat/* $BB/
+( cd $BB
+  for j in tracked_changes main; do
+    [ -f $j.tex ] || continue
+    pdflatex -interaction=nonstopmode $j.tex >/dev/null 2>&1
+    bibtex $j >/dev/null 2>&1
+  done )
+for j in tracked_changes main; do
+  [ -s $BB/$j.bbl ] && cp $BB/$j.bbl $OUT/latex_source_flat/$j.bbl
+done
+rm -rf $BB
+
 rm -rf $UP/source && mkdir -p $UP/source
 cp $OUT/latex_source_flat/* $UP/source/
 
@@ -730,11 +746,13 @@ gate "nguồn trong thư mục nộp khớp bản đã dựng thử" \
 # Cong mo phong DUNG viec Editorial Manager lam: bien dich nguon da tai len,
 # khong truyen them gi. Day la phep do thu ket luan phu thuoc vao (nguoi phan
 # bien co nhin thay ten tac gia khong), chu khong phai thu script cua ta lam.
+# Chay pdflatex TRON, khong bibtex — truong hop XAU NHAT ma EM co the lam.
+# Neu ban .bbl di kem dung thi trich dan van phan giai.
 EM=$(mktemp -d); cp $UP/source/* $EM/
 ( cd $EM
-  pdflatex -interaction=nonstopmode tracked_changes.tex >/dev/null 2>&1
-  bibtex tracked_changes >/dev/null 2>&1
-  pdflatex -interaction=nonstopmode tracked_changes.tex >/dev/null 2>&1 )
+  for i in 1 2 3; do
+    pdflatex -interaction=nonstopmode tracked_changes.tex >/dev/null 2>&1
+  done )
 emleak=0
 for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "Tran Thi Quynh Nga" \
          "Thu Dau Mot" "0009-0008-0566-6131" "zenodo.25409806" "buivanxia10" "github.com/xiabui" "Binh Duong" "Phu Hoa"; do
@@ -747,6 +765,13 @@ gate "nguồn tự dựng không lỗi biên dịch" \
      "$( { grep -cE '^! ' $EM/tracked_changes.log 2>/dev/null || true; } | head -1 )" 0
 gate "nguồn tự dựng không thiếu hình" \
      "$( { grep -c 'not found: using draft' $EM/tracked_changes.log 2>/dev/null || true; } | head -1 )" 0
+# Day moi la cong co y nghia khoa hoc: khong co bibtex thi bai mat sach danh
+# muc tai lieu va moi trich dan thanh [?]. Do thu nguoi phan bien se doc.
+gate "nguồn tự dựng (KHÔNG bibtex) giữ được trích dẫn" \
+     "$( { pdftotext $EM/tracked_changes.pdf - 2>/dev/null | grep -c '\[?\]' || true; } | head -1 )" 0
+gate "nguồn tự dựng ra đúng số trang bản tracked-changes" \
+     "$( pdfinfo $EM/tracked_changes.pdf 2>/dev/null | awk '/^Pages/{print $2}' )" \
+     "$( pdfinfo $UP/1_manuscript_tracked_changes_blinded.pdf 2>/dev/null | awk '/^Pages/{print $2}' )"
 rm -rf $EM
 
 gate "thư mục nộp không lẫn hình tiếng Việt" \
