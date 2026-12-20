@@ -3132,3 +3132,51 @@ chỉ cho biết ĐOẠN nào hỏng, không cho biết câu nào gây ra.
 **59/59 cổng đạt.** main 42 trang, main_vi 46, tracked-changes 44, thư phản hồi
 21, ESM_1 3, trang bìa 3. Việc tay còn **MỘT**: tải lên theo luồng Revise
 Submission.
+
+### 20/12/2026 — VÒNG RÀ NGOÀI: 3 lỗi thật, 2 lỗi ảo, và một hướng sửa SAI phải bác
+
+**Lỗi THẬT (đã sửa):**
+
+1. **Mâu thuẫn giao thức chính, hai chỗ cách nhau một trang.** Mục 3.4 viết
+   "one more reason to treat the ten-fold results as primary"; Mục 3.5 viết
+   "The primary protocol is leave-one-out". Tra `git show 13ddaef`: câu bỏ-một
+   có TỪ BẢN NỘP ĐẦU, còn câu 10-fold là thêm trong vòng sửa. **Bản Việt dòng
+   528 đã nói 10-fold là chính**, và thư phản hồi dòng 890 cũng vậy — tức câu
+   tiếng Anh mâu thuẫn với CẢ BA chỗ còn lại. Hướng sửa không phải chọn bừa:
+   mọi phân tích nhiều hạt giống đều chạy trên 10-fold.
+2. **Kết luận còn "1.0 to 2.6"** — số của 5 hạt giống. Sau 16 hạt là 3,3 và 2,7.
+   Danh mục đóng góp (dòng 164) đã ghi đúng từ 18/12; chỉ Kết luận bị sót. Đổi
+   thành "1.0 to 3.3" ở cả hai bản.
+3. **Code availability và Reproducibility trùng gần nguyên văn** (link, DOI,
+   danh sách điểm phát hành/không, hai script, giấy phép MIT).
+
+**HƯỚNG SỬA ĐƯỢC ĐỀ NGHỊ LÀ SAI, phải bác.** Người rà bảo giữ nội dung ở
+`Code availability` và bỏ `Reproducibility`. Làm thế là **giấu mất thông tin
+với người phản biện**: `declarations.tex` nằm trong `\ifdefined\blind\else`
+nên bản ẩn danh KHÔNG có mục Declarations, còn `Reproducibility` nằm NGOÀI
+guard. Người phản biện chỉ đọc mục thứ hai. Đã làm ngược lại: giữ nguyên
+Reproducibility, rút `Code availability` còn link + DOI + giấy phép + ranh giới
+bốn bộ dữ liệu (thứ duy nhất không có ở Reproducibility) + một câu trỏ sang.
+**Quy tắc: trước khi gộp hai mục trùng nhau, hỏi ai đọc được mục nào.**
+
+**Lỗi ẢO (không sửa gì):**
+
+4. **"Mục 1 mất số, có số 1 lạc trên chữ Abstract".** `pdftotext` trơn tách
+   `1` và `Introduction` thành hai dòng; `pdftotext -layout` cho đúng
+   `1    Introduction`. Số "1" trên "Abstract" là **số trang ở chân trang 1**.
+5. **Dấu trừ ở Bảng 13, trang 17, trang 24.** Kiểm trong chính PDF người phản
+   biện đọc: `−3.1 [−8.5, +2.1]`, `+1.8 to −2.3`, `−16.5 [−20.9, −11.9]` đều
+   đúng. (`− 3.1` có khoảng trắng khi trích xuất là do `\phantom{0}` căn thập
+   phân cho thẳng cột với `−22.1`, không phải lỗi.)
+
+Đây là **lần thứ tư và thứ năm** có người đọc độc lập báo lỗi ký hiệu/định dạng
+không tồn tại ở bài này, cùng một nguyên nhân: công cụ trích xuất văn bản.
+Chẩn đoán đã có sẵn trong thư phản hồi từ 29/11 — không thêm gì.
+
+**Đã khai mục 1 vào thư phản hồi** (bảng Methods, dòng "Which protocol is
+primary"), vì bản tracked-changes sẽ hiện thay đổi đó và Reviewer #3 từng đẩy
+đúng hướng này ở mục 6 của họ.
+
+Số mục KHÔNG dịch (4.5, 4.8–4.13) nên bảng đối chiếu trong thư vẫn đúng. Quét
+trùng lặp cụm 9 từ sau khi sửa: 0 chỗ còn trùng ở vùng mã nguồn/giấy phép.
+**59/59 cổng đạt.** main 42 trang, main_vi 46, ẩn danh 40, tracked-changes 44.

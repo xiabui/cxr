@@ -888,6 +888,7 @@ this revision:**
 | NIH pre-training task and schedule | "NIH pre-training" — 14-label classification, stopped at epoch 6, val AUC 0.784 |
 | Hyperparameter choice and test-data independence | "Optimisation" — no search was run; values fixed during earlier development **on the same dataset**, so they are not independent of the test data, stated as a limitation |
 | Pooling scores across fold models | "Pooling scores across folds" — no calibration applied; the assumption is weakest under leave-one-out, where 247 models are pooled, which we give as a further reason to treat ten-fold as primary |
+| Which protocol is primary | "Evaluation protocol" — **corrected**. The submitted version named leave-one-out as primary, a sentence left over from a draft in which Tables 1 and 2 were the headline result. Every multi-seed analysis in this paper runs under ten-fold, so ten-fold is now named as primary and leave-one-out as the second protocol. The two statements had contradicted each other on the same page |
 | Augmentation | "Augmentation" (new, item 10) |
 | Bone-suppression network | "The bone-suppression network" (new, item 7) |
 | `--max-variants` | Now stated; see below |

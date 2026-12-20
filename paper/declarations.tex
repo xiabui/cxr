@@ -104,22 +104,14 @@ characterisation is possible from these datasets --- and both are explained in
 full in that document, as is the one item we report only in part.
 
 \paragraph{Code availability.}
-Analysis code, including the bootstrap and multi-seed tooling, is available at
-\url{https://github.com/xiabui/cxr} and archived at \url{https://doi.org/10.5281/zenodo.25409806}, a
-concept DOI that resolves to every archived version. The score directory
-carries an index recording which released file supports which table. Per-image raw detection
-scores are released there for the five-seed frozen-backbone comparison, for
-both cross-validation protocols, for the fine-tuning contrast and for the
-external testing, so the intervals drawn from those runs can be recomputed
-without retraining. Scores for the sixteen-seed second-architecture
-comparison, the suppression-leakage control, the tolerance sweep, the
-reimplemented augmentation arms and the label-consistency check are not
-released, and neither are two scripts this paper names,
-\texttt{jsrt\_tolerance.py} and \texttt{test\_aug\_fix.py}: all were produced
-on a machine we subsequently lost access to. Recovering them is pending. Our
-own code and detection scores are released under the MIT licence; this covers
-only our own output, and none of it alters the terms of the four imaging
-datasets set out above.
+Analysis code and per-image raw detection scores are available at
+\url{https://github.com/xiabui/cxr}, archived at
+\url{https://doi.org/10.5281/zenodo.25409806}, a concept DOI that resolves to
+every archived version. Our own code and scores are released under the MIT
+licence; this covers only our own output, and none of it alters the terms of
+the four imaging datasets set out above. The Reproducibility section of the
+manuscript itemises which runs' scores are released, which are not and why,
+and which named scripts are absent; it is not repeated here.
 
 \paragraph{Use of generative artificial intelligence.}
 During the preparation of this work the authors used Claude (Anthropic) for

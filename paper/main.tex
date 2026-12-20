@@ -577,10 +577,14 @@ to subtlety. The failure is silent: it raises every stratified figure without
 raising the aggregate, so it is not caught by any consistency check against the
 FROC curve.
 
-The primary protocol is leave-one-out cross-validation, which maximises
-training data on a small dataset. Ten-fold cross-validation is used for the
-ablation study, where the number of configurations makes leave-one-out
-prohibitive. Folds are split \emph{by image}, so that all augmented variants of
+The primary protocol is ten-fold cross-validation. Every multi-seed experiment
+reported here runs under it --- the five- and sixteen-seed comparisons, the
+two-level bootstrap, the leakage control, the tolerance sweep and the
+augmentation reimplementation --- both because the number of configurations
+makes leave-one-out prohibitive at that scale, and because pooling ten models
+into one FROC curve makes a milder assumption than pooling 247, as noted above.
+Leave-one-out, which maximises training data on a small dataset, is reported
+alongside it as a second protocol. Folds are split \emph{by image}, so that all augmented variants of
 an image fall on the same side of the split; splitting by variant leaks
 training data into the test fold.
 
@@ -2564,7 +2568,7 @@ behind it is solid.
 Quantifying uncertainty properly requires separating training noise from
 sampling noise, and naming which quantity is being estimated. Run-to-run
 variation --- initialisation and cross-validation partition jointly --- gives
-per-arm standard deviations of 1.0 to 2.6 CPM points here, large enough that a
+per-arm standard deviations of 1.0 to 3.3 CPM points here, large enough that a
 single-run bootstrap answers a narrower question than the one usually intended.
 Averaging over seeds and bootstrapping images around that average recovers a
 gain of $+2.9$ points $[+0.7,\,+5.1]$, $[+0.1,\,+5.5]$ when the seeds are
