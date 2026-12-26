@@ -39,10 +39,10 @@ JSRT, 146 nốt, cho mỗi độ lệch chuẩn của chỉ số xương che:
 
 Không đọc dòng dưới là "xương giúp phát hiện". Nốt càng dễ thấy thì chỉ số càng cao, có thể vì phần mềm khử xương xoá một phần nốt rõ. JSRT không tách được hai cách giải thích này. Muốn trả lời phải khoanh xương trực tiếp.
 
-## Hai điểm cần đính chính trong bài R1 (chưa sửa file nào của bài)
+## Hai điểm cần đính chính trong bài R1 (chưa sửa file nào của bài; thư và câu sửa ở `paper/r1_correction/`)
 
 **A. Câu về 600 ảnh âm tính sai.** `paper/main.tex:1925`, `paper/main_vi.tex:1791`, `paper/response_to_reviewers.md:778`.
-Cả 600 ảnh đều không có nốt, nhưng chỉ 315 ảnh được cả ba bác sĩ ghi `No finding`; 285 ảnh còn lại có tổn thương khác. Nếu bốc lại 600 ảnh từ đúng 315 ảnh `No finding`, CPM khoảng 17,0% thay cho 16,5%.
+Cả 600 ảnh đều không có nốt, nhưng chỉ 315 ảnh được cả ba bác sĩ ghi `No finding`; 285 ảnh còn lại có tổn thương khác. Nếu bốc lại 600 ảnh từ đúng 315 ảnh `No finding`, CPM khoảng 17,0% [15,3; 19,0] thay cho 16,5%. 600 ảnh này là 600 ảnh không nốt đầu tiên trong CSV, không lấy ngẫu nhiên.
 Câu thay thế đề xuất: *"added 600 images without a nodule annotation as negatives, of which 315 were read as `No finding` by all three radiologists and 285 carried another finding"*.
 
 **B. Mặt nạ phổi của kênh khử xương thường sai.** `paper/main.tex:477`, `paper/main_vi.tex:427`, `paper/response_to_reviewers.md:454`.
@@ -50,6 +50,7 @@ Câu thay thế đề xuất: *"added 600 images without a nodule annotation as 
 Câu trong bài nói đúng cơ chế ("used only inside a lung mask estimated from the image") nhưng không cho biết mặt nạ hay hỏng.
 Câu bổ sung đề xuất: *"This threshold-based mask is unreliable: it missed at least one lung in 16 of 247 JSRT and at least 327 of 1,426 VinDr-CXR images, where the suppressed output was largely not applied"*.
 - Mức tăng +2,9 điểm trên JSRT vẫn là số đo thật của đúng quy trình đã chạy. Chưa biết nó đổi ra sao nếu mặt nạ đúng.
+- Bỏ 16 ảnh ấy khỏi phép đánh giá, không huấn luyện lại: +2,4 [+0,2; +4,7] (`r1_errata_checks.py`).
 - Kết luận "khử xương không giúp trên VinDr" vẫn giữ ở 815 ảnh có mặt nạ phủ đủ hai phổi: +0,3 [−0,8; +1,4]. Phép kiểm này là thăm dò, và mô hình đã huấn luyện trên kênh JSRT có cùng lỗi.
 
 ## Hạn chế
