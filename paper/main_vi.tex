@@ -431,6 +431,17 @@ mặt nạ thì giữ nguyên ảnh gốc. Cách này được đưa vào trong 
 vậy là một ảnh khử xương MỘT PHẦN chứ không phải một bản tái tạo mô mềm hoàn
 toàn, và cùng một hàm được dùng cho JSRT và cho VinDr-CXR.
 
+Mặt nạ này còn thô: ngưỡng Otsu kèm làm sạch hình thái học, giữ hai vùng sáng lớn
+nhất, nên có thể gồm cả không khí ngoài cơ thể. Chúng tôi kiểm lại nó về sau bằng
+một phép tách phổi tự động chặt hơn, loại các vùng chạm mép ảnh. Mặt nạ phủ chưa
+tới một nửa của ít nhất một lá phổi ở 16 trong 247 ảnh JSRT (một ảnh mất cả hai lá)
+và ở 327 trong 1.426 ảnh VinDr-CXR (89 ảnh mất cả hai lá); 284 ảnh VinDr-CXR nữa
+không kiểm được vì phép tách chặt hơn thất bại trên chúng. Ở lá phổi bị bỏ sót,
+kênh thứ hai gần như là ảnh gốc chưa khử xương. Mọi kết quả khử xương trong bài
+đều dùng mặt nạ này, kể cả phép đối chứng rò rỉ. Bỏ 16 ảnh JSRT ấy khỏi phép đánh
+giá, không huấn luyện lại, thì mức tăng qua năm hạt giống đổi từ $+2{,}9$ thành
+$+2{,}4$ điểm CPM $[+0{,\,}2;\,+4{,\,}7]$. Chúng tôi chưa đo mức tăng với mặt nạ đúng.
+
 \paragraph{Tăng cường dữ liệu.}
 Khi dùng tăng cường, mỗi ảnh góp tám biến thể. Biến thể~0 là ảnh không đổi. Biến
 thể 1--7 áp một phép affine --- góc quay lấy đều trong
@@ -1788,8 +1799,16 @@ trên toàn bộ JSRT và chưa bao giờ thấy VinDr.
 
 \paragraph{Nhóm dữ liệu được lập như thế nào.}
 Từ bản phát hành huấn luyện của VinDr-CXR, chúng tôi lấy mọi ảnh có ít nhất một
-chú thích \texttt{Nodule/Mass}, được 826 ảnh, và thêm 600 ảnh được chú thích
-\texttt{No finding} làm ca âm tính, thành 1.426. Bản phát hành này được ba bác sĩ
+chú thích \texttt{Nodule/Mass}, được 826 ảnh, và thêm 600 ảnh không có chú
+thích ấy làm ca âm tính, thành 1.426. Đây là 600 ảnh không có nốt đầu tiên theo
+thứ tự trong file chú thích của bản phát hành, không phải lấy ngẫu nhiên, và
+không phải ảnh nào cũng bình thường: 315 ảnh được cả ba bác sĩ đọc là
+\texttt{No finding}, còn 285 ảnh mang ít nhất một bất thường khác, nhiều nhất là
+giãn động mạch chủ (208 ảnh) và tim to (161 ảnh). Trong toàn bản phát hành,
+74,8\% ảnh không có nốt là \texttt{No finding}, còn ở đây là 52,5\%, nên ca âm
+tính có bất thường bị lấy dư. Nếu bốc lại có hoàn lại 600 ca âm tính từ đúng 315
+ảnh ấy thì CPM là 17,0\% $[15{,\,}3;\,19{,\,}0]$ ở mức nới biên 21 px, thay cho
+16,5\% báo cáo dưới đây. Bản phát hành này được ba bác sĩ
 chú thích độc lập, nên một tổn thương có thể mang tới ba hộp; các hộp cùng lớp
 chồng nhau quá ngưỡng IoU được gộp lại, giảm 2.580 hộp còn 1.795 tổn thương.
 Chúng tôi dùng bản huấn luyện thay vì tập kiểm tra đồng thuận năm người đọc sạch
@@ -1883,7 +1902,10 @@ Kênh này không đáng gì trên nhóm dữ liệu ngoài: $+0{,}0$ điểm CP
 $[-0{,\,}9;\,+0{,\,}8]$, $p = 0{,}99$, và mọi điểm vận hành riêng lẻ từ 0,125 tới
 4,0 dương tính giả mỗi ảnh đều có khoảng chứa số không
 (Bảng~\ref{tab:kenhngoai-vi}). Ở dung sai khớp, nhánh có khử xương nếu có gì thì
-là nhỉnh kém hơn.
+là nhỉnh kém hơn. Các lỗi mặt nạ phổi nêu ở Mục~\ref{sec:caidat-vi} không giải
+thích được điều này: trên 815 ảnh mà mặt nạ phủ ít nhất 80\% mỗi lá phổi, hiệu số
+là $+0{,}3$ $[-0{,\,}8;\,+1{,\,}4]$. Phép kiểm này được chọn sau khi đã thấy lỗi, và
+bản thân bộ phát hiện cũng học trên kênh sinh bằng cùng mặt nạ đó.
 
 Điều này đáng nêu cạnh kết quả nội bộ chứ không phải vùi vào phần hạn chế. Nội
 bộ, cùng kênh đó đáng $+2{,}9$ điểm CPM $[+0{,\,}7;\,+5{,\,}1]$, lặp lại qua năm

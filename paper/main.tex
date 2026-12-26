@@ -482,6 +482,19 @@ channel of the detector is therefore a partially suppressed image rather than a
 full soft-tissue reconstruction, and the same function is used for JSRT and for
 VinDr-CXR.
 
+The mask is a rough one: an Otsu threshold with morphological cleaning, keeping
+the two largest bright regions, which may include air outside the body. We
+checked it afterwards against a stricter automatic segmentation that discards
+regions touching the image border. It covered less than half of at least one
+lung in 16 of the 247 JSRT images (both lungs in one of them) and in 327 of the
+1{,}426 VinDr-CXR images (both lungs in 89); a further 284 VinDr-CXR images
+could not be checked, because the stricter segmentation failed on them. In a
+lung the mask missed, the second channel is largely the unsuppressed original.
+Every bone-suppression result in this paper uses this mask, including the
+leakage control. Leaving the 16 JSRT images out of the evaluation, without
+retraining, changes the five-seed gain from $+2.9$ to $+2.4$ CPM points
+$[+0.2,\,+4.7]$. We have not measured the gain with a corrected mask.
+
 \paragraph{Augmentation.}
 Where augmentation is used, each image contributes eight variants. Variant~0 is
 the unmodified image. Variants 1--7 apply one affine transform --- rotation
@@ -1922,8 +1935,16 @@ decoder was trained on all of JSRT and never saw VinDr.
 
 \paragraph{How the cohort was assembled.}
 From the VinDr-CXR training release we took every image carrying at least one
-\texttt{Nodule/Mass} annotation, 826 images, and added 600 images annotated
-\texttt{No finding} as negatives, giving 1{,}426. The release is annotated
+\texttt{Nodule/Mass} annotation, 826 images, and added 600 images
+without one as negatives, giving 1{,}426. The negatives are the first 600
+nodule-free images in the order of the release's annotation file, not a random
+draw, and they are not all normal: 315 were read as \texttt{No finding} by all
+three radiologists, and 285 carry at least one other annotated abnormality, most
+often aortic enlargement (208 images) or cardiomegaly (161). In the release as a
+whole 74.8\% of nodule-free images are \texttt{No finding}, against 52.5\% here,
+so abnormal negatives are over-represented. Redrawing the 600 negatives with
+replacement from those 315 images gives a CPM of 17.0\% $[15.3,\,19.0]$ at the
+21 px margin, in place of the 16.5\% reported below. The release is annotated
 independently by three radiologists, so one lesion may carry up to three boxes;
 boxes of the same class overlapping at IoU above threshold were merged, reducing
 2{,}580 boxes to 1{,}795 lesions. We used the training release rather than the
@@ -2021,7 +2042,11 @@ The channel is worth nothing on the external cohort: $+0.0$ CPM points
 $[-0.9,\,+0.8]$, $p = 0.99$, and every individual operating point from 0.125 to
 4.0 false positives per image has an interval containing zero
 (Table~\ref{tab:extchannel}). At the matched tolerance the suppressed channel is
-if anything marginally behind.
+if anything marginally behind. The lung-mask failures described in
+Section~\ref{sec:impl} do not account for this: on the 815 images where the mask
+covered at least 80\% of each lung the difference is $+0.3$ $[-0.8,\,+1.4]$. That
+check was chosen after the failures were found, and the detector itself was
+trained on channels made with the same mask.
 
 This is worth stating alongside the internal result rather than buried in a
 limitation. Internally the same channel is worth $+2.9$ CPM points

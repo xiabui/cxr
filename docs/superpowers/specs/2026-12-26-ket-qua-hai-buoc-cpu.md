@@ -39,7 +39,7 @@ JSRT, 146 nốt, cho mỗi độ lệch chuẩn của chỉ số xương che:
 
 Không đọc dòng dưới là "xương giúp phát hiện". Nốt càng dễ thấy thì chỉ số càng cao, có thể vì phần mềm khử xương xoá một phần nốt rõ. JSRT không tách được hai cách giải thích này. Muốn trả lời phải khoanh xương trực tiếp.
 
-## Hai điểm cần đính chính trong bài R1 (chưa sửa file nào của bài; thư và câu sửa ở `paper/r1_correction/`)
+## Hai điểm cần đính chính trong bài R1 (đã sửa trong `main.tex` và `main_vi.tex` ngày 26/12; thư chưa gửi, ở `paper/r1_correction/`)
 
 **A. Câu về 600 ảnh âm tính sai.** `paper/main.tex:1925`, `paper/main_vi.tex:1791`, `paper/response_to_reviewers.md:778`.
 Cả 600 ảnh đều không có nốt, nhưng chỉ 315 ảnh được cả ba bác sĩ ghi `No finding`; 285 ảnh còn lại có tổn thương khác. Nếu bốc lại 600 ảnh từ đúng 315 ảnh `No finding`, CPM khoảng 17,0% [15,3; 19,0] thay cho 16,5%. 600 ảnh này là 600 ảnh không nốt đầu tiên trong CSV, không lấy ngẫu nhiên.
