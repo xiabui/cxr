@@ -71,3 +71,25 @@ def test_reader_weights_by_kind_and_dropping():
     assert keep == ["R8"] and dropped == ["R1"]
     assert w == {("R8", "nf"): 4.0, ("R8", "other"): 3.0, ("R8", "pos"): 1.0}
     assert M.reader_weights(kinds, rads, sample, 11)[1] == []
+
+
+def test_gate_nodule_images_must_be_in_peaks():
+    import pytest
+    df = pd.DataFrame({"image_id": ["a", "b", "c"],
+                       "class_name": ["Nodule/Mass", "Nodule/Mass", "No finding"]})
+    M.check_nodule_images(df, {"a", "b"})
+    with pytest.raises(SystemExit):
+        M.check_nodule_images(df, {"a", "c"})
+
+
+def test_gate_required_readers():
+    import pytest
+    M.check_required(["R8", "R9", "R10", "R1"], "R8,R9,R10")
+    with pytest.raises(SystemExit):
+        M.check_required(["R8", "R9"], "R8,R9,R10")
+
+
+def test_ref_counts_cases_and_images():
+    cases = [{"image": "a", "rad": "R1", "agree": [1]}, {"image": "a", "rad": "R2", "agree": [2]},
+             {"image": "b", "rad": "R1", "agree": []}]
+    assert M.ref_counts(cases) == ({"1/2": 1, "2/2": 1}, 1)

@@ -100,3 +100,37 @@ def test_analysis_recovers_planted_interaction():
     unet = [arm(np.full(154, .7)) for _ in range(5)]
     r = J.analyse(plain, unet, cov, 200, 0)
     assert r["detect"]["ci95"][1] < 0 < r["gain"]["ci95"][0]
+
+
+def _lung_scene():
+    yy, xx = np.mgrid[0:512, 0:512]
+    img = np.full((512, 512), 235, np.uint8)             # không khí ngoài, nối mép ảnh
+    img[40:480, 40:472] = 60                             # thân tối
+    ell = np.zeros((512, 512), bool)
+    for cx in (160, 352):
+        ell |= ((xx - cx) / 50.0) ** 2 + ((yy - 260) / 120.0) ** 2 <= 1
+    img[ell] = 170
+    return img, ell
+
+
+def test_lungs_only_selects_just_the_two_lungs():
+    img, ell = _lung_scene()
+    m = I.lungs_only(img)
+    assert m is not None
+    for sl in (slice(0, 256), slice(256, 512)):
+        e = ell[:, sl]
+        assert (m[:, sl] & e).sum() / e.sum() > .9
+    near = cv2.dilate(ell.astype(np.uint8), I.ellipse(9)) > 0
+    assert (m & ~near).sum() / m.sum() < .01
+
+
+def test_lungs_only_none_on_black_image():
+    assert I.lungs_only(np.zeros((512, 512), np.uint8)) is None
+
+
+def test_covariates_drop_nan_rows_before_standardising():
+    rows = [{"image": "a", "bone_disc": "1", "subtlety": "1", "diameter_mm": "10", "in_lung": "1"},
+            {"image": "b", "bone_disc": "3", "subtlety": "1", "diameter_mm": "10", "in_lung": "1"},
+            {"image": "c", "bone_disc": "nan", "subtlety": "1", "diameter_mm": "10", "in_lung": "1"}]
+    c = J.covariates(["a", "b", "c"], rows, "bone_disc")
+    assert np.allclose(c[:2, 0], [-1, 1]) and np.isnan(c[2]).all()

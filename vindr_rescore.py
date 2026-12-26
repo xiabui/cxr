@@ -24,11 +24,20 @@ def rescore(images, gt, regions, margin):
     return recs
 
 
+def check_same_images(peak_ids, gt_ids):
+    """Cổng: tập ảnh trong file đỉnh phải bằng tập khoá của "gt"."""
+    peak_ids, gt_ids = set(peak_ids), set(gt_ids)
+    if peak_ids != gt_ids:
+        raise SystemExit(f"CONG HONG: file dinh va gt khac tap anh "
+                         f"(chi co o dinh: {len(peak_ids - gt_ids)}, chi co o gt: {len(gt_ids - peak_ids)})")
+
+
 def main(a):
     S = json.load(open(a.peaks))
     if "peaks" not in S["images"][0]:
         raise SystemExit("File diem khong co toa do dinh; chay external_vindr.py --dump-peaks")
     G = json.load(open(a.gt))
+    check_same_images([r["image"] for r in S["images"]], G["gt"])
     recs = rescore(S["images"], G["gt"], G.get("regions", {}), a.margin)
     out = {k: v for k, v in S.items() if k not in ("images", "tag")}
     out.update(tag=a.tag, margin=a.margin, gt=a.gt, n_images=len(recs),

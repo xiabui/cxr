@@ -7,6 +7,9 @@ Hai câu hỏi, cùng một hồi quy tuyến tính có hiệu chỉnh độ kh�
            Hệ số DƯƠNG nghĩa là mức tăng dồn vào nốt bị che nhiều.
 Hệ số là số điểm phần trăm khi chỉ số tăng 1 độ lệch chuẩn. Bootstrap hai tầng
 (ảnh và hạt giống, bắt cặp), ngưỡng 1 FP/ảnh tính lại trong mỗi lần.
+Cách đọc `detect`: hệ số DƯƠNG không có nghĩa xương giúp phát hiện. Phần mềm BSE
+có thể xoá một phần nốt rõ, nên nốt dễ tự làm tăng chỉ số xương của chính nó;
+`disc_excl` không giải quyết điều này vì chỉ đổi tham chiếu, không đổi đĩa đo.
 Kết quả mang tính THĂM DÒ: chỉ có tối đa 154 nốt.
 """
 import argparse
@@ -76,7 +79,8 @@ def analyse(plain, unet, cov, B, seed):
 
 
 def covariates(ids, rows, name, lung_only=False):
-    by = {r["image"]: r for r in rows if not (lung_only and r["in_lung"] == "0")}
+    by = {r["image"]: r for r in rows if not (lung_only and r["in_lung"] == "0")
+          and np.isfinite(float(r[name]))}      # hàng nan bỏ trước khi tính mean/std
     v = np.array([float(r[name]) for r in by.values()])
     out = np.full((len(ids), 3), np.nan)
     for k, i in enumerate(ids):
@@ -95,7 +99,7 @@ def main(a):
     if seeds_p != seeds_u:
         raise SystemExit(f"hai nhanh khac hat giong: {seeds_p} so voi {seeds_u}")
     rows = list(csv.DictReader(open(a.index)))
-    res = {"n_nodules": len(rows), "n_seeds": len(plain), "B": a.B}
+    res = {"n_index_rows": len(rows), "n_seeds": len(plain), "B": a.B}
     for nm, col, lung in (("disc", "bone_disc", False), ("ring", "bone_ring", False),
                           ("disc_in_lung", "bone_disc", True),
                           ("disc_excl", "bone_disc_excl", False)):

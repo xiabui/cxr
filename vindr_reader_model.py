@@ -10,7 +10,8 @@ nốt. Người đọc không có FP nào ở ảnh không nốt (theo định n
 thì có, nên không trọng số thì FP/ảnh của người bị thổi phồng. 600 ảnh đó lại
 KHÔNG đại diện: 47,5% có tổn thương khác, so với 25,2% trong toàn tập. Vì vậy
 trọng số tính riêng cho từng (bác sĩ, loại ảnh), với loại là "nf" (cả ba người
-ghi No finding) hoặc "other" (có tổn thương khác nhưng không có nốt).
+ghi No finding) hoặc "other" (có tổn thương khác nhưng không có nốt). Trọng số
+cố định qua các lần bootstrap.
 """
 import argparse
 import json
@@ -64,6 +65,27 @@ def build_cases(peaks, marks, rads_of, kinds, dims, size, margin):
                           "human": hb, "human_fp": len(hf),
                           "model": mb, "model_fp": mf})
     return cases
+
+
+def check_nodule_images(df, peak_ids):
+    """Cổng: mọi ảnh có Nodule/Mass trong --ann phải có trong file đỉnh."""
+    nod = set(df.loc[df["class_name"].astype(str).str.strip() == NODULE_CLASS, "image_id"])
+    miss = nod - set(peak_ids)
+    if miss:
+        raise SystemExit(f"CONG HONG: {len(miss)} anh co not thieu trong file dinh, vd {sorted(miss)[:3]}")
+
+
+def check_required(keep, require):
+    need = [r for r in str(require).split(",") if r]
+    gone = [r for r in need if r not in keep]
+    if gone:
+        raise SystemExit(f"CONG HONG: bac si bat buoc bi bo: {gone}")
+
+
+def ref_counts(cases):
+    """(số nốt tham chiếu theo tầng, số ảnh khác nhau có ít nhất một nốt tham chiếu)."""
+    n = {f"{l}/2": sum(a == l for c in cases for a in c["agree"]) for l in (1, 2)}
+    return n, len({c["image"] for c in cases if c["agree"]})
 
 
 def threshold(fps, wts, target):
@@ -152,10 +174,12 @@ def main(a):
     marks = read_marks(df)
     rads_of = df.groupby("image_id")["rad_id"].agg(lambda s: sorted(set(s))).to_dict()
 
+    check_nodule_images(df, peaks)
     kinds = image_kinds(df)
     weight, keep, dropped = reader_weights(kinds, rads_of, peaks, a.min_neg)
     if not keep:
         raise SystemExit("CONG HONG: khong bac si nao du anh khong not trong nhom")
+    check_required(keep, a.require)
     cases = [c for c in build_cases(peaks, marks, rads_of, kinds, dims, size, a.margin)
              if c["rad"] in keep]
     packed = pack(cases, weight)
@@ -163,9 +187,9 @@ def main(a):
     strata = [[i for i in ids if kinds[i] == k] for k in ("pos", "other", "nf")]
     est = evaluate(packed, {i: 1 for i in ids})
     ci = bootstrap(packed, strata, a.B, a.seed)
+    n_ref_cases, n_ref_images = ref_counts(cases)
     rep = {"margin": a.margin, "B": a.B, "n_cases": len(cases),
-           "n_ref": {f"{l}/2": int(sum((d["lev"] == l).sum() for d in packed.values()))
-                     for l in (1, 2)},
+           "n_ref_cases": n_ref_cases, "n_ref_images": n_ref_images,
            "n_pos_images": len(strata[0]), "readers": keep, "dropped_readers": dropped,
            "weight": {f"{r}/{k}": v for (r, k), v in weight.items()},
            "estimate": est, "ci95": ci}
@@ -182,6 +206,7 @@ if __name__ == "__main__":
     p.add_argument("--meta-csv", required=True)
     p.add_argument("--gt", default="data/vindr/vindr_gt.json")
     p.add_argument("--margin", type=float, default=14.0)
+    p.add_argument("--require", default="R8,R9,R10")
     p.add_argument("--min-neg", type=int, default=20)
     p.add_argument("--B", type=int, default=2000)
     p.add_argument("--seed", type=int, default=0)

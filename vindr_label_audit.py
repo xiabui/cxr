@@ -76,6 +76,8 @@ def main(a):
         nod, reg = L.split_regions(marks.get(iid, []))
         gt[iid] = [entry(c, size / w, size / h) for c in L.cluster(nod)]
         regions[iid] = [scale(m["box"], size / w, size / h) for m in reg]
+    if any(c["n_rad"] > 3 for v in gt.values() for c in v):   # cổng TRƯỚC khi ghi file nào
+        raise SystemExit("CONG HONG: con not co n_rad > 3")
     json.dump({"size": size, "source": old.get("source"), "merged": "rad_id_v2",
                "gt": gt, "regions": regions}, open(a.out_gt, "w"))
 
@@ -106,8 +108,6 @@ def main(a):
         "negatives": {"n": len(neg),
                       "all_no_finding": int(sum(s == {"No finding"} for s in cls)),
                       "with_other_finding": int(sum(s != {"No finding"} for s in cls))}}
-    if any(int(k) > 3 for k in rep["new"]["n_rad"]):
-        raise SystemExit("CONG HONG: con not co n_rad > 3")
     json.dump(rep, open(a.out, "w"), indent=2, ensure_ascii=False)
     print(json.dumps(rep, indent=2, ensure_ascii=False))
     if len(small) < 400:

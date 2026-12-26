@@ -1177,7 +1177,7 @@ Mỗi cặp ô là ảnh gốc và bản đồ xương; vòng đỏ là nốt. P
 
 **Interfaces:**
 - Consumes: `runs/jsrt_bone_index.csv`; `runs/scores_plain_s[0-4].json` và `runs/scores_unet_s[0-4].json` (có sẵn trong kho).
-- Produces: `runs/jsrt_bone_analysis.json`, mỗi chỉ số (`disc`, `ring`, `disc_in_lung`) có `miss` và `gain` kèm `slope`, `se`, `ci95`.
+- Produces: `runs/jsrt_bone_analysis.json`, mỗi chỉ số (`disc`, `ring`, `disc_in_lung`) có `detect` và `gain` kèm `slope`, `se`, `ci95`.
 
 - [ ] **Step 1: Viết `jsrt_bone_analysis.py`**
 
@@ -1325,7 +1325,7 @@ Chỉ số chính: `disc` / `gain`. Mọi thứ khác là phụ.
 | KTC của `gain` trên 0, nhưng `ring` trái dấu | Không kết luận: phần mềm BSE có thể đã xoá một phần nốt |
 | KTC chứa 0 | **Chưa kết luận được.** Không viết "xương che không liên quan" |
 
-**Lực thống kê, tính trước từ 10 file điểm thật với chỉ số xương ngẫu nhiên:** sai số chuẩn khoảng 3,5 điểm cho `miss` và 2,4 điểm cho `gain`. Để có lực 80%, hiệu ứng phải cỡ **9,9** và **6,8 điểm** cho mỗi độ lệch chuẩn của chỉ số xương. Mức tăng trung bình của khử xương chỉ là 2,9 điểm, nên phần này **nhiều khả năng ra "chưa kết luận được"**. Nó đáng làm vì rẻ và vì thử được công cụ đo, không phải vì chắc có câu trả lời.
+**Lực thống kê, tính trước từ 10 file điểm thật với chỉ số xương ngẫu nhiên:** sai số chuẩn khoảng 3,5 điểm cho `detect` và 2,4 điểm cho `gain`. Để có lực 80%, hiệu ứng phải cỡ **9,9** và **6,8 điểm** cho mỗi độ lệch chuẩn của chỉ số xương. Mức tăng trung bình của khử xương chỉ là 2,9 điểm, nên phần này **nhiều khả năng ra "chưa kết luận được"**. Nó đáng làm vì rẻ và vì thử được công cụ đo, không phải vì chắc có câu trả lời.
 
 ---
 
