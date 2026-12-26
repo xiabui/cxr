@@ -44,7 +44,7 @@ Lúc viết kế hoạch (26/12/2026), máy chủ **không có trên mạng**. T
 | Create `jsrt_bone_analysis.py` | X1: hồi quy bỏ sót và mức tăng theo chỉ số xương |
 | Create `tests/test_*.py` | Test trên dữ liệu giả, không cần ảnh thật |
 
-**Đã kiểm trước:** mã dưới đây đã chạy qua 16 test và chạy thông các lệnh trên dữ liệu giả, trong thư mục tạm. Riêng `external_vindr.py` mới kiểm cú pháp, vì chưa có ảnh và checkpoint. Chưa lệnh nào chạy trên dữ liệu thật.
+**Đã kiểm trước:** mã dưới đây đã chạy qua 18 test và chạy thông các lệnh trên dữ liệu giả, trong thư mục tạm. Riêng `external_vindr.py` mới kiểm cú pháp, vì chưa có ảnh và checkpoint. Chưa lệnh nào chạy trên dữ liệu thật.
 
 ---
 
@@ -611,6 +611,8 @@ python vindr_strat_ci.py --scores runs/scores_vindr_old_m14.json --gt data/vindr
 python vindr_strat_ci.py --scores runs/scores_vindr_v2_m14.json --gt data/vindr/vindr_gt_v2.json --out runs/vindr_strat_v2_m14.json
 ```
 
+**Cổng:** chấm lại nhãn cũ ở biên 21 px phải cho CPM lệch không quá 0,3 điểm so với chính lần chạy ở Step 8. Hai bên khác quy tắc gán khi hộp chồng nhau (hộp đầu tiên so với tâm gần nhất) nên không đòi trùng tuyệt đối.
+
 **Cách đọc:** thứ tự độ nhạy 1/3 < 2/3 < 3/3 phải so giữa hai bộ nhãn. Còn giữ: gradient của bài R1 không phải do lỗi gộp hộp. Mất: phải báo tác giả vì nó chạm tới bài đang phản biện.
 
 ---
@@ -625,7 +627,7 @@ python vindr_strat_ci.py --scores runs/scores_vindr_v2_m14.json --gt data/vindr/
 - Consumes: `vindr_labels.*`; `vindr_label_audit.read_marks`, `vindr_label_audit.scale`; trường `peaks` từ Task 2.
 - Produces: `runs/vindr_reader_model.json` với `estimate` và `ci95`; khoá chính `diff_1/2` và `diff_2/2` (mô hình trừ bác sĩ).
 
-**Bẫy phải tránh:** nhóm 1.426 ảnh lấy mọi ảnh có nốt nhưng chỉ 600 trong khoảng 14.000 ảnh không nốt. Bác sĩ không có FP ở ảnh không nốt (theo định nghĩa), còn mô hình thì có. Vì vậy ảnh không nốt phải mang trọng số, tính riêng cho từng bác sĩ.
+**Bẫy phải tránh:** nhóm 1.426 ảnh lấy mọi ảnh có nốt nhưng chỉ 600 trong khoảng 14.000 ảnh không nốt. Bác sĩ không có FP ở ảnh không nốt (theo định nghĩa), còn mô hình thì có. Vì vậy ảnh không nốt phải mang trọng số. Kiểm toán ngày 26/12 cho thấy thêm: 285/600 ảnh đó có tổn thương khác (47,5%, so với 25,2% trong toàn tập), và mô hình báo nhầm nhiều hơn ở nhóm này. Trọng số vì vậy tính theo từng **(bác sĩ, loại ảnh)**.
 
 - [ ] **Step 1: Viết test**
 
@@ -633,6 +635,7 @@ python vindr_strat_ci.py --scores runs/scores_vindr_v2_m14.json --gt data/vindr/
 
 ```python
 import numpy as np
+import pandas as pd
 
 import vindr_reader_model as M
 
@@ -662,26 +665,48 @@ def test_reader_model_recovers_equal_performer():
             x, y = rng.uniform(50, 450, 2)
             who = [r for r in rads[iid] if rng.random() < .6] or ["R1"]
             marks[iid] = [mk(r, x, y, x + 20, y + 20) for r in who]
-    cases = M.build_cases(peaks, marks, rads, dims, 512, 14)
+    kinds = {i: "pos" if i in marks else "nf" for i in peaks}
+    cases = M.build_cases(peaks, marks, rads, kinds, dims, 512, 14)
     for c in cases:
         c["model"] = list(c["human"])
         c["model_fp"] = [1.0] * c["human_fp"]
-    pk = M.pack(cases, {r: 20.0 for r in rads["0"]})
+    pk = M.pack(cases, {(r, k): v for r in rads["0"]
+                        for k, v in (("pos", 1.0), ("nf", 20.0))})
     e = M.evaluate(pk, {i: 1 for i in peaks})
     assert e["diff_1/2"] == 0 and e["diff_2/2"] == 0
     assert abs(e["fp_human"] - e["fp_model"]) < 1e-12
     ids = list(peaks)
-    ci = M.bootstrap(pk, ids[:200], ids[200:], 50, 0)
+    ci = M.bootstrap(pk, [ids[:200], [], ids[200:]], 50, 0)
     assert ci["diff_1/2"] == [0, 0]
 
 
 def test_negative_weight_lowers_reader_fp_rate():
-    case = [{"image": "p", "rad": "R1", "pos": True, "agree": [1], "human": [1.0],
+    case = [{"image": "p", "rad": "R1", "kind": "pos", "agree": [1], "human": [1.0],
              "human_fp": 1, "model": [.5], "model_fp": [.9]},
-            {"image": "n", "rad": "R1", "pos": False, "agree": [], "human": [],
+            {"image": "n", "rad": "R1", "kind": "nf", "agree": [], "human": [],
              "human_fp": 0, "model": [], "model_fp": [.6]}]
-    e = M.evaluate(M.pack(case, {"R1": 9.0}), {"p": 1, "n": 1})
+    e = M.evaluate(M.pack(case, {("R1", "pos"): 1.0, ("R1", "nf"): 9.0}), {"p": 1, "n": 1})
     assert e["fp_human"] == .1 and e["model_1/2"] == 0.0
+
+
+def test_image_kinds():
+    df = pd.DataFrame({"image_id": list("aabbcc"),
+                       "class_name": ["Nodule/Mass", "No finding", "No finding", "No finding",
+                                      "Cardiomegaly", "No finding"]})
+    assert M.image_kinds(df) == {"a": "pos", "b": "nf", "c": "other"}
+
+
+def test_reader_weights_by_kind_and_dropping():
+    kinds, rads = {}, {}
+    for k, n in (("pos", 5), ("other", 30), ("nf", 40)):
+        for j in range(n):
+            kinds[f"{k}{j}"], rads[f"{k}{j}"] = k, ["R8"]
+    kinds["x"], rads["x"] = "nf", ["R1"]              # R1 chưa từng đọc ảnh có nốt
+    sample = [i for i in kinds if i == "x" or int(i.lstrip("posthernf")) < 10]
+    w, keep, dropped = M.reader_weights(kinds, rads, sample, 10)
+    assert keep == ["R8"] and dropped == ["R1"]
+    assert w == {("R8", "nf"): 4.0, ("R8", "other"): 3.0, ("R8", "pos"): 1.0}
+    assert M.reader_weights(kinds, rads, sample, 11)[1] == []
 ```
 
 - [ ] **Step 2: Chạy test, phải hỏng**
@@ -699,10 +724,12 @@ Với mỗi ảnh và mỗi bác sĩ bị giấu, tham chiếu là hộp của H
 (tâm hộp của người, đỉnh của mô hình) nằm trong hộp tham chiếu nới margin.
 Ngưỡng mô hình đặt ở đúng mức FP/ảnh của người đó.
 
-TRỌNG SỐ. Nhóm ảnh lấy MỌI ảnh có nốt nhưng chỉ 600 ảnh không nốt. Người đọc
-không có FP nào ở ảnh không nốt (theo định nghĩa), còn mô hình thì có. Không
-trọng số thì FP/ảnh của người bị thổi phồng. Ảnh không nốt của bác sĩ r mang
-trọng số (số ảnh không nốt r đã đọc trong toàn tập) / (số ảnh như vậy trong nhóm).
+TRỌNG SỐ. Nhóm ảnh lấy MỌI ảnh có nốt nhưng chỉ 600 trong 14.174 ảnh không
+nốt. Người đọc không có FP nào ở ảnh không nốt (theo định nghĩa), còn mô hình
+thì có, nên không trọng số thì FP/ảnh của người bị thổi phồng. 600 ảnh đó lại
+KHÔNG đại diện: 47,5% có tổn thương khác, so với 25,2% trong toàn tập. Vì vậy
+trọng số tính riêng cho từng (bác sĩ, loại ảnh), với loại là "nf" (cả ba người
+ghi No finding) hoặc "other" (có tổn thương khác nhưng không có nốt).
 """
 import argparse
 import json
@@ -713,9 +740,31 @@ import pandas as pd
 
 import vindr_labels as L
 from vindr_label_audit import read_marks, scale
+from vindr_prepare import NODULE_CLASS
 
 
-def build_cases(peaks, marks, rads_of, dims, size, margin):
+def image_kinds(df):
+    """image_id -> "pos" (có nốt) | "nf" (toàn No finding) | "other"."""
+    cls = df.groupby("image_id")["class_name"].agg(lambda s: set(s.astype(str).str.strip()))
+    return {i: "pos" if NODULE_CLASS in c else "nf" if c == {"No finding"} else "other"
+            for i, c in cls.items()}
+
+
+def reader_weights(kinds, rads_of, sample, min_neg):
+    """Trọng số ảnh không nốt theo (bác sĩ, loại). Chỉ giữ bác sĩ có đọc ảnh có
+    nốt và có ít nhất min_neg ảnh trong nhóm cho MỖI loại mà họ từng đọc."""
+    full = Counter((r, kinds[i]) for i, rs in rads_of.items() for r in rs)
+    samp = Counter((r, kinds[i]) for i in sample for r in rads_of[i])
+    readers = sorted({r for r, _ in full})
+    keep = [r for r in readers if samp[r, "pos"] and
+            all(samp[r, k] >= min_neg for k in ("nf", "other") if full[r, k])]
+    weight = {(r, k): full[r, k] / samp[r, k] if samp[r, k] else 0.0
+              for r in keep for k in ("nf", "other")}
+    weight.update({(r, "pos"): 1.0 for r in keep})
+    return weight, keep, [r for r in readers if r not in keep]
+
+
+def build_cases(peaks, marks, rads_of, kinds, dims, size, margin):
     """Một ca = (ảnh, bác sĩ bị giấu)."""
     cases = []
     for iid, pk in peaks.items():
@@ -729,7 +778,7 @@ def build_cases(peaks, marks, rads_of, dims, size, margin):
             pts = [(*L.center(m["box"]), 1.0) for m in ms if m["rad"] == r]
             hb, hf = L.match_points(pts, boxes, margin, regs)
             mb, mf = L.match_points(pk, boxes, margin, regs)
-            cases.append({"image": iid, "rad": r, "pos": bool(ms),
+            cases.append({"image": iid, "rad": r, "kind": kinds[iid],
                           "agree": [c["n_rad"] for c in ref],
                           "human": hb, "human_fp": len(hf),
                           "model": mb, "model_fp": mf})
@@ -757,7 +806,7 @@ def pack(cases, weight):
     for r in sorted({c["rad"] for c in cases}):
         cs = [c for c in cases if c["rad"] == r]
         out[r] = {
-            "w": np.array([1.0 if c["pos"] else weight[r] for c in cs]),
+            "w": np.array([weight[r, c["kind"]] for c in cs]),
             "hfp": np.array([c["human_fp"] for c in cs], float),
             "img": [c["image"] for c in cs],
             "fp": np.array([s for c in cs for s in c["model_fp"]], float),
@@ -796,13 +845,13 @@ def evaluate(packed, mult):
     return out
 
 
-def bootstrap(packed, pos, neg, B, seed):
-    """Lấy mẫu lại theo ẢNH, tách ảnh có nốt và không nốt; ngưỡng tính lại."""
+def bootstrap(packed, strata, B, seed):
+    """Lấy mẫu lại theo ẢNH trong từng loại ảnh; ngưỡng tính lại."""
     rng = np.random.default_rng(seed)
     rows = []
     for _ in range(B):
         m = {}
-        for ids in (pos, neg):
+        for ids in strata:
             if ids:
                 m.update(zip(ids, np.bincount(rng.integers(0, len(ids), len(ids)),
                                               minlength=len(ids))))
@@ -822,28 +871,27 @@ def main(a):
     marks = read_marks(df)
     rads_of = df.groupby("image_id")["rad_id"].agg(lambda s: sorted(set(s))).to_dict()
 
-    neg_all = Counter(r for i, rs in rads_of.items() if i not in marks for r in rs)
-    neg_in = Counter(r for i in peaks if i not in marks for r in rads_of[i])
-    cases = build_cases(peaks, marks, rads_of, dims, size, a.margin)
-    keep = {r for r in neg_all if neg_in[r] >= a.min_neg}
-    dropped = sorted({c["rad"] for c in cases} - keep)
-    cases = [c for c in cases if c["rad"] in keep]
-    weight = {r: neg_all[r] / neg_in[r] for r in keep}
+    kinds = image_kinds(df)
+    weight, keep, dropped = reader_weights(kinds, rads_of, peaks, a.min_neg)
+    if not keep:
+        raise SystemExit("CONG HONG: khong bac si nao du anh khong not trong nhom")
+    cases = [c for c in build_cases(peaks, marks, rads_of, kinds, dims, size, a.margin)
+             if c["rad"] in keep]
     packed = pack(cases, weight)
     ids = sorted({c["image"] for c in cases})
-    pos = [i for i in ids if i in marks]
-    neg = [i for i in ids if i not in marks]
+    strata = [[i for i in ids if kinds[i] == k] for k in ("pos", "other", "nf")]
     est = evaluate(packed, {i: 1 for i in ids})
-    ci = bootstrap(packed, pos, neg, a.B, a.seed)
+    ci = bootstrap(packed, strata, a.B, a.seed)
     rep = {"margin": a.margin, "B": a.B, "n_cases": len(cases),
            "n_ref": {f"{l}/2": int(sum((d["lev"] == l).sum() for d in packed.values()))
                      for l in (1, 2)},
-           "readers": sorted(keep), "dropped_readers": dropped, "weight": weight,
+           "n_pos_images": len(strata[0]), "readers": keep, "dropped_readers": dropped,
+           "weight": {f"{r}/{k}": v for (r, k), v in weight.items()},
            "estimate": est, "ci95": ci}
     json.dump(rep, open(a.out, "w"), indent=2)
     for k in est:
         print(f"{k:12s} {est[k]:7.3f}  [{ci[k][0]:.3f}; {ci[k][1]:.3f}]")
-    print("bac si bi bo (qua it anh khong not trong nhom):", dropped)
+    print("bac si duoc giu:", keep, "| bi bo:", dropped)
 
 
 if __name__ == "__main__":
@@ -863,7 +911,7 @@ if __name__ == "__main__":
 - [ ] **Step 4: Chạy test, phải đạt**
 
 Run: `python3 -m pytest -q tests/test_vindr_reader_model.py`
-Expected: 3 passed
+Expected: 5 passed
 
 - [ ] **Step 5: Commit**
 
@@ -880,7 +928,7 @@ Co-Authored-By: Claude Code <noreply@anthropic.com>"
 python vindr_reader_model.py --peaks runs/scores_vindr_cpu_m21.json --ann $ANN --meta-csv $META > reader.log 2>&1; echo rc=$?; cat reader.log
 ```
 
-**Cổng:** `fp_model` không lớn hơn `fp_human`. Nếu `dropped_readers` chứa R8, R9 hoặc R10 thì **không báo cáo kết quả**: ba người này đọc 94% ảnh bất thường, nên nhóm 600 ảnh không đại diện cho họ và phải lấy thêm ảnh không nốt.
+**Cổng:** `fp_model` không lớn hơn `fp_human`. Dự kiến chỉ R8, R9, R10 được giữ: họ luôn đọc cùng nhau trên 773/826 ảnh có nốt. R1–R7 chưa từng đánh dấu nốt nào; R11–R17 chỉ có 1–7 ảnh loại "other" trong nhóm. Nếu một trong ba người R8–R10 bị bỏ thì **không báo cáo kết quả**. Kết luận chỉ nói được về ba người này.
 
 **Cách đọc:** `human_1/2` thấp nghĩa là chính bác sĩ cũng hay không đồng ý ở tầng khó. `diff_1/2` cho biết mô hình còn kém bác sĩ bao nhiêu trên **cùng** tập nốt. Hạn chế phải ghi: bác sĩ chỉ được chấm bằng tâm hộp, và tham chiếu hai người không phải sự thật.
 
@@ -1250,7 +1298,7 @@ if __name__ == "__main__":
 - [ ] **Step 2: Chạy toàn bộ test**
 
 Run: `python3 -m pytest -q tests`
-Expected: 16 passed
+Expected: 18 passed
 
 - [ ] **Step 3: Commit**
 
