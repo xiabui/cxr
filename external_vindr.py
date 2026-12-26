@@ -123,7 +123,7 @@ def main(a):
     # ---- chạy trên toàn bộ ảnh ----
     nod_scores, fp_scores, n_img, n_nod = [], [], 0, 0
     recs = []          # điểm thô theo từng ảnh, đầu vào cho bootstrap_ci.py
-    for k, (iid, boxes) in enumerate(sorted(GT.items()), 1):
+    for k, (iid, boxes) in enumerate(sorted(GT.items())[:a.limit], 1):
         p = os.path.join(img_dir, iid + ".png")
         gray = cv2.imread(p, cv2.IMREAD_GRAYSCALE)
         if gray is None:
@@ -155,6 +155,10 @@ def main(a):
         recs.append({"image": iid,
                      "nodules": [{"score": float(v), "subtlety": 0} for v in best],
                      "fps": [float(v) for v in fps_img]})
+        if a.dump_peaks:
+            # toạ độ trên ảnh size x size, chưa khớp với hộp nào
+            recs[-1]["peaks"] = [[px * stride, py * stride, sc]
+                                 for px, py, sc in peaks]
         n_nod += len(boxes); n_img += 1
         if k % 200 == 0:
             print(f"  {k}/{len(GT)}")
@@ -211,6 +215,10 @@ if __name__ == "__main__":
     p.add_argument("--bs-ckpt", default="checkpoints/bone_suppression_unet.pt")
     p.add_argument("--blend", type=float, default=0.7)
     p.add_argument("--peak-dist", type=int, default=10)
+    p.add_argument("--dump-peaks", action="store_true",
+                   help="lưu toạ độ đỉnh để khớp lại với bộ nhãn khác")
+    p.add_argument("--limit", type=int, default=None,
+                   help="chỉ chạy N ảnh đầu, để đo thời gian")
     p.add_argument("--tag", default=None, help="hậu tố tên file kết quả")
     p.add_argument("--margin", type=float, default=0.0,
                    help="nới biên hộp khi đối sánh, đơn vị điểm ảnh")
