@@ -1,5 +1,9 @@
+import argparse
+import json
+
 import cv2
 import numpy as np
+import pytest
 import jsrt_bone_analysis as J
 import jsrt_bone_index as I
 
@@ -43,8 +47,44 @@ def test_shift_detects_translation_not_polarity():
     assert abs(I.shift_between(a, np.roll(a, 8, 1)) - 8) < 1
 
 
+def test_exclude_drops_the_nodule_from_reference():
+    m = np.zeros((512, 512), np.float32)
+    cv2.circle(m, (150, 200), 10, 100, -1)  # xương chỉ nằm trên nốt
+    lung = np.zeros((512, 512), bool)
+    lung[100:420, 80:430] = True
+    k = I.kernel(0, 7)
+    assert I.rank_at(m, lung, 150, 200, k) < 1
+    assert I.rank_at(m, lung, 150, 200, k, exclude=14) == 1.0
+    assert I.rank_at(m, lung, 150, 200, k) == I.rank_at(m, lung, 150, 200, k, exclude=0.0)
+
+
+def test_empty_reference_gives_nan():
+    m = np.zeros((512, 512), np.float32)
+    lung = np.zeros((512, 512), bool)
+    lung[198:203, 148:153] = True
+    assert np.isnan(I.rank_at(m, lung, 150, 200, I.kernel(0, 7), exclude=14))
+
+
+def _scores_file(path, seed):
+    data = {"seed": seed, "images": [
+        {"image": "a", "nodules": [{"score": .9}], "fps": [.5]},
+        {"image": "b", "nodules": [], "fps": [.1]}]}
+    path.write_text(json.dumps(data))
+
+
+def test_main_rejects_arms_with_different_seeds(tmp_path):
+    _scores_file(tmp_path / "plain_s0.json", 0)
+    _scores_file(tmp_path / "unet_s0.json", 1)
+    a = argparse.Namespace(index=str(tmp_path / "missing.csv"),
+                           plain=str(tmp_path / "plain_s*.json"),
+                           unet=str(tmp_path / "unet_s*.json"),
+                           B=10, seed=0, out=str(tmp_path / "out.json"))
+    with pytest.raises(SystemExit):
+        J.main(a)
+
+
 def test_analysis_recovers_planted_interaction():
-    """Khử xương chỉ cứu nốt bị che: gain dương, miss âm."""
+    """Khử xương chỉ cứu nốt bị che: gain dương, detect âm."""
     rng = np.random.default_rng(1)
     n = 247
     z = np.full(n, np.nan)
@@ -59,4 +99,4 @@ def test_analysis_recovers_planted_interaction():
     plain = [arm(np.where(z[:154] > 0, .2, .7)) for _ in range(5)]
     unet = [arm(np.full(154, .7)) for _ in range(5)]
     r = J.analyse(plain, unet, cov, 200, 0)
-    assert r["miss"]["ci95"][1] < 0 < r["gain"]["ci95"][0]
+    assert r["detect"]["ci95"][1] < 0 < r["gain"]["ci95"][0]

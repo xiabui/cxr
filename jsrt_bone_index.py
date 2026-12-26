@@ -10,6 +10,8 @@ hay tỉ lệ cường độ giữa hai ảnh.
   bone_disc : trong đĩa bán kính r = max(đường kính/2, 5 mm)
   bone_ring : vành từ r tới 2r, không chứa nốt; dùng để kiểm trường hợp phần
               mềm khử xương xoá luôn một phần nốt
+  bone_disc_excl : như bone_disc, nhưng tham chiếu bỏ vùng cách nốt 2r;
+              chỉ dùng để kiểm độ nhạy, không phải chỉ số chính
 """
 import argparse
 import csv
@@ -40,11 +42,21 @@ def kernel(r_in, r_out):
     return k / k.sum()
 
 
-def rank_at(bone, lung, x, y, k):
+def rank_at(bone, lung, x, y, k, exclude=0.0):
+    """Hạng của đĩa tại (x, y) trong tham chiếu = các điểm phổi.
+    exclude > 0: bỏ khỏi tham chiếu mọi điểm cách (x, y) không quá exclude px,
+    để xương nằm ngay trên nốt không tự làm tham chiếu của chính nó.
+    Tham chiếu rỗng thì trả về nan."""
     # làm tròn: filter2D qua FFT để lại nhiễu ~1e-14, phá các giá trị bằng nhau
     m = np.round(cv2.filter2D(bone, cv2.CV_32F, k, borderType=cv2.BORDER_REFLECT), 3)
     v = m[int(np.clip(round(y), 0, SIZE - 1)), int(np.clip(round(x), 0, SIZE - 1))]
-    ref = m[lung]
+    keep = lung
+    if exclude > 0:
+        yy, xx = np.mgrid[0:SIZE, 0:SIZE]
+        keep = lung & (np.hypot(xx - x, yy - y) > exclude)
+    ref = m[keep]
+    if ref.size == 0:
+        return float("nan")
     return float(((ref < v).sum() + 0.5 * (ref == v).sum()) / ref.size)
 
 
@@ -94,6 +106,8 @@ def main(a):
         rows.append({"image": stem, "subtlety": int(r["subtlety"]), "diameter_mm": diam,
                      "bone_disc": rank_at(bone, lung, x, y, kernel(0, rad)),
                      "bone_ring": rank_at(bone, lung, x, y, kernel(rad, 2 * rad)),
+                     "bone_disc_excl": rank_at(bone, lung, x, y, kernel(0, rad),
+                                               exclude=2 * rad),
                      "in_lung": int(lung[int(np.clip(y, 0, 511)), int(np.clip(x, 0, 511))]),
                      "lung_frac": float(lung.mean()), "shift_px": shifts[stem]})
         if len(tiles) < 12:

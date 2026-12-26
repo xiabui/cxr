@@ -1,8 +1,10 @@
 """jsrt_bone_analysis.py — phần X1: xương che có liên quan tới bỏ sót không? (CPU)
 
 Hai câu hỏi, cùng một hồi quy tuyến tính có hiệu chỉnh độ khó và log đường kính:
-  miss : mô hình KHÔNG khử xương có phát hiện kém hơn ở nốt bị che nhiều?
-  gain : mức tăng nhờ khử xương có dồn vào nốt bị che nhiều? (tương tác)
+  detect : xác suất phát hiện của mô hình KHÔNG khử xương thay đổi thế nào theo
+           mức xương che? Hệ số ÂM nghĩa là phát hiện kém hơn ở nốt bị che nhiều.
+  gain   : mức tăng nhờ khử xương có dồn vào nốt bị che nhiều? (tương tác)
+           Hệ số DƯƠNG nghĩa là mức tăng dồn vào nốt bị che nhiều.
 Hệ số là số điểm phần trăm khi chỉ số tăng 1 độ lệch chuẩn. Bootstrap hai tầng
 (ảnh và hạt giống, bắt cặp), ngưỡng 1 FP/ảnh tính lại trong mỗi lần.
 Kết quả mang tính THĂM DÒ: chỉ có tối đa 154 nốt.
@@ -16,13 +18,15 @@ import numpy as np
 
 
 def load_arm(pattern):
-    """-> (tên ảnh, danh sách theo hạt: (điểm nốt [n_ảnh], danh sách FP))."""
+    """-> (tên ảnh, danh sách theo hạt: (điểm nốt [n_ảnh], danh sách FP),
+           danh sách hạt giống đọc từ file, None nếu file không ghi)."""
     files = sorted(glob.glob(pattern))
     if not files:
         raise SystemExit(f"khong co file {pattern}")
-    ids, runs = None, []
+    ids, runs, seeds = None, [], []
     for f in files:
-        im = {r["image"]: r for r in json.load(open(f))["images"]}
+        d = json.load(open(f))
+        im = {r["image"]: r for r in d["images"]}
         if ids is None:
             ids = sorted(im)
         if sorted(im) != ids:
@@ -34,7 +38,8 @@ def load_arm(pattern):
             if im[i]["nodules"]:
                 sc[k] = im[i]["nodules"][0]["score"]
         runs.append((sc, [np.asarray(im[i]["fps"], float) for i in ids]))
-    return ids, runs
+        seeds.append(d.get("seed"))
+    return ids, runs, seeds
 
 
 def detected(run, idx, rate=1.0):
@@ -67,7 +72,7 @@ def analyse(plain, unet, cov, B, seed):
                    for _ in range(B)])
     return {nm: {"slope": float(est[j]), "se": float(bt[:, j].std(ddof=1)),
                  "ci95": [float(v) for v in np.percentile(bt[:, j], [2.5, 97.5])]}
-            for j, nm in enumerate(("miss", "gain"))}
+            for j, nm in enumerate(("detect", "gain"))}
 
 
 def covariates(ids, rows, name, lung_only=False):
@@ -83,18 +88,21 @@ def covariates(ids, rows, name, lung_only=False):
 
 
 def main(a):
-    ids, plain = load_arm(a.plain)
-    ids_u, unet = load_arm(a.unet)
+    ids, plain, seeds_p = load_arm(a.plain)
+    ids_u, unet, seeds_u = load_arm(a.unet)
     if ids != ids_u or len(plain) != len(unet):
         raise SystemExit("hai nhanh khong bat cap")
+    if seeds_p != seeds_u:
+        raise SystemExit(f"hai nhanh khac hat giong: {seeds_p} so voi {seeds_u}")
     rows = list(csv.DictReader(open(a.index)))
     res = {"n_nodules": len(rows), "n_seeds": len(plain), "B": a.B}
     for nm, col, lung in (("disc", "bone_disc", False), ("ring", "bone_ring", False),
-                          ("disc_in_lung", "bone_disc", True)):
+                          ("disc_in_lung", "bone_disc", True),
+                          ("disc_excl", "bone_disc_excl", False)):
         cov = covariates(ids, rows, col, lung)
         res[nm] = analyse(plain, unet, cov, a.B, a.seed)
         res[nm]["n"] = int(np.isfinite(cov[:, 0]).sum())
-        for q in ("miss", "gain"):
+        for q in ("detect", "gain"):
             r = res[nm][q]
             print(f"{nm:13s} {q}: {r['slope']:+5.1f} [{r['ci95'][0]:+.1f}; {r['ci95'][1]:+.1f}]")
     json.dump(res, open(a.out, "w"), indent=2)
