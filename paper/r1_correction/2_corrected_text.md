@@ -66,6 +66,18 @@ check was chosen after the failures were found, and the detector itself was
 trained on channels made with the same mask.
 ```
 
+**In the same section, the sentence "The two heads differ in exactly one thing: both
+are trained on single, unaugmented variants of the same images, by the same script,
+for the same 60 epochs." becomes**
+
+```latex
+By design the two heads differ only in that channel: both are trained on single,
+unaugmented variants of the same images, by the same script, for the same 60
+epochs. Neither run was seeded, however, so they also differ in initialisation
+and batch order, and each arm is a single training run. The interval below
+describes the sampling of images only.
+```
+
 ## 4. Response to Reviewer #3
 
 - **Item 7, "Also addressed".** After "a partially suppressed image rather than a
@@ -77,6 +89,8 @@ trained on channels made with the same mask.
   the first 600 nodule-free images in the annotation file as negatives, of which
   315 were read as `No finding` by all three radiologists and 285 carry another
   annotated abnormality".
+- **Item 11(d).** The two heads do not "differ in exactly one thing". Neither run was
+  seeded, so initialisation and batch order also differ.
 
 Some pointers in the same response are also out of date. The manuscript itself is
 numbered correctly.

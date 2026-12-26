@@ -1878,9 +1878,11 @@ xương được huấn luyện trên JSRT rồi đem áp cho ảnh VinDr có h�
 bao nhiêu phần của mức sụt ngoại là do chính kênh đó chứ không do bộ phát hiện?
 Chúng tôi đã chạy phép đối chứng. Một head thứ hai được huấn luyện trên cùng 247
 ảnh JSRT với kênh thứ hai thay bằng bản lặp của kênh thứ nhất --- không khử xương
-gì cả --- rồi áp cho cùng nhóm dữ liệu ngoài. Hai head khác nhau đúng một thứ: cả
-hai đều do cùng script sinh ra từ một biến thể không tăng cường của cùng các ảnh,
-qua cùng 60 epoch.
+gì cả --- rồi áp cho cùng nhóm dữ liệu ngoài. Theo thiết kế, hai head chỉ khác
+nhau ở kênh ấy: cả hai đều do cùng script sinh ra từ một biến thể không tăng cường
+của cùng các ảnh, qua cùng 60 epoch. Tuy nhiên cả hai lần chạy đều không gieo hạt
+giống, nên chúng còn khác nhau ở khởi tạo và thứ tự lô, và mỗi nhánh chỉ là một lần
+huấn luyện. Khoảng tin cậy dưới đây chỉ mô tả việc lấy mẫu ảnh.
 
 \begin{table}[t]
 \centering

@@ -1,6 +1,8 @@
+diff --git a/paper/main.tex b/paper/main.tex
+index 20c11ba..9022ae9 100644
 --- a/paper/main.tex
 +++ b/paper/main.tex
-@@ -482,6 +482,19 @@
+@@ -482,6 +482,19 @@ channel of the detector is therefore a partially suppressed image rather than a
  full soft-tissue reconstruction, and the same function is used for JSRT and for
  VinDr-CXR.
  
@@ -20,7 +22,7 @@
  \paragraph{Augmentation.}
  Where augmentation is used, each image contributes eight variants. Variant~0 is
  the unmodified image. Variants 1--7 apply one affine transform --- rotation
-@@ -1922,8 +1935,16 @@
+@@ -1922,8 +1935,16 @@ decoder was trained on all of JSRT and never saw VinDr.
  
  \paragraph{How the cohort was assembled.}
  From the VinDr-CXR training release we took every image carrying at least one
@@ -39,7 +41,21 @@
  independently by three radiologists, so one lesion may carry up to three boxes;
  boxes of the same class overlapping at IoU above threshold were merged, reducing
  2{,}580 boxes to 1{,}795 lesions. We used the training release rather than the
-@@ -2021,7 +2042,11 @@
+@@ -1996,9 +2017,11 @@ different appearance, so how much of the external drop comes from that channel
+ rather than from the detector? We ran the control. A second head was trained on
+ the same 247 JSRT images with the second channel replaced by a repeat of the
+ first --- no suppression at all --- and applied to the same external cohort.
+-The two heads differ in exactly one thing: both are trained on single,
++By design the two heads differ only in that channel: both are trained on single,
+ unaugmented variants of the same images, by the same script, for the same 60
+-epochs.
++epochs. Neither run was seeded, however, so they also differ in initialisation
++and batch order, and each arm is a single training run. The interval below
++describes the sampling of images only.
+ 
+ \begin{table}[t]
+ \centering
+@@ -2021,7 +2044,11 @@ The channel is worth nothing on the external cohort: $+0.0$ CPM points
  $[-0.9,\,+0.8]$, $p = 0.99$, and every individual operating point from 0.125 to
  4.0 false positives per image has an interval containing zero
  (Table~\ref{tab:extchannel}). At the matched tolerance the suppressed channel is
@@ -52,13 +68,14 @@
  
  This is worth stating alongside the internal result rather than buried in a
  limitation. Internally the same channel is worth $+2.9$ CPM points
+diff --git a/paper/main_vi.tex b/paper/main_vi.tex
+index 47a3d1c..2821755 100644
 --- a/paper/main_vi.tex
 +++ b/paper/main_vi.tex
-@@ -430,6 +430,17 @@
- để hạn chế tạo tác viền và khử quá tay. Kênh đầu vào thứ hai của bộ phát hiện vì
+@@ -431,6 +431,17 @@ mặt nạ thì giữ nguyên ảnh gốc. Cách này được đưa vào trong
  vậy là một ảnh khử xương MỘT PHẦN chứ không phải một bản tái tạo mô mềm hoàn
  toàn, và cùng một hàm được dùng cho JSRT và cho VinDr-CXR.
-+
+ 
 +Mặt nạ này còn thô: ngưỡng Otsu kèm làm sạch hình thái học, giữ hai vùng sáng lớn
 +nhất, nên có thể gồm cả không khí ngoài cơ thể. Chúng tôi kiểm lại nó về sau bằng
 +một phép tách phổi tự động chặt hơn, loại các vùng chạm mép ảnh. Mặt nạ phủ chưa
@@ -69,10 +86,11 @@
 +đều dùng mặt nạ này, kể cả phép đối chứng rò rỉ. Bỏ 16 ảnh JSRT ấy khỏi phép đánh
 +giá, không huấn luyện lại, thì mức tăng qua năm hạt giống đổi từ $+2{,}9$ thành
 +$+2{,}4$ điểm CPM $[+0{,\,}2;\,+4{,\,}7]$. Chúng tôi chưa đo mức tăng với mặt nạ đúng.
- 
++
  \paragraph{Tăng cường dữ liệu.}
  Khi dùng tăng cường, mỗi ảnh góp tám biến thể. Biến thể~0 là ảnh không đổi. Biến
-@@ -1788,8 +1799,16 @@
+ thể 1--7 áp một phép affine --- góc quay lấy đều trong
+@@ -1788,8 +1799,16 @@ trên toàn bộ JSRT và chưa bao giờ thấy VinDr.
  
  \paragraph{Nhóm dữ liệu được lập như thế nào.}
  Từ bản phát hành huấn luyện của VinDr-CXR, chúng tôi lấy mọi ảnh có ít nhất một
@@ -91,7 +109,22 @@
  chú thích độc lập, nên một tổn thương có thể mang tới ba hộp; các hộp cùng lớp
  chồng nhau quá ngưỡng IoU được gộp lại, giảm 2.580 hộp còn 1.795 tổn thương.
  Chúng tôi dùng bản huấn luyện thay vì tập kiểm tra đồng thuận năm người đọc sạch
-@@ -1883,7 +1902,10 @@
+@@ -1859,9 +1878,11 @@ xương được huấn luyện trên JSRT rồi đem áp cho ảnh VinDr có h
+ bao nhiêu phần của mức sụt ngoại là do chính kênh đó chứ không do bộ phát hiện?
+ Chúng tôi đã chạy phép đối chứng. Một head thứ hai được huấn luyện trên cùng 247
+ ảnh JSRT với kênh thứ hai thay bằng bản lặp của kênh thứ nhất --- không khử xương
+-gì cả --- rồi áp cho cùng nhóm dữ liệu ngoài. Hai head khác nhau đúng một thứ: cả
+-hai đều do cùng script sinh ra từ một biến thể không tăng cường của cùng các ảnh,
+-qua cùng 60 epoch.
++gì cả --- rồi áp cho cùng nhóm dữ liệu ngoài. Theo thiết kế, hai head chỉ khác
++nhau ở kênh ấy: cả hai đều do cùng script sinh ra từ một biến thể không tăng cường
++của cùng các ảnh, qua cùng 60 epoch. Tuy nhiên cả hai lần chạy đều không gieo hạt
++giống, nên chúng còn khác nhau ở khởi tạo và thứ tự lô, và mỗi nhánh chỉ là một lần
++huấn luyện. Khoảng tin cậy dưới đây chỉ mô tả việc lấy mẫu ảnh.
+ 
+ \begin{table}[t]
+ \centering
+@@ -1883,7 +1904,10 @@ Kênh này không đáng gì trên nhóm dữ liệu ngoài: $+0{,}0$ điểm CP
  $[-0{,\,}9;\,+0{,\,}8]$, $p = 0{,}99$, và mọi điểm vận hành riêng lẻ từ 0,125 tới
  4,0 dương tính giả mỗi ảnh đều có khoảng chứa số không
  (Bảng~\ref{tab:kenhngoai-vi}). Ở dung sai khớp, nhánh có khử xương nếu có gì thì

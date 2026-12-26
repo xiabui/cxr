@@ -2017,9 +2017,11 @@ different appearance, so how much of the external drop comes from that channel
 rather than from the detector? We ran the control. A second head was trained on
 the same 247 JSRT images with the second channel replaced by a repeat of the
 first --- no suppression at all --- and applied to the same external cohort.
-The two heads differ in exactly one thing: both are trained on single,
+By design the two heads differ only in that channel: both are trained on single,
 unaugmented variants of the same images, by the same script, for the same 60
-epochs.
+epochs. Neither run was seeded, however, so they also differ in initialisation
+and batch order, and each arm is a single training run. The interval below
+describes the sampling of images only.
 
 \begin{table}[t]
 \centering

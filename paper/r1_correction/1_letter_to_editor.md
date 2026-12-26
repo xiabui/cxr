@@ -37,7 +37,11 @@ channel is largely the unsuppressed original.
 
 These checks were made after the errors were found and are exploratory.
 
-The attached sheet gives the replacement wording and carries no author names,
+The attached sheet also corrects one sentence about the external comparison:
+the two detection heads were trained without a fixed random seed, so they
+differ in initialisation as well as in the bone-suppression channel.
+
+The sheet gives the replacement wording and carries no author names,
 so it can be passed to the reviewers. We have not changed the submitted files.
 Please let us know whether you would like a corrected manuscript now, or would
 prefer that we make these changes at the next revision or in proof.
