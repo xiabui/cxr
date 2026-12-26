@@ -1,0 +1,144 @@
+{
+  "n_images": 1426,
+  "readers_per_image": {
+    "3": 1426
+  },
+  "old": {
+    "n": 1795,
+    "n_rad": {
+      "1": 1224,
+      "3": 207,
+      "2": 361,
+      "4": 2,
+      "5": 1
+    }
+  },
+  "new": {
+    "n": 1745,
+    "n_rad": {
+      "1": 1180,
+      "3": 207,
+      "2": 358
+    },
+    "n_region_boxes": 63,
+    "n_images_with_region": 27
+  },
+  "small": {
+    "patch_px": 13.837837837837839,
+    "n": 702,
+    "n_rad": {
+      "1": 546,
+      "2": 132,
+      "3": 24
+    }
+  },
+  "per_reader": {
+    "R1": {
+      "images": 56,
+      "nodules": 0,
+      "solo": 0,
+      "solo_share_of_own": null
+    },
+    "R10": {
+      "images": 1114,
+      "nodules": 828,
+      "solo": 386,
+      "solo_share_of_own": 0.46618357487922707
+    },
+    "R11": {
+      "images": 62,
+      "nodules": 16,
+      "solo": 8,
+      "solo_share_of_own": 0.5
+    },
+    "R12": {
+      "images": 64,
+      "nodules": 12,
+      "solo": 5,
+      "solo_share_of_own": 0.4166666666666667
+    },
+    "R13": {
+      "images": 80,
+      "nodules": 18,
+      "solo": 11,
+      "solo_share_of_own": 0.6111111111111112
+    },
+    "R14": {
+      "images": 76,
+      "nodules": 27,
+      "solo": 18,
+      "solo_share_of_own": 0.6666666666666666
+    },
+    "R15": {
+      "images": 69,
+      "nodules": 16,
+      "solo": 8,
+      "solo_share_of_own": 0.5
+    },
+    "R16": {
+      "images": 92,
+      "nodules": 17,
+      "solo": 6,
+      "solo_share_of_own": 0.35294117647058826
+    },
+    "R17": {
+      "images": 22,
+      "nodules": 4,
+      "solo": 1,
+      "solo_share_of_own": 0.25
+    },
+    "R2": {
+      "images": 95,
+      "nodules": 0,
+      "solo": 0,
+      "solo_share_of_own": null
+    },
+    "R3": {
+      "images": 68,
+      "nodules": 0,
+      "solo": 0,
+      "solo_share_of_own": null
+    },
+    "R4": {
+      "images": 43,
+      "nodules": 0,
+      "solo": 0,
+      "solo_share_of_own": null
+    },
+    "R5": {
+      "images": 90,
+      "nodules": 0,
+      "solo": 0,
+      "solo_share_of_own": null
+    },
+    "R6": {
+      "images": 66,
+      "nodules": 0,
+      "solo": 0,
+      "solo_share_of_own": null
+    },
+    "R7": {
+      "images": 48,
+      "nodules": 0,
+      "solo": 0,
+      "solo_share_of_own": null
+    },
+    "R8": {
+      "images": 1121,
+      "nodules": 745,
+      "solo": 370,
+      "solo_share_of_own": 0.4966442953020134
+    },
+    "R9": {
+      "images": 1112,
+      "nodules": 834,
+      "solo": 367,
+      "solo_share_of_own": 0.44004796163069543
+    }
+  },
+  "negatives": {
+    "n": 600,
+    "all_no_finding": 315,
+    "with_other_finding": 285
+  }
+}
