@@ -13,7 +13,7 @@ numbers refer to the revised manuscript unless marked R1; the last section maps
 the old numbers to the new ones.
 
 We also list, under *Corrections we found ourselves*, errors in R1 that the
-report did not raise. Two of them concern statements in our previous letter.
+report did not raise. Some of them were repeated in our previous letter.
 
 ## Major comments
 
@@ -113,7 +113,14 @@ corrected." The review process is not mentioned.
    *p* = 0.50. Every individual operating point has an interval containing zero.
 3. **Hyperparameters.** Section 3.4 now says that the absolute CPM values may be
    somewhat optimistic and that the paired comparisons are less affected.
-4. **RAD-DINO image list.** [PENDING: result of the identifier check]
+4. **RAD-DINO image list.** Checked. The published list for the checkpoint we use
+   has 882,775 entries. None matches any of the 1,426 VinDr-CXR identifiers we
+   evaluate, and none has the file-name format of VinDr-CXR or JSRT, which
+   also covers images we did not evaluate. All entries lie under the five
+   declared sources. A search of identifiers cannot exclude an image re-released
+   in another data set under a new name. Related Work reports the result,
+   and `check_raddino_overlap.py` repeats it. The check also exposed an error of
+   ours; see correction (i).
 5. **Clean version.** Supplied with this submission, alongside the version with
    tracked changes.
 
@@ -163,6 +170,11 @@ also differ in initialisation and batch order. The text now says so.
 VinDr-CXR gave some wrong numbers. In R1 numbering, the external validation was
 Section 4.14 (not 4.13) with Table 15 (not 13), and the external stratification
 was Section 4.15 (not 4.14) with Tables 17 and 18 (not 14 and 15).
+
+**(i) Size of the RAD-DINO pre-training set (Related Work).** R1 and our previous
+letter said that the public checkpoint rests on 748,336 images. We had obtained
+that by subtracting the private cohort from the total in the RAD-DINO paper. The
+published list and the model card both give 882,775. No result depends on the figure.
 
 ## Where things have moved
 

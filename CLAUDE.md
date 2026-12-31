@@ -266,7 +266,7 @@ Bản thảo trong `paper/` đã được định khung lại theo bằng chứn
    không thích nghi được, ảnh biến đổi lệch khỏi phân bố pre-training.
 3. **Nhóm subtlety 1 kháng lại mọi cấu hình**, dao động 0-8% kể cả với mô hình
    nền quy mô lớn. Quy mô pre-training không tự giải quyết được nốt khó nhất.
-   (Con số 882.775 từng dùng là SAI — xem mục 9.)
+   (Con số 882.775 là ĐÚNG cho checkpoint công khai — xem đính chính ở mục 8b.1.)
 
 Lưu ý: chênh lệch nhóm 1 giữa 8,0% và 4,0% chỉ là **một nốt trên 25**, nằm trong
 dao động ngẫu nhiên. Không được diễn giải là cấu hình nào tốt hơn.
@@ -403,6 +403,13 @@ Xếp theo tỷ lệ lợi ích trên công sức:
 ## 8b. BA ĐÍNH CHÍNH QUAN TRỌNG (15/09/2026) — sửa cả trong quyển và slide
 
 ### 1. Số ảnh huấn luyện RAD-DINO: KHÔNG phải 882.775
+
+> **ĐÍNH CHÍNH 31/12/2026: mục này SAI, 882.775 mới là số ĐÚNG** cho checkpoint
+> `microsoft/rad-dino`. Danh sách `training_images.csv` có đúng 882.775 dòng và
+> trang mô hình ghi cùng con số (MIMIC 368.960, CheXpert 223.648, PadChest
+> 136.787, NIH 112.120, BRAX 41.260). Số ~748k là tôi SUY RA bằng phép trừ
+> 838.336 − 90.000 từ bài gốc, không tra nguồn. Nếu quyển hay slide đã sửa theo
+> mục này thì phải sửa lại thành 882.775.
 
 Bài gốc ghi **838k** ở phần đóng góp và Bảng 4 (Multi-CXR 838k). Nhưng còn một
 điểm tinh vi hơn:
@@ -3408,3 +3415,7 @@ sáu gạch đầu dòng rồi báo "xong"; toàn văn .docx đòi nhiều hơn 
 Mã trên kho từng CŨ HƠN mã đã chạy trên máy chủ; trước khi phát hành phải so
 md5 hai bên. `seed_pooled_ci.py` luôn ghi đè `runs/seed_pooled_ci.json` (file phát
 hành) — chạy nó trong thư mục tạm có `runs/` riêng.
+
+**Minor 4 đã kiểm (31/12/2026):** `check_raddino_overlap.py` trên danh sách ảnh
+RAD-DINO: 0/1.426 mã VinDr, 0 tên theo định dạng JSRT hay VinDr. Cùng lúc lộ ra số
+748.336 trong bài R1 là sai, đúng là **882.775** (mục (i) trong thư R2).

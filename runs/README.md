@@ -49,6 +49,7 @@ produced the runs (1 = original machine, 2 = rebuilt machine; both PyTorch
 | `scores_plain_m14`, `scores_plain_m21` | VinDr-CXR, 3-channel detector | 14 | 2 |
 | `ci_compare_plain_m14_vs_vindr_m14` | external channel contrast at the matched margin | 14 | - |
 | `vindr_strat_ci`, `vindr_regression`, `vindr_crosstab_ci` | VinDr stratification, regression, cross-tabulation | 15, 16, 17 | 1 |
+| `raddino_overlap` | search of the RAD-DINO image list for JSRT and VinDr-CXR | Related Work | - |
 
 Not here: the two single-seed ResNet-34 rows of Tables 1 and 2, whose per-image
 scores were not retained.

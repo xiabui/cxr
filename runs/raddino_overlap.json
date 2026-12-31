@@ -1,0 +1,16 @@
+{
+ "file_sha256": "baab4b9b33f036deb38298b46095de32e39fbc86ffb7c153f1e160c6ce2db007",
+ "n_images": 882775,
+ "per_source": {
+  "BRAX": 41260,
+  "Chexpert": 223648,
+  "NIH_CXR8": 112120,
+  "mimic-cxr-2.0.0_png_518": 368960,
+  "padchest_png_518": 136787
+ },
+ "vindr_ids_tested": 1426,
+ "vindr_ids_found": 0,
+ "vindr_format_found": 0,
+ "jsrt_format_found": 0,
+ "name_found_in_path": 0
+}

@@ -268,15 +268,15 @@ interpreting our results. RAD-DINO as proposed was trained on 838{,}336 images
 drawn from six sources --- BRAX, CheXpert, MIMIC-CXR, ChestX-ray14, PadChest
 and a private in-house cohort of 90{,}000 --- and the authors additionally
 trained a public-data-only variant for release. The \texttt{microsoft/rad-dino}
-checkpoint we use is that public variant, which excludes the private cohort and
-therefore rests on 748{,}336 images. We do not attribute the 838k figure to the
-model we actually ran.
+checkpoint we use is that public variant. Its published image list names
+882{,}775 images from the five public sources, so the 838k figure does not
+describe the model we ran.
 
 Neither JSRT nor VinDr-CXR appears among those pre-training sources. VinDr-CXR
 is used in that work as a classification \emph{evaluation} set, not for
-pre-training, and JSRT is not named at all; the authors publish the image list
-for the released checkpoint, which we have not audited case by case. One
-overlap concerns our own design rather than theirs: ChestX-ray14 contributes 112{,}120 images to RAD-DINO's pre-training and
+pre-training, and JSRT is not named at all. We searched the published image list
+for both. It contains none of the 1{,}426 VinDr-CXR identifiers evaluated here and no
+file name in the format of either data set. One overlap concerns our own design rather than theirs: ChestX-ray14 contributes 112{,}120 images to RAD-DINO's pre-training and
 is also the corpus we use to pre-train the ResNet-34 encoder. The two backbones
 are therefore not independent of each other in their pre-training data, though
 neither has seen JSRT.
@@ -2120,7 +2120,8 @@ seed-averaged intervals), \texttt{twolevel\_ci.py} (two-level bootstrap),
 \texttt{jsrt\_tolerance.py} (re-matching at the tolerances of
 Section~\ref{sec:tol}), \texttt{label\_probe.py} (label consistency of the feature
 caches, with the peaks it reads), \texttt{vindr\_regression.py} and
-\texttt{vindr\_crosstab\_ci.py} (external regression and cell intervals), and
+\texttt{vindr\_crosstab\_ci.py} (external regression and cell intervals), \texttt{check\_raddino\_overlap.py}
+(search of the RAD-DINO image list), and
 \texttt{test\_pairing\_fix.py} and \texttt{test\_aug\_fix.py}, which reproduce the
 implementation defects and verify their repair.
 \end{sloppypar}

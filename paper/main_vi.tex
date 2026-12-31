@@ -226,15 +226,16 @@ diễn giải kết quả của chúng tôi. RAD-DINO như được đề xuất
 838.336 ảnh từ sáu nguồn --- BRAX, CheXpert, MIMIC-CXR, ChestX-ray14, PadChest và
 một nhóm dữ liệu nội bộ riêng tư 90.000 ảnh --- và nhóm tác giả huấn luyện thêm
 một bản chỉ dùng dữ liệu công khai để phát hành. Checkpoint
-\texttt{microsoft/rad-dino} mà chúng tôi dùng chính là bản công khai đó, vốn loại
-nhóm riêng tư ra nên dựa trên 748.336 ảnh. Chúng tôi không gán con số 838 nghìn
-cho mô hình thực sự được chạy.
+\texttt{microsoft/rad-dino} mà chúng tôi dùng chính là bản công khai đó. Danh sách
+ảnh được công bố của nó nêu 882.775 ảnh từ năm nguồn công khai, nên con số 838 nghìn
+không mô tả mô hình mà chúng tôi đã chạy.
 
 Không JSRT lẫn VinDr-CXR xuất hiện trong các nguồn tiền huấn luyện đó. VinDr-CXR
 được dùng trong công trình ấy như một tập \emph{đánh giá} phân loại, không phải
-để tiền huấn luyện, và JSRT không được nêu tên ở đâu cả; nhóm tác giả công bố
-danh sách ảnh của checkpoint đã phát hành, mà chúng tôi chưa soát từng ca. Tuy
-vậy có một chỗ trùng đáng nêu, vì nó liên quan tới thiết kế của chính chúng tôi
+để tiền huấn luyện, và JSRT không được nêu tên ở đâu cả. Chúng tôi đã tìm cả hai
+trong danh sách ảnh được công bố. Danh sách không chứa mã nào trong 1.426 mã
+VinDr-CXR được đánh giá ở đây, và không có tên tệp nào theo định dạng của một trong
+hai bộ. Tuy vậy có một chỗ trùng đáng nêu, vì nó liên quan tới thiết kế của chính chúng tôi
 chứ không phải của họ: ChestX-ray14 góp 112.120 ảnh vào phần tiền huấn luyện của
 RAD-DINO và cũng chính là kho mà chúng tôi dùng để tiền huấn luyện bộ mã hoá
 ResNet-34. Hai backbone vì vậy không độc lập với nhau về dữ liệu tiền huấn luyện,
