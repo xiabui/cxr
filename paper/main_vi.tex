@@ -664,8 +664,7 @@ ResNet-34 còn đổi hai yếu tố cùng lúc.
 Chúng tôi nêu rõ rằng các thí nghiệm có gieo hạt ở phần sau \textbf{không} tái
 lập sự đánh đổi dễ-lấy-khó đó: ở đó mức tăng, nếu rơi vào đâu, thì rơi vào các
 nhóm dễ hơn (Bảng~\ref{tab:batondinh-vi}), điều mà cột mức 1 của
-Bảng~\ref{tab:phantang-vi} \emph{không} cho thấy. Một bản thảo trước đây của bài hàm ý
-điều ngược lại. Mục này được giữ lại vì nó cho thấy phân tầng trông như thế nào
+Bảng~\ref{tab:phantang-vi} \emph{không} cho thấy. Mục này được giữ lại vì nó cho thấy phân tầng trông như thế nào
 trước khi bất kỳ suy luận nào được thực hiện, chứ không phải vì nó chống đỡ một
 khẳng định nào.
 
@@ -1077,8 +1076,7 @@ $+0{,}1$.
 Dòng chỉ lấy mẫu hạt giống đáng chú ý theo chiều ngược lại: với ảnh giữ cố định,
 khoảng là $[+2{,\,}1;\,+3{,\,}8]$, hẹp hơn hẳn hai khoảng kia. Trên backbone
 RAD-DINO đóng băng, phần lớn bất định đến từ việc chúng tôi chỉ có 247 ảnh, chứ
-không từ việc huấn luyện là ngẫu nhiên --- ngược với ấn tượng mà cách diễn đạt
-trong một bản thảo trước đây tạo ra.
+không từ việc huấn luyện là ngẫu nhiên.
 
 \paragraph{Cùng phân tích ấy trên kiến trúc thứ hai.}
 Phát biểu vừa rồi là thuộc tính của backbone này chứ không phải của thiết kế, và
@@ -1992,12 +1990,17 @@ trong JSRT.
 \subsection{Không có bằng chứng về cải thiện ở nhóm khó thấy nhất}
 \label{sec:san-vi}
 
-Qua mọi cấu hình được thử, độ nhạy ở mức 1 --- nhóm cực khó thấy, 25 trên 154
-nốt --- dao động từ 0\% đến 8\%, tức giữa không và hai lần phát hiện trên 25.
-Điều này bao gồm cả cấu hình RAD-DINO.
+Độ nhạy ở mức 1 --- nhóm cực khó thấy, 25 trên 154 nốt --- không bao giờ vượt
+quá bốn lần phát hiện. Qua 59 lần chạy riêng lẻ đứng sau các bảng của bài, nó
+dao động từ 0\% đến 16\%, tức giữa không và bốn lần phát hiện trên 25; còn khi
+đã trung bình qua hạt giống thì mọi nhánh đều ở mức 8\% trở xuống. Điều này bao
+gồm cả các cấu hình RAD-DINO. Bản thân độ phân tán ấy là một phần của luận điểm:
+một nhóm mà ước lượng dịch tới bốn lần phát hiện giữa các lần chạy của cùng một
+cấu hình thì không thể gánh một khẳng định theo chiều nào, và các con số chạy
+đơn ở Bảng~\ref{tab:phantang-vi}, cũng như ở Bảng~S1 của Tài liệu trực tuyến~2,
+phải được đọc với điều đó trong đầu.
 
-Điều mà dữ liệu này \emph{không} xác lập cần nêu trước, vì một bản thảo trước đây
-đã nói quá. Với 25 nốt, khoảng tin cậy chính xác (Clopper--Pearson) 95\% cho một
+Điều mà dữ liệu này \emph{không} xác lập cần nêu trước. Với 25 nốt, khoảng tin cậy chính xác (Clopper--Pearson) 95\% cho một
 lần phát hiện trải
 từ 0,1\% đến 20,4\%, và cho hai lần phát hiện từ 1,0\% đến 26,0\%; với không lần
 phát hiện thì cận trên là 13,7\%. Hiệu số bắt cặp do khử xương ở nhóm này là
@@ -2345,9 +2348,10 @@ mẫu lại. Các nghiên cứu trên bộ dữ liệu cỡ này nên báo cáo 
 nhiều hạt giống và khoảng tin cậy theo ảnh, và báo cáo mức cải thiện theo từng
 nhóm thay vì gộp chung.
 
-Một nhóm đứng nguyên tại chỗ xuyên suốt. Độ nhạy với những nốt khó thấy nhất vẫn
-nằm trong khoảng 0\% đến 8\% qua mọi cấu hình được thử, kể cả một cấu hình dựng
-trên mô hình nền X-quang ngực quy mô lớn. Nhưng trên một mẫu số 25, khoảng tin
+Một nhóm đứng nguyên tại chỗ xuyên suốt. Độ nhạy với những nốt khó thấy nhất
+không bao giờ vượt quá bốn trên 25 ở bất kỳ lần chạy nào, kể cả những cấu hình
+dựng trên mô hình nền X-quang ngực quy mô lớn; còn khi đã trung bình qua hạt
+giống thì không nhánh nào vượt 8\%. Nhưng trên một mẫu số 25, khoảng tin
 cậy nhị thức chính xác rộng đến mức không loại trừ được một mức cải thiện vừa
 phải, nên phát biểu trung thực là \emph{không có bằng chứng} chứ không phải một
 mức sàn đã được chứng minh --- và chúng tôi không tách được hai cách giải thích

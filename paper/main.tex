@@ -741,8 +741,7 @@ No part of the paper's argument rests on this. The runs are single-seed, their
 per-image scores were not retained so no interval can be recovered, and the two
 ResNet-34 configurations differ in two factors at once. The seeded experiments
 that follow do \emph{not} reproduce this easy-for-hard trade: there the gain
-falls, if anywhere, on the easier strata (Table~\ref{tab:bonestrat}); an
-earlier draft of this paper implied otherwise.
+falls, if anywhere, on the easier strata (Table~\ref{tab:bonestrat}).
 
 \begin{table}[t]
 \centering
@@ -1177,9 +1176,7 @@ well, where it ranges from $-0.47$ to $+0.00$ across resampling seeds.
 The seeds-only row is instructive in the other direction: holding images fixed,
 the interval is $[+2.1,\,+3.8]$, much narrower than either of the others. On
 the frozen RAD-DINO backbone most of the uncertainty is in which 247 images one
-has, not in which five training runs. That is the opposite of the impression an
-earlier draft gave when it described a single figure for run-to-run spread as
-the dominant difficulty.
+has, not in which five training runs.
 
 \paragraph{The same analysis on the second architecture.}
 That last statement is a property of this backbone and not of the design, and
@@ -2139,13 +2136,17 @@ beyond anything in JSRT.
 \subsection{No Evidence of Improvement in the Most Subtle Stratum}
 \label{sec:floor}
 
-Across every configuration tested, sensitivity on subtlety level 1 --- the
-extremely subtle stratum, 25 of the 154 nodules --- ranges from 0\% to 8\%, that
-is, between zero and two detections out of 25. This includes the RAD-DINO
-configuration.
+Sensitivity on subtlety level 1 --- the extremely subtle stratum, 25 of the 154
+nodules --- never rises above four detections. Across the 59 individual runs
+behind the tables in this paper it ranges from 0\% to 16\%, that is, between
+zero and four detections out of 25; averaged over seeds, every arm sits at or
+below 8\%. This includes the RAD-DINO configurations. The spread is itself part
+of the point: a stratum whose estimate moves by four detections between runs of
+the same configuration cannot carry a claim in either direction, and the
+single-run figures in Table~\ref{tab:strat}, and in Table~S1 of Online
+Resource~2, should be read with that in mind.
 
-What that does \emph{not} establish is worth stating first, because an earlier
-draft of this paper overstated it. With 25 nodules, an exact (Clopper--Pearson)
+What that does \emph{not} establish is worth stating first. With 25 nodules, an exact (Clopper--Pearson)
 95\% interval on a
 single detection runs from 0.1\% to 20.4\%, and on two detections from 1.0\% to
 26.0\%. The paired difference for bone suppression on this stratum is $-0.8$
@@ -2502,8 +2503,9 @@ variability and image-level intervals together, and report gains per stratum
 rather than in aggregate.
 
 One stratum stayed where it was throughout. Detection of the most subtle
-nodules remained between 0\% and 8\% across every configuration tested,
-including one built on a large-scale chest-radiograph foundation model. On a
+nodules never exceeded four of 25 in any run, including those built on a
+large-scale chest-radiograph foundation model; seed-averaged, no arm exceeded
+8\%. On a
 denominator of 25 the exact binomial interval is far too wide to exclude a
 moderate gain, so the honest statement is an absence of evidence rather than a
 demonstrated floor --- and we cannot separate the two available explanations,
