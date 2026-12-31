@@ -145,10 +145,12 @@ thấy không nên làm vậy.
   \item Một kiến trúc thứ hai chạy ở đúng số hạt giống mà phép tính thiết kế của
         chính chúng tôi chỉ định, chứ không phải ở số chúng tôi đã chọn lúc đầu.
         Mười sáu hạt giống cho $+1{,}2$ $[-0{,\,}6;\,+3{,\,}0]$, nên khử xương vẫn
-        không chứng minh được ở đó --- và khoảng gộp vẫn chạm tới hiệu ứng 2,9
-        điểm mà nó được dựng để phát hiện, điều này định vị trở ngại còn lại ở 247
-        ảnh đánh giá chứ không ở số lần huấn luyện. Ở năm hạt giống, ước lượng
-        điểm mang dấu ngược lại.
+        không chứng minh được ở đó, và $[-1{,\,}9;\,+4{,\,}3]$ khi lấy mẫu lại cả
+        hạt giống. Trên kiến trúc này, khoảng chỉ theo hạt giống và khoảng chỉ
+        theo ảnh rộng ngang nhau (3,9 so với 3,6 điểm), nên không nguồn bất định
+        nào lấn át --- khác với backbone đóng băng, nơi mẫu ảnh lấn át. Vế nào
+        lớn hơn là thuộc tính của từng cấu hình, không phải của thiết kế. Ở năm
+        hạt giống, ước lượng điểm mang dấu ngược lại.
   \item \textbf{Việc rút lại hiệu ứng lớn nhất mà bài này từng báo cáo.} Một
         cuộc kiểm toán mã tăng cường dữ liệu, do vòng phản biện yêu cầu, tìm ra
         hai yếu tố gây lẫn trong chính tương phản ấy --- chênh lệch tám lần về số
@@ -1079,10 +1081,55 @@ qua phân tích đúng hơn này; chỉ là cận dưới tụt từ $+0{,}7$ xu
 $+0{,}1$.
 
 Dòng chỉ lấy mẫu hạt giống đáng chú ý theo chiều ngược lại: với ảnh giữ cố định,
-khoảng là $[+2{,\,}1;\,+3{,\,}8]$, hẹp hơn hẳn hai khoảng kia. Phần lớn bất định
-trong con số này đến từ việc chúng tôi chỉ có 247 ảnh, chứ không từ việc huấn
-luyện là ngẫu nhiên --- ngược với ấn tượng mà cách diễn đạt trong một bản thảo
-trước đây tạo ra.
+khoảng là $[+2{,\,}1;\,+3{,\,}8]$, hẹp hơn hẳn hai khoảng kia. Trên backbone
+RAD-DINO đóng băng, phần lớn bất định đến từ việc chúng tôi chỉ có 247 ảnh, chứ
+không từ việc huấn luyện là ngẫu nhiên --- ngược với ấn tượng mà cách diễn đạt
+trong một bản thảo trước đây tạo ra.
+
+\paragraph{Cùng phân tích ấy trên kiến trúc thứ hai.}
+Phát biểu vừa rồi là thuộc tính của backbone này chứ không phải của thiết kế, và
+trên ResNet-34 --- nơi phương sai giữa các lần chạy lớn gấp ba
+(Mục~\ref{sec:kientruc-vi}) --- nó không còn đúng.
+Bảng~\ref{tab:haitangkientruc-vi} lặp lại phân tích đó trên đủ mười sáu hạt
+giống. Chỉ lấy mẫu ảnh cho $[-0{,\,}6;\,+3{,\,}0]$, chỉ lấy mẫu hạt giống cho
+$[-0{,\,}8;\,+3{,\,}1]$: độ rộng 3,6 và 3,9 điểm CPM, tức hai nguồn ngang nhau
+và nhiễu hạt giống nếu có lệch thì lệch về phía lớn hơn. Vậy bất định nằm ở đâu
+là một thuộc tính thực nghiệm của từng cấu hình, phải đo chứ không được giả
+định, và một nghiên cứu chỉ báo cáo khoảng theo mẫu ảnh có thể đang bỏ sót vế
+lớn hơn trong hai vế.
+
+Khoảng hai tầng cho CPM là $[-1{,\,}9;\,+4{,\,}3]$, ổn định qua ba hạt giống bộ
+sinh ngẫu nhiên ở $B = 5000$, nên kết quả rỗng ở Mục~\ref{sec:kientruc-vi} không
+đổi dưới phân tích dè dặt hơn này. Hai dòng phân tầng từng loại số không ở
+bootstrap theo ảnh --- mức 1 với $+2{,}8$ $[+0{,\,}5;\,+5{,\,}9]$ và mức 3 với
+$+3{,}6$ $[+0{,\,}0;\,+7{,\,}3]$ --- đều mất tư cách đó khi lấy mẫu lại cả hạt
+giống. Mức 1 chính là nhóm sàn ở Mục~\ref{sec:san-vi}, chỉ 25 nốt, nên một kết
+quả dương ở đó mà không sống sót cách lấy mẫu dè dặt hơn là một ví dụ cho chính
+luận điểm của bài, không phải ngoại lệ của nó.
+
+\begin{table}[t]
+\centering
+\caption{Bootstrap hai tầng trên ResNet-34, mười sáu hạt giống, kiểm chéo
+10-fold. Cách lấy mẫu như Bảng~\ref{tab:haitang-vi}: $B = 5000$, ngưỡng vận hành
+tính lại trong từng lần lấy mẫu, cùng một tập chỉ số ảnh áp cho cả ba mươi hai
+lần chạy. Khoảng là phân vị. Cột nới là tỉ số độ rộng hai tầng trên độ rộng chỉ
+theo ảnh.}
+\label{tab:haitangkientruc-vi}
+\begin{tabular}{lcccc}
+\toprule
+Đại lượng & Ước lượng & Chỉ theo ảnh & Hai tầng & Nới \\
+\midrule
+CPM    & $+1{,}2$ & $[-0{,\,}6;\,+3{,\,}0]$ & $[-1{,\,}9;\,+4{,\,}4]$  & $\times 1{,}75$ \\
+Mức 1  & $+2{,}8$ & $[+0{,\,}5;\,+5{,\,}9]$ & $[-0{,\,}7;\,+7{,\,}2]$  & $\times 1{,}49$ \\
+Mức 2  & $-1{,}5$ & $[-6{,\,}5;\,+2{,\,}6]$ & $[-9{,\,}6;\,+5{,\,}1]$  & $\times 1{,}62$ \\
+Mức 3  & $+3{,}6$ & $[+0{,\,}0;\,+7{,\,}3]$ & $[-2{,\,}8;\,+10{,\,}0]$ & $\times 1{,}77$ \\
+Mức 4  & $+2{,}6$ & $[-1{,\,}9;\,+7{,\,}1]$ & $[-4{,\,}5;\,+10{,\,}0]$ & $\times 1{,}61$ \\
+Mức 5  & $-2{,}6$ & $[-9{,\,}4;\,+2{,\,}8]$ & $[-14{,\,}6;\,+8{,\,}0]$ & $\times 1{,}86$ \\
+\midrule
+\multicolumn{3}{l}{Chỉ lấy mẫu hạt giống, ảnh cố định (CPM)} & $[-0{,\,}8;\,+3{,\,}1]$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Nhưng mức 4 --- khẳng định phân tầng duy nhất mà bài từng bảo vệ --- chạm số
 không. Cùng với kết quả theo từng hạt giống ở Mục~\ref{sec:batondinh-vi}, bài

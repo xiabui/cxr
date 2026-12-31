@@ -178,10 +178,13 @@ Our contributions:
   \item A second architecture run at the seed count our own design calculation
         specified, rather than at the count we had first chosen. Sixteen seeds
         return $+1.2$ $[-0.6,\,+3.0]$, so bone suppression remains
-        undemonstrated there --- and the pooled interval still reaches the
-        2.9-point effect it was built to detect, which locates the remaining
-        obstacle in the 247 evaluation images rather than in the number of
-        training runs. At five seeds the point estimate had the opposite sign.
+        undemonstrated there, and $[-1.9,\,+4.3]$ when seeds are resampled as
+        well. On this architecture the seeds-only and images-only intervals are
+        of comparable width (3.9 against 3.6 points), so neither source of
+        uncertainty dominates --- unlike the frozen backbone, where the image
+        sample dominates. Which term is larger is a property of the
+        configuration, not of the design. At five seeds the point estimate had
+        the opposite sign.
   \item A retraction of this paper's largest reported effect. An audit of our
         augmentation pipeline, requested in review, found two confounds in the
         contrast --- an eightfold difference in optimiser steps under a fixed
@@ -1180,10 +1183,57 @@ well, where it ranges from $-0.47$ to $+0.00$ across resampling seeds.
 
 The seeds-only row is instructive in the other direction: holding images fixed,
 the interval is $[+2.1,\,+3.8]$, much narrower than either of the others. On
-this dataset most of the uncertainty is in which 247 images one has, not in
-which five training runs. That is the opposite of the impression an earlier
-draft gave when it described a single figure for run-to-run spread as the
-dominant difficulty.
+the frozen RAD-DINO backbone most of the uncertainty is in which 247 images one
+has, not in which five training runs. That is the opposite of the impression an
+earlier draft gave when it described a single figure for run-to-run spread as
+the dominant difficulty.
+
+\paragraph{The same analysis on the second architecture.}
+That last statement is a property of this backbone and not of the design, and
+on ResNet-34, where run-to-run variation is three times larger
+(Section~\ref{sec:arch}), it does not hold. Table~\ref{tab:twolevelarch} repeats
+the analysis there over all sixteen seeds. Resampling images alone gives
+$[-0.6,\,+3.0]$ and resampling seeds alone $[-0.8,\,+3.1]$: widths of 3.6 and
+3.9 CPM points, so the two sources are comparable and seed variation is, if
+anything, the larger. Where the uncertainty sits is therefore an empirical
+property of the configuration, to be measured rather than assumed, and a study
+that reports only an image-level interval may be omitting the larger of the two
+terms.
+
+The two-level interval for CPM is $[-1.9,\,+4.3]$, stable across three
+independent resampling seeds at $B = 5000$ ($[-1.9,\,+4.4]$, $[-1.9,\,+4.3]$,
+$[-1.9,\,+4.3]$), so the null result of Section~\ref{sec:arch} is unchanged by
+the more conservative analysis. Two stratified rows did exclude zero under the
+image-level bootstrap --- level 1 at $+2.8$ $[+0.5,\,+5.9]$ and level 3 at
+$+3.6$ $[+0.0,\,+7.3]$ --- and both lose that status once seeds are resampled
+as well. Level 1 is the floor stratum of Section~\ref{sec:floor}, 25 nodules,
+and a positive result there that does not survive the more conservative
+resampling is an instance of this paper's own argument rather than an exception
+to it.
+
+\begin{table}[t]
+\centering
+\caption{Two-level bootstrap on ResNet-34, sixteen seeds, ten-fold
+cross-validation. The resampling scheme is that of Table~\ref{tab:twolevel}:
+$B = 5000$, the operating threshold recomputed inside each resample, and the
+same image indices applied to all thirty-two runs. Intervals are percentile.
+Widening is the ratio of the two-level width to the image-only width.}
+\label{tab:twolevelarch}
+\begin{tabular}{lcccc}
+\toprule
+Quantity & Estimate & Images only & Two-level & Widening \\
+\midrule
+CPM     & $+1.2$ & $[-0.6,\,+3.0]$ & $[-1.9,\,+4.4]$  & $\times 1.75$ \\
+Level 1 & $+2.8$ & $[+0.5,\,+5.9]$ & $[-0.7,\,+7.2]$  & $\times 1.49$ \\
+Level 2 & $-1.5$ & $[-6.5,\,+2.6]$ & $[-9.6,\,+5.1]$  & $\times 1.62$ \\
+Level 3 & $+3.6$ & $[+0.0,\,+7.3]$ & $[-2.8,\,+10.0]$ & $\times 1.77$ \\
+Level 4 & $+2.6$ & $[-1.9,\,+7.1]$ & $[-4.5,\,+10.0]$ & $\times 1.61$ \\
+Level 5 & $-2.6$ & $[-9.4,\,+2.8]$ & $[-14.6,\,+8.0]$ & $\times 1.86$ \\
+\midrule
+\multicolumn{3}{l}{Seeds only, images fixed (CPM)} & $[-0.8,\,+3.1]$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{The Gain Is Not an Artefact of Leakage Through the Bone-Suppression Network}
 \label{sec:leak}
