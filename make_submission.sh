@@ -37,45 +37,31 @@ rm -rf "$OUT"
 
 echo
 echo "=============================================="
-echo " 2. Dựng bản tiếng Anh (pdflatex + bibtex)"
+echo " 2-3. Dựng mọi tài liệu (song song)"
 echo "=============================================="
-( cd $PAPER
-  pdflatex -interaction=nonstopmode main.tex >/dev/null 2>&1
-  bibtex main >/dev/null 2>&1
-  pdflatex -interaction=nonstopmode main.tex >/dev/null 2>&1
-  pdflatex -interaction=nonstopmode main.tex >/dev/null 2>&1 )
-[ -f $PAPER/main.pdf ] || { red "  KHÔNG dựng được main.pdf"; exit 1; }
-grn "  main.pdf: $(pdfinfo $PAPER/main.pdf | awk '/Pages/{print $2}') trang"
-
-echo
-echo "=============================================="
-echo " 3. Dựng bản tiếng Việt (xelatex — BẮT BUỘC)"
-echo "=============================================="
-# pdflatex ÂM THẦM nuốt mất các ký tự như ầ và ị. Phải dùng xelatex.
-( cd $PAPER
-  xelatex -interaction=nonstopmode main_vi.tex >/dev/null 2>&1
-  bibtex main_vi >/dev/null 2>&1
-  xelatex -interaction=nonstopmode main_vi.tex >/dev/null 2>&1
-  xelatex -interaction=nonstopmode main_vi.tex >/dev/null 2>&1 )
-[ -f $PAPER/main_vi.pdf ] || { red "  KHÔNG dựng được main_vi.pdf"; exit 1; }
-grn "  main_vi.pdf: $(pdfinfo $PAPER/main_vi.pdf | awk '/Pages/{print $2}') trang"
-
-echo
-echo "=============================================="
-echo " 3b. Trang bìa rời + bản thảo ẩn danh"
-echo "=============================================="
-# Springer tách trang bìa ra file riêng để bản gửi phản biện không mang danh
-# tính. Cả hai lấy phần Declarations từ CÙNG declarations.tex.
-( cd $PAPER
-  pdflatex -interaction=nonstopmode title_page.tex >/dev/null 2>&1
-  pdflatex -interaction=nonstopmode title_page.tex >/dev/null 2>&1
-  for k in 1 2; do
-    pdflatex -interaction=nonstopmode -jobname=main_blinded "\\def\\blind{}\\input{main.tex}" >/dev/null 2>&1
-    [ $k -eq 1 ] && bibtex main_blinded >/dev/null 2>&1
-  done
-  pdflatex -interaction=nonstopmode -jobname=main_blinded "\\def\\blind{}\\input{main.tex}" >/dev/null 2>&1 )
-grn "  title_page.pdf: $(pdfinfo $PAPER/title_page.pdf 2>/dev/null | awk '/Pages/{print $2}') trang"
-grn "  main_blinded.pdf: $(pdfinfo $PAPER/main_blinded.pdf 2>/dev/null | awk '/Pages/{print $2}') trang"
+# main_vi va esm2_vi BAT BUOC xelatex: pdflatex am tham nuot mat ầ, ị.
+bld() { # bld engine jobname bibtex(0/1) dau_vao
+  ( cd $PAPER
+    $1 -interaction=nonstopmode -jobname=$2 "$4" >/dev/null 2>&1
+    [ "$3" = 1 ] && bibtex $2 >/dev/null 2>&1
+    $1 -interaction=nonstopmode -jobname=$2 "$4" >/dev/null 2>&1
+    $1 -interaction=nonstopmode -jobname=$2 "$4" >/dev/null 2>&1 )
+}
+( cd $PAPER && rm -f main.pdf main_vi.pdf main_blinded.pdf title_page.pdf esm2.pdf esm2_vi.pdf claim_checklist.pdf )
+bld pdflatex main 1 main.tex &
+bld xelatex  main_vi 1 main_vi.tex &
+bld pdflatex main_blinded 1 "\\def\\blind{}\\input{main.tex}" &
+wait
+# Trang bìa tách riêng để bản gửi phản biện không mang danh tính.
+bld pdflatex title_page 0 title_page.tex &
+bld pdflatex esm2 0 esm2.tex &
+bld xelatex  esm2_vi 0 esm2_vi.tex &
+bld pdflatex claim_checklist 0 claim_checklist.tex &
+wait
+for f in main main_vi main_blinded title_page esm2 esm2_vi claim_checklist; do
+  [ -f $PAPER/$f.pdf ] || { red "  KHÔNG dựng được $f.pdf"; exit 1; }
+  grn "  $f.pdf: $(pdfinfo $PAPER/$f.pdf | awk '/^Pages/{print $2}') trang"
+done
 
 echo
 echo "=============================================="
@@ -123,6 +109,13 @@ for f in main main_vi; do
   done
   gate "đủ file hình" "$miss" 0
 done
+
+# (7c) phu luc 2 + con tro giua cac tai lieu bien dich rieng (LaTeX khong bao duoc)
+for f in esm2 esm2_vi; do
+  gate "$f dựng sạch" "$(grep -cE '^! |undefined' $PAPER/$f.log)" 0
+done
+if python3 $PAPER/check_xref.py >/dev/null; then grn "  ĐẠT   số mục/bảng gõ cứng giữa các tài liệu"
+else red "  HỎNG  số mục/bảng gõ cứng bị lệch:"; python3 $PAPER/check_xref.py | grep HONG; FAIL=1; fi
 
 # (8) riêng bản tiếng Anh: ghi chú tiếng Việt lọt vào thư mục tài liệu
 #     Đây là lỗi vòng phản biện ngoài đã bắt, mà ba vòng tự rà soát bỏ sót,
@@ -237,10 +230,10 @@ if command -v pandoc >/dev/null 2>&1; then
   # Unicode roi KHONG sinh file — va vi stderr bi nuot, ban cu con lai nguyen
   # cho nen script tung bao "xong" trong khi khong doi duoc gi.
   rm -f $PAPER/cover_letter.pdf
-  ( cd $PAPER && pandoc cover_letter_revision.md -o cover_letter.pdf \
+  ( cd $PAPER && pandoc cover_letter_r2.md -o cover_letter.pdf \
       -V geometry:margin=2.5cm -V fontsize=11pt --pdf-engine=xelatex 2>/dev/null )
   if [ ! -s $PAPER/cover_letter.pdf ]; then
-    red "  HỎNG: không dựng được cover_letter.pdf từ cover_letter_revision.md"
+    red "  HỎNG: không dựng được cover_letter.pdf từ cover_letter_r2.md"
     FAIL=$((FAIL+1))
   fi
   # THU PHAN HOI NGUOI PHAN BIEN. Voi mot vong Major Revisions day la tai lieu
@@ -248,7 +241,7 @@ if command -v pandoc >/dev/null 2>&1; then
   # no bao gio, nen goi tai len thieu han file quan trong nhat ma 44 cong van dat.
   # xelatex, y nhu thu kia: file co 204 ky tu ngoai ASCII.
   rm -f $PAPER/response_to_reviewers.pdf
-  ( cd $PAPER && pandoc response_to_reviewers.md -o response_to_reviewers.pdf \
+  ( cd $PAPER && pandoc response_to_reviewers_r2.md -o response_to_reviewers.pdf \
       -V geometry:margin=2.2cm -V fontsize=10pt --pdf-engine=xelatex 2>/dev/null )
   if [ ! -s $PAPER/response_to_reviewers.pdf ]; then
     red "  HỎNG: không dựng được response_to_reviewers.pdf"
@@ -269,7 +262,7 @@ cp $PAPER/main_vi.pdf           $OUT/manuscript/manuscript_vietnamese.pdf
 # Ba file dưới đây là BỘ TẢI LÊN theo cấu trúc Springer yêu cầu.
 mkdir -p $OUT/upload_to_editorial_manager
 cp $PAPER/title_page.pdf        $OUT/upload_to_editorial_manager/1_title_page.pdf
-cp $PAPER/main_blinded.pdf      $OUT/upload_to_editorial_manager/2_manuscript_blinded.pdf
+cp $PAPER/main_blinded.pdf      $OUT/upload_to_editorial_manager/2_manuscript_clean_blinded.pdf
 cp $PAPER/cover_letter.pdf      $OUT/upload_to_editorial_manager/3_cover_letter.pdf 2>/dev/null
 cp $PAPER/response_to_reviewers.pdf $OUT/upload_to_editorial_manager/4_response_to_reviewers.pdf 2>/dev/null
 # CHI hinh ban tieng Anh moi duoc vao thu muc tai len. Hinh _vi co nhan truc
@@ -315,7 +308,7 @@ if [ -f "$cl" ]; then
   gate "thư không còn chỗ trống nào ngoài [DATE]" \
        "$( { pdftotext "$cl" - | grep -oE '\[(NGÀY|TẠP CHÍ|TỔNG BIÊN TẬP|JOURNAL|AUTHORS|TÁC GIẢ)\]' | wc -l | tr -d ' '; } | head -1 )" 0
   if pdftotext "$cl" - | grep -q '\[DATE\]'; then
-    ylw "  VIỆC TAY: điền [DATE] vào paper/cover_letter_revision.md trước khi nộp"
+    ylw "  VIỆC TAY: điền [DATE] vào paper/cover_letter_r2.md trước khi nộp"
   fi
   # Ngay trong thu phai la ngay BAM NOP, khong phai ngay dung goi. Day la CANH
   # BAO chu khong phai HONG: goi thuong duoc dung lai nhieu lan truoc ngay nop,
@@ -362,9 +355,9 @@ if [ -f "$rr" ]; then
   # bay da mac voi cover letter hom qua.
   gate "dòng Title: của thư mang tiêu đề MỚI" \
        "$( grep -c '^\*\*Title:\*\* Bone Suppression for Nodule Detection' \
-            $PAPER/response_to_reviewers.md || true )" 1
+            $PAPER/response_to_reviewers_r2.md || true )" 1
   gate "thư phản hồi không còn hai bảng đối chiếu" \
-       "$( grep -c '^| Submitted | Revised' $PAPER/response_to_reviewers.md || true )" 1
+       "$( grep -c '^| R1 | This revision |' $PAPER/response_to_reviewers_r2.md || true )" 1
   # Nguoi PHAN BIEN doc file nay, nen no phai an danh y nhu ban thao.
   rrleak=0
   for t in "Xia Bui Van" "Nga Tran Thi Quynh" "Bui Van Xia" "Tran Thi Quynh Nga" \
@@ -373,8 +366,13 @@ if [ -f "$rr" ]; then
     if [ "$n" -gt 0 ]; then red "    LỘ: \"$t\" xuất hiện $n lần"; rrleak=$((rrleak+1)); fi
   done
   gate "thư phản hồi không lộ danh tính" "$rrleak" 0
+  # Cho trong [PENDING...] nghia la mot cau tra loi CHUA CO ket qua that.
+  if grep -q '\[PENDING' $PAPER/response_to_reviewers_r2.md; then
+    ylw "  CHƯA NỘP ĐƯỢC: thư phản hồi còn mục [PENDING]:"
+    grep -n '\[PENDING' $PAPER/response_to_reviewers_r2.md
+  fi
   if printf '%s' "$rrt" | grep -q '\[DATE\]'; then
-    ylw "  VIỆC TAY: điền [DATE] vào paper/response_to_reviewers.md trước khi nộp"
+    ylw "  VIỆC TAY: điền [DATE] vào paper/response_to_reviewers_r2.md trước khi nộp"
   fi
 else
   ylw "  CẢNH BÁO: chưa dựng được response_to_reviewers.pdf"
@@ -402,7 +400,7 @@ echo "=============================================="
 # Nen BAN NAY moi la ban nop, khong phai main.pdf.
 #
 # BASE = commit da nop lan dau. Doi khi nop lai lan nua thi phai doi.
-BASE=13ddaef
+BASE=d00f428
 D=$(mktemp -d)
 mkdir -p $D/old $D/new
 git show $BASE:paper/main.tex         > $D/old/main.tex
@@ -419,9 +417,9 @@ latexdiff --flatten --encoding=utf8 --math-markup=whole --graphics-markup=none \
   --config 'PICTUREENV=picture|DIFnomarkup|table|table\*|tabular|tabular\*' \
   $D/old/main.tex $D/new/main.tex > $D/tracked_changes.tex 2>/dev/null
 
-# Hai bang DA XOA trong lan sua nay (tab:unstable, tab:multi) chi con duoc \ref
-# tu phan GACH BO, nen chung treo. Gan lai dung so chung mang o ban DA NOP,
-# de nguoi phan bien doi chieu duoc voi ban ho da doc.
+# Bang va muc DA CHUYEN sang phu luc chi con duoc \ref tu phan GACH BO, nen
+# chung treo. Gan lai dung so chung mang o ban DA NOP (R1), de nguoi phan bien
+# doi chieu duoc voi ban ho da doc.
 python3 - "$D/tracked_changes.tex" <<'PYFIX'
 import sys, io
 p = sys.argv[1]
@@ -430,8 +428,10 @@ s = io.open(p, encoding="utf-8").read()
 # @onlypreamble sau khi doc .aux o \begin{document}). Chen sau
 # \begin{document} thi ra "Can be used only in preamble".
 inject = ("\\makeatletter\n"
-          "\\newlabel{tab:unstable}{{6}{1}{}{}{}}\n"
-          "\\newlabel{tab:multi}{{7}{1}{}{}{}}\n"
+          "\\newlabel{tab:pairing}{{12}{1}{}{}{}}\n"
+          "\\newlabel{tab:ft}{{13}{1}{}{}{}}\n"
+          "\\newlabel{sec:ft}{{4.12}{1}{}{}{}}\n"
+          "\\newlabel{sec:augaudit}{{4.13}{1}{}{}{}}\n"
           "\\makeatother\n")
 k = s.index("\\begin{document}")
 io.open(p, "w", encoding="utf-8").write(s[:k] + inject + s[k:])
@@ -542,6 +542,20 @@ else
 fi
 rm -rf $C
 
+# Online Resource 2: nguoi phan bien doc, nen phai khong mang danh tinh.
+e2leak=0
+for t in "Xia Bui Van" "Nga Tran Thi Quynh" "buivanxia10" "Thu Dau Mot" \
+         "0009-0008-0566-6131" "zenodo.25409806" "github.com/xiabui"; do
+  n=$(pdftotext $PAPER/esm2.pdf - | grep -ic "$t" || true)
+  [ "$n" -gt 0 ] && { red "    LỘ: \"$t\" x$n"; e2leak=$((e2leak+1)); }
+done
+gate "Online Resource 2 không lộ danh tính" "$e2leak" 0
+cp $PAPER/esm2.pdf $OUT/upload_to_editorial_manager/ESM_2_augmentation_audit.pdf
+python3 -c "
+import io
+from flatten_source import strip_comments
+io.open('$OUT/latex_source_flat/esm2.tex','w',encoding='utf-8').write(strip_comments(io.open('$PAPER/esm2.tex',encoding='utf-8').read()))"
+
 # ---------------------------------------------------------------------------
 echo
 echo " 7e. Hai ban noi cung mot dieu ve HINH"
@@ -600,7 +614,8 @@ PYEOF
 EOF
 gate "hai bản cùng số hình"                 "$pf_nfig" 1
 gate "không chú thích hình nào nhắc tăng cường" "$pf_cap"  1
-gate "cả hai có đoạn bảng-giữ-hình-bỏ"      "$pf_para" 1
+# Cong "doan bang-giu-hinh-bo" da bo o R2: doan do la lich su sua bai, reviewer
+# yeu cau dua ra khoi than bai.
 gate "cả hai abstract nêu đích danh công nghệ" "$pf_abs"  1
 
 if [ $FAIL -ne 0 ]; then red " CÓ CỔNG HỎNG Ở TRÊN — dừng. Đọc dòng HỎNG gần nhất."; exit 1; fi
@@ -672,33 +687,32 @@ rm -rf $UP/source && mkdir -p $UP/source
 cp $OUT/latex_source_flat/* $UP/source/
 
 cat > $UP/0_HUONG_DAN_TAI_LEN.md <<'IDX'
-# Bộ tải lên — Editorial Manager, vòng SỬA
+# Bộ tải lên — Editorial Manager, vòng sửa THỨ HAI (R2)
 
 Vào **Submissions Needing Revision → Revise Submission** trên dòng
-JDIM-D-26-04244. **Không** dùng "Submit New Manuscript".
+JDIM-D-26-04244. **Không** dùng "Submit New Manuscript". Hệ thống mang sẵn file
+của R1 sang: phải xoá từng file cũ rồi mới tải file mới.
 
-| File | Mục trong form | Ai đọc được |
+| File | Item type trong form | Ai đọc được |
 |---|---|---|
-| `1_manuscript_tracked_changes_blinded.pdf` | Manuscript — thay file cũ, xoá bản sạch | Người phản biện |
-| `1_title_page.pdf` | Title Page | Chỉ ban biên tập |
-| `2_manuscript_blinded.pdf` | không bắt buộc ở vòng sửa; giữ để đối chiếu | — |
-| `3_cover_letter.pdf` | ô nhập thư riêng của luồng nộp | Chỉ ban biên tập |
-| `4_response_to_reviewers.pdf` | Response to Reviewers | **Người phản biện** |
-| `ESM_1_CLAIM_checklist.pdf` | Supplementary Information, tên đúng `ESM_1` | Người phản biện |
-| `source/` | mã nguồn LaTeX, 10 file cùng một cấp | — |
-| `5_latex_source.zip` | **thay cho `source/`** nếu form chỉ nhận một file nguồn | — |
+| `source/tracked_changes.tex` | Blinded Manuscript | Người phản biện |
+| `source/tracked_changes.bbl`, `source/refs.bib` | LaTeX Supporting File(s) | — |
+| `source/fig_*.pdf` (4 file) | Figure | Người phản biện |
+| `1_title_page.docx` | Title Page | Chỉ ban biên tập |
+| `4_response_to_reviewers.docx` | Author's Response to Reviewers' Comments | **Người phản biện** |
+| `2_manuscript_clean_blinded.pdf` | Supplementary Material (reviewer đòi bản sạch) | Người phản biện |
+| `ESM_1_CLAIM_checklist.pdf` | Supplementary Material | Người phản biện |
+| `ESM_2_augmentation_audit.pdf` | Supplementary Material | Người phản biện |
+| `3_cover_letter.pdf` | **không tải lên** — dán nội dung vào ô Comments | Chỉ ban biên tập |
 
-**Hai lá thư đi hai đường.** Thư gửi ban biên tập có địa chỉ và số điện thoại ở
-cuối, nên vào ô nhập thư riêng, **không** vào Supplementary Material. Thư phản
-hồi thì ngược lại: người phản biện phải đọc được nó.
+Ô Comments và trang Manuscript Data mang sẵn nội dung cũ: xoá hết rồi dán mới.
+**Abstract đã đổi**, nên phải dán lại abstract mới vào Manuscript Data.
 
-**Mã nguồn.** `source/` là bản phẳng, mọi file một cấp, không ký tự ngoài ASCII,
-đã bóc sạch chú thích tiếng Việt. Tạp chí nói chỉ nộp bản tracked-changes, nên
-file chính là `tracked_changes.tex`; `main.tex` để kèm. Cần cả `refs.bib`,
-`main.bbl`, `declarations.tex` và bốn file hình `fig_*.pdf` trong cùng thư mục.
+Không tải: `main.tex`, `main.bbl`, `declarations.tex`, `claim_checklist.tex`,
+`esm2.tex` (nhiều `\documentclass` cùng lúc thì hệ thống có thể dựng nhầm file),
+và `5_latex_source.zip` nếu đã tải từng file.
 
-**Đọc bản PDF do hệ thống tự dựng lại trước khi bấm nộp** — đó mới là bản người
-phản biện đọc.
+**Đọc bản PDF do hệ thống tự dựng lại trước khi bấm nộp.**
 IDX
 
 # Cong: thu muc chua DUNG bo file mong doi. Hong thi hoac thieu file phai nop,
@@ -723,7 +737,7 @@ flat = os.path.join(up, ".title_page_flat.tex")
 io.open(flat, "w", encoding="utf-8").write(t.replace(r"\input{declarations.tex}", d))
 subprocess.run(["pandoc", flat, "-o", os.path.join(up, "1_title_page.docx")], check=True)
 os.remove(flat)
-subprocess.run(["pandoc", os.path.join(paper, "response_to_reviewers.md"),
+subprocess.run(["pandoc", os.path.join(paper, "response_to_reviewers_r2.md"),
                 "-o", os.path.join(up, "4_response_to_reviewers.docx")], check=True)
 print("   docx dung xong: trang bia + thu phan hoi")
 PYDOCX
@@ -731,7 +745,7 @@ PYDOCX
 rm -f $UP/5_latex_source.zip
 ( cd $UP/source && zip -q -X -D ../5_latex_source.zip * )
 
-exp="0_HUONG_DAN_TAI_LEN.md 1_manuscript_tracked_changes_blinded.pdf 1_title_page.docx 1_title_page.pdf 2_manuscript_blinded.pdf 3_cover_letter.pdf 4_response_to_reviewers.docx 4_response_to_reviewers.pdf 5_latex_source.zip ESM_1_CLAIM_checklist.pdf source"
+exp="0_HUONG_DAN_TAI_LEN.md 1_manuscript_tracked_changes_blinded.pdf 1_title_page.docx 1_title_page.pdf 2_manuscript_clean_blinded.pdf 3_cover_letter.pdf 4_response_to_reviewers.docx 4_response_to_reviewers.pdf 5_latex_source.zip ESM_1_CLAIM_checklist.pdf ESM_2_augmentation_audit.pdf source"
 # Finder tao .DS_Store khi nguoi dung mo thu muc. Cong cu dung `ls` nen khong
 # thay file an — tuc no kiem mot thu muc khac voi thu muc that su ton tai.
 find $UP -name .DS_Store -delete

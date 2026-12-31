@@ -3385,3 +3385,26 @@ tên tác giả khi bài được chấp nhận.
 **Lịch chờ, suy từ chính vòng đầu:** nộp → phân công phản biện 8 ngày → quyết
 định 10 tuần. Vòng sửa thường nhanh hơn. Đáng hỏi tạp chí nếu đứng ở
 *Editor Invited* quá 3–4 tuần; *Under Review* kéo dài là bình thường.
+
+### 31/12/2026 — R2 (MINOR REVISION): BẢN SỬA, THƯ VÀ GÓI NỘP ĐÃ DỰNG
+
+Quyết định vòng 2: Reviewer #3 đề nghị *Minor revision*. Bản sửa nằm ở nhánh
+`cpu-nhan-vindr-xuong-che`. Thân bài 42 → 35 trang, 16 → 14 mục con Results, 17
+bảng; mục 4.12, 4.13 và phần truy lỗi của 4.11 cũ sang `esm2.tex`. Thư mới:
+`paper/response_to_reviewers_r2.md`, `paper/cover_letter_r2.md`. Gói R1 giữ ở
+`submission_R1/`. `make_submission.sh` nay so với `BASE=d00f428`, chạy ~26 giây.
+
+**Bài học: đọc TOÀN VĂN báo cáo phản biện, không đọc bản tóm tắt.** Tôi làm theo
+sáu gạch đầu dòng rồi báo "xong"; toàn văn .docx đòi nhiều hơn hẳn.
+
+**Ba khẳng định sai của chính tôi, bắt được khi viết thư:**
+1. Nhóm sàn: R1 ghi 0–8%, tôi "sửa" thành 0–16% (`c53ead2`) vì chỉ xem file
+   `ci_compare_*`. Đếm trên cả 200 file điểm JSRT: **0–6/25 (0–24%)**, trung bình
+   nhánh 1,0–12,8%.
+2. "Phiên bản CUDA khác": PyTorch 2.5.1+cu121 ở CẢ HAI máy. Khác đã biết: driver,
+   hệ điều hành, Python. Nguyên nhân chưa cô lập.
+3. "Mã phát hành ghi đủ ba trường": không script nào ghi. Đã bổ sung vào mã.
+
+Mã trên kho từng CŨ HƠN mã đã chạy trên máy chủ; trước khi phát hành phải so
+md5 hai bên. `seed_pooled_ci.py` luôn ghi đè `runs/seed_pooled_ci.json` (file phát
+hành) — chạy nó trong thư mục tạm có `runs/` riêng.
