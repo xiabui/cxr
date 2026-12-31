@@ -1,0 +1,14 @@
+{
+  "_doc": "So muc/bang GO CUNG trong cac file phu luc. Chung khong co \\ref nen LaTeX khong bat duoc khi danh so dich. Cong kiem doi chieu voi main.aux. Them dong moi moi khi viet mot so go cung.",
+  "entries": [
+    {"file": "claim_checklist.tex", "text": "Section~4.12", "label": "sec:external",
+     "why": "buoc chon 1.426 anh VinDr"},
+    {"file": "claim_checklist.tex", "text": "Section~4.5",  "label": "sec:arch",
+     "why": "phep tinh ngan sach hat giong"},
+    {"file": "esm2.tex", "text": "4.11", "label": "sec:aug",      "why": "co che lech cap"},
+    {"file": "esm2.tex", "text": "4.3",  "label": "sec:noise",     "why": "khiem khuyet gieo hat"},
+    {"file": "esm2.tex", "text": "4.6",  "label": "sec:twolevel",  "why": "bootstrap hai tang"},
+    {"file": "esm2.tex", "text": "4.7",  "label": "sec:leak",      "why": "thi nghiem ro ri"},
+    {"file": "esm2.tex", "text": "12",   "label": "tab:aug",       "why": "bang tang cuong"}
+  ]
+}
