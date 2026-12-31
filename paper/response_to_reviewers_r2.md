@@ -102,8 +102,7 @@ strata, which the paper says cannot be done.
 
 **6. The final sentence of the Abstract.**
 It now reads: "An apparent 22-point penalty from augmentation was traced to an
-implementation artefact, a mispaired feature cache, and disappears once that is
-corrected." The review process is not mentioned.
+implementation artefact, a mispaired feature cache, and disappears once corrected." The review process is not mentioned.
 
 ## Minor comments
 
