@@ -18,7 +18,7 @@ report did not raise. Some of them were repeated in our previous letter.
 ## Major comments
 
 **1. Length and structure.**
-The main text is now 35 pages, against 42 in R1, with 14 Results subsections
+The main text is now 36 pages, against 42 in R1, with 14 Results subsections
 instead of 16.
 
 - Section 4.11 states the withdrawal and its cause in one paragraph and keeps
@@ -175,6 +175,34 @@ was Section 4.15 (not 4.14) with Tables 17 and 18 (not 14 and 15).
 letter said that the public checkpoint rests on 748,336 images. We had obtained
 that by subtracting the private cohort from the total in the RAD-DINO paper. The
 published list and the model card both give 882,775. No result depends on the figure.
+
+**(j) Statements about other work.** After error (i) we checked what the paper says
+about its main sources against those sources, and corrected the following.
+
+- *Prior detection studies (Related Work).* R1 said that the bone-suppression
+  literature is evaluated on image quality, "not on whether suppression improves
+  lesion detection, and never per subtlety stratum". That is wrong. Several reader
+  studies show improved nodule detection, two of them on JSRT radiographs and one
+  stratified by conspicuity, and two studies tested automated detectors, with
+  different outcomes. Six are now cited, and the paper's contribution is stated more
+  narrowly: intervals, repeated training runs and stratified attribution for a
+  detector.
+- *Horry et al.* We had written that they saw "the same collapse" and "near-total
+  failure" on the hardest nodules. Their preprint reports about 58% sensitivity
+  there, at 5 to 8 false positives per image. Our quotation of their suggestion also
+  left out that they name dual-energy acquisition as the example. Both are
+  corrected, as is our description of their best configuration.
+- *Easy nodules (Abstract and Introduction).* We had written that easy nodules
+  outnumber hard ones. In JSRT they do not: levels 1 and 2 hold 54 nodules, levels 4
+  and 5 hold 50. The argument now rests on CPM weighting all nodules equally.
+- *BSE-JSRT (Sections 3.1 and 4.7, Declarations).* We had said that the
+  bone-suppressed images come from dual-energy acquisition. They were made from the
+  JSRT images by image processing. The leakage concern is reworded; the experiment
+  and its result are unaffected.
+- *Smaller points.* The statement that our results independently reproduce those of
+  Muthyala et al. is removed, since we did not test it. The miss rate from Quekel et
+  al. and the methods listed for hidden stratification are now described as in the
+  sources.
 
 ## Where things have moved
 

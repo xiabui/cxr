@@ -42,8 +42,8 @@ cách quy kết vững theo nhóm độ khó thấy}}
 \noindent
 \textbf{Đặt vấn đề.} Việc phát hiện nốt phổi trên X-quang ngực thường được tóm
 tắt bằng một con số gộp duy nhất là chỉ số hiệu năng cạnh tranh (CPM).
-Vì nốt dễ nhiều hơn nốt khó, con số ấy bị chi phối bởi chính những ca mà bác sĩ
-X-quang vốn đã nhìn thấy.
+Con số ấy tính một nốt rõ ràng và một nốt gần như không thấy được ngang nhau, nên không
+cho biết loại nào đã được phát hiện.
 
 \textbf{Phương pháp.} Một bộ phát hiện dạng bản đồ nhiệt tích chập, đặt trên
 đặc trưng tự giám sát đóng băng của một bộ biến hình thị giác (RAD-DINO) và
@@ -79,19 +79,18 @@ trưng bị lệch cặp nhãn--ảnh, và biến mất khi lỗi ấy được 
 
 Một nốt phổi hiện rõ trên phim X-quang không phải là ca cần người đọc thứ hai.
 Ca đáng quan tâm là ca bác sĩ có thể bỏ sót: tổn thương nhỏ, tương phản thấp,
-hoặc bị xương sườn và xương đòn che lấp. Các nghiên cứu hồi cứu về ung thư phổi
-bị bỏ sót đều cho thấy tổn thương vốn nhìn thấy được khi xem lại --- Quekel và
-cộng sự~\cite{quekel1999missrate} ghi nhận 19\% ca ung thư phổi bị bỏ sót trên
-phim mà khi xem lại thì thấy được, với nguyên nhân chính là các cấu trúc xương
-và mạch máu chồng lấp. Đó đúng là nhóm mà một hệ thống phát hiện cần nhắm tới,
-và cũng đúng là nhóm mà khử bóng xương được kỳ vọng sẽ giúp.
+hoặc bị xương sườn và xương đòn che lấp. Trong một loạt ca tại một bệnh viện, Quekel và
+cộng sự~\cite{quekel1999missrate} ghi nhận 19\% ca ung thư phổi không tế bào nhỏ
+biểu hiện dạng nốt bị bỏ sót trên phim, và các cấu trúc chồng lấp có mặt ở 71\% tổn
+thương bị bỏ sót so với 2\% tổn thương được phát hiện. Đó là nhóm mà một hệ thống phát
+hiện cần nhắm tới, và là nhóm mà khử bóng xương được kỳ vọng sẽ giúp.
 
 Hiệu năng được báo cáo hiếm khi phản ánh điều này. Cách tóm tắt chuẩn là CPM,
 tức độ nhạy trung bình tại một tập các mức dương tính giả cố định, tính gộp trên
-toàn bộ số nốt. Khi nốt dễ chiếm đa số --- điều đúng với mọi bộ dữ liệu công
-khai mà chúng tôi biết --- CPM chủ yếu đo năng lực trên những ca ít giá trị lâm
-sàng. Một hệ thống hoàn toàn có thể đạt CPM đẹp trong khi gần như không phát
-hiện được gì ở nhóm khó.
+toàn bộ số nốt, và phát hiện được một nốt rõ ràng có giá trị ngang với phát hiện
+được một nốt gần như không thấy. Vì vậy một hệ thống có thể đạt CPM đẹp trong khi gần
+như không phát hiện được gì ở nhóm khó, và một thay đổi của CPM không cho biết nó đến
+từ những nốt nào.
 
 Bộ JSRT cho phép kiểm chứng trực tiếp điều này, vì mỗi nốt mang một mức độ khó
 thấy từ 1 (cực khó thấy) đến 5 (rõ ràng), do ba bác sĩ chuyên khoa lồng ngực độc
@@ -106,8 +105,8 @@ neo vào độ khó phát hiện đo được ở người thật, chứ không 
 tuỳ tiện.
 
 Bài này dùng thang đó theo hai cách. Thứ nhất, báo cáo độ nhạy theo từng nhóm
-thay vì gộp chung. Thứ hai, và quan trọng hơn, gắn khoảng tin cậy cho mọi con số
-phân tầng.
+thay vì gộp chung. Thứ hai, và quan trọng hơn, gắn khoảng tin cậy cho mọi hiệu số
+phân tầng mà chúng tôi diễn giải.
 
 Bước thứ hai hoá ra quan trọng hơn bước thứ nhất. Chia 154 nốt thành năm mức để
 lại 25 nốt ở nhóm khó nhất và 12 nốt ở nhóm dễ nhất. Ở những cỡ mẫu đó, chỉ một
@@ -119,8 +118,8 @@ thấy không nên làm vậy.
 \paragraph{Đóng góp.}
 \begin{enumerate}
   \item So sánh các cấu hình phát hiện trên JSRT theo từng mức độ khó thấy,
-        trong đó mọi con số --- cả tổng thể lẫn phân tầng --- đều kèm khoảng
-        tin cậy bootstrap.
+        trong đó mọi phép so sánh có gieo hạt --- cả tổng thể lẫn phân tầng --- đều kèm
+        khoảng tin cậy bootstrap.
   \item Một quy trình tách bất định do huấn luyện khỏi bất định do lấy mẫu:
         trung bình qua các hạt giống trước, rồi mới bootstrap theo ảnh quanh
         trung bình đó, với đại lượng được ước lượng nêu rõ ở mỗi bước. Trên bộ
@@ -171,53 +170,68 @@ thấy không nên làm vậy.
 
 Chúng tôi không nhận tính tiên phong. Horry và cộng sự~\cite{horry2023fullres}
 đã phân tích JSRT theo độ khó thấy bằng kiến trúc mã hoá--giải mã toàn phân giải,
-quan sát đúng sự sụp đổ ở các mức thấp nhất mà chúng tôi cũng thấy, và đề xuất
-chính biện pháp mà chúng tôi đánh giá: \emph{``Các kỹ thuật khử xương sườn và
-xương\ldots có thể được kỳ vọng cải thiện cả độ nhạy của thuật toán này lẫn giảm
-tỷ lệ dương tính giả.''} Họ không đánh giá nó, mà cho biết công việc đang được
-tiến hành. Bài này kiểm chứng đề xuất đó. Mức cải thiện là có thật và tái lập
+thấy độ nhạy thấp nhất ở các nốt khó thấy nhất, và gợi ý rằng khử xương sườn và xương,
+mà họ nêu ví dụ là chụp hai mức năng lượng, sẽ nâng độ nhạy và giảm dương tính giả. Họ
+không đánh giá nó, và cho biết hệ thống khử xương của chính họ đang được phát triển. Bài
+này kiểm chứng gợi ý đó bằng khử xương phần mềm. Việc khử xương có thể giúp phát hiện đã
+được chứng minh trước đây, chủ yếu trên người đọc (Mục~\ref{sec:lienquan-vi}); điều
+chúng tôi xem xét là một mức tăng như vậy, và việc quy nó cho một nhóm độ khó, có thể
+xác lập chắc đến đâu với một bộ phát hiện ở cỡ mẫu này. Mức cải thiện là có thật và tái lập
 được qua hai giao thức kiểm chéo; nhóm nào đóng góp mức cải thiện đó thì không
 tái lập, và nhóm mà chính phân tích của họ chỉ ra là vấn đề thì không dịch
 chuyển dưới cả hai giao thức.
 
 % =====================================================================
 \section{Công trình liên quan}
+\label{sec:lienquan-vi}
+
 
 \paragraph{Phát hiện nốt trên X-quang ngực.}
 Lĩnh vực này hiện do các bộ phát hiện và mạng phân đoạn học sâu chi phối, với
 NODE21~\cite{sogancioglu2024node21} là chuẩn đối sánh dễ thấy nhất. Hiệu năng
 được báo cáo hầu như luôn là một con số tổng thể duy nhất, tính gộp trên toàn bộ
 số nốt. Ở những chỗ có phân tích theo độ khó, như trong Horry và cộng
-sự~\cite{horry2023fullres}, con số tổng thể lộ ra là đang che giấu thất bại gần
-như hoàn toàn ở các ca khó nhất.
+sự~\cite{horry2023fullres}, con số tổng thể lộ ra là trung bình của những nhóm có hiệu
+năng rất khác nhau.
 
 \paragraph{Đánh giá phân tầng theo độ khó thấy.}
 Việc phân tầng kết quả JSRT theo thang độ khó thấy không mới. Horry và cộng
 sự~\cite{horry2023fullres} đánh giá kiến trúc mã hoá--giải mã toàn phân giải theo
-từng mức và quan sát đúng sự sụp đổ ở các mức thấp mà chúng tôi cũng thấy. Công
-trình đó đề xuất khử bóng xương như một hướng khắc phục khả dĩ nhưng không đánh
-giá nó. Nghiên cứu của chúng tôi nên được đọc như một phép kiểm chứng đề xuất
-đó, chứ không phải một ý tưởng độc lập.
+từng mức. Gộp các dòng ác tính và lành tính trong Bảng~8 của họ, độ nhạy giảm từ 92\% ở
+nốt rõ ràng xuống 58\% ở nốt cực khó thấy, tại 5 đến 8 dương tính giả mỗi ảnh. Chiều
+của gradient giống của chúng tôi, nhưng mức thấp nhất của họ cao hơn nhiều so với mức
+chúng tôi đạt được tại 1,0 dương tính giả mỗi ảnh. Công trình đó gợi ý khử bóng xương
+như một hướng khắc phục nhưng không đánh giá nó. Nghiên cứu của chúng tôi nên được đọc
+như một phép kiểm chứng gợi ý đó, chứ không phải một ý tưởng độc lập.
 
 Công trình ấy cũng minh hoạ --- một cách minh bạch và bằng chính lời họ --- vì
 sao việc phân tầng ảnh hưởng tới cách đọc kết quả. Con số tổng quát hoá ngoại
-mạnh nhất của họ, 76,7\% độ nhạy tại 7,6 dương tính giả mỗi ảnh, đạt được
+mà họ nhấn mạnh, 76,7\% độ nhạy tại 7,6 dương tính giả mỗi ảnh, đạt được
 \emph{``khi các nốt rất khó thấy và cực khó thấy bị loại khỏi dữ liệu huấn luyện
-JSRT''}~\cite{horry2023fullres}, và họ ghi rõ cấu hình tốt nhất của mình đã loại
-các nhóm đó. Chúng tôi nêu điều này không phải để phê phán, vì nó được trình bày
+JSRT''}~\cite{horry2023fullres}. Chúng tôi nêu điều này không phải để phê phán, vì nó được trình bày
 thẳng thắn trong nguồn, mà vì nó làm luận điểm trở nên cụ thể: một con số hiệu
-năng luôn có điều kiện là những nhóm độ khó nào nằm trong phạm vi tính toán, và
-hai nhóm khó nhất thường là hai nhóm nằm ngoài.
+năng luôn có điều kiện là những nhóm độ khó nào nằm trong phạm vi tính toán.
 
 \paragraph{Khử bóng xương.}
 Khử bóng xương sườn và xương đòn là bước tiền xử lý đã được xác lập. Các cách
 tiếp cận học máy sớm huấn luyện autoencoder và mạng tích chập để hồi quy ảnh mô
 mềm~\cite{gusarev2017bonesup}, còn các mô hình sinh gần đây tái tạo ảnh không
 xương với độ trung thực cao --- Ibrahim và cộng sự~\cite{ibrahim2025bonesup} báo
-cáo SSIM $0{,}99$ trên JSRT. Toàn bộ nhánh nghiên cứu này được đánh giá theo chất
-lượng tái tạo ảnh, chứ không theo việc khử xương có cải thiện \emph{phát hiện}
-tổn thương hay không, và chưa bao giờ theo từng mức độ khó thấy. Khoảng trống mà
-chúng tôi lấp chính là ở phía hạ nguồn đó.
+cáo SSIM $0{,}99$ trên JSRT.
+
+Tác dụng của nó lên việc \emph{phát hiện} được nghiên cứu chủ yếu trên người đọc, và họ
+đọc tốt hơn trong nhiều nghiên
+cứu~\cite{oda2009ribsuppression,freedman2011suppression,li2011subtle,schalekamp2013bsi}.
+Hai trong số đó dùng phim JSRT: Oda và cộng sự~\cite{oda2009ribsuppression}, và Li và
+cộng sự~\cite{li2011subtle}, những người chỉ lấy các nốt khó thấy và ghi nhận diện tích
+dưới đường cong trung bình tăng từ 0,840 lên 0,863. Schalekamp và cộng
+sự~\cite{schalekamp2013bsi} phân tầng theo độ dễ thấy và báo cáo mức cải thiện lớn nhất
+ở nốt trung bình và khó thấy. Với bộ phát hiện tự động, bằng chứng không thống nhất.
+Novak và cộng sự~\cite{novak2013cad} không thấy thay đổi có ý nghĩa ở một phần mềm
+thương mại trên 52 bệnh nhân, còn Kim và cộng sự~\cite{kim2023dlbs}, huấn luyện trên 998
+phim, báo cáo độ nhạy ngoại tăng từ 79,8\% lên 91,5\%. Chúng tôi bổ sung một bộ phát hiện
+được đánh giá theo từng mức độ khó thấy với nhiều lần huấn luyện lặp lại, và với khoảng
+tin cậy cho chính các hiệu số phân tầng.
 
 \paragraph{Mô hình nền cho ảnh y khoa.}
 RAD-DINO~\cite{perezgarcia2024raddino} là một vision transformer tự giám sát
@@ -264,7 +278,7 @@ gộp tính trên một quần thể chứa các nhóm con khác biệt về lâ
 trong khi hiệu năng ở một trong các nhóm con ấy là không chấp nhận
 được, và không gì trong chỉ số gộp để lộ điều đó~\cite{oakdenrayner2020hidden}.
 Công trình ấy đặt vấn đề ở các nhóm con \emph{hoàn toàn không được gán nhãn}, và
-đề xuất hoàn thiện lược đồ, đo bằng thuật toán và phân cụm như những cách làm
+mô tả hoàn thiện lược đồ, kiểm toán lỗi và đo bằng thuật toán như những cách làm
 chúng hiện ra. Bối cảnh của chúng tôi là bối cảnh dễ hơn, nơi nhãn nhóm con đã
 có sẵn: JSRT phát hành kèm mức độ khó thấy cho từng nốt, nên các tầng không phải
 đi tìm. Thứ chúng tôi thêm vào là điều xảy ra \emph{sau đó} --- rằng có nhãn thôi
@@ -329,8 +343,9 @@ nó để học biểu diễn, không bao giờ để đánh giá.
 \paragraph{Ảnh khử bóng xương.}
 241 cặp phim có và không có bóng xương được dùng để huấn luyện mạng khử xương mô
 tả bên dưới. Ảnh gốc là phim JSRT~\cite{shiraishi2000jsrt}; ảnh đã khử xương là
-bộ BSE-JSRT do Juhász và cộng sự~\cite{juhasz2010bse} tạo ra. JSRT có 247 ảnh còn
-bản khử xương phủ 241 trong số đó. Chúng tôi lấy bộ cặp này qua một kênh phân
+bộ BSE-JSRT do Juhász và cộng sự~\cite{juhasz2010bse} tạo ra, trong đó bóng xương
+sườn và xương đòn được loại khỏi ảnh JSRT bằng xử lý ảnh. JSRT có 247 ảnh, còn bản phân
+phối lại mà chúng tôi dùng cung cấp cặp ảnh cho 241 trong số đó. Chúng tôi lấy bộ cặp này qua một kênh phân
 phối lại trên Kaggle, đó là điểm truy cập chứ không phải nguồn.
 
 \subsection{Khung phát hiện}
@@ -1011,11 +1026,10 @@ không còn giữ được bất kỳ cách quy kết theo nhóm nào.
 \label{sec:roeri-vi}
 
 Mạng U-Net khử xương được huấn luyện trên 241 cặp JSRT/BSE-JSRT, tức chính những
-ảnh sau đó đem ra đánh giá. Nó không thấy nhãn nốt, nhưng nó học tái tạo ảnh đã
-khử xương \emph{của đúng các bệnh nhân đó}, mà ảnh đó có nguồn gốc từ chụp hai
-mức năng lượng. Một mạng ghi nhớ sẽ tái tạo chi tiết giải phẫu thật trung thực
-hơn mức nó làm được với ảnh mới, nghĩa là thông tin từ một phương thức chụp chất
-lượng cao hơn có thể rò vào kênh thứ hai, đúng cho các ảnh dùng để đánh giá. Đây
+ảnh sau đó đem ra đánh giá. Nó không thấy nhãn nốt, nhưng nó học tái tạo bản đã
+khử xương \emph{của đúng các ảnh đó}. Một mạng ghi nhớ được phần nào các bản ấy sẽ tái
+tạo chúng trung thực hơn mức nó làm được với ảnh mới, nên kênh thứ hai có thể tốt hơn
+đúng cho các ảnh dùng để đánh giá so với khi đem ra dùng thật. Đây
 là mối đe doạ trực tiếp với phát hiện chính của bài.
 
 Phép kiểm hiển nhiên --- huấn luyện lại U-Net bên trong từng fold --- có một
@@ -1471,6 +1485,9 @@ nó không đáng gì đo được. Chúng tôi không nói được từ dữ l
 bại vì U-Net không chuyển giao, hay vì bộ phát hiện không chuyển giao đủ xa để
 kênh còn có ý nghĩa; điều nói được là mức sụt ngoại \emph{không} phải tạo tác của
 việc mang theo một kênh lệch miền, bởi bỏ kênh đi không lấy lại được phần nào.
+Kết quả này cũng không suy rộng ra cho khử xương nói chung: Kim và cộng
+sự~\cite{kim2023dlbs} báo cáo một mức tăng ngoại cho bộ phát hiện huấn luyện trên số
+phim nhiều gấp khoảng bốn lần.
 
 Ba khác biệt giữa hai nhóm dữ liệu giới hạn cách diễn giải, và không khác biệt
 nào là nhỏ. Lớp \texttt{Nodule/Mass} của VinDr gộp nốt với khối u theo định
@@ -1763,10 +1780,10 @@ kết luận rằng cần độ phân giải cao để phát hiện dấu hiệu
 vi~\cite{perezgarcia2024raddino}. Kết quả của chúng tôi là bản tương ứng ở bài
 toán phát hiện của hạn chế đó, đo trên một thang độ khó có bậc. Đọc cùng
 Muthyala~và~cs.~\cite{muthyala2026frozen}, những người định vị mất mát ở bước gộp
-toàn cục, bức tranh là nhất quán --- dù không cách giải thích nào đủ ở đây, vì bộ
-giải mã của chúng tôi đã đọc token patch ở lưới gốc. Quan sát của chúng tôi rằng
-đặc trưng mô hình nền đóng băng làm mất tín hiệu tổn thương nhỏ tái lập kết quả
-của họ một cách độc lập, và chúng tôi không nhận quyền ưu tiên nào cho nó.
+toàn cục, nó gợi ra hai chỗ mà tín hiệu tổn thương nhỏ có thể bị mất. Thí nghiệm của
+chúng tôi không tách được hai chỗ đó: bộ giải mã đã đọc token patch ở lưới gốc, điều
+này nói ngược lại cách giải thích chỉ bằng bước gộp, và chúng tôi không thay đổi độ
+phân giải.
 
 \paragraph{Kiểm định ngoại.}
 Hai phát biểu cần giữ tách nhau. Phép
@@ -1899,7 +1916,7 @@ thiện. Phân tầng theo độ khó thấy do bác sĩ gán đặt ra câu h�
 này thì không trả lời được nó.
 
 Khử bóng xương --- biện pháp mà công trình phân tầng trước đây trên bộ dữ liệu
-này đã đề xuất nhưng chưa kiểm --- làm tăng CPM tổng thể vài điểm dưới cả hai
+này đã gợi ý nhưng chưa kiểm --- làm tăng CPM tổng thể vài điểm dưới cả hai
 giao thức kiểm chéo, và mức tăng đó không phải tạo tác của việc huấn luyện mạng
 khử xương trên chính các ảnh đánh giá: kiểm bằng những mạng huấn luyện trên hai
 nửa rời nhau, hiệu ứng rò rỉ là $-0{,}1$ điểm $[-1{,\,}7;\,+1{,\,}2]$.
@@ -1964,7 +1981,7 @@ và công khai. Chúng tôi không phân phối lại phần hình ảnh nào, c
 phát hiện theo từng ảnh của riêng mình cùng mã phân tích. Nguồn gốc: JSRT ---
 Shiraishi và cộng sự~\cite{shiraishi2000jsrt}, phân phối bởi Hội Kỹ thuật Phóng
 xạ Nhật Bản; BSE-JSRT, bản khử xương của 241 ảnh JSRT --- Juhász và cộng
-sự~\cite{juhasz2010bse}, dựng từ ảnh JSRT gốc bằng trừ ảnh hai mức năng lượng;
+sự~\cite{juhasz2010bse}, dựng từ ảnh JSRT gốc bằng xử lý ảnh;
 NIH ChestX-ray14 --- Wang và cộng sự~\cite{wang2017chestxray}, phân phối bởi NIH
 Clinical Center cho mục đích nghiên cứu; VinDr-CXR --- Nguyễn và cộng
 sự~\cite{nguyen2022vindr}, phát hành qua cuộc thi VinBigData trên Kaggle và, ở

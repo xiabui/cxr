@@ -60,8 +60,8 @@ A Reproducible Aggregate Gain with No Stable Stratified Attribution}}
 \begin{abstract}
 \noindent
 \textbf{Background.} Nodule detection on chest radiographs is customarily
-summarised by one aggregate figure, the competition performance metric (CPM). Because easy nodules predominate, that figure
-is dominated by cases a radiologist would already see.
+summarised by one aggregate figure, the competition performance metric (CPM). It counts
+an obvious nodule and a barely visible one alike, so it hides which kind was found.
 
 \textbf{Methods.} A convolutional heat-map detector on frozen self-supervised
 vision-transformer features (RAD-DINO), and on ResNet-34, was
@@ -99,21 +99,19 @@ stratification, FROC analysis, bootstrap confidence intervals, reproducibility
 A pulmonary nodule that is plainly visible on a chest radiograph is not the
 case that needs a second reader. The cases that matter are the ones a
 radiologist may miss: small, low-contrast lesions, or lesions overlapped by
-ribs and clavicles. Retrospective reviews of missed lung cancer on chest
-radiographs consistently find that the lesion was visible in hindsight ---
-Quekel~et~al.~\cite{quekel1999missrate} report that 19\% of lung cancers were
-missed on a radiograph where the lesion could be seen retrospectively, with
-superimposed bone and vascular structures the dominant cause. That is precisely
-the population a detection system should target, and precisely the population
-bone suppression is meant to help.
+ribs and clavicles. In one hospital series
+Quekel~et~al.~\cite{quekel1999missrate} report that 19\% of non-small-cell lung
+cancers presenting as a nodular lesion were missed on the radiograph, and that
+superposing structures were present in 71\% of the missed lesions against 2\% of
+the detected ones. That is the population a detection system should target, and
+the one bone suppression is meant to help.
 
 Reported performance rarely reflects this. The standard summary is the
 competition performance metric (CPM), the mean sensitivity across a fixed set
-of false-positive rates. CPM is computed over all nodules at once. When the
-easy nodules outnumber the hard ones, as they do in every public dataset we are
-aware of, CPM is largely a measure of performance on cases of limited clinical
-interest. A system can post a respectable CPM while detecting almost nothing in
-the subtle stratum.
+of false-positive rates. CPM is computed over all nodules at once, and a hit on an
+obvious nodule counts the same as a hit on a barely visible one. A system can
+therefore post a respectable CPM while detecting almost nothing in the subtle
+stratum, and a change in CPM does not say which nodules it came from.
 
 The JSRT dataset is unusual in permitting a direct test, because each nodule
 carries a subtlety rating from 1 (extremely subtle) to 5 (obvious) assigned by
@@ -128,12 +126,12 @@ correctly placed. With that caveat, the
 stratification axis is anchored to measured human detection difficulty rather
 than being an arbitrary partition. This paper uses that rating in two ways. We report
 sensitivity per stratum rather than in aggregate, and, more importantly, we
-attach a confidence interval to every stratified figure.
+attach a confidence interval to every stratified difference we interpret.
 
 This is a paper about how detection performance is measured, not a proposal
 for a clinical system. JSRT serves as a case study rather than a target: it is
-small, single-source and single-nodule, but it is the one public chest-radiograph
-dataset carrying a validated per-nodule difficulty scale, which is what makes the
+small, single-source and single-nodule, but it is the only public chest-radiograph
+dataset we know of that carries a validated per-nodule difficulty scale, which is what makes the
 questions we ask answerable at all. The procedures we describe --- stratified
 reporting, image-level intervals, separation of training from sampling noise ---
 apply to any detection study, and their consequences are most visible, not least
@@ -149,9 +147,8 @@ routinely reported as improvements. We show they should not be.
 Our contributions:
 
 \begin{enumerate}
-  \item A subtlety-stratified comparison of detection configurations on JSRT in
-        which every figure, aggregate and per-stratum, carries a bootstrap
-        confidence interval.
+  \item A subtlety-stratified comparison of detection configurations on JSRT in which every
+        seeded comparison, aggregate and per-stratum, carries a bootstrap confidence interval.
   \item A procedure that separates training uncertainty from sampling
         uncertainty --- averaging over seeds, then applying an image-level
         cluster bootstrap to that average, with the estimand of each stated
@@ -211,17 +208,22 @@ seed and did not retain per-image scores; they are labelled as such, and no clai
 rests on them.
 
 We make no claim of priority. Horry~et~al.~\cite{horry2023fullres} analysed
-JSRT by subtlety with a full-resolution encoder--decoder, observed the same
-collapse on the lowest strata, and proposed the specific remedy we evaluate:
-``Rib and bone suppression techniques \ldots could be expected to improve both
-sensitivities of this algorithm and reduce false positive rates.'' They did not
-evaluate it, reporting instead that the work was underway. This paper tests that
-proposal. The improvement is real and reproduces across two cross-validation
+JSRT by subtlety with a full-resolution encoder--decoder, found sensitivity lowest
+on the most subtle nodules, and suggested that rib and bone suppression, for which
+they name dual-energy acquisition as an example, would raise sensitivity and reduce
+false positives. They did not evaluate it, and report that their own suppression
+system was in development. This paper tests the suggestion with software
+suppression. That bone suppression can help detection has been shown before, mostly
+for human readers (Section~\ref{sec:related}); what we examine is how firmly such a
+gain, and its attribution to a difficulty stratum, can be established for a detector
+at this sample size. The improvement is real and reproduces across two cross-validation
 protocols; which difficulty stratum supplies it does not, and the stratum their
 analysis identified as the problem moves under neither.
 
 % =====================================================================
 \section{Related Work}
+\label{sec:related}
+
 
 \paragraph{Nodule detection on chest radiographs.}
 Automated nodule detection on chest radiographs is now dominated by deep
@@ -229,37 +231,48 @@ detectors and segmentation networks, benchmarked most visibly by the NODE21
 challenge~\cite{sogancioglu2024node21}. Reported performance is almost always a
 single aggregate figure --- a sensitivity at a chosen false-positive rate, or a
 CPM --- computed over all nodules at once. Where a per-difficulty breakdown does
-appear, as in Horry~et~al.~\cite{horry2023fullres}, it shows the aggregate
-figure concealing near-total failure on the hardest cases.
+appear, as in Horry~et~al.~\cite{horry2023fullres}, it shows an aggregate figure
+averaging over strata on which performance differs widely.
 
 \paragraph{Subtlety-stratified evaluation.}
 Stratifying JSRT results by the subtlety rating is not new.
 Horry~et~al.~\cite{horry2023fullres} evaluate a full-resolution
-encoder--decoder per subtlety level and observe the same collapse on the lowest
-levels that we observe here. That work proposes bone suppression as a plausible
-remedy but does not evaluate it. Our study should be read as a test of that
-proposal rather than as an independent idea.
+encoder--decoder per subtlety level. Pooling the malignant and benign rows of their
+Table~8, sensitivity falls from 92\% on obvious nodules to 58\% on extremely
+subtle ones, at 5 to 8 false positives per image. The gradient has the direction of ours,
+but their lowest level lies far above what we obtain at 1.0 false positive per image. That work suggests bone suppression as a remedy but does not
+evaluate it. Our study should be read as a test of that suggestion rather than as
+an independent idea.
 
 That paper also illustrates, transparently and in its own words, why the
-stratification matters for how results are read. Its strongest external
-generalisation figure --- 76.7\% sensitivity at 7.6 false positives per image
---- was obtained ``when very subtle and extremely subtle nodules were excluded
-from the JSRT training data''~\cite{horry2023fullres}, and the authors record
-that their best configuration excluded those categories. We note this not as a
+stratification matters for how results are read. The external
+generalisation figure it highlights --- 76.7\% sensitivity at 7.6 false positives per
+image --- was obtained ``when very subtle and extremely subtle nodules were excluded
+from the JSRT training data''~\cite{horry2023fullres}. We note this not as a
 criticism, since it is stated plainly in the source, but because it makes the
 point concrete: a headline detection figure is conditional on which difficulty
-strata are in scope, and the two hardest strata are the ones most often out of
-it.
+strata are in scope.
 
 \paragraph{Bone suppression.}
 Suppressing rib and clavicle shadows is an established pre-processing step.
 Early learned approaches trained autoencoders and convolutional networks to
 regress the soft-tissue image~\cite{gusarev2017bonesup}, and recent generative
 models reconstruct bone-free radiographs with high fidelity ---
-Ibrahim~et~al.~\cite{ibrahim2025bonesup} report SSIM $0.99$ on JSRT. That
-literature is evaluated on image-reconstruction quality, not on whether
-suppression improves lesion \emph{detection}, and never per subtlety stratum.
-The gap we address is the downstream one.
+Ibrahim~et~al.~\cite{ibrahim2025bonesup} report SSIM $0.99$ on JSRT.
+
+Its effect on \emph{detection} has been studied mainly in human readers, who
+improved in several
+studies~\cite{oda2009ribsuppression,freedman2011suppression,li2011subtle,schalekamp2013bsi}.
+Two of these used JSRT radiographs: Oda~et~al.~\cite{oda2009ribsuppression}, and
+Li~et~al.~\cite{li2011subtle}, who restricted the nodules to subtle ones and found the mean
+area under the curve rising from 0.840 to 0.863.
+Schalekamp~et~al.~\cite{schalekamp2013bsi} stratified by conspicuity and report the
+largest improvement for moderate and subtle nodules. For automated detectors the
+evidence is mixed. Novak~et~al.~\cite{novak2013cad} found no significant change in a
+commercial detector on 52 patients, whereas Kim~et~al.~\cite{kim2023dlbs}, training
+on 998 radiographs, report external sensitivity rising from 79.8\% to 91.5\%. We add
+to this a detector evaluated per subtlety level with repeated training runs, and
+with intervals on the stratified differences themselves.
 
 \paragraph{Foundation models for medical imaging.}
 RAD-DINO~\cite{perezgarcia2024raddino} is a self-supervised vision transformer
@@ -303,8 +316,8 @@ stratification: an aggregate metric computed over a population that contains
 clinically distinct subgroups can be high while performance on one of those
 subgroups is unacceptable, and nothing in the aggregate reveals
 it~\cite{oakdenrayner2020hidden}. That work frames the issue in terms of
-subgroups that are not labelled at all, and proposes schema completion,
-algorithmic measurement and clustering as ways to surface them. Our setting is
+subgroups that are not labelled at all, and describes schema completion,
+error auditing and algorithmic measurement as ways to surface them. Our setting is
 the easier one, in which the subgroup labels already exist: JSRT ships a
 per-nodule difficulty rating, so the strata do not have to be discovered. What
 we add is what happens next --- that having the labels is not sufficient,
@@ -373,10 +386,10 @@ learning and never for evaluation.
 241 paired radiographs with and without bone shadow were used to train the
 suppression network described below. The originals are the JSRT
 images~\cite{shiraishi2000jsrt}; the bone-suppressed counterparts are the
-BSE-JSRT set produced by Juh\'asz~et~al.~\cite{juhasz2010bse}. JSRT contains 247
-images and the bone-suppressed release covers 241 of them. We obtained the pair
-set through a Kaggle redistribution, which is an access point rather than a
-source.
+BSE-JSRT set produced by Juh\'asz~et~al.~\cite{juhasz2010bse}, in which rib and
+clavicle shadows were removed from the JSRT images by image processing. JSRT
+contains 247 images, and the redistribution we used supplies pairs for 241 of
+them. We obtained it through Kaggle, which is an access point rather than a source.
 
 \subsection{Detection Framework}
 
@@ -1110,11 +1123,9 @@ Level 5 & $-2.6$ & $[-9.4,\,+2.8]$ & $[-14.6,\,+8.0]$ & $\times 1.86$ \\
 The bone-suppression U-Net is trained on 241 JSRT/BSE-JSRT pairs, and those are
 the same images on which detection is evaluated. The network never sees nodule
 labels, but it does learn to reproduce the bone-suppressed counterpart of these
-particular patients --- images derived from dual-energy acquisition. A network
-that has partly memorised them will reconstruct real anatomical detail more
-faithfully than it could on an unseen case, so information from a
-higher-quality modality could reach the second input channel for exactly the
-evaluation images. If so, the contrast at the centre of this paper would be
+particular images. A network that has partly memorised those counterparts will
+reproduce them more faithfully than it could on an unseen case, so the second input
+channel could be better for exactly the evaluation images than it would be in use. If so, the contrast at the centre of this paper would be
 inflated.
 
 The obvious test, retraining the U-Net inside each cross-validation fold, has a
@@ -1613,7 +1624,9 @@ cannot say from these data whether the channel fails because the U-Net does not
 transfer or because the detector does not transfer far enough for the channel to
 matter; what we can say is that the external drop is not an artefact of carrying
 an out-of-domain channel along, because removing the channel does not recover
-any of it.
+any of it. Nor does the result generalise to bone suppression as such:
+Kim~et~al.~\cite{kim2023dlbs} report an external gain for a detector trained on
+about four times as many radiographs.
 
 Three differences between the cohorts bound the interpretation, and none of them
 is small. VinDr's \texttt{Nodule/Mass} class merges nodules with masses by
@@ -1909,10 +1922,10 @@ conclude that high resolution is needed to detect fine-grained
 signs~\cite{perezgarcia2024raddino}. Our result is the detection analogue of
 that limitation, measured on a graded difficulty scale. Read together with
 Muthyala~et~al.~\cite{muthyala2026frozen}, who locate the loss at the
-global-aggregation step, the picture is consistent --- though neither
-explanation suffices here, since our decoder already reads patch tokens at the
-native grid. Our observation that frozen foundation features lose small-lesion
-signal reproduces their result independently, and we claim no priority for it.
+global-aggregation step, it suggests two places where small-lesion signal can be
+lost. Our experiments do not separate them: the decoder already reads patch tokens
+at the native grid, which argues against aggregation alone, and we did not vary the
+resolution.
 
 \paragraph{External validation.}
 Two statements need holding apart. The
@@ -2053,7 +2066,7 @@ hides the behaviour that matters clinically: it cannot say which cases improved.
 Stratifying by radiologist-assigned subtlety poses that question, but at this
 sample size it does not answer it.
 
-Bone suppression, proposed but not tested by the earlier stratified work on
+Bone suppression, suggested but not tested in earlier stratified work on
 this dataset, raises aggregate CPM by a few points under both cross-validation
 protocols, and the gain is not an artefact of training the suppression network
 on the evaluation images: tested with networks trained on disjoint halves, the

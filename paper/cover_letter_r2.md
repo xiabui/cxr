@@ -14,7 +14,7 @@ Reviewer #3. The title is unchanged and so are the main conclusions.
 
 The main changes are these.
 
-1. **The main text is shorter**, 35 pages against 42. The record of how the
+1. **The main text is shorter**, 36 pages against 42. The record of how the
    augmentation result was found to be an artefact is now in Online Resource 2.
 2. **The missing scores and scripts have been recovered and released.** We had
    said that no analysis was outstanding. The reviewer was right that this was
@@ -23,8 +23,9 @@ The main changes are these.
    first.** The effect there remains undemonstrated.
 4. **We corrected errors of our own that the reviewer had not raised.** The most
    relevant are the composition of the external negative images, the coverage of
-   the lung mask, and the reported range of sensitivity on the hardest nodules.
-   The response letter gives each with its effect on the results.
+   the lung mask, the reported range of sensitivity on the hardest nodules, and
+   an account of prior work that had overlooked earlier detection studies of bone
+   suppression. The response letter lists each correction.
 
 As the reviewer asked, we supply a clean version of the manuscript together with
 the version showing tracked changes.

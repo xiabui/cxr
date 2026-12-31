@@ -2,7 +2,8 @@
 
 Tài liệu này là bộ nhớ dự án cho Claude Code. Đọc file này trước khi làm bất cứ việc gì.
 
-**Trạng thái:** luận văn đã bảo vệ. Giai đoạn hiện tại là **viết bài báo quốc tế**.
+**Trạng thái:** khởi đầu là đồ án MÔN HỌC, đã xong (KHÔNG phải luận văn). Hiện chỉ
+tập trung vào **bài báo quốc tế**; tác giả nhắm Q1 nên ưu tiên số một là chính xác.
 **Mục tiêu công bố:** tạp chí Q2 (trần thực tế), hoặc workshop MICCAI / IEEE EMBC.
 
 ---
@@ -400,7 +401,7 @@ Xếp theo tỷ lệ lợi ích trên công sức:
 - So sánh hai cấu hình phải **bắt cặp** (cùng chỉ số ảnh cho cả hai), nếu không
   khoảng tin cậy rộng một cách vô ích vì không triệt tiêu biến thiên chung.
 
-## 8b. BA ĐÍNH CHÍNH QUAN TRỌNG (15/09/2026) — sửa cả trong quyển và slide
+## 8b. BA ĐÍNH CHÍNH QUAN TRỌNG (15/09/2026) 
 
 ### 1. Số ảnh huấn luyện RAD-DINO: KHÔNG phải 882.775
 
@@ -408,8 +409,7 @@ Xếp theo tỷ lệ lợi ích trên công sức:
 > `microsoft/rad-dino`. Danh sách `training_images.csv` có đúng 882.775 dòng và
 > trang mô hình ghi cùng con số (MIMIC 368.960, CheXpert 223.648, PadChest
 > 136.787, NIH 112.120, BRAX 41.260). Số ~748k là tôi SUY RA bằng phép trừ
-> 838.336 − 90.000 từ bài gốc, không tra nguồn. Nếu quyển hay slide đã sửa theo
-> mục này thì phải sửa lại thành 882.775.
+> 838.336 − 90.000 từ bài gốc, không tra nguồn.
 
 Bài gốc ghi **838k** ở phần đóng góp và Bảng 4 (Multi-CXR 838k). Nhưng còn một
 điểm tinh vi hơn:
@@ -472,7 +472,7 @@ Không được tuyên bố là người đầu tiên làm bất cứ điều g�
 
 - **Đánh giá phân tầng theo subtlety đã có công trình làm.** Có bài dùng kiến trúc
   encoder-decoder full-resolution trên JSRT đã phân tích theo subtlety, và còn
-  **đề xuất bone suppression như hướng khắc phục**. Định vị đúng: luận văn kiểm
+  **đề xuất bone suppression như hướng khắc phục**. Định vị đúng: bài báo kiểm
   chứng chính đề xuất mà họ để ngỏ.
 - **Phát hiện về mô hình nền đóng băng làm mất tín hiệu tổn thương nhỏ đã được
   công bố độc lập** trong một bài 2026. Coi đây là tái lập độc lập, phải trích dẫn.
@@ -3419,3 +3419,22 @@ hành) — chạy nó trong thư mục tạm có `runs/` riêng.
 **Minor 4 đã kiểm (31/12/2026):** `check_raddino_overlap.py` trên danh sách ảnh
 RAD-DINO: 0/1.426 mã VinDr, 0 tên theo định dạng JSRT hay VinDr. Cùng lúc lộ ra số
 748.336 trong bài R1 là sai, đúng là **882.775** (mục (i) trong thư R2).
+
+### 31/12/2026 — RÀ CÁC KHẲNG ĐỊNH VỀ CÔNG TRÌNH CỦA NGƯỜI KHÁC: sáu chỗ SAI, qua hai vòng phản biện không ai bắt
+
+Tra từng nguồn (arXiv toàn văn, tóm tắt PubMed) thay vì dựa vào ghi chép cũ:
+
+1. **"Chưa ai kiểm khử xương với việc phát hiện nốt" — SAI.** Oda 2009 và Li 2011 (cả
+   hai trên JSRT), Freedman 2011, Schalekamp 2013 (phân tầng theo độ dễ thấy), Novak
+   2013 (CAD, đăng trên chính tạp chí này khi còn tên J Digit Imaging), Kim 2023.
+2. **Horry "sụp đổ/thất bại gần hoàn toàn" — SAI.** Bảng 8 của họ: ~58% ở mức cực khó.
+   Câu trích của ta còn lược mất "such as dual energy CXR image acquisition".
+3. **"Nốt dễ chiếm đa số" — SAI với JSRT**: mức 1–2 có 54, mức 4–5 có 50. Mục 1 của
+   file này vẫn mang luận điểm cũ; lập luận đúng là CPM tính mọi nốt ngang nhau.
+4. **BSE-JSRT KHÔNG phải ảnh hai mức năng lượng**, mà do thuật toán xử lý ảnh JSRT. Mục
+   "RÒ RỈ" ngày 25/11 lập luận sai chỗ này; thí nghiệm và kết quả vẫn đúng.
+5. "Tái lập độc lập Muthyala" — ta không hề kiểm điều đó. Đã bỏ.
+6. Số ảnh RAD-DINO (mục 8b.1).
+
+**Quy tắc: mọi câu dạng "chưa ai làm X" phải có một lượt tìm PubMed đi kèm; mọi câu nói về
+kết quả của bài khác phải tra bảng gốc. Khi trích có dấu \ldots, đọc phần bị lược.**
