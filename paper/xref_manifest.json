@@ -1,14 +1,75 @@
 {
-  "_doc": "So muc/bang GO CUNG trong cac file phu luc. Chung khong co \\ref nen LaTeX khong bat duoc khi danh so dich. Cong kiem doi chieu voi main.aux. Them dong moi moi khi viet mot so go cung.",
+  "_doc": "So muc/bang GO CUNG giua cac tai lieu bien dich RIENG (than bai, ESM_1, ESM_2). Chung khong co \\ref nen LaTeX khong bao duoc khi danh so dich. Cong doi chieu moi con so voi nhan ma no PHAI tro toi, doc tu .aux cua tai lieu DICH. KHONG ghi so lan xuat hien vao day: do la mot danh sach go tay ve noi dung file khac, va khong phai thu ket luan phu thuoc vao.",
   "entries": [
-    {"file": "claim_checklist.tex", "text": "Section~4.12", "label": "sec:external",
-     "why": "buoc chon 1.426 anh VinDr"},
-    {"file": "claim_checklist.tex", "text": "Section~4.5",  "label": "sec:arch",
-     "why": "phep tinh ngan sach hat giong"},
-    {"file": "esm2.tex", "text": "4.11", "label": "sec:aug",      "why": "co che lech cap"},
-    {"file": "esm2.tex", "text": "4.3",  "label": "sec:noise",     "why": "khiem khuyet gieo hat"},
-    {"file": "esm2.tex", "text": "4.6",  "label": "sec:twolevel",  "why": "bootstrap hai tang"},
-    {"file": "esm2.tex", "text": "4.7",  "label": "sec:leak",      "why": "thi nghiem ro ri"},
-    {"file": "esm2.tex", "text": "12",   "label": "tab:aug",       "why": "bang tang cuong"}
+    {
+      "file": "claim_checklist.tex",
+      "text": "Section~4.12",
+      "label": "sec:external",
+      "why": "buoc chon 1.426 anh VinDr"
+    },
+    {
+      "file": "claim_checklist.tex",
+      "text": "Section~4.5",
+      "label": "sec:arch",
+      "why": "phep tinh ngan sach hat giong"
+    },
+    {
+      "file": "esm2.tex",
+      "text": "4.11",
+      "label": "sec:aug",
+      "why": "co che lech cap"
+    },
+    {
+      "file": "esm2.tex",
+      "text": "4.3",
+      "label": "sec:noise",
+      "why": "khiem khuyet gieo hat"
+    },
+    {
+      "file": "esm2.tex",
+      "text": "4.6",
+      "label": "sec:twolevel",
+      "why": "bootstrap hai tang"
+    },
+    {
+      "file": "esm2.tex",
+      "text": "4.7",
+      "label": "sec:leak",
+      "why": "thi nghiem ro ri"
+    },
+    {
+      "file": "esm2.tex",
+      "text": "12",
+      "label": "tab:aug",
+      "why": "bang tang cuong"
+    },
+    {
+      "file": "main.tex",
+      "text": "Section~1 of Online Resource~2",
+      "label": "esm:ft",
+      "aux": "esm2.aux",
+      "why": "thi nghiem tinh chinh mot phan"
+    },
+    {
+      "file": "main.tex",
+      "text": "Section~2 of Online Resource~2",
+      "label": "esm:audit",
+      "aux": "esm2.aux",
+      "why": "kiem toan ma tang cuong"
+    },
+    {
+      "file": "main_vi.tex",
+      "text": "Mục~1 của Tài liệu trực tuyến~2",
+      "label": "esm:ft",
+      "aux": "esm2_vi.aux",
+      "why": "thi nghiem tinh chinh mot phan (ban Viet)"
+    },
+    {
+      "file": "main_vi.tex",
+      "text": "Mục~2 của Tài liệu trực tuyến~2",
+      "label": "esm:audit",
+      "aux": "esm2_vi.aux",
+      "why": "kiem toan ma tang cuong (ban Viet)"
+    }
   ]
 }
