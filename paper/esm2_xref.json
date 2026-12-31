@@ -1,0 +1,9 @@
+{
+ "@@SEC-aug@@": "4.11",
+ "@@SEC-leak@@": "4.7",
+ "@@SEC-noise@@": "4.3",
+ "@@SEC-twolevel@@": "4.6",
+ "@@TAB-aug@@": "12",
+ "@@FIG-froc@@": "1",
+ "@@FIG-strat@@": "2"
+}

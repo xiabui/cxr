@@ -1,0 +1,211 @@
+% ESM_2 ban tieng Viet --- BIEN DICH BANG XELATEX.
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\usepackage{caption}
+\captionsetup{labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\title{Tài liệu trực tuyến 2\\[2pt]
+\large Kiểm toán mã tăng cường, và một phép xác nhận bị nhiễu}
+\date{}
+\begin{document}
+\maketitle
+
+Phụ lục này giữ hai mục vốn thuộc thân bài ở bản sửa lần thứ nhất, nay chuyển
+ra đây để thân bài gọn lại. Không mục nào đỡ cho một khẳng định mà bài đưa ra;
+cả hai ghi lại công việc đã thất bại, và vì sao. Mục~1 báo cáo một tương phản
+tinh chỉnh một phần, vốn có vẻ xác nhận một lời giải thích mà bài đã rút lại.
+Mục~2 báo cáo cuộc kiểm toán mã tăng cường dẫn tới việc rút lại ấy. Còn chính
+phát hiện --- rằng hình phạt tăng cường đã công bố là tạo tác của một bộ nhớ
+đệm đặc trưng có nhãn lệch khỏi ảnh --- thì nằm trong thân bài.
+
+\bigskip
+\section{Tinh chỉnh một phần: một tương phản giữa bộ đặc trưng bị phá và
+bộ đặc trưng sạch}
+\label{sec:tinhchinh-vi}
+
+Thí nghiệm này được thiết kế để kiểm lời giải thích về backbone đóng băng cho
+hình phạt của tăng cường dữ liệu. Nếu backbone đóng băng không thích nghi được
+với ảnh đã biến đổi thì cho phép nó thích nghi sẽ phải loại bỏ hình phạt. Chúng
+tôi mở băng bốn khối transformer cuối của RAD-DINO (28,4 trên 86,6 triệu tham số
+của checkpoint) và lặp lại tương phản tăng cường với cả hai nhánh đều mở bốn
+khối, 20 epoch, năm fold, lô 2 và hạt giống 42, chỉ khác nhau ở tăng cường.
+
+\begin{table}[t]
+\centering
+\caption{Tương phản tăng cường dữ liệu dưới backbone đóng băng so với backbone
+tinh chỉnh một phần, đúng như đã chạy. Trong mỗi dòng, hai nhánh dùng chung giao
+thức và chỉ khác ở tăng cường; hai dòng dùng giao thức khác nhau. Cả hai dòng
+dùng mã tăng cường như đã công bố, tức trước khi các khiếm khuyết ở
+mục~\ref{sec:kiemtoan-vi} được tìm ra, nên không dòng nào so sánh được với
+Bảng~12.}
+\label{tab:tinhchinh-vi}
+\begin{tabular}{lccc}
+\toprule
+Backbone & Không t.cường & Có t.cường & Hiệu số [KTC 95\%] \\
+\midrule
+Đóng băng (10-fold, 60 ep.)       & 43,3 & 21,2 & $-22{,}1$ $[-28{,\,}2;\,-16{,\,}1]$ \\
+Mở 4 khối (5-fold, 20 ep.)        & 42,2 & 39,1 & $\phantom{0}-3{,}1$ $[-8{,\,}5;\,+2{,\,}1]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hình phạt giảm từ 22,1 điểm xuống 3,1 và khoảng của nhánh tinh chỉnh có chứa số
+không, thoạt nhìn là dự đoán đã được xác nhận. Chúng tôi đã đọc nó theo cách đó
+một thời gian. Nay nó không còn là phép kiểm cho điều gì cả:
+mục~4.10 cho thấy hình phạt mà dòng trên đo được không sống
+sót qua một bản cài đặt đúng, nên dòng dưới là một nhánh tinh chỉnh đem so với
+một nhánh đóng băng bị lỗi, và khoảng cách giữa hai dòng không phải bằng chứng
+về sự thích nghi. Chúng tôi vẫn báo cáo bảng này vì kết quả đã nằm trong bản
+thảo đã nộp, và vì hai dòng mang những khiếm khuyết khác nhau --- tỉ lệ số bước
+gấp tám lần là giống nhau ở cả hai, còn sự bất nhất giữa hai kênh mang hình thức
+khác nhau ở mỗi dòng --- và đó là loại chi tiết mà người đọc đi kiểm phần rút
+lại của chúng tôi sẽ cần.
+
+Điều thí nghiệm này vẫn còn xác lập thì thực dụng và mang dấu âm. Tinh chỉnh
+không cải thiện hiệu năng tổng thể: 42,2\% $[35{,\,}3;\,49{,\,}3]$ so với 43,3\%
+của backbone đóng băng có khử xương, trên một giao thức ngắn hơn và một hạt giống
+duy nhất. Mở băng phần trên của backbone này trên 247 ảnh không mua được gì mà
+chúng tôi đo được.
+
+\section{Cuộc kiểm toán mã tăng cường dữ liệu}
+\label{sec:kiemtoan-vi}
+
+Một cú sụp 22 điểm là đủ lớn để lỗi cài đặt trở thành một cách giải thích cạnh
+tranh, và nó phải bị loại trừ trước khi quy trách cho backbone đóng băng. Chúng
+tôi đọc lại mã tăng cường. Năm phát hiện. Ba phát hiện đầu là ba câu hỏi của
+người phản biện, trả lời theo đúng thứ tự; hai phát hiện cuối chúng tôi không
+chờ đợi, và giữa chúng là lời giải thích cho cú sụp.
+
+\paragraph{Đích heatmap CÓ biến hình cùng ảnh.}
+Tâm nốt được đưa qua đúng ma trận affine như các điểm ảnh, và đích Gauss được
+dựng lại từ các tâm đã biến đổi. Phần tăng cường hình học nhất quán nội tại. Có
+một chênh lệch giữa hai pipeline đáng ghi: ở pipeline đóng băng, một tâm bị đẩy
+ra ngoài khung sẽ bị loại khỏi đích, còn ở pipeline tinh chỉnh thì được giữ. Với
+độ lớn biến hình đang dùng thì điều này chỉ ảnh hưởng ít nốt, nhưng nó là một
+chênh lệch giữa hai thí nghiệm chứ không phải thuộc tính của riêng thí nghiệm
+nào.
+
+\paragraph{Hai kênh đầu vào KHÔNG nhận cùng một phép biến đổi cường độ.}
+Kênh khử xương được đọc từ ảnh đã khử xương dựng trước và đưa qua đúng ma trận
+affine ấy; nó không được tính lại từ ảnh gốc đã biến hình, và đó là lựa chọn
+đúng. Nhưng nhiễu cường độ thì không dùng chung. Ở pipeline đóng băng, mỗi kênh
+rút độ lợi, độ dời và gamma riêng từ cùng một bộ sinh ngẫu nhiên đang chạy tiếp,
+nên hai kênh nhận \emph{hai} phép biến đổi cường độ khác nhau. Ở pipeline tinh
+chỉnh, nhiễu chỉ được áp cho kênh gốc, kênh khử xương để nguyên. Chế độ ngoại
+suy biên cũng khác nhau giữa hai pipeline. Dưới tăng cường, kênh thứ hai vì vậy
+không còn là bản khử xương của kênh thứ nhất ở cùng mức cường độ, và nó lệch khỏi
+kênh thứ nhất theo hai cách khác nhau ở hai thí nghiệm.
+
+Điều này chỉ ảnh hưởng các nhánh CÓ tăng cường. Các nhánh không tăng cường chỉ
+thấy biến thể 0, mà với biến thể 0 thì không có nhiễu cường độ nào được áp, nên
+các kết quả về khử xương ở Mục~4.4, 4.6 và
+4.7 không bị phát hiện này tác động.
+
+\paragraph{Các nhánh tăng cường chạy gấp tám lần số bước tối ưu hoá.}
+Một epoch lặp qua toàn bộ các cặp ảnh--biến thể, nên một nhánh tám biến thể thực
+hiện gấp tám lần số bước cập nhật mỗi epoch so với nhánh đối chứng một biến thể,
+trong khi lịch cosine chỉ tiến một bước mỗi epoch với $T_{\max}$ bằng số epoch.
+Hai nhánh đi trên cùng đường cong tốc độ học; nhánh tăng cường chạy gấp tám lần
+số bước ở mọi điểm trên đường đó. Giữ số epoch ở 60 cho cả tương phản là có ý
+thức. Điều không có ý thức là việc này biến tương phản thành một tác động đồng
+thời lên độ đa dạng dữ liệu VÀ ngân sách tối ưu hoá.
+
+\paragraph{Các nhánh tăng cường không thể sinh lại.}
+Bộ sinh số ngẫu nhiên cho các biến thể của mỗi ảnh được gieo từ hàm băm chuỗi
+sẵn có của Python áp lên mã định danh ảnh. Hàm băm ấy bị thêm muối theo từng
+tiến trình thông dịch trừ khi đặt \texttt{PYTHONHASHSEED}, mà chúng tôi đã không
+đặt. Vậy hai lần trích xuất cùng một bộ đặc trưng, từ cùng một mã trên cùng một
+máy, rút ra những phép biến đổi khác nhau: gọi hàm băm trên một mã định danh ảnh
+trong ba tiến trình riêng biệt trả về ba số nguyên không liên quan gì nhau. Các
+phân bố nêu ở phần Phương pháp đúng như đã viết và các nhánh là những mẫu hợp lệ
+rút từ chúng, nhưng tám biến thể \emph{cụ thể} mà nhánh tăng cường đã công bố
+huấn luyện trên đó thì không khôi phục được. Chúng tôi tìm ra điều này vì một
+cổng kiểm viết để bảo vệ một tính chất khác --- rằng biến thể~0 phải trùng khít
+từng bit giữa các bộ đặc trưng --- đã ĐẠT, trong khi các biến thể có tăng cường
+của một bộ mới lệch khỏi bộ đã công bố 63,5\% về độ lớn đặc trưng, tức hơn hai
+bậc so với mức trôi 0,2\% mà chúng tôi đo được giữa hai phiên bản thư viện trên
+máy này. Biến thể~0 vượt qua cổng vì nó không áp phép biến đổi nào và không rút
+số ngẫu nhiên nào.
+
+\paragraph{Đường tiếp tục ghép với khiếm khuyết gieo hạt.}
+Script trích xuất bỏ qua mọi biến thể đã có file đặc trưng, để một lần chạy bị
+ngắt có thể tiếp tục được. Dưới cách gieo ổn định điều này vô hại: một toạ độ
+được sinh lại bằng đúng toạ độ nó thay thế. Dưới cách gieo bị thêm muối theo
+tiến trình thì không, vì file toạ độ được ghi lại cho mọi ảnh ở cuối một lần
+chạy còn các file đặc trưng thì không. Vì vậy hai lần trích xuất chạy song song
+trên cùng danh sách ảnh để lại một bộ đặc trưng trong đó một số ảnh mang toạ độ
+từ một dòng ngẫu nhiên và đặc trưng từ một dòng khác. Chúng tôi đã không đi tìm
+điều này, và chỉ tìm ra nó khi các phép đo ở mục~4.10 buộc
+phải tìm: bộ đã công bố bị lệch cặp đúng theo khuôn ấy, và mười chín điểm còn
+lại trong 22,1 điểm quy được cho chính lỗi ấy --- làm lệch một bộ đúng ở cùng
+mức dựng lại được nhánh đã công bố, như mục~4.10 ghi lại, ở
+đúng ngân sách tối ưu hoá mà nhánh ấy đã chạy.
+
+\paragraph{Cái giá của cuộc kiểm toán, và việc chúng tôi đã làm.}
+Hai trong năm phát hiện là khiếm khuyết của chính tương phản: một kênh đầu vào
+thứ hai không còn tương ứng với kênh thứ nhất, và một thay đổi tám lần về ngân
+sách tối ưu hoá dưới một lịch học cố định. Mỗi cái tự nó đều dự đoán một mức suy
+giảm, và cùng nhau chúng tốn 3,1 điểm. Phát hiện thứ ba là một sự bất nhất giữa
+hai pipeline của chúng tôi chứ không phải một lỗi của riêng pipeline nào. Phát
+hiện thứ tư làm nhánh tăng cường đã công bố trở thành không tái lập được. Phát
+hiện thứ năm, chỉ tồn tại được vì phát hiện thứ tư tồn tại, làm nó \emph{sai}.
+
+Một bản nháp trước của lần sửa này dừng ở đây, rút lại cách đọc theo cơ chế của
+tương phản, giữ lại phép đo, và liệt kê ba lần chạy sẽ giải quyết dứt điểm: phép
+biến đổi cường độ dùng chung cho cả hai kênh, ngân sách tối ưu hoá được khớp, và
+tăng cường hình học tách khỏi tăng cường cường độ. Chúng tôi đã thực hiện những
+lần chạy ấy, mỗi nhánh năm hạt giống và với cách gieo đã sửa, và chúng được báo
+cáo ở mục~4.10. Kết cục là \emph{phép đo cũng không sống sót}.
+Bật tăng cường dữ liệu trong một pipeline đã sửa không tốn gì cả; hình phạt 22,1
+điểm là thuộc tính của bản cài đặt của chúng tôi, không phải của tăng cường dữ
+liệu dưới một backbone đóng băng. Việc truy tiếp xa hơn dự định cũng xác định
+được bản cài đặt ấy đã làm gì, và điều đó được báo cáo kèm tương phản ở
+mục~4.10: nhánh đã công bố huấn luyện trên một bộ đặc trưng mà
+các mục tiêu có biến hình không tương ứng với những ảnh chúng được lưu cùng.
+
+Chúng tôi giữ các con số đã bị thay thế ở Bảng~12 và
+Bảng~\ref{tab:tinhchinh-vi} cho người đọc thấy, thay vì xoá đi. Người đọc có bản
+đã nộp trong tay phải thấy được con số nào thay thế con số nào, và người đọc chỉ
+có bản này phải thấy được rằng một hiệu ứng 22 điểm, báo cáo kèm một khoảng hẹp
+và năm điểm vận hành loại trừ số không, vẫn có thể là tạo tác của hai dòng mã
+--- mà không dòng nào tự mình gây hại, và không dòng nào ném ra lỗi.
+
+Với các hình thì chúng tôi quyết định ngược lại, và sự bất đối xứng đó là có
+chủ ý. Hình~1 và Hình~2 có vẽ nhánh tăng cường
+đã bị thay thế trong bản chúng tôi đã nộp, nay thì không. Một dòng bảng mang
+được lời cảnh báo của nó ngay ở ô bên cạnh; một đường cong đã vẽ ra thì không,
+và người đọc tiếp nhận hình mà không đọc chú thích sẽ đọc ra một bảng xếp hạng
+ba cấu hình, mà một trong số đó chúng tôi đã rút lại. Chỗ nào lời cảnh báo không
+đi theo được dấu vẽ, chúng tôi bỏ dấu vẽ đi. Ngoài ra không có gì trong hai hình
+thay đổi: hai nhánh còn lại vẫn là đúng các lần chạy ấy, lấy mẫu lại với cùng
+một hạt giống.
+
+
+\section{Thay đổi cách diễn đạt so với bản đã nộp}
+
+Một đoạn của thân bài tồn tại chỉ để rút lại một con số từng dẫn ở bản đã nộp,
+nay ghi ở đây thay vì ở đó.
+
+\medskip
+Một bản thảo trước của công trình này dẫn một con số duy nhất là ``khoảng bốn
+điểm'' cho dao động do khởi tạo. Con số đó đến từ một cặp chạy (36,5 so với
+40,5) thực hiện TRƯỚC khi phát hiện khiếm khuyết gieo hạt nói trên, nên nó trộn
+một thay đổi mã nguồn vào nhiễu khởi tạo và không được dữ liệu năm hạt giống tái
+lập. Chúng tôi báo cáo độ lệch chuẩn theo từng nhánh thay cho con số ấy.
+
+\medskip
+Ở những chỗ khác, thân bài nay nêu thẳng lập trường hiện tại thay vì nêu bằng
+cách đối chiếu với điều một bản thảo trước đã nói. Bản thân các lập trường thì
+không đổi; chỉ cách đóng khung là đổi.
+
+\end{document}
