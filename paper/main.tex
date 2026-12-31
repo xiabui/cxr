@@ -68,8 +68,8 @@ vision-transformer features (RAD-DINO), and on ResNet-34, was
 evaluated on JSRT (247 images, 154 nodules) under two cross-validation
 protocols, stratified by the five-level radiologist subtlety rating, with bone
 suppression as the intervention. Every seeded result carries an image-level
-cluster bootstrap interval with the threshold recomputed in each resample, over
-five averaged seeds and sixteen on ResNet-34. Generalisation used
+bootstrap interval with the threshold recomputed in each resample, over five
+seeds and sixteen on ResNet-34. Generalisation used
 1{,}426 VinDr-CXR images.
 
 \textbf{Results.} Brackets are 95\% CIs. Bone
@@ -78,8 +78,7 @@ ten-fold and $+4.3$ $[+0.7,\,+8.6]$ under leave-one-out; the gain held across fi
 tolerances and was not a leakage artefact. On ResNet-34 it was undemonstrated
 ($+1.2$ $[-0.6,\,+3.0]$). \emph{Which} stratum
 carried it did not reproduce: the attribution moved with the seed alone,
-and no stratified difference survived a bootstrap resampling seeds as well as
-images. Externally the detector reached 16.5\% $[14.7,\,18.3]$ against 43.3\%
+and no stratified difference survived resampling seeds as well as images. Externally the detector reached 16.5\% $[14.7,\,18.3]$ against 43.3\%
 internally, the bone-suppression channel being worth nothing there ($+0.0$
 $[-0.9,\,+0.8]$), while the difficulty ordering reproduced on 1{,}795 lesions.
 
@@ -87,8 +86,8 @@ $[-0.9,\,+0.8]$), while the difficulty ordering reproduced on 1{,}795 lesions.
 improvement is confined to cases of least clinical interest, and its
 stratified attribution is unstable at these sample sizes even where the
 aggregate is not. The 22-point augmentation penalty we
-previously reported was an artefact of a mispaired feature cache, which
-accounts for nineteen of those points; it is withdrawn.
+reported traces to a mispaired feature cache, which accounts for nineteen of
+those points, and is withdrawn.
 
 \medskip
 \noindent\textbf{Keywords:} chest radiography, nodule detection, subtlety
