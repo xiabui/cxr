@@ -48,7 +48,7 @@ files. The repository now holds:
   software environment that produced it.
 
 The only results that still cannot be recomputed are the two single-seed
-ResNet-34 rows of Tables 1 and 2, whose scores were never kept. Table 1 and the
+ResNet-34 rows of Table 1 and all of Table 2, whose scores were never kept. Table 1 and the
 Reproducibility section say so.
 
 The software versions are recorded for each group of runs in a new paragraph,
@@ -202,6 +202,40 @@ about its main sources against those sources, and corrected the following.
   Muthyala et al. is removed, since we did not test it. The miss rate from Quekel et
   al. and the methods listed for hidden stratification are now described as in the
   sources.
+
+**(k) Statistical description (Sections 3.2, 3.6 and 4.9, Limitation 8).** R1 said that
+every interval is BCa. Only those on the performance of a single configuration in
+Tables 1 and 13, and those of Table 15, are. All others, including every interval on a
+difference, are percentile intervals. R1 also said that no stratified result
+survives Benjamini–Hochberg correction. One does under the image-level bootstrap:
+level 4 in the five-seed analysis, p = 0.003 and q = 0.017. It does not survive the
+two-level bootstrap, so the conclusion is unchanged. Section 3.2 named the loss
+incorrectly; Section 3.4 described it correctly. No number changes.
+
+**(l) Table 2.** The caption said that all its columns come from the runs of Table 1.
+The RAD-DINO column is a separate early run. The caption now says so.
+
+**(m) CLAIM checklist (Online Resource 1).** Item 36 said that none of the data sets
+releases patient age or sex. JSRT does. The note now gives the figures, and Limitation 1
+says that we did not stratify by them. Its section numbers are updated.
+
+**(n) Methods (Section 3).** We compared every setting stated in Section 3 with the code
+and corrected the following. None changes a result.
+
+- *NIH pre-training.* R1 and our previous letter described a 14-label task. The code
+  trains a binary one, whether an image carries a *Nodule* or *Mass* label.
+- *Peak decoding.* The "10 px" separation is a window of 10 × 10 cells on the output
+  grid, which is 40 × 40 image pixels.
+- *Matching.* A second peak within tolerance of a nodule already matched is ignored for
+  RAD-DINO and VinDr-CXR and counted as a false positive for ResNet-34. The rule is
+  the same within every contrast, but absolute values on the two backbones are not
+  strictly comparable.
+- *Previously unstated.* Horizontal flips in ResNet-34 training, in both arms;
+  ResNet-34 folds stratified by subtlety; the 518 × 518 input of RAD-DINO; the order of
+  equalisation and resizing on each data set; the settings of the early ResNet-34 rows
+  of Table 1; the epoch selection of the suppression network, and the fact that it was
+  trained on images without contrast equalisation; and the IoU threshold of 0.3 used
+  to merge VinDr-CXR boxes.
 
 ## Where things have moved
 

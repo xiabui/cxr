@@ -118,7 +118,7 @@ def main(a):
         return np.load(os.path.join(FEAT_DIR, key + ".npy")).astype(np.float32)
 
     def train_head(train_stems, epochs, lr):
-        head = HeatmapHead(in_ch, hs).to(device)
+        head = HeatmapHead(in_ch, hs, drop=a.drop).to(device)
         opt = torch.optim.AdamW(head.parameters(), lr=lr, weight_decay=1e-4)
         sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
         nv = min(K, a.max_variants)
@@ -287,7 +287,7 @@ def main(a):
     # Xuat xu: ghi ca cau hinh DA DUNG, khong chi so bien the CO SAN.
     prov = {"variants_available": K, "variants_used": int(min(K, a.max_variants)),
             "variant_sampling": a.variant_sampling, "epochs": int(a.epochs),
-            "lr": float(a.lr), "feat_dir": FEAT_DIR}
+            "lr": float(a.lr), "drop": float(a.drop), "feat_dir": FEAT_DIR}
     json.dump({"backbone": "rad-dino-frozen+aug+bs", "protocol": proto,
                "variants": K, "cpm": cpm, "seed": seed,
                "sens_at": {str(k): v for k, v in sens_at.items()},
@@ -324,6 +324,8 @@ if __name__ == "__main__":
                     help="all = nhu cu (stems x variants moi epoch); "
                          "one = mot bien the moi anh moi epoch, khop ngan sach buoc")
     ap.add_argument("--max-variants", type=int, default=99)
+    ap.add_argument("--drop", type=float, default=0.1,
+                    help="dropout 2 chieu trong dau phat hien (raddino_train2.py = 0)")
     ap.add_argument("--dump-geom", action="store_true",
                     help="luu toa do dinh + hinh hoc not, de quet dung sai")
     ap.add_argument("--seed", type=int, default=None,

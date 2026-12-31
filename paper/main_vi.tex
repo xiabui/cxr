@@ -178,8 +178,7 @@ này kiểm chứng gợi ý đó bằng khử xương phần mềm. Việc kh�
 chúng tôi xem xét là một mức tăng như vậy, và việc quy nó cho một nhóm độ khó, có thể
 xác lập chắc đến đâu với một bộ phát hiện ở cỡ mẫu này. Mức cải thiện là có thật và tái lập
 được qua hai giao thức kiểm chéo; nhóm nào đóng góp mức cải thiện đó thì không
-tái lập, và nhóm mà chính phân tích của họ chỉ ra là vấn đề thì không dịch
-chuyển dưới cả hai giao thức.
+tái lập, và nhóm mà chính phân tích của họ chỉ ra là vấn đề thì không cho thấy mức tăng nào phát hiện được dưới cả hai giao thức.
 
 % =====================================================================
 \section{Công trình liên quan}
@@ -351,12 +350,12 @@ phối lại trên Kaggle, đó là điểm truy cập chứ không phải ngu�
 \subsection{Khung phát hiện}
 
 Chúng tôi xử lý bài toán phát hiện như hồi quy bản đồ nhiệt. Tâm mỗi nốt sinh ra
-một đích Gauss ($\sigma = 8$ điểm ảnh) trên lưới đầu ra bước 4; giá trị tại điểm
+một đích Gauss ($\sigma = 8$ điểm ảnh, tức hai ô) trên lưới đầu ra bước 4; giá trị tại điểm
 ảnh tâm sau khi làm tròn được ép bằng đúng 1,0, nếu không lớp dương không bao giờ
-được biểu diễn chính xác và mạng không học được gì. Dự đoán được giải mã bằng
-triệt tiêu phi cực đại với khoảng cách đỉnh tối thiểu 10 điểm ảnh.
+được biểu diễn chính xác và mạng không học được gì. Dự đoán được giải mã thành các cực đại cục bộ của lưới đầu ra: một ô là đỉnh nếu
+nó lớn nhất trong cửa sổ $10 \times 10$ ô ($40 \times 40$ điểm ảnh).
 
-Huấn luyện cực tiểu hoá hàm mất mát focal bình phương trung bình. Gradient được
+Huấn luyện cực tiểu hoá hàm mất mát focal có giảm phạt (Mục~\ref{sec:caidat-vi}). Gradient được
 cắt theo chuẩn 5,0. \textbf{Độ chính xác hỗn hợp bị tắt}: khi bật tự động độ
 chính xác hỗn hợp, hàm mất mát tràn xuống đúng bằng không và mạng hoàn toàn không
 học. Chúng tôi ghi lại điều này vì nó tiêu tốn rất nhiều thời gian gỡ lỗi và, theo
@@ -383,8 +382,10 @@ hiểu biết của chúng tôi, chưa được ghi nhận cho lớp hàm mất 
 Nêu đầy đủ ở đây để thí nghiệm có thể tái lập; mã công bố là bản có thẩm quyền.
 
 \paragraph{Tiền xử lý.}
-Ảnh được đưa về $512 \times 512$ và cân bằng CLAHE (clip 2,0, lưới
-$8 \times 8$). Quy ước sáng/tối được chuẩn hoá theo TỪNG ảnh sao cho trường phổi
+Ảnh được cân bằng CLAHE (clip 2,0, lưới $8 \times 8$) và đưa về $512 \times 512$; trên
+JSRT cân bằng trước rồi thu nhỏ, còn trên VinDr-CXR, vốn đến tay chúng tôi ở $512
+\times 512$, thì cân bằng sau. Với RAD-DINO, bộ tiền xử lý của chính mô hình đưa tiếp về
+$518 \times 518$, cho lưới $37 \times 37$ token patch. Quy ước sáng/tối được chuẩn hoá theo TỪNG ảnh sao cho trường phổi
 là vùng sáng. Không cắt vùng phổi.
 
 \paragraph{Đầu phát hiện và đích.}
@@ -411,8 +412,11 @@ không phải một khẳng định về AMP.
 \paragraph{Tối ưu hoá.}
 Đầu RAD-DINO: AdamW, tốc độ học $10^{-3}$, weight decay $10^{-4}$, cosine
 annealing qua 60 epoch, batch 8 trên đặc trưng dựng trước. ResNet-34: tốc độ học
-$3 \times 10^{-4}$, weight decay $10^{-4}$, batch 4, 120 epoch, clip chuẩn
-gradient ở 5,0. Không có tìm kiếm siêu tham số cho nghiên cứu này; các giá trị
+$3 \times 10^{-4}$, weight decay $10^{-4}$, batch 4, 120 epoch, cùng bộ tối ưu và lịch giảm. Clip chuẩn gradient ở 5,0 áp cho cả
+hai. Khi huấn luyện ResNet-34, mỗi ảnh cùng đích của nó được lật ngang với xác suất 0,5,
+như nhau ở cả hai nhánh; đó là phép tăng cường duy nhất nó dùng, còn RAD-DINO không
+dùng phép nào ngoài Mục~\ref{sec:tangcuong-vi}. Các lần chạy ResNet-34 trước đây ở
+Bảng~\ref{tab:loocv-vi} dùng batch 2 và 100 epoch. Không có tìm kiếm siêu tham số cho nghiên cứu này; các giá trị
 được cố định từ giai đoạn phát triển trước đó trên CÙNG bộ dữ liệu, nghĩa là
 chúng không độc lập với dữ liệu kiểm tra. Các giá trị CPM tuyệt đối vì vậy có thể
 hơi lạc quan. Các so sánh bắt cặp ít bị ảnh hưởng hơn, vì hai nhánh của mỗi tương
@@ -423,9 +427,11 @@ Một U-Net bốn tầng, một kênh vào và một kênh ra, với 48 kênh n�
 tầng ($48 \to 96 \to 192 \to 384$), mỗi tầng hai tích chập $3\times3$ kèm batch
 norm và ReLU, max-pooling đi xuống và tích chập chuyển vị đi lên với kết nối tắt,
 và một tích chập $1\times1$ đầu ra. Huấn luyện ở $512 \times 512$ trên 241 cặp
-JSRT/BSE-JSRT trong 80 epoch, AdamW tốc độ học $10^{-3}$, batch 4, giữ lại 10\%
-cặp để kiểm định, cực tiểu hoá sai số bình phương trung bình cộng
-$0{,}5\,(1 - \mathrm{SSIM})$ để phạt cả sai số điểm ảnh lẫn cấu trúc.
+JSRT/BSE-JSRT trong 80 epoch, AdamW tốc độ học $10^{-3}$, batch 4, lật ngang ngẫu nhiên, giữ lại 10\% cặp để chọn epoch có mất mát kiểm định thấp nhất,
+cực tiểu hoá sai số bình phương trung bình cộng
+$0{,}5\,(1 - \mathrm{SSIM})$ để phạt cả sai số điểm ảnh lẫn cấu trúc. Mạng được huấn luyện trên các cặp ảnh như
+được phân phối và áp lên ảnh đã cân bằng CLAHE, nên đầu vào lúc suy luận có tương
+phản cao hơn lúc huấn luyện.
 
 Khi suy luận, đầu ra đã khử xương chỉ được dùng BÊN TRONG một mặt nạ phổi ước
 lượng từ ảnh, và bên trong mặt nạ đó nó được pha với ảnh gốc ở trọng số 0,7, ngoài
@@ -486,8 +492,9 @@ mọi chênh lệch còn lại. Cùng cách thích ứng này được dùng cho
 ImageNet, nên hai đường nhất quán.
 
 \paragraph{Tiền huấn luyện trên NIH.}
-Bộ mã hoá ResNet-34 được tiền huấn luyện cho phân loại đa nhãn 14 dấu hiệu của
-ChestX-ray14 và dừng ở epoch 6 với AUC kiểm định 0,784. Phần tiền huấn luyện này
+Bộ mã hoá ResNet-34 được tiền huấn luyện ở $224 \times 224$ trên ChestX-ray14 cho một
+bài toán nhị phân, ảnh có mang nhãn \emph{Nodule} hoặc \emph{Mass} hay không, chia theo bệnh
+nhân. Chúng tôi giữ epoch có AUC kiểm định cao nhất, 0,784 ở epoch 6. Phần tiền huấn luyện này
 cố tình nhẹ; nó không nhằm làm một khởi tạo mạnh và chúng tôi không khẳng định gì
 về mức đóng góp của nó.
 
@@ -503,7 +510,7 @@ thêm một lý do để lấy kết quả 10-fold làm chính.
 Hạt giống đặt cho \texttt{random}, \texttt{numpy}, \texttt{torch} và
 \texttt{torch.cuda}. Nó chi phối khởi tạo bộ giải mã và đầu ra, thứ tự dữ liệu
 trong một epoch, dropout --- \emph{và, dưới 10-fold, chính cách chia kiểm chéo},
-vốn được tạo bằng cách xáo chỉ số ảnh với hạt giống đó. Các độ phân tán giữa các
+vốn được tạo bằng cách xáo chỉ số ảnh với hạt giống đó (với ResNet-34 là xáo trong từng mức độ khó thấy, nên các fold của nó được phân tầng). Các độ phân tán giữa các
 hạt giống mà chúng tôi báo cáo cho 10-fold vì vậy là phương sai GỘP của khởi tạo
 và cách chia, không phải phương sai khởi tạo đơn lẻ, và vì lý do đó chúng tôi gọi
 chúng là \emph{phương sai giữa các lần chạy} trong toàn bài. Dưới bỏ-một, cách
@@ -519,8 +526,11 @@ chưa làm.
 \subsection{Giao thức đánh giá}
 
 Chúng tôi báo cáo phân tích FROC. Một phát hiện được tính là trúng khi đỉnh của
-nó nằm trong bán kính 15\,mm quanh tâm nốt thật; mỗi nốt chỉ được ghép nhiều nhất
-một lần, và các đỉnh không ghép được là dương tính giả. CPM là độ nhạy trung bình
+nó nằm trong bán kính 15\,mm quanh tâm nốt thật; mỗi nốt chỉ được ghép nhiều nhất một lần, và các đỉnh nằm ngoài dung sai là dương
+tính giả. Đỉnh thứ hai nằm trong dung sai của một nốt đã được ghép thì bị bỏ qua trong phép
+đánh giá RAD-DINO và VinDr-CXR, và tính là dương tính giả trong phép đánh giá ResNet-34. Quy
+tắc là như nhau cho hai nhánh của mọi tương phản, nhưng khiến giá trị tuyệt đối trên hai
+backbone không so sánh chặt được với nhau. CPM là độ nhạy trung bình
 tại các mức 0,125; 0,25; 0,5; 1,0; 2,0 và 4,0 dương tính giả mỗi ảnh. Dung sai
 15\,mm là rộng so với đường kính nốt trung vị 15\,mm;
 Mục~\ref{sec:dungsai-vi} báo cáo cùng tương phản đó được ghép lại ở bốn dung
@@ -541,10 +551,17 @@ huấn luyện sang fold kiểm tra.
 \subsection{Định lượng bất định}
 \label{sec:bootstrap-vi}
 
-Mọi con số chúng tôi báo cáo đều kèm khoảng tin cậy bootstrap 95\% hiệu chỉnh độ
-lệch và gia tốc (BCa) trên $B = 2000$ lần lấy mẫu với hạt giống cố định. Ba lựa
-chọn thiết kế sau là thiết yếu; làm sai bất kỳ điểm nào sẽ cho khoảng hẹp hơn
-thực tế.
+Các khoảng là khoảng tin cậy bootstrap 95\% trên $B = 2000$ lần lấy mẫu, với
+$B = 3000$ cho các tương phản tăng cường và bỏ-một và $B = 5000$ ở
+Bảng~\ref{tab:haitangkientruc-vi}. Có hai cách dựng khoảng. Khoảng cho hiệu năng của một cấu
+hình đơn lẻ ở Bảng~\ref{tab:loocv-vi} và~\ref{tab:margin-vi}, cùng các khoảng của
+Bảng~\ref{tab:ngoaiphantang-vi}, là khoảng hiệu chỉnh độ lệch và gia tốc (BCa). Mọi khoảng
+còn lại là khoảng phân vị, gồm mọi khoảng trên hiệu số giữa hai cấu hình và các
+dải trong hình. Các script phát hành cố định hạt giống lấy mẫu lại; đổi hạt
+giống làm đầu mút dịch vài phần mười điểm. Hạt giống của khoảng gộp ở
+Bảng~\ref{tab:khuxuong-vi} không được ghi lại, và các script phát hành tái lập khoảng
+đó trong phạm vi 0,1 điểm. Ba lựa chọn thiết kế sau là thiết yếu; làm sai bất kỳ
+điểm nào sẽ mô tả sai độ bất định.
 
 \paragraph{Lấy mẫu lại theo ảnh, không theo nốt.}
 Ngưỡng vận hành FROC được định nghĩa bởi số dương tính giả \emph{trên mỗi ảnh}.
@@ -570,8 +587,10 @@ Các so sánh phân tầng trải trên năm nhóm, nên vấn đề đa so sán
 Khoảng tin cậy không hiệu chỉnh được dùng làm kết quả chính, vì ở đây chính bề
 rộng khoảng chứ không phải việc vượt một ngưỡng mới mang luận điểm. Hiệu chỉnh
 Benjamini--Hochberg được dùng ở Mục~\ref{sec:batondinh-vi} cho phép kiểm dị biệt
-giữa hai giao thức. Không khẳng định phân tầng nào trong bài dựa trên một giá trị
-$p$ đã hiệu chỉnh, vì không cái nào sống sót hiệu chỉnh.
+giữa hai giao thức. Một kết quả phân tầng của khử xương sống sót phép hiệu chỉnh ấy dưới bootstrap
+theo ảnh, là mức 4 trong phân tích năm hạt giống ($p = 0{,}003$; $q = 0{,}017$ trên năm
+nhóm); nó không sống sót bootstrap hai tầng. Không khẳng định phân tầng nào trong
+bài dựa trên một giá trị $p$ đã hiệu chỉnh.
 
 \paragraph{Cách tính các giá trị $p$ được nêu.}
 Mỗi $p$ là một giá trị $p$ bootstrap hai phía đọc từ chính phân phối lấy mẫu lại
@@ -581,7 +600,7 @@ vì không bootstrap nào với $B$ lần lấy mẫu phân giải được giá
 Đây không phải giá trị $p$ của một phép kiểm tham số và chúng thừa hưởng giới hạn
 phân giải của $B$.
 
-Hai hạn chế của chính quy trình cần được nêu rõ. Hệ số gia tốc BCa được ước lượng
+Hai hạn chế của chính quy trình cần được nêu rõ. Hệ số gia tốc BCa, ở những chỗ dùng cách dựng đó, được ước lượng
 bằng jackknife qua các ảnh, vốn giả định thống kê biến thiên trơn khi xoá bỏ từng
 quan sát; việc tính lại ngưỡng khiến nó chỉ trơn từng khúc, nên các đầu mút khoảng
 mang sai số xấp xỉ ngoài nhiễu Monte Carlo. Ngoài ra, ước lượng gộp hạt giống ở
@@ -660,9 +679,9 @@ khẳng định nào.
 
 \begin{table}[t]
 \centering
-\caption{Độ nhạy theo mức độ khó thấy tại 1,0 dương tính giả mỗi ảnh, từ cùng
-những lần chạy đơn lẻ trước đây như Bảng~\ref{tab:loocv-vi}, nên không có khoảng
-tin cậy nào khả dụng. Mức 1 là mức khó thấy nhất. Lưu ý mẫu số nhỏ: ở $n=12$ thì
+\caption{Độ nhạy theo mức độ khó thấy tại 1,0 dương tính giả mỗi ảnh, từ những lần chạy đơn lẻ trước đây, không có khoảng tin cậy nào khả dụng. Hai cột
+ResNet-34 là các lần chạy ở phần dưới của Bảng~\ref{tab:loocv-vi}. Cột RAD-DINO là một
+lần chạy đầu riêng (CPM 42,5\%), không phải lần chạy có gieo hạt của bảng đó. Mức 1 là mức khó thấy nhất. Lưu ý mẫu số nhỏ: ở $n=12$ thì
 một nốt là 8,3 điểm phần trăm.}
 \label{tab:phantang-vi}
 \begin{tabular}{lcccc}
@@ -1377,7 +1396,7 @@ tính có bất thường bị lấy dư. Nếu bốc lại có hoàn lại 600 
 ảnh ấy thì CPM là 17,0\% $[15{,\,}3;\,19{,\,}0]$ ở mức nới biên 21 px, thay cho
 16,5\% báo cáo dưới đây. Bản phát hành này được ba bác sĩ
 chú thích độc lập, nên một tổn thương có thể mang tới ba hộp; các hộp cùng lớp
-chồng nhau quá ngưỡng IoU được gộp lại, giảm 2.580 hộp còn 1.795 tổn thương.
+chồng nhau với IoU từ 0,3 trở lên được gộp lại bằng trung bình toạ độ, giảm 2.580 hộp còn 1.795 tổn thương.
 Chúng tôi dùng bản huấn luyện thay vì tập kiểm tra đồng thuận năm người đọc sạch
 hơn, vì danh tính từng bác sĩ trong bản huấn luyện mới là thứ làm nên được chỉ số
 độ khó theo mức đồng thuận ở Mục~\ref{sec:ngoaiphantang-vi}; cái giá là nhãn nhiễu
@@ -1727,9 +1746,10 @@ không.
 \paragraph{Phân tầng mang lại điều gì.}
 Lập luận cho việc báo cáo phân tầng không phụ thuộc vào bất kỳ kết quả đơn lẻ nào
 ở đây.
-Bảng~\ref{tab:loocv-vi} cho thấy CPM tổng thể tăng đều qua ba cấu hình trong khi
-cách nhìn phân tầng cho thấy một cấu hình đánh đổi độ nhạy nốt dễ lấy độ nhạy nốt
-khó --- nhưng đó là các lần chạy một hạt giống không có khoảng tin cậy, và các
+Trong các lần chạy đầu ở Bảng~\ref{tab:loocv-vi} và~\ref{tab:phantang-vi}, CPM tổng thể
+tăng từ cấu hình nền ResNet-34 lên cấu hình thứ hai, trong khi cách nhìn phân tầng cho thấy
+cấu hình đó đánh đổi độ nhạy nốt dễ lấy độ nhạy nốt khó --- nhưng đó là các lần chạy đơn lẻ
+không có khoảng tin cậy, và các
 thí nghiệm có gieo hạt KHÔNG tái lập sự đánh đổi đó. Thứ các thí nghiệm có gieo
 hạt cho thấy là một mức tăng mà vị trí của nó hoàn toàn không xác định được
 (Mục~\ref{sec:batondinh-vi}). Cả hai kết cục dẫn tới cùng một điểm: ở kết cục thứ
@@ -1852,7 +1872,7 @@ liệu của bài làm ví dụ.
         giống và ảnh cùng lúc. Dưới khoảng 50 tổn thương mỗi nhóm, chúng tôi sẽ
         không dựng một lập luận cơ chế trên mẫu hình đó.
   \item \textbf{Lưu lại điểm thô theo từng ảnh.} Mọi khoảng tin cậy trong bài
-        đều được tính lại về sau từ điểm đã lưu; hai lần chạy cũ của chính chúng
+        đều được tính lại về sau từ điểm đã lưu; ba lần chạy cũ của chính chúng
         tôi không thể gán khoảng tin cậy vì điểm của chúng đã bị bỏ, mà chạy lại
         thì tốn hơn việc lưu vài megabyte.
   \item \textbf{Kiểm pipeline, không chỉ kiểm đầu ra của nó.} Kiểm rằng hai nhánh
@@ -1866,7 +1886,9 @@ liệu của bài làm ví dụ.
 \begin{enumerate}
   \item \textbf{Dữ liệu nhỏ, một nguồn duy nhất.} 247 ảnh từ một hệ thống thu
         thập, với 154 nốt. Mọi khoảng tin cậy trong bài rộng là hệ quả trực tiếp,
-        và các khoảng phân tầng thì rất rộng.
+        và các khoảng phân tầng thì rất rộng. JSRT có ghi tuổi và giới tính, nhưng
+        chúng tôi không phân tầng theo đó, và bản VinDr-CXR chúng tôi dùng không
+        có thông tin này, nên bài không nói gì được về thiên lệch nhân khẩu học.
   \item \textbf{Mỗi ảnh một nốt.} JSRT chỉ chứa một nốt cho mỗi ca dương tính,
         điều không phản ánh thực tế lâm sàng.
   \item \textbf{Backbone chủ yếu đóng băng.} Các cấu hình chính dùng checkpoint
@@ -1892,9 +1914,8 @@ liệu của bài làm ví dụ.
         chuẩn hoá theo từng ảnh, nhưng 9 trên 1.426 ảnh (0,6\%, mang 3 trên 1.795
         nốt) nằm sát ranh giới quyết định và có thể bị chuẩn hoá sai chiều.
   \item \textbf{Thống kê phân tầng mang gánh nặng đa so sánh.} Các so sánh phân
-        tầng trải trên năm nhóm ở mỗi giao thức. Khoảng tin cậy chính không hiệu
-        chỉnh; Benjamini--Hochberg được áp cho phép kiểm dị biệt giữa hai giao
-        thức (Bảng~\ref{tab:dibiet-vi}). Không khẳng định phân tầng nào trong
+        tầng trải trên năm nhóm ở mỗi giao thức. Khoảng tin cậy chính không hiệu chỉnh. Một kết quả, mức 4 trong phân tích năm hạt
+        giống, sống sót Benjamini--Hochberg dưới bootstrap theo ảnh. Không khẳng định phân tầng nào trong
         bài sống sót được bootstrap hai tầng. Các so sánh ở những điểm vận hành
         khác 1,0 FP/ảnh là những phép kiểm định bổ sung và hoàn toàn không được
         hiệu chỉnh; chúng chỉ mang tính mô tả.
@@ -2035,8 +2056,7 @@ ràng buộc.
 Nghiên cứu này được báo cáo đối chiếu với Bảng kiểm cho Trí tuệ nhân tạo trong
 Chẩn đoán hình ảnh (CLAIM), bản cập nhật 2024. Bảng kiểm đã điền được cung cấp
 dưới dạng Online Resource 1. Hai mục được trả lời \emph{không} thay vì đánh dấu
-là không áp dụng --- không có cỡ mẫu định trước, và không thể mô tả đặc điểm
-nhân khẩu học từ các bộ dữ liệu này --- cả hai đều được giải thích đầy đủ trong
+là không áp dụng --- không có cỡ mẫu định trước, và đặc điểm bệnh nhân không được báo cáo cho mọi bộ dữ liệu và mọi phần chia --- cả hai đều được giải thích đầy đủ trong
 tài liệu đó, cùng với một mục chúng tôi chỉ báo cáo được một phần.
 
 \paragraph{Tính khả dụng của mã nguồn.}
@@ -2061,9 +2081,8 @@ khiếm khuyết cài đặt và xác nhận bản sửa.
 
 Điểm theo từng ảnh được phát hành cho mọi so sánh có gieo hạt trong bài, gồm kiến
 trúc thứ hai mười sáu hạt giống, phép đối chứng rò rỉ, phép quét dung sai và mọi
-nhánh của Bảng~\ref{tab:tangcuong-vi}. Ngoại lệ là hai dòng ResNet-34 một hạt giống
-của Bảng~\ref{tab:loocv-vi} và~\ref{tab:phantang-vi}, vốn không còn lưu điểm nên
-không kiểm chứng được. Bản thân các bộ đặc trưng không phát hành vì dung lượng. Phần
+nhánh của Bảng~\ref{tab:tangcuong-vi}. Ngoại lệ là hai dòng ResNet-34 một hạt giống của Bảng~\ref{tab:loocv-vi} và toàn bộ
+Bảng~\ref{tab:phantang-vi}, vốn không còn lưu điểm nên không kiểm chứng được. Bản thân các bộ đặc trưng không phát hành vì dung lượng. Phần
 mã nguồn và điểm mang giấy phép MIT; giấy phép này chỉ chi phối sản phẩm của chính
 chúng tôi và không làm thay đổi điều khoản của bốn bộ dữ liệu ảnh.
 

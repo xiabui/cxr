@@ -39,6 +39,26 @@ for e in man["entries"]:
     print(f"  {'OK  ' if ok else 'HONG'} {e['file']:<20} {e['text'][:34]:<34} "
           f"-> {e['label']:<14} {auxname}={want}{note}")
 
+# Phan hai: MOI so muc go cung trong ESM_1, ESM_2 va thu. Anh "so -> tieu de" duoi
+# day la ban da doi chieu bang mat; muc nao dich so thi tieu de khong con khop va
+# cong hong. ESM_1 tung lech 4.12-4.14 vi phan mot chi canh cac chuoi khai trong manifest.
+aux = io.open(os.path.join(here, "main.aux"), encoding="utf-8", errors="replace").read()
+now = {}
+for m in re.finditer(r"contentsline \{(?:sub)?section\}\{\\numberline \{([0-9.]+)\}(.*?)\}\{[0-9]+\}", aux):
+    now[m.group(1)] = m.group(2).strip()
+seen = man["sections_verified"]
+for f in man["section_files"]:
+    src = io.open(os.path.join(here, f), encoding="utf-8").read()
+    used = set()
+    for m in re.finditer(r"(?:Sec\.|Sections?)[~ ]([0-9]+(?:\.[0-9]+)?)((?:(?:--|, | and |, and )[0-9]+\.[0-9]+)*)", src):
+        if re.match(r"\s+of\s+(?:Online|ESM)", src[m.end():]): continue
+        used |= {m.group(1), *re.findall(r"[0-9]+\.[0-9]+", m.group(2))}
+    lech = [n for n in sorted(used - set(man.get('section_allow', {}).get(f, [])))
+            if n not in now or now[n] != seen.get(n)]
+    bad += len(lech)
+    print(f"  {'OK  ' if not lech else 'HONG'} {f:<28} {len(used)} so muc khac nhau"
+          + (f"  LECH: {lech}" if lech else ""))
+
 print(f"\nKET QUA: {'DAT' if bad == 0 else str(bad) + ' LECH'}")
 sys.exit(1 if bad else 0)
 

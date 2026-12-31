@@ -195,17 +195,17 @@ Our contributions:
         stratum, a factor of 36 to 150).
 \end{enumerate}
 
-Every configuration we draw a conclusion from was run with a fixed seed and its
-per-image scores retained, so every interval in this paper was recomputed from
-stored scores rather than from a re-run. Those files are released, and the
+Every internal configuration we draw a conclusion from was run with a fixed seed,
+and per-image scores were retained for these and for the external runs, so every
+interval in this paper was computed from stored scores. Those files are released, and the
 Reproducibility section maps them to the tables they support. One analysis was not
 recomputable from scores at all: the score files store matched and unmatched
 scores but not peak coordinates, so the hit tolerance could not be varied after
 the fact and Section~\ref{sec:tol} required re-running the configurations with
 geometry retained. Those runs store peak coordinates and nodule geometry, so
-that sweep is extensible without retraining. Two rows of Table~\ref{tab:loocv} come from earlier runs that used a single
-seed and did not retain per-image scores; they are labelled as such, and no claim
-rests on them.
+that sweep is extensible without retraining. Two rows of Table~\ref{tab:loocv}, and all of Table~\ref{tab:strat}, come from
+earlier single runs whose per-image scores were not retained; they are labelled as
+such, and no claim rests on them.
 
 We make no claim of priority. Horry~et~al.~\cite{horry2023fullres} analysed
 JSRT by subtlety with a full-resolution encoder--decoder, found sensitivity lowest
@@ -217,8 +217,7 @@ suppression. That bone suppression can help detection has been shown before, mos
 for human readers (Section~\ref{sec:related}); what we examine is how firmly such a
 gain, and its attribution to a difficulty stratum, can be established for a detector
 at this sample size. The improvement is real and reproduces across two cross-validation
-protocols; which difficulty stratum supplies it does not, and the stratum their
-analysis identified as the problem moves under neither.
+protocols; which difficulty stratum supplies it does not, and the stratum their analysis identified as the problem shows no detectable gain under either.
 
 % =====================================================================
 \section{Related Work}
@@ -394,12 +393,12 @@ them. We obtained it through Kaggle, which is an access point rather than a sour
 \subsection{Detection Framework}
 
 We treat detection as heatmap regression. Each nodule centre generates a
-Gaussian target ($\sigma = 8$ px) on a stride-4 output grid; the value at the
+Gaussian target ($\sigma = 8$ image pixels, two cells) on a stride-4 output grid; the value at the
 rounded centre pixel is forced to exactly 1.0, without which the positive class
-is never represented exactly and the network fails to train. Predictions are
-decoded by non-maximum suppression with a minimum peak separation of 10 px.
+is never represented exactly and the network fails to train. Predictions are decoded as local maxima of the output grid: a cell is a
+peak if it is the largest in a $10 \times 10$ cell window ($40 \times 40$ image pixels).
 
-Training minimises a focal mean-squared-error loss. Gradients are clipped to
+Training minimises a penalty-reduced focal loss (Section~\ref{sec:impl}). Gradients are clipped to
 norm 5.0. \textbf{Mixed precision is disabled}: with automatic mixed precision
 enabled the loss underflowed to exactly zero and the network did not learn at
 all. We note this because it cost considerable debugging time and is not, to
@@ -427,8 +426,10 @@ Reported here in full so the experiments can be reproduced; the released code
 is the authoritative version.
 
 \paragraph{Preprocessing.}
-Images are resized to $512 \times 512$ and CLAHE-equalised (clip 2.0, $8 \times
-8$ grid). Polarity is normalised per image so that lung fields are bright. No
+Images are CLAHE-equalised (clip 2.0, $8 \times 8$ grid) and resized to $512
+\times 512$; on JSRT the equalisation precedes the resizing, and on VinDr-CXR, which
+reached us at $512 \times 512$, it follows. For RAD-DINO the model's own processor
+then resizes to $518 \times 518$, which gives a $37 \times 37$ grid of patch tokens. Polarity is normalised per image so that lung fields are bright. No
 lung cropping is applied.
 
 \paragraph{Detection head and targets.}
@@ -441,8 +442,7 @@ probability is low. For ResNet-34 the decoder is three upsampling blocks
 ($256 \to 128 \to 64$ channels), each bilinear $\times 2$ followed by two
 $3\times3$ convolutions with batch norm and ReLU, then a $1 \times 1$ output
 convolution. Where CBAM is used it sits between the backbone features and the
-decoder. Targets are Gaussians of $\sigma = 8$ px at the nodule centre, with
-the centre pixel forced to exactly 1.0 after rounding.
+decoder. Targets are Gaussians of $\sigma = 8$ px at the nodule centre, with the centre cell forced to exactly 1.0 after rounding.
 
 \paragraph{Loss.}
 A penalty-reduced focal loss in the CornerNet form, with $\alpha = 2$,
@@ -456,8 +456,12 @@ this is a limitation of our setup rather than a claim about AMP.
 \paragraph{Optimisation.}
 RAD-DINO head: AdamW, learning rate $10^{-3}$, weight decay $10^{-4}$, cosine
 annealing over 60 epochs, batch size 8 on precomputed features. ResNet-34:
-learning rate $3 \times 10^{-4}$, weight decay $10^{-4}$, batch size 4, 120
-epochs, gradient-norm clipping at 5.0. No hyperparameter search was run for
+learning rate $3 \times 10^{-4}$, weight decay $10^{-4}$, batch size 4, 120 epochs, with the same optimiser and annealing. Gradient-norm
+clipping at 5.0 applies to both. ResNet-34 training flips each image and its target
+horizontally with probability 0.5, identically in both arms; this is the only
+augmentation it uses, and RAD-DINO training uses none outside
+Section~\ref{sec:aug}. The earlier ResNet-34 runs of Table~\ref{tab:loocv} used
+batch size 2 and 100 epochs. No hyperparameter search was run for
 this study; the values were fixed during earlier development on the same
 dataset, which means they are not independent of the test data. The absolute CPM
 values we report may therefore be somewhat optimistic. The paired comparisons
@@ -469,9 +473,10 @@ at each level ($48 \to 96 \to 192 \to 384$), double $3\times3$ convolutions with
 batch norm and ReLU at each level, max-pooling down and transposed convolutions
 up with skip connections, and a $1\times1$ output convolution. It is trained at
 $512 \times 512$ on the 241 JSRT/BSE-JSRT pairs for 80 epochs, AdamW at
-learning rate $10^{-3}$, batch size 4, 10\% of pairs held out for validation,
-minimising mean squared error plus $0.5\,(1 - \mathrm{SSIM})$ so that both
-pixel error and structure are penalised.
+learning rate $10^{-3}$, batch size 4, random horizontal flips, 10\% of pairs held out to select the epoch with the
+lowest validation loss, minimising mean squared error plus $0.5\,(1 - \mathrm{SSIM})$ so that both pixel error and structure are penalised. It is trained on the pairs
+as distributed and applied to CLAHE-equalised images, so its inputs at inference
+have higher contrast than those it was trained on.
 
 At inference the suppressed output is used only inside a lung mask estimated
 from the image, and inside that mask it is blended with the original at weight
@@ -539,8 +544,10 @@ The same adaptation is used for the ImageNet initialisation, so the two
 pathways are consistent.
 
 \paragraph{NIH pre-training.}
-The ResNet-34 encoder was pre-trained for multi-label classification of the 14
-ChestX-ray14 findings and stopped at epoch 6 with a validation AUC of 0.784.
+The ResNet-34 encoder was pre-trained at $224 \times 224$ on ChestX-ray14 for a
+binary task, whether an image carries a \emph{Nodule} or \emph{Mass} label, with
+images split by patient. We kept the epoch with the best validation AUC, 0.784 at
+epoch 6.
 The pre-training is deliberately light; it is not intended as a strong
 initialisation and we make no claim about its contribution.
 
@@ -557,8 +564,7 @@ results as primary.
 The seed sets \texttt{random}, \texttt{numpy}, \texttt{torch} and
 \texttt{torch.cuda}. It governs decoder and head initialisation, data ordering
 within an epoch, and dropout --- \emph{and, under ten-fold, the
-cross-validation partition itself}, which is produced by shuffling the image
-index with that seed. The between-seed spreads we report for ten-fold are
+cross-validation partition itself}, which is produced by shuffling the image index with that seed (for ResNet-34, within subtlety levels, so that its folds are stratified). The between-seed spreads we report for ten-fold are
 therefore joint initialisation-and-split variance, not initialisation variance
 alone, and we name them run-to-run variance throughout for that reason. Under
 leave-one-out the partition is deterministic, so there the seed affects
@@ -574,8 +580,12 @@ require holding the partition fixed across seeds, which we did not do.
 \subsection{Evaluation Protocol}
 
 We report free-response ROC (FROC) analysis. A detection counts as a hit when
-its peak falls within 15\,mm of a true nodule centre; each nodule may be matched
-at most once, and unmatched peaks are false positives. CPM is the mean
+its peak falls within 15\,mm of a true nodule centre; each nodule may be matched at most once, and peaks outside the tolerance are
+false positives. A second peak inside the tolerance of a nodule that is already
+matched is ignored in the RAD-DINO and VinDr-CXR evaluations and counted as a
+false positive in the ResNet-34 evaluation. The rule is the same for both arms of
+every contrast, but it makes absolute values on the two backbones not strictly
+comparable. CPM is the mean
 sensitivity at 0.125, 0.25, 0.5, 1.0, 2.0 and 4.0 false positives per image. The
 15\,mm tolerance is generous relative to a median nodule diameter of 15\,mm;
 Section~\ref{sec:tol} reports the same contrast re-matched at four other
@@ -603,13 +613,18 @@ training data into the test fold.
 \subsection{Uncertainty Quantification}
 \label{sec:bootstrap}
 
-Every figure we report carries a 95\% bias-corrected and accelerated (BCa)
-bootstrap confidence interval over $B = 2000$ resamples --- $B = 3000$ for the
-augmentation and leave-one-out contrasts, as noted in the relevant captions ---
-with a fixed resampling
-seed, so the intervals are exactly reproducible; different resampling seeds move
-interval endpoints by a few tenths of a point. Three design choices
-matter, and getting any of them wrong produces intervals that are too narrow.
+Intervals are 95\% bootstrap confidence intervals over $B = 2000$ resamples,
+with $B = 3000$ for the augmentation and leave-one-out contrasts and $B = 5000$
+in Table~\ref{tab:twolevelarch}. Two constructions are used. The intervals on the
+performance of a single configuration in Tables~\ref{tab:loocv}
+and~\ref{tab:margin}, and those of Table~\ref{tab:extstrat}, are bias-corrected and
+accelerated (BCa). All others are percentile intervals, including every interval
+on a difference between configurations and the bands in the figures. The released scripts fix the
+resampling seed; a different seed moves interval endpoints by a few tenths of a
+point. The seed behind the pooled interval of Table~\ref{tab:bone} was not
+recorded, and the released scripts reproduce that interval to within 0.1 point.
+Three design choices matter, and getting any of them wrong misstates the
+uncertainty.
 
 \paragraph{Resample images, not nodules.}
 The FROC operating threshold is defined by a false-positive count \emph{per
@@ -648,12 +663,12 @@ The stratified comparisons involve five strata, so multiplicity applies. We
 report uncorrected intervals as the primary result, because the interval width
 rather than a threshold crossing carries the argument here, and report
 Benjamini--Hochberg adjustments where a nominal threshold crossing is at issue
-(Section~\ref{sec:unstable}). No stratified claim in this paper rests on a
-corrected $p$-value, because none survives correction; the corrections are
-reported to show that.
+(Section~\ref{sec:unstable}). One stratified result for bone suppression survives that correction under the
+image-level bootstrap, level~4 in the five-seed analysis
+(Section~\ref{sec:where}); it does not survive the two-level bootstrap. No
+stratified claim in this paper rests on a corrected $p$-value.
 
-Two limitations of the procedure should be stated. The BCa acceleration is
-estimated by a jackknife over images, which assumes the statistic behaves
+Two limitations of the procedure should be stated. The BCa acceleration, where that construction is used, is estimated by a jackknife over images, which assumes the statistic behaves
 smoothly under deletion; the threshold recomputation makes it only piecewise
 smooth, so the interval endpoints carry some approximation error beyond Monte
 Carlo noise. And the seed-averaged estimator of Section~\ref{sec:twonoise}
@@ -667,8 +682,7 @@ seeds rather than many.
 \subsection{Aggregate Performance}
 \label{sec:aggregate}
 
-Table~\ref{tab:loocv} reports leave-one-out CPM. Aggregate performance
-increases across the three configurations.
+Table~\ref{tab:loocv} reports leave-one-out CPM. Aggregate performance increases from each configuration to the next, ordered as in the lower and then the upper panel.
 
 \begin{table}[t]
 \centering
@@ -725,14 +739,13 @@ range, which the single CPM summary compresses to one number per configuration.
 \label{sec:illustration}
 
 Table~\ref{tab:strat} is what first motivated this study, and we keep it for
-that reason alone. In these early single-seed runs the configuration with bone
+that reason alone. In these early single runs the configuration with bone
 suppression and attention improves the two hardest strata over baseline
 (0.0\%~$\rightarrow$~8.0\% and 6.9\%~$\rightarrow$~20.7\%) while
 \emph{losing} ground on the two easiest (68.4\%~$\rightarrow$~57.9\% and
 83.3\%~$\rightarrow$~58.3\%), with aggregate CPM rising from 29.5 to 34.2.
 
-No part of the paper's argument rests on this. The runs are single-seed, their
-per-image scores were not retained so no interval can be recovered, and the two
+No part of the paper's argument rests on this. They are single runs, their per-image scores were not retained so no interval can be recovered, and the two
 ResNet-34 configurations differ in two factors at once. The seeded experiments
 that follow do \emph{not} reproduce this easy-for-hard trade: there the gain
 falls, if anywhere, on the easier strata (Table~\ref{tab:bonestrat}).
@@ -740,8 +753,9 @@ falls, if anywhere, on the easier strata (Table~\ref{tab:bonestrat}).
 \begin{table}[t]
 \centering
 \caption{Sensitivity by subtlety level at 1.0 false positive per image,
-from the same earlier single-seed runs as Table~\ref{tab:loocv}, for which no
-interval is available. Level 1 is the most subtle. Note the small denominators: at
+from early single runs for which no interval is available. The two ResNet-34
+columns are the runs in the lower panel of Table~\ref{tab:loocv}. The RAD-DINO
+column is a separate early run (CPM 42.5\%), not the seeded run of that table. Level 1 is the most subtle. Note the small denominators: at
 $n=12$ one nodule is 8.3 percentage points.}
 \label{tab:strat}
 \begin{tabular}{lcccc}
@@ -1303,8 +1317,8 @@ bootstrap of Section~\ref{sec:twolevel}.}
 \end{figure}
 
 Under this single-level bootstrap the only stratum with an interval excluding
-zero is level 4 (fairly obvious),
-the second-easiest. The point estimate on level 1 (extremely subtle) is
+zero is level 4 (fairly obvious), the second-easiest ($p = 0.003$;
+Benjamini--Hochberg $q = 0.017$ across the five strata). The point estimate on level 1 (extremely subtle) is
 negative. In this analysis the aggregate gain of 2.9 CPM points
 sits on nodules that were already fairly visible, and there is no
 evidence of improvement where improvement would matter. The placement itself
@@ -1509,7 +1523,7 @@ so abnormal negatives are over-represented. Redrawing the 600 negatives with
 replacement from those 315 images gives a CPM of 17.0\% $[15.3,\,19.0]$ at the
 21 px margin, in place of the 16.5\% reported below. The release is annotated
 independently by three radiologists, so one lesion may carry up to three boxes;
-boxes of the same class overlapping at IoU above threshold were merged, reducing
+boxes of the same class overlapping at IoU of at least 0.3 were merged by averaging their coordinates, reducing
 2{,}580 boxes to 1{,}795 lesions. We used the training release rather than the
 cleaner five-reader consensus test set because the per-reader identities in the
 training release are what make the agreement-based difficulty index of
@@ -1867,10 +1881,10 @@ explanation is not.
 
 \paragraph{What stratification buys.}
 The case for stratified reporting does not depend on any single result here.
-Tables~\ref{tab:loocv} and~\ref{tab:strat} show aggregate CPM rising across
-three configurations while the stratified view shows one of them trading
-easy-nodule sensitivity for hard-nodule sensitivity --- but those are
-single-seed runs without intervals, and the seeded experiments do not reproduce
+In the early runs of Tables~\ref{tab:loocv} and~\ref{tab:strat} aggregate CPM rises
+from the ResNet-34 baseline to the second configuration, while the stratified view shows that
+configuration trading easy-nodule sensitivity for hard-nodule sensitivity --- but those are
+single runs without intervals, and the seeded experiments do not reproduce
 that trade. What the seeded experiments show instead is a gain whose location
 cannot be identified at all (Section~\ref{sec:unstable}). Both outcomes make
 the same point: in the first an aggregate number conceals a trade between
@@ -1994,7 +2008,7 @@ examples.
         together. Below roughly 50 lesions per stratum we would not build a
         mechanistic argument on the pattern at all.
   \item \textbf{Retain per-image raw scores.} Every interval here was recomputed
-        after the fact from stored scores; two earlier runs of our own could not
+        after the fact from stored scores; three earlier runs of our own could not
         be given intervals because their scores were discarded, and re-running
         them would have cost more than storing a few megabytes.
   \item \textbf{Test the pipeline, not only its output.} Check that paired arms
@@ -2010,7 +2024,9 @@ examples.
         drawn from 14 centres but distributed as one fixed collection, so the
         intervals here describe resampling within that collection and not
         across institutions. Every confidence interval in this paper is wide as a
-        direct consequence, and the stratified intervals are very wide.
+        direct consequence, and the stratified intervals are very wide. Patient age and sex are recorded for
+        JSRT, but we did not stratify by them, and they are absent from the copy
+        of VinDr-CXR we used, so nothing here addresses demographic bias.
   \item \textbf{One nodule per image.} JSRT contains a single nodule per
         positive case, which does not reflect clinical reality.
   \item \textbf{Mostly frozen backbone.} The main configurations use the public
@@ -2049,10 +2065,10 @@ examples.
         1{,}795 nodules) sit close to the decision boundary and may be
         normalised the wrong way.
   \item \textbf{No stratified claim is supported.} The stratified comparisons
-        span five strata per protocol. Primary intervals are uncorrected; under
-        Benjamini--Hochberg, and under the two-level bootstrap of
-        Section~\ref{sec:twolevel}, no per-stratum result for bone suppression
-        excludes zero. We report the stratified numbers because the pattern of
+        span five strata per protocol. Primary intervals are uncorrected. One result, level~4 in the five-seed
+analysis, survives Benjamini--Hochberg under the image-level bootstrap; under the
+two-level bootstrap of Section~\ref{sec:twolevel} no per-stratum result for bone
+suppression excludes zero. We report the stratified numbers because the pattern of
         their instability is the paper's subject, not because any one of them
         is established. Comparisons at operating points other than 1.0
         FP/image are further unadjusted tests and are descriptive only.
@@ -2141,9 +2157,9 @@ implementation defects and verify their repair.
 
 Per-image scores are released for every seeded comparison in this paper,
 including the sixteen-seed second architecture, the suppression-leakage control,
-the tolerance sweep and every arm of Table~\ref{tab:aug}. The exceptions are the
-two single-seed ResNet-34 rows of Tables~\ref{tab:loocv} and~\ref{tab:strat},
-whose scores were not retained and whose figures cannot be verified. The feature
+the tolerance sweep and every arm of Table~\ref{tab:aug}. The exceptions are the two single-seed ResNet-34 rows of Table~\ref{tab:loocv}
+and all of Table~\ref{tab:strat}, whose scores were not retained and whose
+figures cannot be verified. The feature
 caches themselves are not released because of their size. The code and scores
 carry the MIT licence.
 

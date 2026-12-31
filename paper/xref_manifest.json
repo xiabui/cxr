@@ -1,71 +1,113 @@
 {
-  "_doc": "So muc/bang GO CUNG giua cac tai lieu bien dich RIENG (than bai, ESM_1, ESM_2). Chung khong co \\ref nen LaTeX khong bao duoc khi danh so dich. Cong doi chieu moi con so voi nhan ma no PHAI tro toi, doc tu .aux cua tai lieu DICH. KHONG ghi so lan xuat hien vao day: do la mot danh sach go tay ve noi dung file khac, va khong phai thu ket luan phu thuoc vao.",
-  "entries": [
-    {
-      "file": "claim_checklist.tex",
-      "text": "Section~4.12",
-      "label": "sec:external",
-      "why": "buoc chon 1.426 anh VinDr"
-    },
-    {
-      "file": "claim_checklist.tex",
-      "text": "Section~4.5",
-      "label": "sec:arch",
-      "why": "phep tinh ngan sach hat giong"
-    },
-    {
-      "file": "esm2.tex",
-      "text": "4.11",
-      "label": "sec:aug",
-      "why": "tuong phan tang cuong da sua"
-    },
-    {
-      "file": "esm2.tex",
-      "text": "Table~12",
-      "label": "tab:aug",
-      "why": "bang tang cuong"
-    },
-    {
-      "file": "main.tex",
-      "text": "Section~1 of Online Resource~2",
-      "label": "esm:ft",
-      "aux": "esm2.aux",
-      "why": "tinh chinh mot phan"
-    },
-    {
-      "file": "main_vi.tex",
-      "text": "Mục~1 của Tài liệu trực tuyến~2",
-      "label": "esm:ft",
-      "aux": "esm2_vi.aux",
-      "why": "tinh chinh mot phan (ban Viet)"
-    },
-    {
-      "file": "main.tex",
-      "text": "Section~2 of Online Resource~2",
-      "label": "esm:audit",
-      "aux": "esm2.aux",
-      "why": "kiem toan ma"
-    },
-    {
-      "file": "main_vi.tex",
-      "text": "Mục~2 của Tài liệu trực tuyến~2",
-      "label": "esm:audit",
-      "aux": "esm2_vi.aux",
-      "why": "kiem toan ma (ban Viet)"
-    },
-    {
-      "file": "main.tex",
-      "text": "Section~3 of Online Resource~2",
-      "label": "esm:cache",
-      "aux": "esm2.aux",
-      "why": "truy loi bo dac trung"
-    },
-    {
-      "file": "main_vi.tex",
-      "text": "Mục~3 của Tài liệu trực tuyến~2",
-      "label": "esm:cache",
-      "aux": "esm2_vi.aux",
-      "why": "truy loi bo dac trung (ban Viet)"
-    }
+ "_doc": "So muc/bang GO CUNG giua cac tai lieu bien dich RIENG (than bai, ESM_1, ESM_2). Chung khong co \\ref nen LaTeX khong bao duoc khi danh so dich. Cong doi chieu moi con so voi nhan ma no PHAI tro toi, doc tu .aux cua tai lieu DICH. KHONG ghi so lan xuat hien vao day: do la mot danh sach go tay ve noi dung file khac, va khong phai thu ket luan phu thuoc vao.",
+ "entries": [
+  {
+   "file": "claim_checklist.tex",
+   "text": "Section~4.12",
+   "label": "sec:external",
+   "why": "buoc chon 1.426 anh VinDr"
+  },
+  {
+   "file": "claim_checklist.tex",
+   "text": "Section~4.5",
+   "label": "sec:arch",
+   "why": "phep tinh ngan sach hat giong"
+  },
+  {
+   "file": "esm2.tex",
+   "text": "4.11",
+   "label": "sec:aug",
+   "why": "tuong phan tang cuong da sua"
+  },
+  {
+   "file": "esm2.tex",
+   "text": "Table~12",
+   "label": "tab:aug",
+   "why": "bang tang cuong"
+  },
+  {
+   "file": "main.tex",
+   "text": "Section~1 of Online Resource~2",
+   "label": "esm:ft",
+   "aux": "esm2.aux",
+   "why": "tinh chinh mot phan"
+  },
+  {
+   "file": "main_vi.tex",
+   "text": "Mục~1 của Tài liệu trực tuyến~2",
+   "label": "esm:ft",
+   "aux": "esm2_vi.aux",
+   "why": "tinh chinh mot phan (ban Viet)"
+  },
+  {
+   "file": "main.tex",
+   "text": "Section~2 of Online Resource~2",
+   "label": "esm:audit",
+   "aux": "esm2.aux",
+   "why": "kiem toan ma"
+  },
+  {
+   "file": "main_vi.tex",
+   "text": "Mục~2 của Tài liệu trực tuyến~2",
+   "label": "esm:audit",
+   "aux": "esm2_vi.aux",
+   "why": "kiem toan ma (ban Viet)"
+  },
+  {
+   "file": "main.tex",
+   "text": "Section~3 of Online Resource~2",
+   "label": "esm:cache",
+   "aux": "esm2.aux",
+   "why": "truy loi bo dac trung"
+  },
+  {
+   "file": "main_vi.tex",
+   "text": "Mục~3 của Tài liệu trực tuyến~2",
+   "label": "esm:cache",
+   "aux": "esm2_vi.aux",
+   "why": "truy loi bo dac trung (ban Viet)"
+  }
+ ],
+ "sections_verified": {
+  "1": "Introduction",
+  "2": "Related Work",
+  "3": "Materials and Methods",
+  "3.1": "Data",
+  "3.2": "Detection Framework",
+  "3.3": "Configurations Compared",
+  "3.4": "Implementation Details",
+  "3.5": "Evaluation Protocol",
+  "3.6": "Uncertainty Quantification",
+  "4": "Results",
+  "4.1": "Aggregate Performance",
+  "4.2": "An Illustration, Without Inference",
+  "4.3": "Run-to-Run Variability",
+  "4.4": "Separating Training Noise from Sampling Noise",
+  "4.5": "A Second Architecture: A Null Result at Sixteen Seeds",
+  "4.6": "What the Pooled Interval Leaves Out",
+  "4.7": "The Gain Is Not an Artefact of Leakage Through the Bone-Suppression Network",
+  "4.8": "The Aggregate Gain Does Not Depend on the Hit Tolerance",
+  "4.9": "Where the Gain Actually Falls",
+  "4.10": "Which Stratum Benefits Is Not Stable at This Sample Size",
+  "4.11": "Augmentation: An Apparent Penalty Caused by a Corrupted Feature Cache",
+  "4.12": "External Validation on VinDr-CXR",
+  "4.13": "The Difficulty Gradient Replicates on the External Cohort",
+  "4.14": "No Evidence of Improvement in the Most Subtle Stratum",
+  "5": "Discussion",
+  "6": "Limitations",
+  "7": "Conclusion"
+ },
+ "section_files": [
+  "claim_checklist.tex",
+  "esm2.tex",
+  "response_to_reviewers_r2.md",
+  "cover_letter_r2.md"
+ ],
+ "section_allow": {
+  "response_to_reviewers_r2.md": [
+   "4.15",
+   "4.16"
   ]
+ },
+ "section_allow_why": "so muc cua ban R1, thu trich de doi chieu"
 }

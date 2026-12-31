@@ -51,8 +51,8 @@ produced the runs (1 = original machine, 2 = rebuilt machine; both PyTorch
 | `vindr_strat_ci`, `vindr_regression`, `vindr_crosstab_ci` | VinDr stratification, regression, cross-tabulation | 15, 16, 17 | 1 |
 | `raddino_overlap` | search of the RAD-DINO image list for JSRT and VinDr-CXR | Related Work | - |
 
-Not here: the two single-seed ResNet-34 rows of Tables 1 and 2, whose per-image
-scores were not retained.
+Not here: the two single-seed ResNet-34 rows of Table 1 and all of Table 2, whose
+per-image scores were not retained.
 
 ```bash
 python label_probe.py report runs/label_probe_features_aug.json
