@@ -76,10 +76,10 @@ seeds and sixteen on ResNet-34. Generalisation used
 suppression raised aggregate CPM reproducibly, by $+2.9$ $[+0.7,\,+5.1]$ under
 ten-fold and $+4.3$ $[+0.7,\,+8.6]$ under leave-one-out; the gain held across five hit
 tolerances and was not a leakage artefact. On ResNet-34 it was undemonstrated
-($+1.2$ $[-1.9,\,+4.4]$ with seeds also resampled). \emph{Which} stratum
+($+1.2$, two-level $[-1.9,\,+4.4]$). \emph{Which} stratum
 carried it did not reproduce: the attribution moved with the seed alone,
-and no stratified difference survived resampling seeds as well as images. Externally the detector reached 16.5\% $[14.7,\,18.3]$ against 43.3\%
-internally, the bone-suppression channel being worth nothing there ($+0.0$
+and no stratified difference survived resampling both seeds and images. Externally the detector reached 16.5\% $[14.7,\,18.3]$ against 43.3\%
+internally, the bone-suppression channel worth nothing there ($+0.0$
 $[-0.9,\,+0.8]$), while the difficulty ordering reproduced on 1{,}795 lesions.
 
 \textbf{Conclusions.} An aggregate metric can improve reproducibly while nothing can be
