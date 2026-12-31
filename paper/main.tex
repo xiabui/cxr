@@ -86,8 +86,9 @@ $[-0.9,\,+0.8]$), while the difficulty ordering reproduced on 1{,}795 lesions.
 \textbf{Conclusions.} An aggregate metric can improve reproducibly while the
 improvement is confined to cases of least clinical interest, and its
 stratified attribution is unstable at these sample sizes even where the
-aggregate is not. Review surfaced six defects in our own
-code; four cost us our largest reported effect, now withdrawn.
+aggregate is not. The 22-point augmentation penalty we
+previously reported was an artefact of a mispaired feature cache, which
+accounts for nineteen of those points; it is withdrawn.
 
 \medskip
 \noindent\textbf{Keywords:} chest radiography, nodule detection, subtlety
@@ -482,8 +483,10 @@ channel of the detector is therefore a partially suppressed image rather than a
 full soft-tissue reconstruction, and the same function is used for JSRT and for
 VinDr-CXR.
 
-The mask is a rough one: an Otsu threshold with morphological cleaning, keeping
-the two largest bright regions, which may include air outside the body. We
+The mask is a rough one, and not a learned model: an Otsu threshold with
+morphological cleaning, keeping the two largest bright regions, which may
+include air outside the body. No segmentation network was trained for it, and
+no lung-mask annotations were used at any point. We
 checked it afterwards against a stricter automatic segmentation that discards
 regions touching the image border. It covered less than half of at least one
 lung in 16 of the 247 JSRT images (both lungs in one of them) and in 327 of the
@@ -805,7 +808,7 @@ sixteen were run there.
 
 An earlier draft of this work quoted a single figure of ``roughly four points''
 for initialisation spread. That figure came from one pair of runs (36.5 against
-40.5) made before the seeding defect of Section~\ref{sec:noise} was found, so it
+40.5) made before the seeding defect described above was found, so it
 mixed a code change with initialisation and is not reproduced by the five-seed
 data. We report the per-arm standard deviations instead.
 
@@ -1368,17 +1371,18 @@ bootstrap of Section~\ref{sec:twolevel}.}
 Under this single-level bootstrap the only stratum with an interval excluding
 zero is level 4 (fairly obvious),
 the second-easiest. The point estimate on level 1 (extremely subtle) is
-negative. The aggregate gain of 2.9 CPM points
-is therefore driven by nodules that were already fairly visible, and there is no
-evidence of improvement where improvement would matter.
+negative. In this analysis the aggregate gain of 2.9 CPM points
+sits on nodules that were already fairly visible, and there is no
+evidence of improvement where improvement would matter. The placement itself
+does not hold: Section~\ref{sec:unstable} shows it moves with the seed alone.
 
 Figure~\ref{fig:forest} shows this at a glance. Bone suppression produces a
 statistically defensible improvement in aggregate CPM. Reported as a single
-number, that improvement would be taken as progress on nodule detection. Under
-this protocol, stratifying it shows progress on the nodules a radiologist was
-least likely to miss. Section~\ref{sec:unstable} shows that a second protocol
-relocates the gain to a different stratum, so this particular attribution is
-provisional; what is not provisional is that one aggregate number cannot tell
+number, that improvement would be taken as progress on nodule detection. In
+this analysis, stratifying it shows progress on the nodules a radiologist was
+least likely to miss. Section~\ref{sec:unstable} shows that changing the seed
+alone relocates the gain to a different stratum, so this particular attribution
+is provisional; what is not provisional is that one aggregate number cannot tell
 you which cases improved.
 
 \subsection{Which Stratum Benefits Is Not Stable at This Sample Size}
@@ -2586,9 +2590,10 @@ this dataset, raises aggregate CPM by a few points under both cross-validation
 protocols, and the gain is not an artefact of training the suppression network
 on the evaluation images: tested with networks trained on disjoint halves, the
 leakage effect is $-0.1$ points $[-1.7,\,+1.2]$. \emph{Which} stratum supplies
-the gain cannot be established. The two protocols disagree, but so do five
-seeds within one protocol, and no stratified difference survives resampling
-seeds and images together. At 12 to 50 nodules per stratum, per-stratum
+the gain cannot be established. The attribution moves with the seed alone
+within a single protocol, the two protocols differ by no more than seeds within
+one of them do, and no stratified difference survives resampling seeds and
+images together. At 12 to 50 nodules per stratum, per-stratum
 attribution will not carry a mechanistic claim even when the aggregate effect
 behind it is solid.
 

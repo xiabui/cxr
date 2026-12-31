@@ -69,9 +69,10 @@ thì tái lập được trên 1.795 tổn thương.
 \textbf{Kết luận.} Một chỉ số gộp có thể cải thiện một cách lặp lại được trong
 khi mức cải thiện ấy chỉ gói gọn ở những ca ít giá trị lâm sàng nhất, và cách
 quy kết theo nhóm của nó là bất ổn ở những cỡ mẫu này ngay cả khi hiệu ứng tổng
-thể thì không. Vòng phản biện cũng làm lộ ra sáu khiếm khuyết trong chính mã
-nguồn của chúng tôi; bốn trong số đó khiến chúng tôi mất hiệu ứng lớn nhất
-từng báo cáo, nay đã rút lại.
+thể thì không. Hình phạt 22 điểm do tăng cường mà chúng tôi
+từng báo cáo hoá ra là tạo tác của một bộ nhớ đệm đặc trưng bị lệch cặp
+nhãn--ảnh; riêng khiếm khuyết đó chiếm mười chín điểm, và kết quả ấy nay đã
+được rút lại.
 
 \end{abstract}
 
@@ -431,8 +432,10 @@ mặt nạ thì giữ nguyên ảnh gốc. Cách này được đưa vào trong 
 vậy là một ảnh khử xương MỘT PHẦN chứ không phải một bản tái tạo mô mềm hoàn
 toàn, và cùng một hàm được dùng cho JSRT và cho VinDr-CXR.
 
-Mặt nạ này còn thô: ngưỡng Otsu kèm làm sạch hình thái học, giữ hai vùng sáng lớn
-nhất, nên có thể gồm cả không khí ngoài cơ thể. Chúng tôi kiểm lại nó về sau bằng
+Mặt nạ này còn thô, và không phải một mô hình học được: ngưỡng Otsu kèm làm sạch
+hình thái học, giữ hai vùng sáng lớn nhất, nên có thể gồm cả không khí ngoài cơ
+thể. Không có mạng phân đoạn nào được huấn luyện cho nó, và không nhãn mặt nạ
+phổi nào được dùng ở bất kỳ bước nào. Chúng tôi kiểm lại nó về sau bằng
 một phép tách phổi tự động chặt hơn, loại các vùng chạm mép ảnh. Mặt nạ phủ chưa
 tới một nửa của ít nhất một lá phổi ở 16 trong 247 ảnh JSRT (một ảnh mất cả hai lá)
 và ở 327 trong 1.426 ảnh VinDr-CXR (89 ảnh mất cả hai lá); 284 ảnh VinDr-CXR nữa
@@ -2061,7 +2064,8 @@ không cần giải thích gì ngoài việc lấy mẫu.
 
 Điều này quyết định phát biểu mà chúng tôi được phép đưa ra. Phân tích phân tầng
 trên JSRT dựa trên 12 đến 50 nốt mỗi mức, và Mục~\ref{sec:batondinh-vi} đã cho
-thấy việc quy kết theo từng tầng không sống sót qua một thay đổi giao thức.
+thấy ở cỡ mẫu đó việc quy kết theo từng tầng không sống sót qua một thay đổi
+hạt giống, nói gì tới thay đổi giao thức.
 Gradient ngoại dựa trên riêng tầng khó nhất đã có 1.224 nốt, được đo
 trên nhóm dữ liệu mô hình chưa từng thấy, và dùng một chỉ số độ khó hoàn toàn
 không dẫn xuất từ nhãn của JSRT. Thứ tái lập được ra ngoài do đó không phải việc
@@ -2431,8 +2435,9 @@ này đã đề xuất nhưng chưa kiểm --- làm tăng CPM tổng thể vài 
 giao thức kiểm chéo, và mức tăng đó không phải tạo tác của việc huấn luyện mạng
 khử xương trên chính các ảnh đánh giá: kiểm bằng những mạng huấn luyện trên hai
 nửa rời nhau, hiệu ứng rò rỉ là $-0{,}1$ điểm $[-1{,\,}7;\,+1{,\,}2]$.
-\emph{Nhóm} nào tạo ra mức tăng thì không xác lập được. Hai giao thức bất đồng,
-nhưng năm hạt giống bên trong một giao thức cũng bất đồng như thế, và không hiệu
+\emph{Nhóm} nào tạo ra mức tăng thì không xác lập được. Cách quy kết dịch chuyển
+chỉ do đổi hạt giống bên trong một giao thức duy nhất, hai giao thức chênh nhau
+không hơn mức mà các hạt giống bên trong một giao thức đã chênh, và không hiệu
 số phân tầng nào sống sót việc lấy mẫu lại hạt giống và ảnh cùng lúc. Với 12 đến
 50 nốt mỗi nhóm, việc quy công cho từng nhóm sẽ không chống đỡ được một khẳng
 định về cơ chế, kể cả khi hiệu ứng tổng thể phía sau nó là vững chắc.
