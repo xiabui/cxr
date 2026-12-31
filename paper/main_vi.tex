@@ -67,12 +67,10 @@ chỉ đạt 16,5\% $[14{,\,}7;\,18{,\,}3]$ so với 43,3\% nội bộ, và kên
 thì tái lập được trên 1.795 tổn thương.
 
 \textbf{Kết luận.} Một chỉ số gộp có thể cải thiện một cách lặp lại được trong
-khi mức cải thiện ấy chỉ gói gọn ở những ca ít giá trị lâm sàng nhất, và cách
-quy kết theo nhóm của nó là bất ổn ở những cỡ mẫu này ngay cả khi hiệu ứng tổng
-thể thì không. Hình phạt 22 điểm do tăng cường mà chúng tôi
-từng báo cáo hoá ra là tạo tác của một bộ nhớ đệm đặc trưng bị lệch cặp
-nhãn--ảnh; riêng khiếm khuyết đó chiếm mười chín điểm, và kết quả ấy nay đã
-được rút lại.
+khi không nói được gì về việc ca nào đã cải thiện: cách quy kết theo nhóm là bất
+ổn ở những cỡ mẫu này ngay cả khi hiệu ứng tổng thể thì không. Một hình phạt bề
+ngoài 22 điểm do tăng cường dữ liệu được truy ra là tạo tác cài đặt, một bộ đặc
+trưng bị lệch cặp nhãn--ảnh, và biến mất khi lỗi ấy được sửa.
 
 \end{abstract}
 
@@ -133,35 +131,20 @@ thấy không nên làm vậy.
         kiểm chéo --- và thấy nó tương đương về độ lớn với chính các hiệu ứng
         đang được nghiên cứu: độ lệch chuẩn theo nhánh 1,0 và 1,4 điểm CPM trên
         mô hình nền đóng băng, so với một hiệu ứng 2,9 điểm.
-  \item Hai khiếm khuyết tìm thấy trong chính mã nguồn của chúng tôi trong quá
-        trình phản biện, mỗi khiếm khuyết được báo cáo kèm cơ chế, bản sửa, và
-        cái giá nó lấy đi của những khẳng định từng dựa vào nó: một dòng số giả
-        ngẫu nhiên có độ dài phụ thuộc số kênh đầu vào, âm thầm làm một phép so
-        sánh năm hạt giống mất bắt cặp; và một nhân lớp đầu tiền huấn luyện bị
-        bỏ do lệch hình dạng, làm một nhánh của phép so sánh đó bị cản một cách
-        có hệ thống. Mọi cấu hình đã được chạy lại sau khi sửa. Tương quan
-        giữa hai nhánh mà người phản biện nêu là dị thường, $-0{,}75$, dịch sang
-        $-0{,}02$, và kết quả rỗng mà nó từng khiến ta hoài nghi vẫn đứng.
-  \item Một kiến trúc thứ hai chạy ở đúng số hạt giống mà phép tính thiết kế của
-        chính chúng tôi chỉ định, chứ không phải ở số chúng tôi đã chọn lúc đầu.
-        Mười sáu hạt giống cho $+1{,}2$ $[-0{,\,}6;\,+3{,\,}0]$, nên khử xương vẫn
-        không chứng minh được ở đó, và $[-1{,\,}9;\,+4{,\,}3]$ khi lấy mẫu lại cả
-        hạt giống. Trên kiến trúc này, khoảng chỉ theo hạt giống và khoảng chỉ
-        theo ảnh rộng ngang nhau (3,9 so với 3,6 điểm), nên không nguồn bất định
-        nào lấn át --- khác với backbone đóng băng, nơi mẫu ảnh lấn át. Vế nào
-        lớn hơn là thuộc tính của từng cấu hình, không phải của thiết kế. Ở năm
-        hạt giống, ước lượng điểm mang dấu ngược lại.
-  \item \textbf{Việc rút lại hiệu ứng lớn nhất mà bài này từng báo cáo.} Một
-        cuộc kiểm toán mã tăng cường dữ liệu, do vòng phản biện yêu cầu, tìm ra
-        hai yếu tố gây lẫn trong chính tương phản ấy --- chênh lệch tám lần về số
-        bước tối ưu hoá dưới một lịch cố định, và hai kênh đầu vào nhận hai phép
-        biến đổi cường độ khác nhau --- cùng một khiếm khuyết thứ ba khiến nhánh
-        tăng cường đã công bố không thể sinh lại được. Dựng lại qua hai mươi lần
-        chạy với ngân sách khớp nhau, phép biến đổi dùng chung và cách gieo hạt
-        đã sửa, hình phạt 22,1 điểm trở thành $+1{,}6$ $[-0{,\,}8;\,+4{,\,}1]$,
-        và việc tách riêng hai loại tăng cường cho thấy tín hiệu nằm ở phép biến
-        đổi hình học còn nhiễu cường độ thì trơ. Chúng tôi rút lại cả phép đo lẫn
-        lời giải thích theo backbone đóng băng dựng trên nó.
+  \item Một kiến trúc thứ hai, ResNet-34, chạy ở đúng số hạt giống mà một phép
+        tính thiết kế chỉ định. Mười sáu hạt giống cho $+1{,}2$
+        $[-0{,\,}6;\,+3{,\,}0]$, và $[-1{,\,}9;\,+4{,\,}4]$ khi lấy mẫu lại cả hạt
+        giống, nên khử xương vẫn không chứng minh được ở đó. Trên kiến trúc này,
+        khoảng chỉ theo hạt giống và khoảng chỉ theo ảnh rộng ngang nhau (3,9 so
+        với 3,6 điểm), còn trên backbone đóng băng thì mẫu ảnh lấn át: nguồn bất
+        định nào lớn hơn là thuộc tính của từng cấu hình.
+  \item Phần trình bày các khiếm khuyết cài đặt đã ảnh hưởng tới hai tương phản
+        của bài, kèm cơ chế và cái giá của từng cái. Hai khiếm khuyết làm phép so
+        sánh ResNet-34 mất bắt cặp và làm một nhánh bị cản; sửa xong thì kết quả
+        rỗng vẫn đứng. Những khiếm khuyết khác tạo ra một hình phạt bề ngoài 22,1
+        điểm do tăng cường dữ liệu, mà trong pipeline đã sửa thành $+1{,}6$
+        $[-0{,\,}8;\,+4{,\,}1]$ và được rút lại. Hai phép kiểm nhất quán rẻ tiền
+        đã phơi ra chúng được mô tả để người khác áp dụng được.
   \item Một thí nghiệm loại trừ rò rỉ qua mạng khử xương, dùng những mạng huấn
         luyện trên hai nửa rời nhau của dữ liệu khử xương, cho kết quả rỗng và
         vì vậy để nguyên phát hiện chính của bài.
@@ -415,8 +398,9 @@ annealing qua 60 epoch, batch 8 trên đặc trưng dựng trước. ResNet-34: 
 $3 \times 10^{-4}$, weight decay $10^{-4}$, batch 4, 120 epoch, clip chuẩn
 gradient ở 5,0. Không có tìm kiếm siêu tham số cho nghiên cứu này; các giá trị
 được cố định từ giai đoạn phát triển trước đó trên CÙNG bộ dữ liệu, nghĩa là
-chúng không độc lập với dữ liệu kiểm tra và nên được đọc như thiết lập cố định
-chứ không phải đã tinh chỉnh.
+chúng không độc lập với dữ liệu kiểm tra. Các giá trị CPM tuyệt đối vì vậy có thể
+hơi lạc quan. Các so sánh bắt cặp ít bị ảnh hưởng hơn, vì hai nhánh của mỗi tương
+phản dùng chung thiết lập.
 
 \paragraph{Mạng khử xương.}
 Một U-Net bốn tầng, một kênh vào và một kênh ra, với 48 kênh nền nhân đôi mỗi
@@ -462,36 +446,28 @@ băng, các biến thể được sinh một lần và đặc trưng RAD-DINO c�
 Các nhánh không tăng cường được chạy với mức chặn một biến thể, nên chúng chỉ
 thấy biến thể~0 và không nhận phép biến đổi nào. Mức chặn đó là một tham số dòng
 lệnh và KHÔNG được ghi lại trong các file kết quả, vốn ghi số biến thể CÓ SẴN
-trong thư mục đặc trưng chứ không phải số được DÙNG. Chúng tôi phát hiện lỗ hổng
-này khi chuẩn bị bản sửa; nó đã được khắc phục trong mã công bố, và
-Mục~2 của Tài liệu trực tuyến~2 báo cáo những phát hiện còn lại từ cùng cuộc kiểm toán.
+trong thư mục đặc trưng chứ không phải số được DÙNG. Mã công bố ghi cả hai.
 
-Một trong các phát hiện ấy liên quan tới chính đoạn này, không chỉ tới mục kia.
-Bộ sinh số ngẫu nhiên của từng biến thể được gieo từ hàm băm chuỗi sẵn có của
+Ở bản cài đặt đầu, bộ sinh số ngẫu nhiên của từng biến thể được gieo từ hàm băm chuỗi sẵn có của
 Python áp lên mã định danh ảnh, mà hàm băm ấy bị thêm muối theo từng tiến trình
 thông dịch trừ khi \texttt{PYTHONHASHSEED} được cố định, việc chúng tôi đã không
 làm. Vậy mỗi lần trích xuất một bộ đặc trưng lại rút ra một \emph{hiện thực} khác
 của các phép biến đổi mô tả ở trên: các phân bố đúng như đã viết, nhưng tám biến
-thể cụ thể mà một nhánh đã huấn luyện trên đó thì không sinh lại được. Nhánh tăng
-cường chúng tôi đã công bố không tái lập được vì lý do này, và bộ đặc trưng nó
-dùng có trước một lần dựng lại máy của chúng tôi. Khiếm khuyết này còn tệ hơn một
-lỗ hổng tái lập: ghép với đường tiếp tục của script trích xuất, nó đã để lại bộ
-đặc trưng đã công bố trong trạng thái lệch cặp giữa ảnh và nhãn, điều được đo ở
-mục~\ref{sec:tangcuong-vi}. Mã công bố gieo mỗi cặp (ảnh,
+thể cụ thể mà một nhánh đã huấn luyện trên đó thì không sinh lại được. Mã công bố gieo mỗi cặp (ảnh,
 biến thể) từ một \texttt{crc32} của tên cặp đó, ổn định qua các tiến trình; gieo
 theo từng biến thể thay vì một lần cho cả ảnh còn giữ cho phép biến hình hình học
 của một biến thể độc lập với số tham số cường độ mà các biến thể trước đã tiêu
 thụ, nên các chế độ tăng cường so sánh ở Mục~\ref{sec:tangcuong-vi} khác nhau
-đúng một yếu tố mỗi lần. Mọi kết quả tăng cường báo cáo ở đây đều đến từ các bộ
-đặc trưng sinh dưới cách gieo ổn định.
+đúng một yếu tố mỗi lần. Tương phản tăng cường ở Mục~\ref{sec:tangcuong-vi} đến từ các bộ
+đặc trưng sinh dưới cách gieo ổn định; các dòng của Bảng~\ref{tab:tangcuong-vi}
+ghi là bản đầu thì không.
 
 \paragraph{Đầu vào hai kênh cho một backbone một kênh.}
 ResNet-34 tiền huấn luyện trên NIH có lớp tích chập đầu một kênh. Với cấu hình
 hai kênh, nhân của nó được trải ra các kênh đầu vào và chia cho số kênh, giữ
 nguyên độ lớn kích hoạt kỳ vọng; lớp batch norm ngay sau đó dù sao cũng hấp thụ
 mọi chênh lệch còn lại. Cùng cách thích ứng này được dùng cho cả đường khởi tạo
-ImageNet, nên hai đường nhất quán. Mục~\ref{sec:kientruc-vi} mô tả vì sao điều
-này từng KHÔNG đúng, và việc đó đã gây ra gì.
+ImageNet, nên hai đường nhất quán.
 
 \paragraph{Tiền huấn luyện trên NIH.}
 Bộ mã hoá ResNet-34 được tiền huấn luyện cho phân loại đa nhãn 14 dấu hiệu của
@@ -578,10 +554,8 @@ Các so sánh phân tầng trải trên năm nhóm, nên vấn đề đa so sán
 Khoảng tin cậy không hiệu chỉnh được dùng làm kết quả chính, vì ở đây chính bề
 rộng khoảng chứ không phải việc vượt một ngưỡng mới mang luận điểm. Hiệu chỉnh
 Benjamini--Hochberg được dùng ở Mục~\ref{sec:batondinh-vi} cho phép kiểm dị biệt
-giữa hai giao thức. Hiệu chỉnh đa so sánh từng được dùng để ưu tiên một trong
-hai cách quy kết phân tầng; lập luận đó đã bị bỏ, vì nó vòng tròn
---- giá trị $p$ nhỏ hơn của một nhánh phần lớn là do nhánh đó đã trung bình qua
-hạt giống.
+giữa hai giao thức. Không khẳng định phân tầng nào trong bài dựa trên một giá trị
+$p$ đã hiệu chỉnh, vì không cái nào sống sót hiệu chỉnh.
 
 \paragraph{Cách tính các giá trị $p$ được nêu.}
 Mỗi $p$ là một giá trị $p$ bootstrap hai phía đọc từ chính phân phối lấy mẫu lại
@@ -691,10 +665,11 @@ Mức độ khó thấy & $n$ & Nền tảng & ResNet34+U-Net+CBAM & RAD-DINO+U-
 \subsection{Dao động giữa các lần chạy}
 \label{sec:nhieu-vi}
 
-Chạy lại một cấu hình với cùng hạt giống và cùng tệp cấu hình cho CPM 40,5\%
-trong khi con số ghi nhận trước đó là 36,5\%. Nguyên nhân là hạt giống chi phối
-cách chia fold nhưng chưa bao giờ được áp cho đầu phát hiện, và dưới giao thức
-10-fold thì cũng chi phối chính cách phân hoạch. Qua năm hạt giống, cấu hình
+Một phiên bản đầu của script huấn luyện áp hạt giống cho cách chia fold nhưng
+không áp cho khởi tạo của đầu phát hiện, và hai lần chạy cùng hạt giống danh
+nghĩa, cùng tệp cấu hình khi đó cho CPM 36,5\% và 40,5\%. Nay hạt giống chi phối
+cả hai, như nêu ở Mục~\ref{sec:caidat-vi}, và mọi kết quả nhiều hạt giống trong
+bài đều chạy sau bản sửa ấy. Qua năm hạt giống, cấu hình
 3 kênh đạt $40{,}4 \pm 1{,}0$ và cấu hình có khử xương đạt
 $43{,}3 \pm 1{,}4$ điểm CPM (Bảng~\ref{tab:khuxuong-vi}).
 
@@ -770,8 +745,10 @@ bình. Cách này khử nhiễu huấn luyện bằng trung bình trong khi vẫ
 Áp dụng cho khử bóng xương: hiệu số là $+2{,}9$ điểm CPM với khoảng tin cậy 95\%
 là $[+0{,\,}7;\,+5{,\,}1]$, và dương ở cả năm hạt giống. Đáng chú ý, bootstrap trên
 một hạt giống của chính dữ liệu đó cho $+2{,}8$ với khoảng $[-0{,\,}9;\,+6{,\,}3]$
---- chứa số không. Hiệu ứng không hề vắng mặt trong phân tích đó; nó bị nhiễu
-huấn luyện che khuất, và ước lượng gộp đã loại bỏ được lớp nhiễu ấy.
+--- chứa số không. Hai kết quả không mâu thuẫn, vì chúng ước lượng hai đại lượng
+khác nhau. Khoảng một hạt giống nói về một cặp mô hình đã huấn luyện cụ thể và
+kém lực hơn đối với hiệu ứng kỳ vọng qua tính ngẫu nhiên của huấn luyện, là thứ
+mà khoảng năm hạt giống ước lượng.
 
 \begin{figure}[t]
 \centering
@@ -790,73 +767,43 @@ cấu hình RAD-DINO có gieo hạt, không phải các cấu hình của
 Bảng~\ref{tab:loocv-vi} --- và được đưa vào đây vì nó là dạng khiến độ rộng
 của các khoảng khó bị bỏ qua.
 
-\subsection{Kiến trúc thứ hai: hai khiếm khuyết mã nguồn, và kết quả rỗng ở
-mười sáu hạt giống}
+\subsection{Kiến trúc thứ hai: kết quả rỗng ở mười sáu hạt giống}
 \label{sec:kientruc-vi}
 
 Một hiệu ứng đứng vững với một backbone có thể là thuộc tính của chính backbone
-đó chứ không phải của cách biểu diễn đầu vào. Vì vậy chúng tôi lặp lại đúng
-tương phản này trên ResNet-34 với cùng giao thức: kiểm chéo 10-fold, lưu điểm
-thô theo từng ảnh, và thay đổi đúng MỘT yếu tố --- kênh đầu vào thứ hai. Cơ chế
-chú ý được tắt ở cả hai nhánh, nên phép so sánh này, khác với hai dòng ResNet
-trong Bảng~\ref{tab:loocv-vi}, mỗi lần chỉ đổi một thứ.
+đó chứ không phải của cách biểu diễn đầu vào. Vì vậy chúng tôi lặp lại tương phản
+này trên ResNet-34 với cùng giao thức: kiểm chéo 10-fold, lưu điểm thô theo từng
+ảnh, và thay đổi đúng một yếu tố --- kênh đầu vào thứ hai. Cơ chế chú ý được tắt ở
+cả hai nhánh, nên phép so sánh này, khác với hai dòng ResNet trong
+Bảng~\ref{tab:loocv-vi}, mỗi lần chỉ đổi một thứ.
 
-Thí nghiệm này đã chạy hai lần ở hai ngân sách hạt giống, và chính lý do của
-việc đó là một phần của kết quả. Bản sửa trước chạy năm hạt giống, quan sát thấy
-độ phân tán theo hạt giống lớn tới mức năm hạt không phân giải nổi hiệu ứng đang
-tìm, và báo cáo số hạt giống sẽ cần. Bản sửa này đã chạy đúng số đó. Phép tính
-và mười một hạt giống bổ sung được trình bày dưới đây theo đúng thứ tự chúng đã
-diễn ra, bởi lần chạy thứ hai là việc bài báo tự thực hành khuyến nghị của chính
-nó chứ không phải khuyến nghị cho người khác.
+\paragraph{Hai khiếm khuyết cài đặt và cách sửa.}
+Lần chạy năm hạt giống đầu tiên của tương phản này không có hiệu lực. Thứ phơi ra
+điều đó là tương quan giữa hai nhánh qua các hạt giống, $r \approx -0{,}75$, trong
+khi cùng đại lượng ấy trên RAD-DINO là $r \approx +0{,}66$: hai nhánh chỉ khác
+nhau một kênh đầu vào thì không có lý gì tương quan âm. Khiếm khuyết thứ nhất phá
+vỡ việc bắt cặp. Lớp tích chập đầu của bộ mã hoá rút một lượng số giả ngẫu nhiên
+tỉ lệ với số kênh đầu vào --- 3.136 với một kênh, 6.272 với hai kênh --- nên dòng
+ngẫu nhiên lệch đi trước khi bộ giải mã và đầu ra được tạo, và hai nhánh nhận khởi
+tạo khác nhau dù cùng hạt giống. Khiếm khuyết thứ hai bất lợi cho nhánh khử xương.
+Trọng số tiền huấn luyện được chuyển sang bằng cách khớp chính xác hình dạng, nên
+lớp tích chập đầu hai kênh không nhận được nhân một kênh tiền huấn luyện trên NIH
+và âm thầm giữ khởi tạo ImageNet.
 
-Bản đầu của thí nghiệm này không có hiệu lực, và chính vòng phản biện của bản
-thảo đã phơi ra điều đó. Vì cách chẩn đoán phụ thuộc vào hai khiếm khuyết, chúng
-tôi trình bày chúng trước khi nêu các con số đã sửa.
-
-\paragraph{Hai khiếm khuyết trong nhánh này, tìm ra qua tương quan giữa hai
-nhánh.}
-Một người phản biện chỉ ra một điều chúng tôi đã không thấy về bảng ResNet đầu
-tiên: qua các hạt giống, hai nhánh tương quan $r \approx +0{,}66$ trên RAD-DINO
-nhưng $r \approx -0{,}75$ ở đó, và độ lệch chuẩn của hiệu số ResNet, 3,84,
-\emph{vượt} căn bậc hai tổng bình phương hai độ lệch chuẩn của hai nhánh, 3,01
---- điều về mặt số học chỉ xảy ra khi tương quan âm. Hai nhánh chỉ khác nhau một
-kênh đầu vào thì không có lý gì tương quan âm. Chúng tôi kiểm lại số liệu, vốn
-đúng, rồi đọc lại mã nguồn, và tìm ra hai khiếm khuyết.
-
-Khiếm khuyết thứ nhất phá vỡ việc bắt cặp. Lớp tích chập đầu của bộ mã hoá được
-tạo với \texttt{in\_channels} mặt phẳng đầu vào, vốn rút một lượng số giả ngẫu
-nhiên tỉ lệ với con số đó --- 3.136 với một kênh và 6.272 với hai kênh. Dòng ngẫu
-nhiên vì thế lệch đi \emph{trước khi} bộ giải mã và đầu ra được tạo, nên hai
-nhánh nhận bộ giải mã và đầu ra được khởi tạo khác nhau dù cùng hạt giống. Chúng
-không phải hai lần chạy bắt cặp mà là hai lần chạy độc lập, và với năm hạt giống
-thì $r = -0{,}75$ chỉ là nhiễu quanh số không. Mười sáu hạt giống nay đặt tương
-quan đó ở $-0{,}02$, đúng dáng của một phép so sánh không bắt cặp giữa hai nhánh,
-một khi ước lượng của chính $r$ không còn bị sai số lấy mẫu chi phối.
-
-Khiếm khuyết thứ hai có hệ thống và bất lợi cho nhánh khử xương. Trọng số tiền
-huấn luyện được chuyển sang bằng cách khớp chính xác hình dạng, nên lớp tích chập
-đầu hai kênh, có hình dạng $[64, 2, 7, 7]$, không thể nhận nhân tiền huấn luyện
-trên NIH có hình dạng $[64, 1, 7, 7]$ và âm thầm giữ lại khởi tạo kiểu ImageNet.
-Nhánh cơ sở một kênh thì nhận được. Nhánh khử xương vì vậy bị cản đúng bằng giá
-trị mà việc tiền huấn luyện lớp đầu trên NIH mang lại --- một thiên lệch theo
-chiều của chính kết quả rỗng mà chúng tôi đã báo cáo.
-
-Cả hai đều đã sửa trong mã công bố: trạng thái bộ sinh ngẫu nhiên được lưu trước
-khi tạo lớp tích chập đầu và khôi phục ngay sau, nên không phần nào phía sau còn
-phụ thuộc số kênh; và nhân một kênh nay được trải ra đủ số kênh đầu vào, chia cho
-số kênh để giữ độ lớn kích hoạt kỳ vọng, thay vì bị bỏ. Một phép kiểm chạy trên
-CPU tái hiện đúng cơ chế cũ và xác nhận bản sửa loại bỏ được nó. Sau đó cả mười
-cấu hình được chạy lại từ đầu; không con số nào của bản lỗi được dùng tiếp.
+Cả hai đã sửa trong mã công bố. Trạng thái bộ sinh được lưu trước khi tạo lớp tích
+chập đầu và khôi phục ngay sau đó, còn nhân một kênh được trải ra các kênh đầu vào
+rồi chia cho số kênh. Một phép kiểm chỉ cần CPU, \texttt{test\_pairing\_fix.py},
+tái hiện cả hai cơ chế và xác nhận bản sửa. Mọi cấu hình được chạy lại từ đầu, và
+không kết quả nào của bản lỗi được dùng tiếp.
 
 \begin{table}[t]
 \centering
 \caption{Khử bóng xương trên ResNet-34 (bộ mã hoá tiền huấn luyện trên NIH),
-mười sáu hạt giống, kiểm chéo 10-fold, tắt cơ chế chú ý ở cả hai nhánh, sau khi
-đã sửa cả hai khiếm khuyết nêu trong mục này. Hạt giống 0--4 là năm hạt đã báo
-cáo ở bản sửa trước và tái lập đúng con số của bản đó; phần giữa là bản tóm tắt
-năm hạt ấy, phần dưới là lần chạy lỗi đã bị thay thế. Đối chiếu với cùng tương
-phản này trên RAD-DINO ở Mục~\ref{sec:hai-nhieu-vi}, nơi hiệu số là $+2{,}9$
-$[+0{,\,}7;\,+5{,\,}1]$ và dương ở cả năm hạt giống.}
+mười sáu hạt giống, kiểm chéo 10-fold, tắt cơ chế chú ý ở cả hai nhánh. Phần giữa
+chỉ tóm tắt hạt giống 0--4, cho thấy một ngân sách năm hạt sẽ trả về gì; phần dưới
+là lần chạy đầu khi còn cả hai khiếm khuyết. Đối chiếu với cùng tương phản trên
+RAD-DINO ở Bảng~\ref{tab:khuxuong-vi}. Khoảng lấy mẫu lại cả hạt giống nằm ở
+Bảng~\ref{tab:haitangkientruc-vi}.}
 \label{tab:kientruc-vi}
 \begin{tabular}{lccc}
 \toprule
@@ -882,142 +829,74 @@ Hạt giống & Cơ sở & + khử xương & $\Delta$ \\
 Trung bình $\pm$ đlc & $32{,}2 \pm 3{,}3$ & $33{,}4 \pm 2{,}7$ & $+1{,}2 \pm 4{,}3$ \\
 \midrule
 \multicolumn{3}{l}{Gộp, bootstrap theo ảnh [KTC 95\%]} & $+1{,}2$ $[-0{,\,}6;\,+3{,\,}0]$ \\
+\multicolumn{3}{l}{Gộp, hạt giống và ảnh [KTC 95\%]} & $+1{,}2$ $[-1{,\,}9;\,+4{,\,}4]$ \\
 \midrule
-\multicolumn{4}{l}{\emph{Chỉ hạt giống 0--4, như đã báo cáo ở bản sửa trước}} \\
+\multicolumn{4}{l}{\emph{Chỉ hạt giống 0--4}} \\
 Trung bình $\pm$ đlc & $32{,}2 \pm 3{,}6$ & $32{,}0 \pm 2{,}6$ & $-0{,}2 \pm 4{,}2$ \\
 \multicolumn{3}{l}{Gộp, bootstrap theo ảnh [KTC 95\%]} & $-0{,}2$ $[-2{,\,}8;\,+2{,\,}5]$ \\
 \midrule
-\multicolumn{4}{l}{\emph{Bị thay thế: năm cấu hình đầu khi còn hai khiếm
-khuyết}} \\
+\multicolumn{4}{l}{\emph{Lần chạy đầu, hạt giống 0--4, còn cả hai khiếm khuyết}} \\
 Trung bình $\pm$ đlc & $34{,}1 \pm 2{,}6$ & $34{,}8 \pm 1{,}4$ & $+0{,}7 \pm 3{,}8$ \\
 \multicolumn{3}{l}{Gộp, bootstrap theo ảnh [KTC 95\%]} & $+0{,}7$ $[-2{,\,}4;\,+3{,\,}9]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Tương phản đã sửa ở ngân sách hạt giống đã định.}
+\paragraph{Tương phản.}
 Trung bình qua mười sáu hạt giống, nhánh cơ sở đạt 32,2\% CPM và nhánh khử xương
-33,4\%, hiệu số $+1{,}2$ điểm với khoảng $[-0{,\,}6;\,+3{,\,}0]$ và
-$p = 0{,}20$, dương ở chín trên mười sáu hạt giống
-(Bảng~\ref{tab:kientruc-vi}). Trên kiến trúc này, hiệu ứng không chứng minh
-được, và phát biểu ấy nay dựa trên đúng số lần chạy mà phép tính thiết kế đòi
-hỏi chứ không phải một phần ba số đó.
+33,4\%, hiệu số $+1{,}2$ điểm, dương ở chín trên mười sáu hạt giống
+(Bảng~\ref{tab:kientruc-vi}). Khoảng là $[-0{,\,}6;\,+3{,\,}0]$ khi lấy mẫu lại ảnh
+($p = 0{,}20$) và $[-1{,\,}9;\,+4{,\,}4]$ khi lấy mẫu lại cả hạt giống, là ước lượng
+đã dùng cho RAD-DINO ở Mục~\ref{sec:haitang-vi}. Trên kiến trúc này hiệu ứng không
+chứng minh được. Điều đó không đồng nghĩa với việc chứng minh nó vắng mặt: cả hai
+khoảng vẫn chứa ước lượng $+2{,}9$ của RAD-DINO, và khoảng của RAD-DINO,
+$[+0{,\,}7;\,+5{,\,}1]$, chồng lấn với chúng. Không có gì ở đây xác lập rằng hai kiến
+trúc phản ứng khác nhau.
 
-Ba trong mười sáu hạt giống cho hiệu số dương đạt mức ý nghĩa danh nghĩa và một
-hạt nữa nằm sát biên ($+5{,}8$, $+6{,}4$ và $+6{,}1$ với $p = 0{,}036$,
-$0{,}036$ và $0{,}046$; $-6{,}1$ với $p = 0{,}051$). Trong mười sáu phép so sánh
-theo hạt giống không hiệu chỉnh thì ba lần đạt danh nghĩa ở $\alpha = 0{,}05$
-xấp xỉ đúng mức ngẫu nhiên mang lại, còn hạt thứ tư chỉ về hướng ngược lại. Đây
-chính là sự bất ổn định theo hạt giống đã ghi ở Mục~\ref{sec:batondinh-vi}, lần
-này hiện ra ở chỉ số tổng thể chứ không ở một nhóm: bất kỳ lần chạy đơn lẻ nào
-của cấu hình này, nếu báo cáo một mình, đều có thể được trình bày thành một mức
-tăng có ý nghĩa, một mức giảm có ý nghĩa, hoặc không có gì.
+Khi dòng ngẫu nhiên đã được sửa, tương quan giữa hai nhánh là $r \approx -0{,}02$
+qua mười sáu hạt giống, và độ lệch chuẩn của hiệu số, 4,3, khớp với căn tổng bình
+phương hai độ lệch chuẩn của hai nhánh, đúng như hai nhánh không tương quan buộc
+phải thế. Độ phân tán lớn. Hiệu số theo từng hạt giống trải từ $-6{,}1$ tới
+$+6{,}4$, hơn bốn lần hiệu ứng đang tìm. Ba hạt giống đạt mức tăng có ý nghĩa danh
+nghĩa ($p = 0{,}036$; $0{,}036$ và $0{,}046$) và một hạt thứ tư gần một mức giảm có
+ý nghĩa ($p = 0{,}051$), nên bất kỳ lần chạy đơn lẻ nào của cấu hình này cũng có thể
+được báo cáo thành một mức tăng, một mức giảm, hoặc không có gì. Năm hạt giống
+không ghim nổi cả dấu: hạt 0--4 cho trung bình $-0{,}2$.
 
-\paragraph{Năm hạt giống không ghim nổi cả dấu của hiệu số.}
-Ước lượng điểm dịch từ $-0{,}2$ ở năm hạt giống sang $+1{,}2$ ở mười sáu. Cả hai
-đều không phân biệt được với số không và hai khoảng chồng lấn gần hết chiều dài,
-nên không điều gì trong kết luận phụ thuộc vào chuyển dịch ấy --- nhưng dấu đã
-đảo, và điều đó đáng nói thẳng thay vì làm nhẹ đi. Một ước lượng năm hạt giống
-trên kiến trúc này đã không xác lập được chiều của hiệu số, chứ chưa nói tới độ
-lớn. Hạt giống 0--4 tái lập đúng con số của bản sửa trước, nên chuyển dịch đó là
-do mười một hạt giống mới chứ không phải do đổi mã nguồn hay đổi máy.
-
-\paragraph{Bản sửa xác nhận chẩn đoán mà không đổi kết luận.}
-Hai điều rút ra từ lần chạy đã sửa, và chúng chỉ về hai hướng khác nhau. Thứ
-nhất, người phản biện đã đúng về cơ chế: sau khi dòng ngẫu nhiên được chữa, tương
-quan giữa hai nhánh dịch từ $r \approx -0{,}75$ sang $r \approx -0{,}02$ qua
-mười sáu hạt giống, và độ lệch chuẩn của hiệu số, 4,3, nằm đúng ở căn bậc hai
-tổng bình phương hai độ lệch chuẩn của hai nhánh, 4,26, đúng như một cặp không
-tương quan buộc phải thế. Dị thường từng khiến chúng tôi đi kiểm toán đã mất, và
-ở mười sáu hạt giống thì phát biểu đó không còn phụ thuộc vào việc $r$ được ước
-lượng trên năm điểm. Hai nhánh của tương phản này, về mặt thực hành, là hai lần
-chạy độc lập tình cờ dùng chung một hạt giống; chúng còn xa con số $+0{,}66$ thấy
-trên RAD-DINO, nơi một bộ mã hoá đóng băng khiến phần lớn mạng giống hệt nhau
-giữa hai nhánh và để lại rất ít phần tự do lệch đi.
-
-Thứ hai, kết quả rỗng sống sót qua cả bản sửa lẫn ngân sách hạt giống lớn hơn.
-Việc chữa một thiên lệch vốn \emph{bất lợi} cho nhánh khử xương không làm hiệu
-ứng xuất hiện, và mười một hạt giống thêm vào cũng không. Kết luận chúng tôi đã
-rút lại ở bản sửa trước nay được phục hồi nhờ bằng chứng có hiệu lực, chứ không
-phải được bằng chứng ấy cứu. Khử xương không chứng minh được trên kiến trúc thứ
-hai này, và phát biểu đó nay dựa trên một tương phản đã bắt cặp, khởi tạo như
-nhau, và chạy ở đúng số hạt giống mà phép tính thiết kế chỉ định.
-
-Khoảng cách giữa phát biểu đó và phát biểu ``hiệu ứng không tồn tại'' là toàn bộ
-những gì dữ liệu cho phép, và nó nằm ở độ phân tán. Hiệu số theo từng hạt giống
-trên ResNet-34 có độ lệch chuẩn 4,3 điểm so với 1,0 trên RAD-DINO, và từng hạt
-giống trải từ $-6{,}1$ tới $+6{,}4$ --- một biên độ 12,5 điểm, hơn bốn lần hiệu
-ứng đang tìm. Bản thân hai nhánh cũng không vững hơn: riêng nhánh cơ sở có độ
-lệch chuẩn 3,3 và biên độ 10,6 điểm CPM qua các hạt giống, nhánh khử xương 2,7 và
-9,0. Cả việc bắt cặp đúng cách lẫn ngân sách lớn hơn đều \emph{không} làm độ phân
-tán này nhỏ lại --- độ lệch chuẩn của hiệu số nằm ở 4,3 so với kỳ vọng hai nhánh
-độc lập là 4,26, đúng bằng những gì một tương quan gần không cho phép. Hai khoảng
-tin cậy gộp, $[+0{,\,}7;\,+5{,\,}1]$ trên RAD-DINO và $[-0{,\,}6;\,+3{,\,}0]$ ở
-đây, vẫn chồng lấn, và đầu trên ở đây vẫn chạm tới ước lượng điểm $+2{,}9$ của
-RAD-DINO. Không có gì ở đây xác lập rằng hai kiến trúc phản ứng khác nhau; chỉ
-đơn giản là một thí nghiệm thành công ở bên này và thất bại ở bên kia.
-
-Thiết kế thí nghiệm thiếu lực, ở một mức định lượng được. Coi các hiệu số theo
-hạt giống như một bài toán một mẫu, số hạt giống cần để phát hiện một hiệu số
-$\delta$ trước độ lệch chuẩn theo hạt giống $\sigma_d$ xấp xỉ bằng
+\paragraph{Cần bao nhiêu hạt giống.}
+Coi các hiệu số theo hạt giống như một bài toán một mẫu, số hạt giống cần để phát
+hiện một hiệu số $\delta$ trước độ lệch chuẩn theo hạt giống $\sigma_d$ xấp xỉ bằng
 %
 \begin{equation}
 n \;\approx\; \frac{(z_{1-\alpha/2} + z_{1-\beta})^{2}\,\sigma_d^{2}}{\delta^{2}},
 \label{eq:hatgiong-vi}
 \end{equation}
 %
-với $\alpha = 0{,}05$, $\beta = 0{,}2$, $\sigma_d = 4{,}2$ và $\delta = 2{,}9$
-cho $n \approx 16$ so với năm hạt đã chạy --- năm là số đã đủ cho RAD-DINO, nơi
-$\sigma_d = 1{,}0$ và cùng phép tính trả về $n \approx 1$. Ngân sách hạt giống
-ban đầu vì vậy được định theo độ lớn của hiệu ứng kỳ vọng chứ không theo phương
-sai giữa các lần chạy của nhánh đang được kiểm định, một đại lượng chưa biết cho
-tới khi nhánh đó đã chạy xong và là đại lượng mà bản lỗi của thí nghiệm này còn
-nói thấp hơn thực tế. Một đại lượng ước lượng trên một cấu hình đã được mặc nhiên
-coi là chuyển giao được sang cấu hình khác.
-
-Mười sáu hạt giống nay đã chạy, và có hai điều về phép tính đáng ghi lại khi dự
-báo của nó đã kiểm được. Độ lệch chuẩn theo hạt giống thực đo là 4,3 chứ không
-phải 4,2, điều này đẩy yêu cầu lên $n \approx 17$: ước lượng $\sigma_d$ trên năm
-điểm tự nó đã bất định, vốn là lưu ý thứ nhất trong ba lưu ý chúng tôi gắn kèm
-công thức, và là lưu ý đã thành hiện thực. Lưu ý thứ hai còn nặng hơn. Công thức
-coi các hiệu số theo hạt giống như một bài toán một mẫu trên một tập ảnh cố định,
-nên chỉ nói về phương sai huấn luyện, trong khi suy luận chúng tôi thực sự rút ra
-là khoảng bootstrap theo ảnh trên hiệu số trung bình qua hạt giống --- mà bề rộng
-của khoảng đó có một mức sàn do việc lấy mẫu ảnh đặt ra, bất kể chạy bao nhiêu
-hạt giống. Mức sàn ấy nay đã hiện ra: ở mười sáu hạt giống khoảng gộp là
-$[-0{,\,}6;\,+3{,\,}0]$, vẫn chứa hiệu ứng 2,9 điểm của RAD-DINO mà thí nghiệm
-được dựng để phát hiện. Chạy đủ số hạt giống đã định làm kết quả rỗng \emph{có
-lực trước nhiễu huấn luyện}; nó không làm kết quả ấy dứt khoát trước khả năng
-hiệu ứng chuyển giao được, và không ngân sách hạt giống nào tự nó làm được điều
-đó. Lưu ý thứ ba giữ nguyên: phép tính giả định hiệu ứng ResNet thật bằng ước
-lượng của RAD-DINO, vốn chính là giả định mà mục này phê phán ngay sau đó. Một
-phép tính thiết kế cho ước lượng hai tầng ở Mục~\ref{sec:haitang-vi} sẽ phải định
-ngân sách hạt giống và ảnh cùng lúc; chúng tôi không thực hiện.
+với $\alpha = 0{,}05$, $\beta = 0{,}2$, $\sigma_d = 4{,}2$ (từ hạt 0--4) và
+$\delta = 2{,}9$ cho $n \approx 16$. Trên RAD-DINO, nơi $\sigma_d = 1{,}0$, cùng
+phép tính cho $n \approx 1$. Vậy một ngân sách hạt giống đủ cho cấu hình này không
+chuyển giao được sang cấu hình khác. Công thức có hai giới hạn. Nó nói về phương
+sai huấn luyện trên một tập ảnh cố định, trong khi suy luận của chúng tôi còn mang
+cả việc lấy mẫu ảnh, nên một thiết kế cho ước lượng hai tầng sẽ phải định ngân sách
+hạt giống và ảnh cùng lúc; chúng tôi không thực hiện. Và nó giả định hiệu ứng
+ResNet-34 thật bằng ước lượng của RAD-DINO.
 
 \paragraph{Hai nhóm loại trừ số không và không nhóm nào sống sót hiệu chỉnh.}
 Hiệu số theo từng nhóm tại 1,0 FP/ảnh qua mười sáu hạt giống là $+2{,}8$
 $[+0{,\,}5;\,+5{,\,}9]$, $-1{,}5$ $[-6{,\,}4;\,+2{,\,}5]$, $+3{,}6$
 $[+0{,\,}0;\,+7{,\,}2]$, $+2{,}6$ $[-1{,\,}9;\,+7{,\,}1]$ và $-2{,}6$
 $[-9{,\,}4;\,+2{,\,}8]$, từ nhóm khó thấy nhất tới nhóm rõ nhất. Hai khoảng loại
-trừ số không, ở $p = 0{,}015$ và $0{,}047$. Áp thủ tục Benjamini--Hochberg trên
-năm nhóm --- đúng phép hiệu chỉnh đã dùng ở Mục~\ref{sec:batondinh-vi} --- cho
-$q = 0{,}075$ và $q = 0{,}117$, nên không nhóm nào sống sót. Chúng tôi báo cáo
-các con số này vì giữ lại một kết quả phân tầng dương danh nghĩa trong một mục
-kết quả rỗng sẽ là chọn lọc khi báo cáo, và chúng tôi từ chối diễn giải chúng vì
-đúng lý do mà phần còn lại của bài đưa ra. Một trong hai là nhóm khó thấy nhất,
-chính nhóm mà Mục~\ref{sec:san-vi} báo cáo là không cải thiện trên 25 nốt; một
-mức tăng danh nghĩa ở đó mà không sống sót hiệu chỉnh trên một kiến trúc thứ hai
-là một ví dụ cho luận điểm của bài này, không phải một ngoại lệ đối với nó.
+trừ số không, ở $p = 0{,}015$ và $0{,}047$. Áp thủ tục Benjamini--Hochberg trên năm
+nhóm thì chúng thành $q = 0{,}075$ và $q = 0{,}117$, và không khoảng nào còn loại
+trừ số không khi lấy mẫu lại cả hạt giống (Bảng~\ref{tab:haitangkientruc-vi}). Chúng
+tôi báo cáo chúng vì giữ lại một kết quả phân tầng dương danh nghĩa trong một mục
+kết quả rỗng sẽ là chọn lọc, và chúng tôi không diễn giải chúng.
 
-Hệ quả đối với các khẳng định của bài là một sự thu hẹp. Kết quả về khử xương
-được xác lập trên một backbone. Một kiến trúc thứ hai, kiểm với đúng một yếu tố
-thay đổi và ở đúng mười sáu hạt giống đã định, không tái lập được nó mà cũng
-không phản bác được nó: khoảng tin cậy vắt qua số không và đầu trên vẫn chạm tới
-hiệu ứng RAD-DINO. Thứ dữ liệu ủng hộ là một hiệu ứng của kênh đã khử xương trong
-kết hợp với một bộ mã hoá đóng băng cụ thể. Nó có phải thuộc tính của riêng kênh
-đó hay không vẫn còn mở, và nay chúng tôi có thể nói cụ thể hơn vì sao thí nghiệm
-này không giải quyết được câu đó: trở ngại không nằm ở số lần huấn luyện, thứ
-chúng tôi đã cung cấp, mà ở 247 ảnh mà tất cả chúng đều được đánh giá trên đó.
+Kết quả về khử xương vì vậy được xác lập trên một backbone. Thứ dữ liệu ủng hộ là
+một hiệu ứng của kênh đã khử xương trong kết hợp với một bộ mã hoá đóng băng cụ
+thể; nó có phải thuộc tính của riêng kênh đó hay không vẫn còn mở. Chỉ thêm hạt
+giống sẽ không giải quyết được, mà chỉ thêm ảnh cũng không: trên kiến trúc này hai
+nguồn đóng góp những khoảng rộng ngang nhau (Mục~\ref{sec:haitang-vi}).
 
 Hai lưu ý về chữ \emph{tái lập} áp dụng cho toàn bài, và chúng tôi chỉ dùng từ
 này theo nghĩa hẹp hơn trong hai nghĩa có thể. Kiểm chéo 10-fold và bỏ-một trên
@@ -1080,7 +959,7 @@ không từ việc huấn luyện là ngẫu nhiên.
 
 \paragraph{Cùng phân tích ấy trên kiến trúc thứ hai.}
 Phát biểu vừa rồi là thuộc tính của backbone này chứ không phải của thiết kế, và
-trên ResNet-34 --- nơi phương sai giữa các lần chạy lớn gấp ba
+trên ResNet-34 --- nơi phương sai giữa các lần chạy lớn gấp hai đến ba lần
 (Mục~\ref{sec:kientruc-vi}) --- nó không còn đúng.
 Bảng~\ref{tab:haitangkientruc-vi} lặp lại phân tích đó trên đủ mười sáu hạt
 giống. Chỉ lấy mẫu ảnh cho $[-0{,\,}6;\,+3{,\,}0]$, chỉ lấy mẫu hạt giống cho
@@ -1090,7 +969,7 @@ là một thuộc tính thực nghiệm của từng cấu hình, phải đo ch�
 định, và một nghiên cứu chỉ báo cáo khoảng theo mẫu ảnh có thể đang bỏ sót vế
 lớn hơn trong hai vế.
 
-Khoảng hai tầng cho CPM là $[-1{,\,}9;\,+4{,\,}3]$, ổn định qua ba hạt giống bộ
+Khoảng hai tầng cho CPM là $[-1{,\,}9;\,+4{,\,}4]$, ổn định qua ba hạt giống bộ
 sinh ngẫu nhiên ở $B = 5000$, nên kết quả rỗng ở Mục~\ref{sec:kientruc-vi} không
 đổi dưới phân tích dè dặt hơn này. Hai dòng phân tầng từng loại số không ở
 bootstrap theo ảnh --- mức 1 với $+2{,}8$ $[+0{,\,}5;\,+5{,\,}9]$ và mức 3 với
@@ -1173,7 +1052,11 @@ Kết quả ở Bảng~\ref{tab:roeri-vi}. Hiệu ứng rò rỉ là $-0{,}1$
 $[-1{,\,}7;\,+1{,\,}2]$, $p = 0{,}82$, dương ở 2 trên 5 hạt giống. Bằng không. Mức tăng do khử xương đo bằng kênh sạch là $+2{,}9$
 $[+0{,\,}9;\,+4{,\,}8]$, $p = 0{,}007$, so với $+2{,}8$ $[+0{,\,}7;\,+4{,\,}5]$ với
 kênh có rò rỉ --- bằng, thậm chí nhỉnh hơn, và trùng khớp con số $+2{,}9$ gốc.
-Phát hiện về khử xương không phải tạo tác của rò rỉ.
+Các lần chạy cơ sở đến từ môi trường phần mềm thứ nhất còn hai nhánh khử xương đến
+từ môi trường thứ hai (xem phần khả dụng của mã nguồn), nên hai mức tăng này còn
+mang cả chênh lệch giữa hai môi trường; riêng hiệu ứng rò rỉ thì không, vì cả hai
+nhánh của nó đều chạy ở môi trường thứ hai. Phát hiện về khử xương không phải tạo
+tác của rò rỉ.
 
 Một kết luận phụ: cả hai kênh đều sinh từ U-Net huấn luyện trên nửa dữ liệu mà
 vẫn cho $+2{,}9$, nên lượng dữ liệu huấn luyện U-Net cũng không phải yếu tố
@@ -1240,13 +1123,13 @@ ghép dễ dãi.
 Một con số trong Bảng~\ref{tab:dungsai-vi} cần ghi chú, vì nếu không nó trông
 như một chỗ không khớp. Dòng cố định 15\,mm cho $+3{,}5$, trong khi phân tích
 chính (Bảng~\ref{tab:haitang-vi}) báo cáo $+2{,}9$ cho cùng các cấu hình.
-Chúng không phải cùng những lần chạy: mười lần ở đây được thực hiện sau khi máy
-đã dựng lại, với phiên bản thư viện CUDA khác, và từng lần chạy riêng lẻ không
+Chúng không phải cùng những lần chạy: mười lần ở đây được thực hiện ở môi trường
+thứ hai trong hai môi trường phần mềm nêu ở phần khả dụng của mã nguồn, và từng lần chạy riêng lẻ không
 tái lập bit-chính-xác qua thay đổi đó --- CPM theo từng hạt giống dịch tới
 khoảng 2 điểm trong khi trung bình qua hạt giống ổn định tới vài phần mười.
 Chênh 0,6 điểm giữa hai ước lượng ở 15\,mm nằm trong độ phân tán đó, và đó là lý
 do Bảng~\ref{tab:dungsai-vi} có dòng 15\,mm RIÊNG của nó thay vì đem con số
-7,5\,mm mới so với con số 15\,mm đã công bố. So chéo máy là trộn hai nguồn
+7,5\,mm mới so với con số 15\,mm chính. So chéo môi trường là trộn hai nguồn
 phương sai --- đúng cái lỗi mà bài này tồn tại để ghi lại.
 
 Thứ dịch chuyển là bức tranh phân tầng. Ở 7,5\,mm gradient theo độ khó thấy gần
@@ -1368,9 +1251,7 @@ Mức 5 & $+10{,}0$ $[-1{,\,}4;\,+20{,\,}0]$ & $-16{,}7$ $[-40{,\,}0;\,0{,\,}0]$
 \end{table}
 
 Bảng~\ref{tab:dibiet-vi} cho phép so sánh đầy đủ. Khoảng tin cậy phân tầng của
-hai giao thức chồng lấn đáng kể ở mọi mức, kể cả hai mức mà ước lượng điểm chỉ
-theo hai chiều trái ngược, và đó là lý do thứ nhất khiến khung cũ không đứng
-được.
+hai giao thức chồng lấn đáng kể ở mọi mức, kể cả hai mức có chênh lệch danh nghĩa.
 
 \paragraph{Và không khẳng định phân tầng nào sống sót bootstrap hai tầng.}
 Các khoảng gộp ở Mục~\ref{sec:hai-nhieu-vi} lấy mẫu lại ảnh quanh trung bình năm
@@ -1381,306 +1262,84 @@ theo ảnh --- khi
 đó chứa số không, $[-0{,\,}0;\,+14{,\,}1]$. Hiệu ứng tổng thể thì sống sót, ở
 $[+0{,\,}1;\,+5{,\,}5]$.
 
-Vì vậy chúng tôi rút lại việc ưu tiên một trong hai cách quy kết, và cùng với nó
-là lập luận đa so sánh từng dùng để ủng hộ một cách. Lập
-luận đó vòng tròn: giá trị $p$ của 10-fold nhỏ hơn phần lớn là \emph{do} trung
-bình hạt giống, nên ``sống sót hiệu chỉnh, độc lập với lập luận trung bình hạt
-giống'' hoàn toàn không độc lập với nó. Phát biểu còn lại là khử bóng xương cải
-thiện CPM tổng thể vài điểm, và không gì trong dữ liệu này xác định được những ca
-nào đã cải thiện. Đó không phải một khẳng định yếu hơn khẳng định mà nó thay thế;
-đó là cùng một khẳng định với phần không chống đỡ được đã bị bỏ đi.
+Vì vậy chúng tôi không ưu tiên cách quy kết nào. Khử bóng xương nâng CPM tổng thể
+vài điểm, và không gì trong dữ liệu này xác định được những ca nào đã cải thiện.
 
-\subsection{Tăng cường dữ liệu, cài đặt lại: hình phạt là một bộ đặc trưng
-bị lệch cặp}
+\subsection{Tăng cường dữ liệu: một hình phạt bề ngoài do bộ đặc trưng hỏng}
 \label{sec:tangcuong-vi}
 
-Tương phản chúng tôi đã công bố cho thấy CPM giảm 22,1 điểm khi bật tăng cường
-dữ liệu dưới backbone đóng băng, với khoảng tin cậy 95\% là
-$[-28{,\,}2;\,-16{,\,}1]$ và mọi điểm vận hành đều loại trừ số không. Đó là hiệu
-ứng lớn nhất của nghiên cứu. Mục~2 của Tài liệu trực tuyến~2 trình bày cuộc kiểm toán
-mà một người phản biện yêu cầu thực hiện \emph{trước} khi hiệu ứng ấy được quy
-cho bất cứ cơ chế nào, và cuộc kiểm toán tìm thấy đủ nhiều khiếm khuyết trong
-tương phản để bước đi trung thực duy nhất còn lại là dựng lại nó. Mục này báo
-cáo tương phản đã dựng lại. Nó không tái lập hình phạt --- và nó dẫn tới việc
-xác định được hình phạt ấy thực ra là gì.
+Trong một thí nghiệm đầu chạy một lần, bật tăng cường dữ liệu dưới backbone đóng
+băng trông như tốn 22,1 điểm CPM, với khoảng 95\% là $[-28{,\,}2;\,-16{,\,}1]$. Kết
+quả ấy được rút lại: nó đến từ một bản cài đặt lỗi, không phải từ tăng cường dữ
+liệu. Mục này báo cáo tương phản đã sửa và nguyên nhân. Chi tiết nằm ở tài liệu bổ
+sung: một thí nghiệm tinh chỉnh không còn kiểm được gì ở Mục~1 của Tài liệu trực tuyến~2, cuộc kiểm toán mã ở Mục~2 của Tài liệu trực tuyến~2, và việc truy lỗi ở
+Mục~3 của Tài liệu trực tuyến~2.
 
-Ba thay đổi phân cách các lần chạy mới với các lần chạy cũ. Hai kênh đầu vào nay
-nhận \emph{một} nhiễu cường độ thay vì hai lần rút độc lập. Ngân sách tối ưu
-được khớp: mỗi nhánh dùng một biến thể cho mỗi ảnh trong mỗi epoch, nên nhánh
-tám biến thể và nhánh một biến thể đi qua cùng lịch học với cùng số bước cập
-nhật. Và bộ sinh số ngẫu nhiên của từng biến thể được gieo từ \texttt{crc32} của
-cặp (ảnh, biến thể) thay vì từ hàm băm chuỗi của Python bị thêm muối theo tiến
-trình, nhờ vậy một bộ đặc trưng trở nên tái lập được, và --- vì hạt giống không
-còn trôi theo số tham số mà một biến thể tiêu thụ --- phép biến hình hình học
-của một biến thể trở nên độc lập với việc có áp nhiễu cường độ hay không. Chính
-tính chất sau cùng này cho phép tách tăng cường hình học khỏi tăng cường cường
-độ: chúng tôi đã kiểm từ các tham số biến hình được lưu rằng các bộ đặc trưng
-chỉ-hình-học, chỉ-cường-độ và cả-hai mang tham số affine \emph{giống hệt nhau}
-cho mọi ảnh và mọi biến thể, nên ba nhánh khác nhau đúng một yếu tố mỗi lần.
-
-Mỗi nhánh chạy trên năm hạt giống và mười fold, bắt cặp trên cùng tập ảnh
-(Bảng~\ref{tab:tangcuong-vi}).
+Trong pipeline đã sửa, hai kênh đầu vào nhận cùng một nhiễu cường độ, mọi nhánh
+chạy cùng số bước tối ưu hoá trên cùng lịch tốc độ học, và các phép biến đổi được
+gieo tái lập được, nên các nhánh chỉ hình học, chỉ cường độ và cả hai dùng chung
+đúng bộ tham số affine và khác nhau từng yếu tố một. Mỗi nhánh chạy năm hạt giống,
+mười fold, bắt cặp trên cùng các ảnh (Bảng~\ref{tab:tangcuong-vi}).
 
 \begin{table}[t]
 \centering
-\caption{Tương phản tăng cường dữ liệu đã dựng lại. Năm hạt giống, mười fold,
-RAD-DINO đóng băng kèm kênh khử xương, bootstrap bắt cặp theo ảnh
-($B = 3000$) quanh trung bình năm hạt giống. Mọi nhánh dùng chung một đường
-trích xuất đặc trưng và một ngân sách tối ưu, và ba bộ đặc trưng chỉ-hình-học,
-chỉ-cường-độ, cả-hai mang tham số affine giống hệt nhau. $^{\dagger}$Nhánh lệch
-cặp lấy bộ đặc trưng của dòng ngay trên nó và cho 75\% số ảnh toạ độ từ một lần
-rút độc lập của cùng phân bố biến đổi; vì vậy tương phản tách riêng cách ghép là
-so với dòng ấy, và nó bằng $-16{,}5$ $[-20{,\,}9;\,-11{,\,}9]$, $p < 0{,}001$.
-So với bộ đã công bố chạy lại trên cùng năm hạt giống thì nó bằng $-1{,}8$
-$[-5{,\,}4;\,+1{,\,}9]$, $p = 0{,}37$: hai bên không phân biệt được với nhau.
-Chúng tôi không ghi khoảng tin cậy so với mốc không tăng cường cho hai dòng này
-vì cả hai phép so sánh đều không nói gì về tăng cường dữ liệu. Panel dưới là
-tương phản chạy đơn mà bảng này thay thế, được giữ lại vì phần Thảo luận và thư
-phản hồi còn tham chiếu tới nó.}
+\caption{Tương phản tăng cường dữ liệu. Năm hạt giống, mười fold, RAD-DINO đóng
+băng có kênh khử xương, bootstrap bắt cặp theo ảnh ($B = 3000$) quanh trung bình
+năm hạt. Phần trên là tương phản đã sửa. Phần giữa đưa các khiếm khuyết trở lại
+theo kiểu cộng dồn. Phần dưới là bộ đặc trưng đầu tiên, chạy lại trên cùng năm hạt
+giống, và lần chạy đơn ban đầu. $^{\dagger}$Các dòng này được so với dòng chỉ khác
+chúng ở cách ghép ảnh với nhãn (``và nhiễu tách kênh''): hiệu số là $-16{,}5$
+$[-20{,\,}9;\,-11{,\,}9]$ cho bộ bị làm lệch cặp có chủ ý và $-14{,}6$
+$[-19{,\,}2;\,-10{,\,}0]$ cho bộ đầu tiên. Chúng không được so với mốc không tăng
+cường vì phép so sánh ấy không nói gì về tăng cường.}
 \label{tab:tangcuong-vi}
 \begin{tabular}{lccc}
 \toprule
-Nhánh & CPM (TB $\pm$ đlc) & $\Delta$ so với không t.c.\ [KTC 95\%] & Dấu \\
+Nhánh & CPM (TB $\pm$ đlc) & $\Delta$ so với mốc [KTC 95\%] & Dấu \\
 \midrule
-Không tăng cường            & $42{,}8 \pm 1{,}5$ & ---                                   & --- \\
-${}+{}$chỉ hình học         & $45{,}4 \pm 0{,}8$ & $+2{,}6$ $[-0{,\,}0;\,+5{,\,}4]$      & 5/5 \\
-${}+{}$chỉ cường độ         & $43{,}2 \pm 1{,}1$ & $+0{,}4$ $[-1{,\,}1;\,+1{,\,}9]$      & 2/5 \\
-${}+{}$cả hai               & $44{,}5 \pm 0{,}8$ & $+1{,}6$ $[-0{,\,}8;\,+4{,\,}1]$      & 5/5 \\
+Không tăng cường             & $42{,}8 \pm 1{,}5$ & ---                                        & --- \\
+${}+{}$chỉ hình học          & $45{,}4 \pm 0{,}8$ & $+2{,}6$ $[-0{,\,}0;\,+5{,\,}4]$           & 5/5 \\
+${}+{}$chỉ cường độ          & $43{,}2 \pm 1{,}1$ & $+0{,}4$ $[-1{,\,}1;\,+1{,\,}9]$           & 2/5 \\
+${}+{}$cả hai                & $44{,}5 \pm 0{,}8$ & $+1{,}6$ $[-0{,\,}8;\,+4{,\,}1]$           & 5/5 \\
 \midrule
-\multicolumn{4}{l}{\emph{Đưa khiếm khuyết trở lại, cộng dồn, trên cùng bộ đặc
-trưng:}} \\
-${}+{}$cả hai, thả ngân sách  & $40{,}9 \pm 3{,}0$ & $-2{,}0$ $[-5{,\,}1;\,+0{,\,}9]$    & 1/5 \\
-\quad và tách nhiễu hai kênh  & $39{,}7 \pm 2{,}0$ & $-3{,}1$ $[-6{,\,}2;\,-0{,\,}5]$    & 0/5 \\
-\quad và lệch cặp nhãn$^{\dagger}$ & $23{,}3 \pm 1{,}3$ & xem ghi chú                     & 0/5 \\
+\multicolumn{4}{l}{\emph{Đưa khiếm khuyết trở lại, cộng dồn:}} \\
+${}+{}$cả hai, thả ngân sách & $40{,}9 \pm 3{,}0$ & $-2{,}0$ $[-5{,\,}1;\,+0{,\,}9]$           & 1/5 \\
+\quad và nhiễu tách kênh     & $39{,}7 \pm 2{,}0$ & $-3{,}1$ $[-6{,\,}2;\,-0{,\,}5]$           & 0/5 \\
+\quad và lệch cặp nhãn$^{\dagger}$ & $23{,}3 \pm 1{,}3$ & xem ghi chú                          & 0/5 \\
 \midrule
-\multicolumn{4}{l}{\emph{Bộ đặc trưng đã công bố, chạy lại qua năm hạt giống:}} \\
-${}+{}$cả hai (như đã công bố) & $25{,}1 \pm 1{,}9$ & xem ghi chú                         & 0/5 \\
-\midrule
-\multicolumn{4}{l}{\emph{Đã bị thay thế --- chạy đơn ở hạt giống 42, còn hai
-khiếm khuyết mã:}} \\
-${}+{}$cả hai (như đã công bố) & $21{,}2$          & $-22{,}1$ $[-28{,\,}2;\,-16{,\,}1]$ & --- \\
+\multicolumn{4}{l}{\emph{Bản cài đặt đầu:}} \\
+${}+{}$cả hai, năm hạt$^{\dagger}$ & $25{,}1 \pm 1{,}9$ & xem ghi chú                          & 0/5 \\
+${}+{}$cả hai, một lần chạy (hạt 42) & $21{,}2$   & $-22{,}1$ $[-28{,\,}2;\,-16{,\,}1]$        & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Không có gì trong tương phản đã dựng lại làm hiệu năng xấu đi. Hình phạt 22 điểm
-đã mất, và nó không teo lại thành một hình phạt nhỏ hơn: mọi nhánh đều ngang
-hoặc cao hơn mốc không tăng cường. Điều bảng này \emph{không} xác lập là tăng
-cường có lợi. Tăng cường hình học là ứng viên mạnh nhất --- dương ở cả năm hạt
-giống, khoảng $t$ theo hạt giống là $[+1{,\,}2;\,+4{,\,}0]$ --- nhưng khoảng có
-kèm cả mẫu ảnh, $[-0{,\,}0;\,+5{,\,}4]$ với $p = 0{,}051$, chạm số không. Nhiễu
-cường độ không làm gì cả, trên cả hai khoảng. Gộp hai thứ lại cho kết quả thấp
-hơn hình học một mình, đúng như điều người ta chờ đợi ở một phép biến đổi có ích
-bị pha loãng bởi một phép trơ, và chúng tôi báo cáo điều đó mà không đề xuất cơ
-chế.
+Không nhánh tăng cường nào tụt dưới mốc. Bảng này \emph{không} xác lập rằng tăng
+cường có ích. Tăng cường hình học là ứng viên mạnh nhất, dương ở cả năm hạt giống,
+nhưng khoảng của nó chạm số không ($p = 0{,}051$); nhiễu cường độ không tạo ra gì
+đo được. Bản thân lần rút cụ thể của các phép biến đổi cũng là một nguồn biến
+thiên. Một lượt trước đó trên cùng bốn nhánh, với những phép biến đổi không sinh lại
+được và không dùng chung giữa các nhánh, cho $+3{,}7$ $[+1{,\,}2;\,+6{,\,}4]$ với tăng
+cường hình học, $+0{,}4$ $[-1{,\,}0;\,+1{,\,}8]$ với cường độ và $+2{,}6$
+$[+0{,\,}1;\,+5{,\,}1]$ với cả hai. Hai trong các khoảng ấy loại trừ số không còn các
+khoảng tái lập được thì không, nên chúng tôi không khẳng định là có lợi.
 
-Một điều phức tạp cần nói thẳng kèm bảng này. Chúng tôi chạy bốn nhánh ấy
-\emph{hai lượt}, mỗi lượt năm hạt giống, trên cùng một máy, chỉ khác nhau ở cách
-gieo và do đó ở việc tám biến thể \emph{nào} mà mỗi ảnh góp vào. Lượt trước cho
-$+3{,}7$, $+0{,}4$ và $+2{,}6$ so với cùng mốc, trong khi lượt báo cáo ở đây cho
-$+2{,}6$, $+0{,}4$ và $+1{,}6$. Các kết luận trùng nhau: không nhánh nào làm xấu
-đi, cường độ trơ, hình học mang phần tín hiệu có được. Ước lượng điểm dịch
-khoảng một điểm CPM. Vậy tăng cường dữ liệu đưa vào một nguồn dao động thứ ba
-giữa các lần chạy, cạnh khởi tạo mạng và cách chia fold ở
-mục~\ref{sec:nhieu-vi}: \emph{hiện thực cụ thể} của các phép biến đổi. Chúng tôi
-báo cáo lượt có gieo ổn định vì đó là lượt người đọc dựng lại được, không phải
-vì nó thuận lợi hơn --- nó là lượt kém thuận lợi hơn trong hai lượt.
-
-\paragraph{Đưa khiếm khuyết trở lại không lấy lại được hình phạt.}
-Nếu hình phạt 22,1 điểm là tác phẩm của hai yếu tố gây lẫn mà chúng tôi tìm ra
-thì đưa chúng trở lại phải tái lập được nó. Chúng tôi đưa chúng trở lại từng cái
-một, trên cùng các bộ đặc trưng và cùng năm hạt giống. Để nhánh tám biến thể lấy
-gấp tám lần số bước tối ưu tốn $2{,}0$ điểm $[-5{,\,}1;\,+0{,\,}9]$ so với mốc
-không tăng cường; thêm lại việc rút nhiễu cường độ độc lập cho từng kênh tốn
-thêm $1{,}1$ điểm $[-2{,\,}7;\,+0{,\,}4]$. Cả hai cùng lúc cho $-3{,}1$
-$[-6{,\,}2;\,-0{,\,}5]$. Đó là một cái giá thật và nó đúng chiều dự kiến, và nó
-bằng khoảng một phần bảy con số chúng tôi đã báo cáo.
-
-Vậy cuộc kiểm toán giải thích được một phần con số đã công bố, không phải phần
-lớn. Khoảng cách còn lại, tuy vậy, không phải một phần dư không giải thích được:
-nó là một thuộc tính của bộ đặc trưng mà nhánh đã công bố huấn luyện trên đó, và
-chúng tôi đã xác định được nguyên nhân của nó.
-
-\paragraph{Nhánh đã công bố tái lập được trên chính bộ đặc trưng của nó.}
-Chúng tôi chạy lại đúng cấu hình đã công bố --- cùng thư mục đặc trưng, tám biến
-thể, quy tắc lấy mọi biến thể, sáu mươi epoch --- ở hạt giống 42 rồi ở các hạt
-giống 0 tới 4. Hạt giống 42 cho 23,8; năm hạt giống cho $25{,}1 \pm 1{,}9$, và
-con số 21,2 đã công bố nằm trong độ phân tán đó. Bắt cặp với nhánh dựng lại mang
-cả hai khiếm khuyết gốc, khoảng cách là $-14{,}6$ $[-19{,\,}2;\,-10{,\,}2]$,
-$p < 0{,}001$, âm ở cả năm hạt giống. Vậy con số đã công bố không phải một lần
-rút may rủi. Hai bộ đặc trưng do cùng một mã dựng từ cùng những ảnh ấy huấn
-luyện ra 25 và 40, và khác biệt thuộc về \emph{các bộ đặc trưng}.
-
-\paragraph{Bộ đặc trưng đã công bố ghép ảnh với nhãn sai.}
-Một bộ đặc trưng kiểu này có thể dò trực tiếp xem mỗi bản đồ đặc trưng được lưu
-có kèm toạ độ của chính phép biến hình đã sinh ra nó hay không. Chúng tôi huấn
-luyện một head phát hiện \emph{chỉ} trên biến thể không biến hình rồi áp nó cho
-bảy biến thể có biến hình của mỗi ảnh, và hỏi đỉnh của head rơi vào trong dung
-sai của toạ độ mà bộ đặc trưng ghi cho biến thể đó bao nhiêu lần. Một bộ ghép
-đúng phải đạt cao, vì các phép biến đổi đều nhẹ. Mức ngẫu nhiên không phải số
-không mà là 59\%: dán cho mọi biến thể toạ độ \emph{chưa biến hình} của nó vẫn
-trúng phần lớn thời gian, bởi dịch chuyển nốt trung vị 19 pixel nhỏ hơn dung sai
-ghép 21,4 pixel. Bảng~\ref{tab:ghepcap-vi} cho kết quả. Hai bộ dựng ở đây đạt
-97\%. Bộ đã công bố đạt 50,7\%, tức \emph{dưới} mức ngẫu nhiên --- các mục tiêu
-có biến hình của nó hầu như không mang thông tin nào về những ảnh chúng được lưu
-cùng. Cột thứ ba, giới thiệu ở dưới, là một bộ ghép đúng mà chúng tôi cố ý làm
-lệch ở cùng mức; nó rơi vào 50,1\%.
-
-\begin{table}[t]
-\centering
-\caption{Mức nhất quán nhãn của các bộ đặc trưng tăng cường. Một head chỉ huấn
-luyện trên biến thể không biến hình được áp cho các biến thể 1--7; ô là tỉ lệ
-mà đỉnh của nó rơi vào trong dung sai 21,4 pixel của toạ độ mà bộ đặc trưng ghi
-cho biến thể đó. Mức ngẫu nhiên là 59\%, tỉ lệ thu được khi dán cho mọi biến thể
-toạ độ chưa biến hình của nó. Panel dưới chia 154 ảnh dương tính thành các tứ
-phân vị của danh sách ảnh đã sắp, với bộ ghép đúng làm đối chứng cho việc độ khó
-của ảnh biến thiên thế nào dọc danh sách đó. Cột thứ ba là một bộ ghép đúng mà
-chúng tôi cố ý đưa vào mức lệch cặp tương đương, để kiểm xem một khiếm khuyết cỡ
-ấy có sinh ra khoảng cách cỡ chúng tôi quan sát được hay không.}
-\label{tab:ghepcap-vi}
-\begin{tabular}{lccc}
-\toprule
-& \texttt{features\_aug} & \texttt{fx\_gi} & \texttt{fx\_bugmis} \\
-& (đã công bố) & (dựng lại) & (làm lệch) \\
-\midrule
-Biến thể không biến hình  & 100\%   & 100\%  & 100\% \\
-Biến thể có biến hình 1--7 & 50,7\%  & 97,1\% & 50,1\% \\
-\midrule
-\multicolumn{4}{l}{\emph{Theo tứ phân vị của danh sách ảnh đã sắp:}} \\
-ảnh 1--38    & 59,8\% & 99,6\% & 57,9\% \\
-ảnh 39--76   & 69,2\% & 97,7\% & 42,9\% \\
-ảnh 77--114  & 35,0\% & 97,0\% & 51,5\% \\
-ảnh 115--154 & 39,6\% & 94,3\% & 48,2\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Ba phép đo nữa định vị lỗi. Nó không phải một sự dịch chuyển có hệ thống của chỉ
-số biến thể: đối chiếu chéo mọi biến thể được lưu với mọi toạ độ được ghi cho
-đường chéo 45 tới 55\% và các ô ngoài đường chéo 28 tới 43\% ở bộ đã công bố, nên
-không có nhãn của biến thể nào khác khớp hơn nhãn của chính biến thể ấy. Nó là
-lỗi theo \emph{ảnh} chứ không theo biến thể: phân bố số lần trúng trên 154 ảnh
-dương tính có hai đỉnh, với 31 ảnh (20\%) trúng sáu hoặc bảy trên bảy và 57 ảnh
-(37\%) trúng hai hoặc ít hơn, gần như không có gì ở giữa. Và các ảnh bị ảnh
-hưởng nằm thành \emph{khối} trong danh sách ảnh đã sắp chứ không nằm dọc một
-gradient --- panel dưới của Bảng~\ref{tab:ghepcap-vi} tăng từ tứ phân vị thứ nhất
-sang thứ hai rồi tụt một nửa. Bộ dựng lại cho một đà giảm đơn điệu nông trên
-cùng danh sách ấy, từ 99,6 xuống 94,3\%, và đó là gradient độ khó thật của thứ
-tự JSRT; nó bằng khoảng một phần sáu độ dao động của bộ đã công bố và có hình
-dạng sai để sinh ra độ dao động ấy.
-
-\paragraph{Hai khiếm khuyết nhẹ ghép lại thành một khiếm khuyết nặng.}
-Cấu trúc theo ảnh khớp với mã: script trích xuất gieo một bộ sinh số ngẫu nhiên
-cho mỗi ảnh từ một hàm băm tên ảnh, nên một lỗi lệch cặp đi vào qua hạt giống thì
-đi vào cho mọi biến thể của ảnh đó cùng lúc. Không khiếm khuyết nào tự mình sinh
-ra điều này. Hàm băm bị thêm muối theo tiến trình, tự nó, làm một bộ đặc trưng
-không sinh lại được nhưng vẫn \emph{tự khớp}, vì cùng một tiến trình ghi cả đặc
-trưng lẫn toạ độ. Đường tiếp tục của script, tự nó --- nó bỏ qua mọi biến thể đã
-có file đặc trưng --- là vô hại dưới cách gieo ổn định, vì một toạ độ được sinh
-lại bằng đúng toạ độ nó thay thế. Cùng lúc thì không: khi hai tiến trình trích
-xuất chạy song song trên cùng danh sách ảnh đã sắp, mỗi tiến trình bỏ qua những
-gì tiến trình kia đã ghi, tiến trình kết thúc sau ghi một file toạ độ duy nhất
-bao trùm mọi ảnh, và mọi ảnh có đặc trưng đến từ tiến trình kia bị để lại với
-toạ độ rút từ một dòng ngẫu nhiên khác. Dấu thời gian của các file nhất quán với
-lời giải thích này: các ảnh ghép đúng được ghi sớm trong lần chạy và các ảnh ghép
-sai được ghi muộn hơn, còn file toạ độ được ghi sau tất cả.
-
-\paragraph{Điều này cũng giải thích luôn phép so sánh tinh chỉnh.}
-Thí nghiệm mở băng một phần ở Mục~1 của Tài liệu trực tuyến~2 đo được hình phạt 3,1
-điểm ở chỗ nhánh đóng băng đo được 22,1, và bài đọc khoảng cách ấy là bằng chứng
-cho việc một backbone đang thích nghi hấp thụ được các phép biến đổi. Mã tinh
-chỉnh sinh mỗi ảnh tăng cường và toạ độ của nó trong một lệnh gọi duy nhất bên
-trong vòng lặp huấn luyện và không ghi bộ đặc trưng nào, nên nó không thể lệch
-cặp. Vì vậy hình phạt 3,1 điểm của nó trùng khớp, qua một đường độc lập, với 3,1
-điểm chúng tôi đo được khi dựng lại nhánh đóng băng với cả hai khiếm khuyết gốc
-và cách ghép đúng. Khoảng cách 22 xuống 3 mà bài quy cho sự thích nghi của
-backbone chính là bộ đặc trưng. Trong hình phạt 22,1 điểm đã công bố, khoảng ba
-điểm là giá thật do hai yếu tố gây lẫn, còn mười chín điểm còn lại là thuộc tính
-của bộ đặc trưng mà những nhánh ấy đã đọc.
-
-Một hệ quả đáng nói vì nó giới hạn thiệt hại. Lỗi lệch cặp chỉ chạm tới các biến
-thể có biến hình. Biến thể không biến hình được lưu kèm toạ độ chưa dịch chuyển
-và đạt 100\% ở cả hai bộ, nên mọi nhánh chỉ đọc biến thể đó --- gồm mốc không
-tăng cường và \emph{cả hai nhánh} của tương phản khử xương --- đều không bị ảnh
-hưởng. Việc mốc ấy tái lập trong vòng một điểm giữa hai bộ đặc trưng, 42,8 ở đây
-so với 43,3 báo cáo trước đó, là hình thức nhìn thấy được của cùng sự thật ấy.
-
-\paragraph{Lỗi lệch cặp giải thích được khoảng cách ấy.}
-Ba khẳng định ở trên dựa trên phép đo: phần dư là thuộc tính của bộ đặc trưng
-này, các mục tiêu có biến hình của nó không khớp với những ảnh chúng được lưu
-cùng, và không thuộc tính nào khác mà chúng tôi kiểm phân biệt được nó với một bộ
-ghép đúng. Việc lệch cặp ở mức ấy \emph{sinh ra} một khoảng cách cỡ ấy là một
-suy luận từ ba khẳng định kia, nên chúng tôi đã kiểm nó bằng cách làm lệch một bộ
-ghép đúng theo đúng cách ấy --- đúng 75\% số ảnh, mỗi ảnh nhận toạ độ từ một lần
-rút độc lập của cùng phân bố biến đổi, dịch chuyển trung vị 25 pixel --- rồi
-huấn luyện lại qua năm hạt giống.
-
-Lần thử đầu tiên của phép kiểm ấy là một lỗi thiết kế đúng loại mà bài này đang
-bàn. Phần dư được đo giữa hai nhánh khác nhau đúng một yếu tố là cách ghép: cả
-hai đều đọc tham số quang học không dùng chung và cả hai đều huấn luyện ở ngân
-sách không khớp. Chúng tôi lại dựng đối chứng trên một bộ có tham số quang học
-\emph{dùng chung} và chạy nó ở ngân sách \emph{được khớp}, tức lệch khỏi tương
-phản mà nó định giải thích trên hai trục cùng lúc. Ở ngân sách được khớp, cùng
-mức làm lệch ấy tốn $3{,}5$ điểm $[-7{,\,}6;\,+0{,\,}8]$, âm ở cả năm hạt giống
-nhưng khoảng tin cậy chứa số không. Thay vì lập luận từ con số đó, chúng tôi dựng
-lại đối chứng cho khớp: cùng cách làm lệch ấy áp cho bộ đặc trưng mang hai khiếm
-khuyết gốc, huấn luyện ở cùng ngân sách không khớp.
-
-Nó dựng lại được nhánh đã công bố. Bộ bị làm lệch đạt $23{,}3 \pm 1{,}3$ so với
-$39{,}7 \pm 2{,}0$ của bộ sinh đôi ghép đúng, hiệu số bắt cặp
-$-16{,}5$ $[-20{,\,}9;\,-11{,\,}9]$, $p < 0{,}001$, âm ở cả năm hạt giống; cùng
-đại lượng ấy đo trên bộ đã công bố là $-14{,}6$ $[-19{,\,}2;\,-10{,\,}0]$. Hai bộ
-đặc trưng \emph{không phân biệt được với nhau}: $-1{,}8$
-$[-5{,\,}4;\,+1{,\,}9]$, $p = 0{,}37$ ở chỉ số tổng thể, và mọi khoảng phân tầng
-đều chứa số không. Trên phép kiểm ghép cặp chúng nằm ở 50,1\% và 50,7\% so với
-97,4\% của bộ không bị làm lệch. Chữ ký phân tầng cũng tái lập, kể cả cái rỗng
-duy nhất của nó: mức 2 đến 5 mất từ 14 tới 30 điểm ở cả hai, còn mức 1 mất
-$1{,}6$ $[-6{,\,}7;\,+2{,\,}3]$ ở bản dựng lại so với $2{,}4$
-$[-7{,\,}7;\,+2{,\,}7]$ ở bộ đã công bố, vì một nhóm vốn đã ở mức sàn thì không
-còn gì để mất thêm.
-
-Hai điều theo sau. Phần dư quy được cho lỗi lệch cặp chứ không chỉ trùng thời
-với nó, nên cách hạch toán ở trên là một phép đo. Và thiệt hại tương tác với
-ngân sách tối ưu hoá --- $3{,}5$ điểm ở ngân sách được khớp so với $16{,}5$ ở
-gấp tám lần số bước --- bản thân điều đó cũng là một kết quả: mục tiêu bị phá
-gây hại nhiều nhất ở nơi head được cho nhiều cơ hội khớp chúng nhất. Chúng tôi
-từng nêu tương tác ấy như một cách đọc mà mình từ chối nhận vì nó tiện. Nay nó
-đã được đo.
-
-Một quan sát phụ đáng giữ vì nó là một phép đo chứ không phải một lời khám
-nghiệm. Nhánh thả ngân sách có độ lệch chuẩn theo hạt giống 3,0 điểm so với 0,8
-đến 1,5 của các nhánh khớp ngân sách. Lấy gấp tám lần số bước dọc một lịch học
-dựng cho một phần tám số đó không chỉ hạ trung bình xuống; nó làm kết quả bất ổn
-hơn giữa các lần chạy, mà đó đúng là chế độ mà một lần chạy đơn dễ gây nhầm
-nhất.
-
-Chúng tôi không lập bảng các dòng phân tầng cho những nhánh này. Với các hiệu số
-tổng thể ở mức ba điểm trở xuống và các khoảng phân tầng ở
-mục~\ref{sec:batondinh-vi} rộng hai mươi điểm trở lên, một phân rã năm mức ở đây
-sẽ mời gọi đúng cách quy kết mà bài này rút lại. Một ô đáng ghi cho đầy đủ chứ
-không để diễn giải: tăng cường hình học cho $+9{,}0$
-$[+0{,\,}0;\,+19{,\,}3]$ ở mức độ khó thấy~2, một trong năm phép so sánh không
-hiệu chỉnh trên một tầng gồm 29 nốt.
-
-\paragraph{Cái giá phải trả cho lời giải thích về backbone đóng băng.}
-Mục~1 của Tài liệu trực tuyến~2 kiểm một dự đoán suy ra từ việc backbone đóng băng
-không thích nghi được với ảnh đã biến đổi. Nay không còn hình phạt nào cho lời
-giải thích ấy phải giải thích. Lời giải thích không chỉ là thiếu chống đỡ vì một
-phép kiểm bị lẫn; \emph{hiện tượng} mà nó được đề xuất cho không tồn tại trong
-pipeline này một khi pipeline đã đúng. Chúng tôi rút lại nó, và báo cáo phép đo
-đã thay thế nó thay vì xoá bỏ cả giai đoạn đó, vì con số đã công bố nằm trong hồ
-sơ và người đọc có quyền biết nó đã thành ra thế nào.
-
-\paragraph{Kiểm toán, và một phép xác nhận bị nhiễu.}
-Hai phần việc được báo cáo ở Tài liệu trực tuyến~2 thay vì ở đây. Thứ nhất là
-cuộc kiểm toán mã tăng cường đã dẫn tới việc dựng lại tương phản: nó tìm ra năm
-khiếm khuyết, ba trong số đó tác động tới tương phản đã công bố, và đó là lý do
-tương phản được dựng lại chứ không phải được diễn giải lại. Thứ hai là một thí
-nghiệm tinh chỉnh một phần, chạy trước khi tìm ra khiếm khuyết của bộ nhớ đệm,
-vốn có vẻ xác nhận lời giải thích về backbone đóng băng mà bài nay đã rút lại;
-nó đồng ý với lời giải thích ấy vì một lý do không liên quan tới nó, nên được
-ghi lại chứ không được dựa vào. Không phần nào đỡ cho một khẳng định ở đây, và
-cả hai được giữ vì người đọc đối chiếu với bản đã nộp sẽ đi tìm chúng.
+\paragraph{Hình phạt bề ngoài đến từ đâu.}
+Hai lỗi trong mã huấn luyện, chênh lệch tám lần về số bước tối ưu hoá và hai phép
+biến đổi cường độ khác nhau cho hai kênh đầu vào, cùng nhau tốn 3,1 điểm. Phần còn
+lại đến từ bộ đặc trưng. Với phần lớn ảnh tăng cường, toạ độ nốt được lưu đã tính
+cho một phép biến đổi ngẫu nhiên khác của cùng ảnh ấy, không phải phép đã sinh ra
+đặc trưng được lưu, vì các phép biến đổi được gieo từ một hàm băm thay đổi giữa các
+tiến trình và, theo như chúng tôi dựng lại được, hơn một tiến trình đã góp vào bộ
+đặc trưng. Một đầu phát hiện huấn luyện trên ảnh không biến đổi tìm thấy nốt ở vị
+trí đã ghi trong 97\% số biến thể tăng cường của một bộ ghép đúng và 51\% ở bộ đầu
+tiên, trong khi gán cho mọi biến thể vị trí chưa biến đổi của nó đã cho 59\%. Đưa
+cùng lỗi ấy vào một bộ đúng, ở cùng tỉ lệ ảnh, dựng lại được nhánh ban đầu:
+$23{,}3 \pm 1{,}3$ so với $25{,}1 \pm 1{,}9$, hiệu số $-1{,}8$
+$[-5{,\,}4;\,+1{,\,}9]$. Biến thể không biến đổi được lưu đúng ở mọi bộ, nên các kết
+quả khử xương, vốn chỉ dùng biến thể ấy, không bị ảnh hưởng. Lời giải thích mà
+chúng tôi từng gắn cho hình phạt này, rằng backbone đóng băng không thích nghi được
+với ảnh đã biến đổi, được rút lại cùng với nó.
 
 \subsection{Kiểm định ngoại trên VinDr-CXR}
 \label{sec:ngoai-vi}
@@ -1766,16 +1425,17 @@ tính giả mỗi ảnh. Kiểm chéo nội bộ trên 247 ảnh, dù đo bất 
 đã không dự báo được điều đó.
 
 \paragraph{Kênh khử xương không mang lại gì ra ngoài tập.}
-Một người phản biện nêu câu hỏi mà lẽ ra chúng tôi phải tự hỏi: mạng U-Net khử
-xương được huấn luyện trên JSRT rồi đem áp cho ảnh VinDr có hình thái khác, vậy
-bao nhiêu phần của mức sụt ngoại là do chính kênh đó chứ không do bộ phát hiện?
-Chúng tôi đã chạy phép đối chứng. Một head thứ hai được huấn luyện trên cùng 247
-ảnh JSRT với kênh thứ hai thay bằng bản lặp của kênh thứ nhất --- không khử xương
-gì cả --- rồi áp cho cùng nhóm dữ liệu ngoài. Theo thiết kế, hai head chỉ khác
-nhau ở kênh ấy: cả hai đều do cùng script sinh ra từ một biến thể không tăng cường
-của cùng các ảnh, qua cùng 60 epoch. Tuy nhiên cả hai lần chạy đều không gieo hạt
-giống, nên chúng còn khác nhau ở khởi tạo và thứ tự lô, và mỗi nhánh chỉ là một lần
-huấn luyện. Khoảng tin cậy dưới đây chỉ mô tả việc lấy mẫu ảnh.
+Mạng U-Net khử xương được huấn luyện trên JSRT và ở đây áp cho ảnh có hình thái
+khác, nên một phần mức sụt ngoại có thể đến từ kênh đó chứ không từ bộ phát hiện.
+Để đối chứng, một head thứ hai được huấn luyện trên cùng 247 ảnh JSRT với kênh thứ
+hai thay bằng bản lặp của kênh thứ nhất --- không khử xương gì cả --- rồi áp cho
+cùng nhóm dữ liệu ngoài. Theo thiết kế, hai head chỉ khác nhau ở kênh ấy: cả hai
+đều do cùng script sinh ra từ một biến thể không tăng cường của cùng các ảnh, qua
+cùng 60 epoch. Tuy nhiên cả hai lần chạy đều không gieo hạt giống, nên chúng còn
+khác nhau ở khởi tạo và thứ tự lô, và mỗi nhánh chỉ là một lần huấn luyện. Chúng
+cũng được huấn luyện ở hai môi trường phần mềm khác nhau, nêu ở phần khả dụng của
+mã nguồn. Chấm lại head khử xương ở môi trường thứ hai cho cùng CPM (16,5\% ở mức
+nới 21\,px). Các khoảng tin cậy dưới đây chỉ mô tả việc lấy mẫu ảnh.
 
 \begin{table}[t]
 \centering
@@ -1787,17 +1447,17 @@ quy trình huấn luyện head. Khoảng bắt cặp là bootstrap theo ảnh ($
 \toprule
 Nới biên hộp & 3 kênh lặp & + khử xương & $\Delta$ [KTC 95\%] \\
 \midrule
-14 px (khớp) & 15,9 & 15,7 & --- \\
+14 px (khớp) & 15,9 & 15,7 & $-0{,}2$ $[-1{,\,}1;\,+0{,\,}5]$ \\
 21 px        & 16,5 & 16,5 & $+0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Kênh này không đáng gì trên nhóm dữ liệu ngoài: $+0{,}0$ điểm CPM
-$[-0{,\,}9;\,+0{,\,}8]$, $p = 0{,}99$, và mọi điểm vận hành riêng lẻ từ 0,125 tới
-4,0 dương tính giả mỗi ảnh đều có khoảng chứa số không
-(Bảng~\ref{tab:kenhngoai-vi}). Ở dung sai khớp, nhánh có khử xương nếu có gì thì
-là nhỉnh kém hơn. Các lỗi mặt nạ phổi nêu ở Mục~\ref{sec:caidat-vi} không giải
+Kênh này không đáng gì đo được trên nhóm dữ liệu ngoài. Ở dung sai khớp, hiệu số
+là $-0{,}2$ điểm CPM $[-1{,\,}1;\,+0{,\,}5]$ ($p = 0{,}50$), và ở dung sai rộng hơn là
+$+0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$ ($p = 0{,}99$). Ở cả hai mức nới, mọi điểm vận hành
+riêng lẻ từ 0,125 tới 4,0 dương tính giả mỗi ảnh đều có khoảng chứa số không
+(Bảng~\ref{tab:kenhngoai-vi}). Các lỗi mặt nạ phổi nêu ở Mục~\ref{sec:caidat-vi} không giải
 thích được điều này: trên 815 ảnh mà mặt nạ phủ ít nhất 80\% mỗi lá phổi, hiệu số
 là $+0{,}3$ $[-0{,\,}8;\,+1{,\,}4]$. Phép kiểm này được chọn sau khi đã thấy lỗi, và
 bản thân bộ phát hiện cũng học trên kênh sinh bằng cùng mặt nạ đó.
@@ -1990,15 +1650,13 @@ trong JSRT.
 \subsection{Không có bằng chứng về cải thiện ở nhóm khó thấy nhất}
 \label{sec:san-vi}
 
-Độ nhạy ở mức 1 --- nhóm cực khó thấy, 25 trên 154 nốt --- không bao giờ vượt
-quá bốn lần phát hiện. Qua 59 lần chạy riêng lẻ đứng sau các bảng của bài, nó
-dao động từ 0\% đến 16\%, tức giữa không và bốn lần phát hiện trên 25; còn khi
-đã trung bình qua hạt giống thì mọi nhánh đều ở mức 8\% trở xuống. Điều này bao
-gồm cả các cấu hình RAD-DINO. Bản thân độ phân tán ấy là một phần của luận điểm:
-một nhóm mà ước lượng dịch tới bốn lần phát hiện giữa các lần chạy của cùng một
-cấu hình thì không thể gánh một khẳng định theo chiều nào, và các con số chạy
-đơn ở Bảng~\ref{tab:phantang-vi}, cũng như ở Bảng~S1 của Tài liệu trực tuyến~2,
-phải được đọc với điều đó trong đầu.
+Độ nhạy ở mức 1 --- nhóm cực khó thấy, 25 trên 154 nốt --- thấp ở mọi cấu hình
+chúng tôi chạy, và không ổn định. Trên toàn bộ các lần chạy còn lưu điểm, nó trải
+từ không tới sáu lần phát hiện trên 25 (0 đến 24\%). Trung bình qua hạt giống, các
+nhánh của Bảng~\ref{tab:khuxuong-vi}, \ref{tab:kientruc-vi}
+và~\ref{tab:tangcuong-vi} nằm giữa 1,0\% và 12,8\%. Khử xương không làm nhóm này
+dịch chuyển đo được trên backbone nào khi lấy mẫu lại cả hạt giống lẫn ảnh
+(Bảng~\ref{tab:haitang-vi} và~\ref{tab:haitangkientruc-vi}).
 
 Điều mà dữ liệu này \emph{không} xác lập cần nêu trước. Với 25 nốt, khoảng tin cậy chính xác (Clopper--Pearson) 95\% cho một
 lần phát hiện trải
@@ -2022,14 +1680,6 @@ cho số gần không ở đây đang thất bại trên những ca mà chính h
 gia cũng sát mức ngẫu nhiên. Đó là lý do nên báo cáo tầng này riêng ra, chứ
 không coi một con số thấp ở đó là bất thường.
 
-Minh hoạ rõ nhất cho mức sàn lại đến từ một lần chạy mà chúng tôi đã rút lại,
-và điều đó không làm nó yếu đi. Ở nhánh tăng cường bị lỗi thuộc panel dưới của
-Bảng~\ref{tab:tangcuong-vi}, một tác động tốn 22 điểm CPM tổng thể và 42 điểm ở
-nhóm nốt rõ nhất đã để mức 1 đứng đúng chỗ cũ --- vì mức 1 vốn đã ở mức một lần
-phát hiện trên 25, nên gần như không còn gì để mất. Dù tác động ấy thực ra là
-cái gì, phần số học vẫn đúng: một tầng đã ở sàn thì trơ với thay đổi theo cả hai
-chiều, và việc nó không phản ứng không phải một lập luận về tính bền vững.
-
 Có hai cách giải thích cho mức sàn này và thiết kế hiện tại không tách được cách
 nào. Thứ nhất là những tổn thương này vốn nằm ngoài khả năng của cách biểu diễn.
 Thứ hai đơn giản là độ phân giải. Ảnh JSRT được số hoá ở 0,175\,mm trên 2048 px,
@@ -2045,8 +1695,7 @@ và nó nằm ngoài những gì chúng tôi đã chạy.
 
 Do đó chúng tôi \textbf{không} khẳng định rằng quy mô tiền huấn luyện không giải
 quyết được nhóm khó nhất. Chúng tôi chỉ khẳng định rằng các cấu hình được thử ở
-đây, tất cả ở $512 \times 512$, để nhóm này ở một mức không phân biệt được với
-phát hiện ngẫu nhiên, và rằng chúng tôi không nói được là do cách biểu diễn hay
+đây, tất cả ở $512 \times 512$, để nhóm này ở một độ nhạy thấp, và rằng chúng tôi không nói được là do cách biểu diễn hay
 do độ phân giải.
 
 Nhóm dữ liệu ngoài nhất quán với điều này: tứ phân vị nhỏ nhất của tổn thương
@@ -2059,7 +1708,7 @@ không.
 
 \paragraph{Phân tầng mang lại điều gì.}
 Lập luận cho việc báo cáo phân tầng không phụ thuộc vào bất kỳ kết quả đơn lẻ nào
-ở đây, bởi chính kết quả đầu tiên gợi ra nó thì không sống sót.
+ở đây.
 Bảng~\ref{tab:loocv-vi} cho thấy CPM tổng thể tăng đều qua ba cấu hình trong khi
 cách nhìn phân tầng cho thấy một cấu hình đánh đổi độ nhạy nốt dễ lấy độ nhạy nốt
 khó --- nhưng đó là các lần chạy một hạt giống không có khoảng tin cậy, và các
@@ -2075,98 +1724,35 @@ Phần lớn cấu trúc mà phân tầng làm lộ ra thì không phân giải 
 với 25 nốt ở nhóm khó nhất, khoảng tin cậy cho một độ nhạy phân tầng trải hàng
 chục điểm phần trăm. Chúng tôi coi việc báo cáo các khoảng đó là bắt buộc chứ
 không phải tuỳ chọn, vì một phân tích phân tầng thiếu chúng chính là lời mời cho
-kiểu diễn giải quá đà mà phân tầng lẽ ra phải ngăn. Yêu cầu này cắt theo cả hai
-chiều. Báo cáo từ một lần chạy, khoảng tin cậy của hiệu ứng khử xương chứa số
-không và hiệu ứng trông như không tồn tại; gộp qua các hạt giống thì nó có đó.
-Khoảng rộng không phải bằng chứng của việc không có hiệu ứng --- nó có thể nghĩa
-là ta đã đo nhầm nguồn nhiễu.
+kiểu diễn giải quá đà mà phân tầng lẽ ra phải ngăn. Khoảng rộng cũng không phải bằng
+chứng của việc không có hiệu ứng. Khoảng một lần chạy của khử xương chứa số không
+còn khoảng năm hạt giống thì không, vì chúng ước lượng hai đại lượng khác nhau với
+lực khác nhau (Mục~\ref{sec:hai-nhieu-vi}).
 
-\paragraph{Chính mã nguồn của chúng tôi đã lấy đi điều gì.}
-Hai thí nghiệm của bài mất hiệu lực không phải bởi một phép kiểm thống kê mà bởi
-việc đọc lại mã nguồn của chính mình. Tương phản ResNet năm hạt giống không phải
-bắt cặp, vì độ dài dòng giả ngẫu nhiên phụ thuộc số kênh đầu vào và bộ giải mã
-của hai nhánh đã lệch nhau trước khi huấn luyện bắt đầu; và nhánh khử xương của
-tương phản đó chưa bao giờ nhận được nhân lớp đầu tiền huấn luyện, vì trọng số
-được chuyển sang bằng cách khớp chính xác hình dạng. Tương phản tăng cường dữ
-liệu thì thay đổi ngân sách tối ưu hoá tám lần đồng thời với độ đa dạng dữ liệu,
-cho hai kênh đầu vào hai phép biến đổi cường độ khác nhau, và rút những phép biến
-đổi ấy từ một bộ sinh được gieo bằng hàm băm bị thêm muối theo tiến trình, nên
-nhánh chúng tôi đã công bố không thể sinh lại --- và khiếm khuyết cuối ấy, ghép
-với một đường tiếp tục bỏ qua các file đặc trưng đã có trong khi file toạ độ được
-ghi lại toàn bộ, đã để lại bộ đặc trưng đã công bố trong trạng thái một số ảnh
-được lưu kèm nhãn của những ảnh khác. Không cái nào ném lỗi, làm đổi đường cong
-mất mát, hay cho ra một con số bất thường.
+\paragraph{Những khiếm khuyết cài đặt mà không khoảng tin cậy nào phát hiện.}
+Hai tương phản của nghiên cứu này ban đầu được chạy bằng mã lỗi. Hai nhánh
+ResNet-34 không bắt cặp và một nhánh bị cản; sửa xong thì kết quả rỗng vẫn đứng.
+Nhánh tăng cường đọc một bộ đặc trưng có nhãn không khớp đặc trưng; sửa xong thì một
+hiệu ứng 22 điểm với khoảng hẹp biến mất. Không lỗi nào ném ngoại lệ hay cho ra con
+số khó tin, và không lỗi nào có thể bị bắt bởi những phép kiểm mà bài này cổ xuý ---
+khoảng tin cậy, trung bình hạt giống, hiệu chỉnh đa so sánh --- vì chúng đều lấy đầu
+ra của pipeline làm thứ cho sẵn.
 
-Cái giá của hai thí nghiệm không bằng nhau, và cái đắt hơn \emph{không} phải cái
-có nhiều khiếm khuyết hơn. Tương phản ResNet thì sửa được, và đã sửa: cả mười
-cấu hình được chạy lại, và kết luận mà chúng từng được coi là chống đỡ hoá ra vẫn
-đứng --- nếu các lần chạy đã sửa đảo ngược kết quả thì khiếm khuyết sẽ là câu
-chuyện chính; thực tế nó lấy đi hai mươi hai giờ máy và không gì khác. Tương phản
-tăng cường dữ liệu cũng đã được dựng lại, qua hai mươi lần chạy, và ở đó kết quả
-\emph{không} đứng. Một hình phạt 22 điểm báo cáo kèm một khoảng hẹp và năm điểm
-vận hành loại trừ số không đã trở thành một chênh lệch nhiều nhất hai điểm theo
-chiều ngược lại. Đó là kết cục giàu tính chỉ dẫn hơn và bất tiện hơn, và đó là lý
-do chúng tôi báo cáo tương phản đã dựng lại \emph{bên cạnh} bản gốc chứ không
-phải thay cho nó. Hai thí nghiệm còn khác nhau ở mức độ khiếm khuyết lan tới
-đâu: các khiếm khuyết ResNet làm méo một phép so sánh, còn các khiếm khuyết tăng
-cường làm hỏng chính dữ liệu mà phép so sánh được tính trên đó, và đó là lý do
-tương phản đã dựng lại không chỉ làm hiệu ứng nhỏ đi mà lấy đi cả đối tượng của
-nó.
+Thứ phơi ra chúng là một tính chất nhất quán đúng theo cấu tạo và kiểm được trực
+tiếp. Với một so sánh bắt cặp, đó là dấu của tương quan giữa hai nhánh qua các hạt
+giống, chỉ nhìn thấy khi giá trị từng hạt được lập bảng. Với một bộ dữ liệu tăng
+cường tính trước, đó là việc một bộ phát hiện huấn luyện trên ảnh không biến đổi
+vẫn phải tìm thấy nốt ở ảnh đã biến đổi: 97\% ở bộ đúng, 51\% ở bộ lỗi. Cả hai đều
+rẻ và không cần huấn luyện lại, và chúng tôi sẽ coi chúng là thường quy. Kiểm mã ghi
+ra bộ đặc trưng không thay được việc này, vì một bộ đặc trưng là sản phẩm của bao
+nhiêu lần mã ấy được chạy: script trích xuất của chúng tôi đạt phép kiểm trực tiếp
+về toạ độ, mà bộ đặc trưng thì vẫn sai.
 
-Điểm phương pháp luận là các phép kiểm mà bài này cổ xuý --- khoảng tin cậy,
-trung bình hạt giống, ý thức về đa so sánh --- đều tác động lên những con số mà
-một quy trình đã sinh ra rồi, và không phép kiểm nào phát hiện được một quy trình
-đang trả lời một câu hỏi hơi khác câu đã hỏi. Thứ phát hiện ra nó là một tương
-quan giữa hai nhánh vốn phải dương mà lại âm, và điều đó chỉ nhìn thấy được vì
-giá trị theo từng hạt giống được lập bảng chứ không bị tóm lại thành một trung
-bình và một độ lệch chuẩn. Sau bản sửa, tương quan đó bằng $-0{,}02$ qua mười
-sáu hạt giống --- không
-còn dị thường, mà cũng không còn mang thông tin gì, đúng dáng vẻ của một phép
-chẩn đoán đã được chữa. Chúng tôi sẽ coi dấu của tương quan đó là một phép kiểm
-thường quy cho mọi so sánh được tuyên bố là bắt cặp. Với bộ đặc trưng tăng cường,
-thứ bắt được lỗi là yêu cầu rằng một bộ phát hiện huấn luyện trên ảnh không biến
-hình vẫn phải tìm được nốt trong ảnh có biến hình --- một bộ đúng thoả mãn yêu
-cầu đó ở 97\% còn bộ đã công bố không thoả, ở dưới mức ngẫu nhiên. Cả hai phép
-kiểm đều rẻ, tất định và độc lập với phần cứng.
-
-Một lời cảnh báo đi kèm khuyến nghị ấy. Mã ghi ra một bộ đặc trưng có thể đúng
-trong khi bộ đặc trưng thì không, vì một bộ đặc trưng là sản phẩm của bao nhiêu
-lần mã ấy được chạy. Chúng tôi đã kiểm bằng phép kiểm trực tiếp rằng cả hai bản
-script trích xuất của mình đều ghép toạ độ với ảnh trong phạm vi một ô lưới đầu
-ra, và phép kiểm ấy đúng mà không liên quan tới câu hỏi đang đặt ra. Chúng tôi đã
-thấy một tín hiệu yếu hơn của lỗi lệch cặp trước khi tìm ra nó, và đã bác bỏ nó
-chính bằng phép kiểm đó.
-
-\paragraph{Backbone đóng băng và tăng cường dữ liệu.}
-Chúng tôi đã báo cáo rằng tăng cường dữ liệu dưới backbone đóng băng tốn 22,1
-điểm CPM, rằng mở băng bốn khối transformer giảm hình phạt đó xuống 3,1 với một
-khoảng chứa số không, và rằng điều này xác nhận một lời giải thích trong đó
-backbone đóng băng không thích nghi được với ảnh đã biến đổi. Mẫu hình ấy là
-thật và lập luận đi từ nó là lập luận thông thường. \emph{Cả hai đều bị rút
-lại.} Trong một pipeline có một phép biến đổi cường độ cho mỗi mẫu thay vì hai,
-một ngân sách tối ưu hoá được khớp và một bộ sinh tái lập được, tăng cường dữ
-liệu không tốn gì cả (Bảng~\ref{tab:tangcuong-vi}); tăng cường hình học dương ở
-mọi hạt giống, còn nhiễu cường độ thì trơ.
-
-Trình tự này đáng trình bày ra vì sai sót \emph{không} nằm ở phần thống kê. Một
-hiệu ứng lớn kèm một khoảng hẹp mời gọi một lời giải thích; một lời giải thích
-gợi ra một phép kiểm; phép kiểm đồng ý. Ba bước thực hành bình thường, mỗi bước
-đều vững nếu lấy bước trước làm nền, tất cả tựa trên một phép đo là tạo tác.
-Không khoảng tin cậy, không hiệu chỉnh đa so sánh và không trung bình hạt giống
-nào bắt được nó, vì tất cả đều lấy đầu ra của pipeline làm thứ cần phân tích.
-Thứ bắt được nó là một người phản biện hỏi rằng tác động ấy thực ra làm gì với
-dữ liệu, rồi đi đọc đoạn mã làm việc đó.
-
-Bước xác nhận đáng bàn riêng, vì nó đồng ý vì một lý do chẳng liên quan gì tới
-giả thuyết. Pipeline tinh chỉnh dựng mỗi ảnh tăng cường và đích của nó cùng nhau
-bên trong vòng lặp huấn luyện và không ghi bộ đặc trưng nào, nên nó không thể
-thừa hưởng lỗi lệch cặp; pipeline đóng băng thì đọc bộ đặc trưng đã bị phá. Vì
-vậy hai dòng của Bảng~S1 của Tài liệu trực tuyến~2 khác nhau ở chỗ đích của chúng đến
-từ đâu, và khoảng cách giữa chúng --- mà chúng tôi đọc là việc backbone đóng băng
-không thích nghi được --- được tái lập đúng tới từng điểm bằng cách dựng lại nhánh
-đóng băng với cả hai khiếm khuyết gốc và cách ghép đúng. Một phép kiểm thay đổi
-yếu tố dự định vẫn có thể đồng ý vì một yếu tố không dự định, và một xác nhận thu
-được bằng đường ấy không phải bằng chứng yếu mà là không bằng chứng.
+Một thí nghiệm xác nhận cũng không phải lớp bảo vệ. Tinh chỉnh một phần từng trông
+như xác nhận rằng backbone đóng băng không thích nghi được với ảnh tăng cường. Nó
+đồng ý vì mã tinh chỉnh dựng nhãn ngay trong lúc huấn luyện nên không hề đọc bộ đặc
+trưng lỗi (Mục~1 của Tài liệu trực tuyến~2). Một phép kiểm thay đổi đúng yếu tố dự
+định vẫn có thể đồng ý vì một lý do không dự định.
 
 \paragraph{Nhóm khó nhất, và điều chính tác giả backbone đã biết.}
 Thất bại của chúng tôi ở mức 1 không phải bất thường. Các tác giả RAD-DINO ghi
@@ -2210,9 +1796,8 @@ chứng; cả hai bộ phát hiện đều là mô hình hồi quy heatmap trên
 huấn luyện; và nhóm dữ liệu ngoài khác nhóm nội bộ cả ở định nghĩa tổn thương lẫn
 cách chụp.
 
-Trong phạm vi đó, ba khẳng định là thực nghiệm: rằng một mức tăng tổng thể lặp lại
-được có thể nằm hoàn toàn ở các nhóm dễ hơn; rằng việc quy mức tăng ấy cho từng
-nhóm có thể bất ổn định chỉ do đổi một hạt giống trong khi con số tổng thể vẫn
+Trong phạm vi đó, hai khẳng định là thực nghiệm: rằng việc quy một mức tăng tổng
+thể lặp lại được cho từng nhóm có thể bất ổn định chỉ do đổi một hạt giống trong khi con số tổng thể vẫn
 đứng; và rằng phương sai giữa các lần chạy có thể vượt chính hiệu ứng đang nghiên
 cứu. Ngoài phạm vi đó, các khuyến nghị của chúng tôi là ngoại suy có lập luận.
 Chúng tôi cho rằng chúng đúng ở bất cứ đâu độ khó từng ca biến thiên và số lượng
@@ -2240,11 +1825,9 @@ liệu của bài làm ví dụ.
   \item \textbf{Định ngân sách hạt giống theo phương sai đo được, không theo
         hiệu ứng kỳ vọng.} Chạy hai hoặc ba hạt giống, ước lượng $\sigma_d$, rồi
         áp Phương trình~\ref{eq:hatgiong-vi} --- và định ngân sách hạt giống
-        cùng ảnh đồng thời nếu suy luận là loại hai tầng. Một ngân sách mang
-        sang từ một nhánh ít nhiễu hơn là cách người ta chế tạo ra một kết quả
-        rỗng. Chúng tôi đã theo khuyến nghị này trên chính kiến trúc thứ hai của
-        mình sau khi đã vi phạm nó trước: năm hạt giống cho $-0{,}2$, mười sáu
-        hạt đã định cho $+1{,}2$, kết luận thì giữ còn dấu thì không.
+        cùng ảnh đồng thời nếu suy luận là loại hai tầng. Trên kiến
+        trúc thứ hai, năm hạt giống cho $-0{,}2$ và mười sáu hạt đã định cho
+        $+1{,}2$: kết luận thì giữ còn dấu thì không.
   \item \textbf{Coi mỗi cách quy kết theo nhóm là một khẳng định riêng cần được
         tái lập riêng.} Cách của chúng tôi nhảy qua ba nhóm chỉ do đổi hạt
         giống, và không hiệu số phân tầng nào sống sót việc lấy mẫu lại hạt
@@ -2254,11 +1837,10 @@ liệu của bài làm ví dụ.
         đều được tính lại về sau từ điểm đã lưu; hai lần chạy cũ của chính chúng
         tôi không thể gán khoảng tin cậy vì điểm của chúng đã bị bỏ, mà chạy lại
         thì tốn hơn việc lưu vài megabyte.
-  \item \textbf{Báo cáo cả những phép kiểm không ra gì, và đọc lại mã của
-        mình.} Nhiều phép kiểm của chúng tôi không ra gì, và hai khẳng định đổ
-        vì những khiếm khuyết mà không phép kiểm thống kê nào bắt được. Người
-        đọc không thể cân được các khẳng định còn sống nếu không biết khẳng định
-        nào đã bị phơi ra trước một phép kiểm có thể đã loại bỏ nó.
+  \item \textbf{Kiểm pipeline, không chỉ kiểm đầu ra của nó.} Kiểm rằng hai nhánh
+        bắt cặp tương quan dương qua các hạt giống, và dò mọi bộ dữ liệu tăng
+        cường tính trước xem đặc trưng có khớp nhãn không. Báo cáo cả những phép
+        kiểm không ra gì lẫn những phép kiểm có ra.
 \end{enumerate}
 
 \section{Hạn chế}
@@ -2273,10 +1855,9 @@ liệu của bài làm ví dụ.
         RAD-DINO công khai thuần tuý như bộ trích xuất đặc trưng, nên kết quả đặc
         trưng hoá các đặc trưng đóng băng chứ không phải trần năng lực của mô
         hình. Phần tinh chỉnh ở Mục~1 của Tài liệu trực tuyến~2 dùng giao thức ngắn
-        hơn (năm fold, 20 epoch) và một hạt giống duy nhất, và nó được chạy trước
-        khi các khiếm khuyết của mã tăng cường được tìm ra, nên nó không còn chống
-        đỡ kết luận nào về tăng cường dữ liệu. Điều nó còn xác lập là tinh chỉnh
-        không cải thiện hiệu năng tổng thể.
+        hơn (năm fold, 20 epoch) và một hạt giống duy nhất, nên nó không chống đỡ
+        kết luận nào ngoài kết luận âm rằng mở băng không cải thiện hiệu năng
+        tổng thể ở đây.
   \item \textbf{Hiệu năng thấp hơn các công bố khác.} Các giá trị CPM tuyệt đối
         của chúng tôi thấp hơn kết quả được báo cáo trên JSRT. Horry và cộng
         sự~\cite{horry2023fullres} đạt 85\% độ nhạy tại 8 dương tính giả mỗi ảnh
@@ -2299,31 +1880,22 @@ liệu của bài làm ví dụ.
         bài sống sót được bootstrap hai tầng. Các so sánh ở những điểm vận hành
         khác 1,0 FP/ảnh là những phép kiểm định bổ sung và hoàn toàn không được
         hiệu chỉnh; chúng chỉ mang tính mô tả.
-  \item \textbf{Một thí nghiệm được chạy lại và một cách quy kết bị rút lại
-        trong bản sửa.} Tương phản liên kiến trúc trên ResNet ban đầu được chạy
-        với hai khiếm khuyết mã nguồn làm hai nhánh mất bắt cặp và làm một nhánh
-        bị cản; mọi cấu hình đã được chạy lại sau khi sửa, và tương phản đã
-        sửa là tương phản được báo cáo. Ở đúng mười sáu hạt giống đã định nó cho
-        $+1{,}2$ $[-0{,\,}6;\,+3{,\,}0]$, nên hiệu ứng vẫn chưa chứng minh được
-        trên kiến trúc thứ hai --- nhưng đầu trên của khoảng vẫn chạm tới hiệu ứng
-        RAD-DINO, nên ngay cả một ngân sách hạt giống định đúng cũng không làm
-        tương phản này dứt khoát; phần rộng còn lại đến từ 247 ảnh đánh giá.
-        Tương phản tăng cường dữ liệu
-        bị lẫn với ngân sách tối ưu hoá và với một chênh lệch giữa hai kênh đầu
-        vào, và bộ đặc trưng của nó vừa không thể sinh lại vừa không thể tin
-        được, vì hai trong các khiếm khuyết ghép lại thành những nhãn được lưu
-        kèm ảnh sai; dựng lại qua hai mươi lần chạy thì nó không còn hình phạt
-        nào, nên ở đó chúng tôi rút lại cả phép đo lẫn cơ chế. Hai giai đoạn này được ghi lần lượt ở
-        Mục~\ref{sec:kientruc-vi} và Mục~2 của Tài liệu trực tuyến~2.
+  \item \textbf{Kiến trúc thứ hai không cho kết luận dứt khoát.} Ở mười sáu hạt
+        giống, tương phản ResNet-34 cho $+1{,}2$ $[-0{,\,}6;\,+3{,\,}0]$, hoặc
+        $[-1{,\,}9;\,+4{,\,}4]$ khi lấy mẫu lại cả hạt giống. Hiệu ứng chưa chứng
+        minh được ở đó, nhưng cả hai khoảng đều chứa ước lượng của RAD-DINO. Phần
+        rộng còn lại đến từ biến thiên hạt giống và từ 247 ảnh đánh giá với mức
+        ngang nhau, nên chỉ thêm hạt giống hay chỉ thêm ảnh đều không giải quyết
+        được.
 \end{enumerate}
 
 % =====================================================================
 \section{Kết luận}
 
 Đánh giá phát hiện nốt phổi trên X-quang ngực bằng một chỉ số trung bình duy nhất
-che giấu chính hành vi quan trọng về mặt lâm sàng. Phân tầng theo độ khó thấy do
-bác sĩ gán làm lộ ra những đánh đổi giữa nốt dễ và nốt khó mà CPM tổng thể che
-lấp theo cả hai chiều.
+che giấu chính hành vi quan trọng về mặt lâm sàng: nó không nói được ca nào đã cải
+thiện. Phân tầng theo độ khó thấy do bác sĩ gán đặt ra câu hỏi ấy, nhưng ở cỡ mẫu
+này thì không trả lời được nó.
 
 Khử bóng xương --- biện pháp mà công trình phân tầng trước đây trên bộ dữ liệu
 này đã đề xuất nhưng chưa kiểm --- làm tăng CPM tổng thể vài điểm dưới cả hai
@@ -2348,43 +1920,23 @@ mẫu lại. Các nghiên cứu trên bộ dữ liệu cỡ này nên báo cáo 
 nhiều hạt giống và khoảng tin cậy theo ảnh, và báo cáo mức cải thiện theo từng
 nhóm thay vì gộp chung.
 
-Một nhóm đứng nguyên tại chỗ xuyên suốt. Độ nhạy với những nốt khó thấy nhất
-không bao giờ vượt quá bốn trên 25 ở bất kỳ lần chạy nào, kể cả những cấu hình
-dựng trên mô hình nền X-quang ngực quy mô lớn; còn khi đã trung bình qua hạt
-giống thì không nhánh nào vượt 8\%. Nhưng trên một mẫu số 25, khoảng tin
-cậy nhị thức chính xác rộng đến mức không loại trừ được một mức cải thiện vừa
-phải, nên phát biểu trung thực là \emph{không có bằng chứng} chứ không phải một
-mức sàn đã được chứng minh --- và chúng tôi không tách được hai cách giải thích
-có sẵn, là độ khó nội tại và bước điểm ảnh 0,70\,mm mà chúng tôi làm việc ở đó,
-nơi những tổn thương nhỏ nhất chiếm khoảng một patch $14 \times 14$ của backbone
-đang dùng.
+Độ nhạy với những nốt khó thấy nhất thấp xuyên suốt, kể cả với một mô hình nền
+X-quang ngực quy mô lớn: trung bình qua hạt giống, giữa 1\% và 13\%. Trên một mẫu số
+25, khoảng nhị thức chính xác quá rộng để loại trừ một mức cải thiện vừa phải, nên
+đây là việc không có bằng chứng về cải thiện chứ không phải một mức sàn đã được
+chứng minh --- và chúng tôi không tách được hai cách giải thích có sẵn, là độ khó
+nội tại và bước điểm ảnh 0,70\,mm mà chúng tôi làm việc ở đó, nơi những tổn thương
+nhỏ nhất chiếm khoảng một patch $14 \times 14$ của backbone đang dùng.
 
-Nhiều phép kiểm tra của bài trả về kết quả rỗng, và tất cả đều được báo cáo.
-Tương phản liên kiến trúc hoá ra dựa trên hai khiếm khuyết trong chính mã nguồn
-của chúng tôi; lần chạy lại, mở rộng tới mười sáu hạt giống mà phép tính thiết
-kế của chính chúng tôi đòi hỏi, cho $+1{,}2$ $[-0{,\,}6;\,+3{,\,}0]$, nên hiệu
-ứng vẫn chưa chứng minh được trên kiến trúc thứ hai, và dị thường chẩn đoán từng
-phơi ra hai khiếm khuyết --- tương quan giữa hai nhánh bằng $-0{,}75$ --- đã mất.
-Khoảng ấy vẫn chạm tới hiệu ứng mà nó được dựng để phát hiện, tức giới hạn ở đó
-là tập đánh giá chứ không phải số lần huấn luyện. Tương phản tăng cường
-dữ liệu, thứ mà chúng tôi từng đọc như cô lập được việc backbone đóng băng không
-thích nghi được, hoá ra thay đổi ngân sách tối ưu hoá đồng thời với độ đa dạng dữ
-liệu và cho hai kênh đầu vào hai phép biến đổi cường độ khác nhau; dựng lại qua
-hai mươi lần chạy sau khi bỏ những lỗi ấy, hình phạt 22 điểm của nó biến mất hoàn
-toàn, nên ở đó chúng tôi rút lại phép đo chứ không chỉ lời giải thích. Hai lỗi ấy
-chiếm ba trong 22 điểm. Mười chín điểm còn lại thuộc về bộ đặc trưng mà những
-nhánh ấy đã đọc, và bộ đặc trưng ấy lệch cặp một cách chứng minh được: ảnh tăng
-cường của nó mang nhãn của những ảnh khác, sản phẩm của một hạt giống ngẫu nhiên
-bị thêm muối theo tiến trình và một đường tiếp tục mà mỗi cái tự nó đều vô hại.
-Chính bộ đặc trưng ấy giải thích luôn phép so sánh tinh chỉnh mà chúng tôi từng
-coi là xác nhận, vì pipeline ấy dựng đích của nó trong vòng lặp huấn luyện nên
-không thể thừa hưởng lỗi. Làm lệch một bộ ghép đúng theo cùng cách ấy dựng lại
-được nhánh đã công bố --- không phân biệt được với nó ở chỉ số tổng thể, ở cả
-năm nhóm phân tầng, và ở một phép kiểm ghép cặp trực tiếp --- nên mười chín điểm
-ấy quy được cho lỗi lệch cặp chứ không chỉ trùng thời với nó. Một nghiên
-cứu báo cáo cả
-những phép kiểm nó không vượt qua, và cả những khiếm khuyết nó tìm thấy trong
-chính mình, thì cho người đọc một cách để cân nhắc những khẳng định nó đưa ra.
+Mức tăng có tầm với hạn chế. Trên một kiến trúc thứ hai, ở mười sáu hạt giống, nó
+chưa chứng minh được: $+1{,}2$ $[-0{,\,}6;\,+3{,\,}0]$, hoặc $[-1{,\,}9;\,+4{,\,}4]$
+khi lấy mẫu lại cả hạt giống. Ở đó biến thiên hạt giống đóng góp vào bất định ít
+nhất ngang với việc chọn ảnh, khác với backbone đóng băng. Trên nhóm dữ liệu ngoài,
+kênh này không đáng gì đo được. Một hình phạt bề ngoài 22 điểm do tăng cường dữ liệu
+hoá ra là tạo tác cài đặt và được rút lại; trong pipeline đã sửa, không nhánh tăng
+cường nào tụt dưới mốc. Sai sót ấy mang một khoảng tin cậy hẹp, và nó được tìm ra
+bằng cách kiểm một tính chất mà pipeline phải thoả, không bởi thống kê nào tính trên
+đầu ra của nó.
 
 % =====================================================================
 \section*{Khai báo}
@@ -2471,47 +2023,55 @@ tài liệu đó, cùng với một mục chúng tôi chỉ báo cáo được m
 
 \paragraph{Tính khả dụng của mã nguồn.}
 \begin{sloppypar}
-Mã phân tích, bao gồm công cụ bootstrap
-và chạy nhiều hạt giống, có tại \url{https://github.com/xiabui/cxr}, lưu trữ
-tại \url{https://doi.org/10.5281/zenodo.25409806}, một concept DOI trỏ tới mọi
-phiên bản đã lưu trữ. Các phân
-tích bổ sung cho bản sửa này được phát hành thành từng script riêng, mỗi script
-chạy được chỉ trên CPU từ điểm đã lưu: \texttt{twolevel\_ci.py} (bootstrap hai
-tầng), \texttt{perseed\_strat.py} (hiệu số phân tầng theo từng hạt giống),
+Mã phân tích và điểm thô theo từng ảnh có tại
+\url{https://github.com/xiabui/cxr}, lưu trữ tại
+\url{https://doi.org/10.5281/zenodo.25409806}, một concept DOI trỏ tới mọi phiên bản
+đã lưu trữ. Mọi khoảng tin cậy tính lại được chỉ trên CPU từ điểm đã phát hành. Một
+bảng chỉ mục trong thư mục điểm ghi file nào đỡ cho bảng nào. Các script là
+\texttt{bootstrap\_ci.py} và \texttt{seed\_pooled\_ci.py} (khoảng theo ảnh và khoảng
+trung bình hạt giống), \texttt{twolevel\_ci.py} (bootstrap hai tầng),
+\texttt{perseed\_strat.py} (hiệu số phân tầng theo từng hạt giống),
 \texttt{protocol\_heterogeneity.py} (hiệu của hiệu giữa hai giao thức),
 \texttt{unet\_leakage.py} (thí nghiệm hai nửa rời nhau),
-\texttt{vindr\_regression.py} và \texttt{vindr\_crosstab\_ci.py} (hồi quy ngoại
-và khoảng tin cậy từng ô), và \texttt{test\_pairing\_fix.py}, vốn tái hiện hai
-khiếm khuyết mã nguồn ở Mục~\ref{sec:kientruc-vi} và xác nhận bản sửa. Hai
-script nữa được bài này nhắc tên nhưng \emph{không} nằm trong gói phát hành:
-\texttt{jsrt\_tolerance.py}, vốn ghép lại các đỉnh đã lưu ở năm dung sai của
-Mục~\ref{sec:dungsai-vi}, và \texttt{test\_aug\_fix.py}, vốn tái hiện các khiếm
-khuyết của mã tăng cường ở Mục~2 của Tài liệu trực tuyến~2 và xác nhận bản sửa chúng.
-Cả hai được viết trên một máy mà chúng tôi sau đó mất quyền truy cập, và việc
-khôi phục còn dang dở.
+\texttt{jsrt\_tolerance.py} (ghép lại ở các dung sai của
+Mục~\ref{sec:dungsai-vi}), \texttt{label\_probe.py} (tính nhất quán nhãn của các bộ
+đặc trưng, kèm các đỉnh mà nó đọc), \texttt{vindr\_regression.py} và
+\texttt{vindr\_crosstab\_ci.py} (hồi quy ngoại và khoảng từng ô), và
+\texttt{test\_pairing\_fix.py} cùng \texttt{test\_aug\_fix.py}, vốn tái hiện các
+khiếm khuyết cài đặt và xác nhận bản sửa.
 \end{sloppypar}
 
-Mã nguồn ghi điểm thô theo từng ảnh cho mọi lần chạy. Những điểm đó được phát
-hành cho phép so sánh năm hạt giống với backbone đóng băng, cho cả hai giao thức
-kiểm chứng chéo, cho tương phản tinh chỉnh và cho kiểm định ngoại, nên các
-khoảng tin cậy rút ra từ chúng tính lại được mà không cần huấn luyện lại; một
-bảng chỉ mục trong thư mục điểm của kho ghi file nào đỡ cho bảng nào. Các lần
-chạy đứng sau phép so sánh mười sáu hạt giống trên kiến trúc thứ hai, phép đối
-chứng rò rỉ khử xương, phép quét dung sai, các nhánh tăng cường đã cài đặt lại
-và phép kiểm nhất quán nhãn đều nằm trên chính máy đã mất, và điểm của chúng
-chưa được phát hành. Phần mã nguồn và điểm được phát hành mang giấy phép MIT;
-giấy phép này chỉ chi phối sản phẩm của chính chúng tôi và không làm thay đổi
-điều khoản của bốn bộ dữ liệu ảnh.
+Điểm theo từng ảnh được phát hành cho mọi so sánh có gieo hạt trong bài, gồm kiến
+trúc thứ hai mười sáu hạt giống, phép đối chứng rò rỉ, phép quét dung sai và mọi
+nhánh của Bảng~\ref{tab:tangcuong-vi}. Ngoại lệ là hai dòng ResNet-34 một hạt giống
+của Bảng~\ref{tab:loocv-vi} và~\ref{tab:phantang-vi}, vốn không còn lưu điểm nên
+không kiểm chứng được. Bản thân các bộ đặc trưng không phát hành vì dung lượng. Phần
+mã nguồn và điểm mang giấy phép MIT; giấy phép này chỉ chi phối sản phẩm của chính
+chúng tôi và không làm thay đổi điều khoản của bốn bộ dữ liệu ảnh.
 
-Một lỗ hổng trong chuỗi xuất xứ đó đáng nêu thẳng, vì nó đã tốn thời gian của
-chúng tôi trong lần sửa này và sẽ tốn của người đọc nhiều hơn. Các file kết quả
-theo từng lần chạy ghi hạt giống, số fold và số biến thể \emph{có sẵn} trong bộ
-đặc trưng mà lần chạy đó đọc, nhưng không ghi số epoch, thư mục đặc trưng, lẫn
-quy tắc lấy biến thể --- đúng ba thiết lập phân biệt các nhánh của
-Bảng~\ref{tab:tangcuong-vi} với nhau. Vậy một file kết quả không xác định được
-cấu hình đã sinh ra nó, và chúng tôi phải truy các lệnh đứng sau những con số đã
-công bố từ các script shell chứ không phải từ chính kết quả. Mã công bố ghi đủ cả
-ba trường.
+\paragraph{Môi trường phần mềm.}
+Các lần chạy đến từ hai môi trường, vì máy được dựng lại giữa chừng. Cả hai dùng
+cùng loại GPU (NVIDIA RTX 3060 Laptop, 6\,GB) và cùng bản dựng PyTorch, 2.5.1 cho
+CUDA 12.1, có kèm cuDNN 9.1.0. Môi trường thứ nhất chạy Linux trực tiếp với driver dòng 595 và Python 3.11; phiên bản các thư viện khác không được ghi lại. Môi trường
+thứ hai chạy Ubuntu 26.04 dưới WSL2 với driver 621.24, Python 3.10.22, transformers
+4.46.3, NumPy 2.2.6 và OpenCV 5.1.0. Từng lần chạy riêng lẻ không tái lập
+bit-chính-xác giữa hai bên, và chúng tôi chưa cô lập được khác biệt nào gây ra điều
+đó. Môi trường thứ nhất sinh ra các lần chạy RAD-DINO của
+Bảng~\ref{tab:loocv-vi}, \ref{tab:khuxuong-vi}, \ref{tab:haitang-vi},
+\ref{tab:batondinh-vi}, \ref{tab:hatgiong-vi} và~\ref{tab:dibiet-vi}, điểm ngoại của
+bộ phát hiện có khử xương, và các lần chạy đầu ở phần dưới của
+Bảng~\ref{tab:kientruc-vi} và~\ref{tab:tangcuong-vi}. Môi trường thứ hai sinh ra
+mười sáu hạt giống của Bảng~\ref{tab:kientruc-vi} và~\ref{tab:haitangkientruc-vi},
+hai nhánh khử xương của Bảng~\ref{tab:roeri-vi}, Bảng~\ref{tab:dungsai-vi}, mọi dòng
+năm hạt giống của Bảng~\ref{tab:tangcuong-vi}, và bộ phát hiện 3 kênh của
+Bảng~\ref{tab:kenhngoai-vi}.
+
+Một lỗ hổng trong siêu dữ liệu đã lưu cần nêu. Các file kết quả theo từng lần chạy
+ghi hạt giống, số fold và số biến thể \emph{có sẵn} trong bộ đặc trưng mà lần chạy
+đó đọc, nhưng không ghi số epoch, thư mục đặc trưng, lẫn quy tắc lấy biến thể ---
+đúng ba thiết lập phân biệt các nhánh của Bảng~\ref{tab:tangcuong-vi} với nhau. Vậy
+một file kết quả không xác định được cấu hình đã sinh ra nó; các script shell đã
+phóng những lần chạy ấy được phát hành vì lý do đó.
 
 \paragraph{Sử dụng trí tuệ nhân tạo tạo sinh.}
 Trong quá trình thực hiện công trình này, các tác giả có sử dụng Claude

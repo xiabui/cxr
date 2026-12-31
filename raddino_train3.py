@@ -121,14 +121,32 @@ def main(a):
         head = HeatmapHead(in_ch, hs).to(device)
         opt = torch.optim.AdamW(head.parameters(), lr=lr, weight_decay=1e-4)
         sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
-        keys = [f"{s}_v{v}" for s in train_stems for v in range(min(K, a.max_variants))
-                if os.path.exists(os.path.join(FEAT_DIR, f"{s}_v{v}.npy"))]
+        nv = min(K, a.max_variants)
+        pool = {s: [v for v in range(nv)
+                    if os.path.exists(os.path.join(FEAT_DIR, f"{s}_v{v}.npy"))]
+                for s in train_stems}
+        pool = {s: vs for s, vs in pool.items() if vs}
+        keys = [f"{s}_v{v}" for s, vs in pool.items() for v in vs]
         bs = 8
         head.train()
+        vrng = np.random.RandomState(
+            (a.seed if a.seed is not None else 42) + 7919)
         for ep in range(epochs):
-            np.random.shuffle(keys)
-            for i in range(0, len(keys), bs):
-                kk = keys[i:i + bs]
+            if a.variant_sampling == "one":
+                # MOT bien the moi anh moi epoch -> so buoc toi uu BANG nhanh
+                # khong tang cuong. Ban cu lap qua stems x variants moi epoch,
+                # nen nhanh 8 bien the chay 8 lan so buoc tren CUNG duong cosine.
+                ep_keys = [f"{s}_v{vs[vrng.randint(len(vs))]}"
+                           for s, vs in pool.items()]
+                np.random.shuffle(ep_keys)
+            else:
+                # Giu NGUYEN ngu nghia cu: xao TAI CHO tren cung mot list, nen
+                # moi epoch la mot phep hop thanh cua cac phep xao truoc do.
+                # Xao mot ban copy se cho day ngau nhien khac -> khong tai lap.
+                np.random.shuffle(keys)
+                ep_keys = keys
+            for i in range(0, len(ep_keys), bs):
+                kk = ep_keys[i:i + bs]
                 x = torch.from_numpy(np.stack([feat(k) for k in kk])).to(device)
                 y = torch.from_numpy(np.stack([HM[k][None] for k in kk])).to(device)
                 opt.zero_grad()
@@ -171,12 +189,25 @@ def main(a):
                     best[hi] = max(best[hi], sc)
                 else:
                     fps_img.append(sc)
-            recs.append({
+            rec = {
                 "image": s,
                 "nodules": [{"score": float(best[gi]), "subtlety": int(gt[gi][2])}
                             for gi in range(len(gt))],
                 "fps": [float(v) for v in fps_img],
-            })
+            }
+            if a.dump_geom:
+                # Hinh hoc tho, chua khop: cho phep khop lai o BAT KY dung sai
+                # nao ve sau ma khong phai huan luyen lai. Toa do o luoi ban do
+                # nhiet; nhan voi stride roi voi mm_per_px thi ra mm.
+                rec["peaks"] = [[float(px), float(py), float(sc)]
+                                for px, py, sc in peaks[:64]]
+                rec["gt"] = [{"x": float(nd["x"]) / stride,
+                              "y": float(nd["y"]) / stride,
+                              "subtlety": int(nd["subtlety"]),
+                              "diameter_mm": float(nd.get("diameter_mm",
+                                                          float("nan")))}
+                             for nd in coords[key]]
+            recs.append(rec)
         return recs
 
     proto = cfg["train"].get("protocol", "kfold")
@@ -253,11 +284,15 @@ def main(a):
     os.makedirs("runs", exist_ok=True)
     tag = a.tag or f"raddino_aug_{proto}_seed{seed}"
     res_p = f"runs/results_{tag}.json"
+    # Xuat xu: ghi ca cau hinh DA DUNG, khong chi so bien the CO SAN.
+    prov = {"variants_available": K, "variants_used": int(min(K, a.max_variants)),
+            "variant_sampling": a.variant_sampling, "epochs": int(a.epochs),
+            "lr": float(a.lr), "feat_dir": FEAT_DIR}
     json.dump({"backbone": "rad-dino-frozen+aug+bs", "protocol": proto,
                "variants": K, "cpm": cpm, "seed": seed,
                "sens_at": {str(k): v for k, v in sens_at.items()},
                "subtlety_cpm": {str(k): v for k, v in by_sub.items()},
-               "n_nodules": tot, "n_images": n},
+               "n_nodules": tot, "n_images": n, **prov},
               open(res_p, "w"), indent=2)
     print(f"\nĐã lưu {res_p}")
 
@@ -269,7 +304,10 @@ def main(a):
                "protocol": proto, "seed": seed, "variants": K,
                "config": os.path.basename(a.config),
                "fp_rates": list(rates), "n_images": n, "n_nodules": tot,
-               "images": all_recs},
+               "geom": bool(a.dump_geom), "stride": stride,
+               "mm_per_px": float(mm_per_px),
+               "hit_radius_mm": float(e["hit_radius_mm"]),
+               **prov, "images": all_recs},
               open(sc_p, "w"))
     print(f"Đã lưu {sc_p}  (dùng cho bootstrap_ci.py)")
 
@@ -281,7 +319,13 @@ if __name__ == "__main__":
                     help="thu muc dac trung; mac dinh features_aug")
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--variant-sampling", default="all",
+                    choices=["all", "one"],
+                    help="all = nhu cu (stems x variants moi epoch); "
+                         "one = mot bien the moi anh moi epoch, khop ngan sach buoc")
     ap.add_argument("--max-variants", type=int, default=99)
+    ap.add_argument("--dump-geom", action="store_true",
+                    help="luu toa do dinh + hinh hoc not, de quet dung sai")
     ap.add_argument("--seed", type=int, default=None,
                     help="ghi đè seed trong config, dùng khi chạy nhiều seed")
     ap.add_argument("--tag", default=None,

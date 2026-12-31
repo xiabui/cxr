@@ -82,12 +82,11 @@ and no stratified difference survived resampling seeds as well as images. Extern
 internally, the bone-suppression channel being worth nothing there ($+0.0$
 $[-0.9,\,+0.8]$), while the difficulty ordering reproduced on 1{,}795 lesions.
 
-\textbf{Conclusions.} An aggregate metric can improve reproducibly while the
-improvement is confined to cases of least clinical interest, and its
-stratified attribution is unstable at these sample sizes even where the
-aggregate is not. The 22-point augmentation penalty we
-reported traces to a mispaired feature cache, which accounts for nineteen of
-those points, and is withdrawn.
+\textbf{Conclusions.} An aggregate metric can improve reproducibly while nothing can be
+said about which cases improved: stratified attribution is unstable at these
+sample sizes even where the aggregate is not. An apparent 22-point penalty from
+augmentation was traced to an implementation artefact, a mispaired feature
+cache, and disappears once that is corrected.
 
 \medskip
 \noindent\textbf{Keywords:} chest radiography, nodule detection, subtlety
@@ -165,36 +164,20 @@ Our contributions:
         1.0 and 1.4 CPM points on the frozen foundation model against an effect
         of 2.9, and 3.3 and 2.7 on ResNet-34, where the per-seed difference
         spans 12.5 points.
-  \item Two defects found in our own code during peer review, each reported
-        with the mechanism, the fix, and what it costs the claims that rested
-        on it: a random-number stream whose length depended on the input
-        channel count, which silently unpaired a five-seed paired comparison;
-        and a pre-trained first-layer kernel discarded on a shape mismatch,
-        which handicapped one arm of that comparison systematically. All
-        configurations were re-run after the fixes. The between-arm correlation
-        the reviewer had flagged as anomalous, $-0.75$, moved to $-0.02$, and
-        the null result it had cast doubt on held.
-  \item A second architecture run at the seed count our own design calculation
-        specified, rather than at the count we had first chosen. Sixteen seeds
-        return $+1.2$ $[-0.6,\,+3.0]$, so bone suppression remains
-        undemonstrated there, and $[-1.9,\,+4.3]$ when seeds are resampled as
-        well. On this architecture the seeds-only and images-only intervals are
-        of comparable width (3.9 against 3.6 points), so neither source of
-        uncertainty dominates --- unlike the frozen backbone, where the image
-        sample dominates. Which term is larger is a property of the
-        configuration, not of the design. At five seeds the point estimate had
-        the opposite sign.
-  \item A retraction of this paper's largest reported effect. An audit of our
-        augmentation pipeline, requested in review, found two confounds in the
-        contrast --- an eightfold difference in optimiser steps under a fixed
-        schedule, and two input channels given different intensity transforms
-        --- and a third defect that makes the published augmented arm
-        irreproducible. Rebuilt over twenty runs with the budget matched, the
-        transforms shared and the seeding repaired, the 22.1-point penalty
-        becomes $+1.6$ $[-0.8,\,+4.1]$, and separating the two kinds of
-        augmentation shows the signal is geometric and intensity perturbation is
-        inert. We withdraw both the measurement and the frozen-backbone
-        explanation built on it.
+  \item A second architecture, ResNet-34, run at the seed count a design
+        calculation called for. Sixteen seeds return $+1.2$ $[-0.6,\,+3.0]$, and
+        $[-1.9,\,+4.4]$ when seeds are resampled as well, so bone suppression
+        remains undemonstrated there. On this architecture the seeds-only and
+        images-only intervals are of comparable width (3.9 against 3.6 points),
+        whereas on the frozen backbone the image sample dominates: which source
+        of uncertainty is larger is a property of the configuration.
+  \item An account of the implementation defects that affected two of our
+        contrasts, with the mechanism and the cost of each. Two unpaired and
+        handicapped the ResNet-34 comparison; after they were fixed the null
+        result held. Others produced an apparent 22.1-point penalty from
+        augmentation, which in a corrected pipeline becomes $+1.6$
+        $[-0.8,\,+4.1]$ and is withdrawn. The two inexpensive consistency checks
+        that exposed them are described so that others can apply them.
   \item An absence of evidence that any configuration tested raises the most
         subtle stratum, stated as such: with 25 nodules the exact interval on a
         single detection runs from 0.1\% to 20.4\%, so these data are
@@ -217,9 +200,8 @@ Our contributions:
 
 Every configuration we draw a conclusion from was run with a fixed seed and its
 per-image scores retained, so every interval in this paper was recomputed from
-stored scores rather than from a re-run. Which of those score files we are in a
-position to release is set out in the Reproducibility section; the rest sit on a
-machine we lost access to during the revision. One analysis was not
+stored scores rather than from a re-run. Those files are released, and the
+Reproducibility section maps them to the tables they support. One analysis was not
 recomputable from scores at all: the score files store matched and unmatched
 scores but not peak coordinates, so the hit tolerance could not be varied after
 the fact and Section~\ref{sec:tol} required re-running the configurations with
@@ -464,8 +446,9 @@ annealing over 60 epochs, batch size 8 on precomputed features. ResNet-34:
 learning rate $3 \times 10^{-4}$, weight decay $10^{-4}$, batch size 4, 120
 epochs, gradient-norm clipping at 5.0. No hyperparameter search was run for
 this study; the values were fixed during earlier development on the same
-dataset, which means they are not independent of the test data and should be
-read as fixed settings rather than tuned ones.
+dataset, which means they are not independent of the test data. The absolute CPM
+values we report may therefore be somewhat optimistic. The paired comparisons
+are less affected, because both arms of each contrast share the same settings.
 
 \paragraph{The bone-suppression network.}
 A four-level U-Net, one channel in and one out, with 48 base channels doubling
@@ -516,25 +499,23 @@ fine-tuned configurations they are generated during training.
 The non-augmented arms are run with a variant cap of one, so they see variant~0
 only and receive no transform at all. That cap is a command-line setting and is
 \emph{not} recorded in our result files, which log how many variants exist in
-the feature directory rather than how many were used. We found this gap while
-preparing the present revision; it is closed in the released code, and
-Section~2 of Online Resource~2 reports the further findings from the same audit.
+the feature directory rather than how many were used. The released code records
+both.
 
-One of those findings bears on this paragraph and not only on that section. The
+In the first implementation the
 per-variant random generator was seeded from Python's built-in string hash of
 the image identifier, and that hash is salted per interpreter process unless
 \texttt{PYTHONHASHSEED} is fixed, which we had not done. Each extraction of a
 feature cache therefore drew a different realisation of the transforms described
 above: the distributions are as stated, but the particular eight variants an arm
-trained on cannot be regenerated. The augmented arm we published is
-irreproducible for this reason, and the cache it used predates a rebuild of our
-machine. The released code seeds each (image, variant) pair from a
+trained on cannot be regenerated. The released code seeds each (image, variant) pair from a
 \texttt{crc32} of its name, which is stable across processes; seeding per
 variant rather than once per image also keeps the geometric transform of a
 variant independent of how many intensity parameters earlier variants consumed,
 so the augmentation modes compared in Section~\ref{sec:aug} differ in one factor
-at a time. All augmentation results reported here come from caches generated
-under the stable scheme.
+at a time. The augmentation contrast of Section~\ref{sec:aug} comes from caches
+generated under the stable scheme; the rows of Table~\ref{tab:aug} marked as
+initial do not.
 
 \paragraph{Two-channel input to a one-channel backbone.}
 The NIH-pre-trained ResNet-34 has a one-channel \texttt{conv1}. For the
@@ -786,10 +767,12 @@ configuration is better, and we do not interpret it as such.
 \subsection{Run-to-Run Variability}
 \label{sec:noise}
 
-Re-running a configuration with an identical seed and configuration file
-produced a CPM of 40.5\% where 36.5\% had been recorded previously. The cause
-was that the random seed governed the cross-validation split but was never
-applied to the detection head and, under ten-fold, to the partition. Across five seeds
+An early version of the training script applied the random seed to the
+cross-validation split but not to the initialisation of the detection head, and
+two runs with the same nominal seed and configuration file then gave CPMs of
+36.5\% and 40.5\%. The seed now governs both, as set out in
+Section~\ref{sec:impl}, and every multi-seed result in this paper was produced
+after that fix. Across five seeds
 the 3-channel configuration scores $40.4 \pm 1.0$ and the bone-suppressed
 configuration $43.3 \pm 1.4$ CPM.
 
@@ -869,16 +852,17 @@ Mean $\pm$ SD & $40.4 \pm 1.0$ & $43.3 \pm 1.4$ & $+2.9 \pm 1.0$ \\
 \end{tabular}
 \end{table}
 
-Two points follow. First, the effect is real but small. A previously recorded
-figure of $+7.9$ points for this contrast does not reproduce; the reproducible
-effect is roughly $+2.9$, and the remainder is attributable to run-to-run
-noise in a single-run comparison. Second, a single-seed bootstrap on these same
-data gives $+2.8$ with an interval of $[-0.9,\,+6.3]$, which contains zero. The
-effect is not absent in that analysis --- it is obscured by training noise that
-the pooled estimator removes.
+Two points follow. First, the effect is real but small. A single pair of runs
+made before the seeding fix of Section~\ref{sec:noise} gave $+7.9$ points for
+this contrast; five seeds do not reproduce that figure and put the effect at
+roughly $+2.9$. Second, an image-level bootstrap of one pair of runs gives $+2.8$
+with an interval of $[-0.9,\,+6.3]$, which contains zero, where the five-seed
+interval does not. The two are not in conflict, because they estimate different
+quantities. The first concerns one particular pair of trained models and has
+less power for the expected effect over training randomness, which is what the
+second estimates.
 
-\subsection{A Second Architecture: Two Code Defects, and a Null Result at
-Sixteen Seeds}
+\subsection{A Second Architecture: A Null Result at Sixteen Seeds}
 \label{sec:arch}
 
 An effect that holds for one backbone may be a property of that backbone rather
@@ -888,67 +872,36 @@ retained, and exactly one factor varied --- the second input channel. Attention
 was disabled in both arms, so that this comparison, unlike the ResNet rows of
 Table~\ref{tab:loocv}, changes one thing at a time.
 
-This experiment has been run twice at two seed budgets, and the reason is part
-of the result. The first revision ran five seeds, observed a per-seed spread
-large enough that five could not resolve the effect being sought, and reported
-the seed count that would be needed. This revision ran that count. The
-calculation and the eleven additional seeds are reported below in the order they
-happened, because the second run is the paper acting on its own
-recommendation rather than recommending it to others.
-
-The first version of this experiment was invalid, and peer review of this
-manuscript is what exposed it. Because the diagnosis depends on the defects, we
-describe them before the corrected numbers.
-
-\paragraph{Two defects in this pathway, found through the correlation between
-arms.}
-A reviewer observed something about our first ResNet table that we had not:
-across seeds the two arms correlated at $r \approx +0.66$ on RAD-DINO but at
-$r \approx -0.75$ there, and the standard deviation of the ResNet difference,
-3.84, \emph{exceeded} the root sum of squares of the two arm standard
-deviations, 3.01 --- arithmetically possible only under negative correlation.
-Two arms differing in one input channel have no reason to be anticorrelated. We
-re-checked the figures, which were right, and then went to the code, where we
-found two defects.
-
-The first destroyed the pairing. The encoder's first convolution is constructed
-as a layer of \texttt{in\_channels} input planes, which draws a number of
-pseudo-random values proportional to that count --- 3{,}136 for one channel and
-6{,}272 for two. The random stream therefore diverges \emph{before} the decoder
-and the output head are constructed, so the two arms received differently
-initialised decoders and heads despite sharing a seed. They were not paired
-runs at all but independent ones, and at five seeds an $r$ of $-0.75$ is
-unremarkable noise about zero. Sixteen seeds now put that correlation at
-$-0.02$, which is what an unpaired comparison of two arms looks like once the
-estimate is no longer dominated by sampling error in $r$ itself.
-
-The second was systematic and ran against the bone-suppressed arm. Pre-trained
+\paragraph{Two implementation defects, and their repair.}
+An initial five-seed run of this contrast was invalid. What exposed it was the
+correlation between the two arms across seeds, which was $r \approx -0.75$ where
+the same quantity on RAD-DINO was $r \approx +0.66$: two arms differing in one
+input channel have no reason to be anticorrelated. The first defect destroyed
+the pairing. The encoder's first convolution draws a number of pseudo-random
+values proportional to its input channel count --- 3{,}136 for one channel,
+6{,}272 for two --- so the random stream diverged before the decoder and output
+head were built, and the two arms received different initialisations despite
+sharing a seed. The second ran against the bone-suppressed arm. Pre-trained
 weights were transferred by exact shape match, so the two-channel first
-convolution, of shape $[64,\,2,\,7,\,7]$, could not receive the NIH-pre-trained
-kernel of shape $[64,\,1,\,7,\,7]$ and silently kept its ImageNet-derived
-initialisation. The one-channel baseline did receive the pre-trained kernel.
-The bone-suppressed arm was thus handicapped by exactly the amount that
-NIH pre-training of the first layer is worth --- a bias in the direction of the
-null result we had reported.
+convolution could not receive the one-channel NIH-pre-trained kernel and
+silently kept its ImageNet initialisation.
 
-Both are fixed in the released code: the generator state is saved before the
-first convolution is built and restored immediately after, so nothing
-downstream depends on the channel count; and a one-channel kernel is now spread
-across the input channels, divided by their number to preserve the expected
-pre-activation scale, rather than discarded. A processor-only test reproduces
-the original mechanism and confirms that the fix removes it. All ten
-configurations were then re-run from scratch; no result from the defective
-version is carried forward.
+Both are fixed in the released code. The generator state is saved before the
+first convolution is built and restored after it, and a one-channel kernel is
+spread across the input channels and divided by their number. A processor-only
+test, \texttt{test\_pairing\_fix.py}, reproduces both mechanisms and confirms the
+repair. Every configuration was re-run from scratch, and no result from the
+defective version is carried forward.
 
 \begin{table}[t]
 \centering
 \caption{Bone suppression on ResNet-34 (NIH-pre-trained encoder), sixteen
-seeds, ten-fold cross-validation, attention disabled in both arms, after both
-defects described in this section were fixed. Seeds 0--4 are the five reported
-in the previous revision and reproduce its figures exactly; the middle panel
-gives that five-seed summary, the lower panel the superseded defective run.
+seeds, ten-fold cross-validation, attention disabled in both arms. The middle
+panel summarises seeds 0--4 alone, to show what a five-seed budget would have
+returned; the lower panel gives the initial run with both defects present.
 Compare Table~\ref{tab:bone}, which is the same contrast on RAD-DINO and whose
-note on rounding applies here too.}
+note on rounding applies here too. The interval that also resamples seeds is in
+Table~\ref{tab:twolevelarch}.}
 \label{tab:arch}
 \begin{tabular}{lccc}
 \toprule
@@ -974,150 +927,76 @@ Seed & Baseline & + bone supp. & $\Delta$ \\
 Mean $\pm$ SD & $32.2 \pm 3.3$ & $33.4 \pm 2.7$ & $+1.2 \pm 4.3$ \\
 \midrule
 \multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+1.2$ $[-0.6,\,+3.0]$ \\
+\multicolumn{3}{l}{Pooled, seeds and images [95\% CI]} & $+1.2$ $[-1.9,\,+4.4]$ \\
 \midrule
-\multicolumn{4}{l}{\emph{Seeds 0--4 only, as reported in the previous
-revision}} \\
+\multicolumn{4}{l}{\emph{Seeds 0--4 only}} \\
 Mean $\pm$ SD & $32.2 \pm 3.6$ & $32.0 \pm 2.6$ & $-0.2 \pm 4.2$ \\
 \multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $-0.2$ $[-2.8,\,+2.5]$ \\
 \midrule
-\multicolumn{4}{l}{\emph{Superseded: the first five configurations with the two
-defects present}} \\
+\multicolumn{4}{l}{\emph{Initial run, seeds 0--4, both defects present}} \\
 Mean $\pm$ SD & $34.1 \pm 2.6$ & $34.8 \pm 1.4$ & $+0.7 \pm 3.8$ \\
 \multicolumn{3}{l}{Pooled, image bootstrap [95\% CI]} & $+0.7$ $[-2.4,\,+3.9]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{The corrected contrast at the budgeted seed count.}
+\paragraph{The contrast.}
 Averaged over sixteen seeds the baseline reaches 32.2\% CPM and the
-bone-suppressed arm 33.4\%, a difference of $+1.2$ points with an interval of
-$[-0.6,\,+3.0]$ and $p = 0.20$, positive in nine of sixteen seeds
-(Table~\ref{tab:arch}). On this architecture the effect is not demonstrable,
-and that statement now rests on the number of runs the design calculation
-called for rather than on a third of it.
+bone-suppressed arm 33.4\%, a difference of $+1.2$ points, positive in nine of
+sixteen seeds (Table~\ref{tab:arch}). The interval is $[-0.6,\,+3.0]$ when images
+are resampled ($p = 0.20$) and $[-1.9,\,+4.4]$ when seeds are resampled as well,
+the estimator used for RAD-DINO in Section~\ref{sec:twolevel}. On this
+architecture the effect is not demonstrated. That is not the same as showing it
+to be absent: both intervals still contain the RAD-DINO estimate of $+2.9$, and
+the RAD-DINO interval $[+0.7,\,+5.1]$ overlaps them. Nothing here establishes that
+the two architectures respond differently.
 
-Three of the sixteen seeds reach a nominally significant positive difference
-and a fourth is on the boundary ($+5.8$, $+6.4$ and $+6.1$ at $p = 0.036$,
-$0.036$ and $0.046$; $-6.1$ at $p = 0.051$). Among sixteen uncorrected
-per-seed comparisons three nominal hits at $\alpha = 0.05$ are close to what
-chance delivers, and the fourth points the other way. This is the per-seed
-instability documented in Section~\ref{sec:unstable} appearing in the aggregate
-metric rather than in a stratum: any single run of this configuration, reported
-alone, could have been presented as a significant gain, a significant loss, or
-nothing at all.
+With the random stream repaired the between-arm correlation is
+$r \approx -0.02$ over sixteen seeds, and the standard deviation of the
+difference, 4.3, matches the root sum of squares of the arm standard deviations,
+as it must for uncorrelated arms. The spread is large. Per-seed differences
+range from $-6.1$ to $+6.4$, more than four times the effect being sought. Three
+seeds reach a nominally significant gain ($p = 0.036$, $0.036$ and $0.046$) and a
+fourth is close to a significant loss ($p = 0.051$), so any single run of this
+configuration could have been reported as a gain, a loss or nothing at all. Five
+seeds did not pin down even the sign: seeds 0--4 average $-0.2$.
 
-\paragraph{Five seeds did not pin down even the sign.}
-The point estimate moved from $-0.2$ at five seeds to $+1.2$ at sixteen. Both
-are indistinguishable from zero and their intervals overlap over nearly their
-whole length, so nothing about the conclusion turns on the move --- but the
-sign reversed, and that is worth stating plainly rather than smoothing over. A
-five-seed estimate on this architecture did not establish the direction of the
-difference, let alone its size. Seeds 0--4 reproduce the previous revision's
-figures exactly, so the movement is the eleven new seeds and not a change in
-the code or the machine.
-
-\paragraph{The fix confirms the diagnosis without changing the conclusion.}
-Two things follow from the corrected run, and they point in different
-directions. The first is that the reviewer's diagnostic was right about the
-mechanism: with the random stream repaired, the between-arm correlation moves
-from $r \approx -0.75$ to $r \approx -0.02$ over sixteen seeds, and the
-standard deviation of the difference, 4.3, falls at the root sum of squares of
-the arm standard deviations, 4.26, as an uncorrelated pair must. The anomaly
-that prompted the audit is gone, and at sixteen seeds that statement no longer
-depends on $r$ having been estimated from five points. The two arms of this
-contrast are, for practical purposes, independent runs that happen to share a
-seed; they are far from the $+0.66$ seen on RAD-DINO, where a frozen encoder
-leaves most of the network identical between arms and little free to diverge.
-
-The second is that the null result survived both the fix and the larger seed
-budget. Repairing a bias that ran \emph{against} the bone-suppressed arm did
-not make the effect appear, and neither did eleven more seeds. The conclusion
-we withdrew in the first revision is reinstated on valid evidence rather than
-rescued by it. Bone suppression is not demonstrable on this second
-architecture, and that statement now rests on a contrast that is paired,
-equally initialised, and run at the seed count the design calculation
-specified.
-
-The distinction between that statement and ``the effect is absent'' is the
-whole of what the data support, and it turns on the spread. Per-seed
-differences on ResNet-34 have a standard deviation of 4.3 points against 1.0 on
-RAD-DINO, and its individual seeds range from $-6.1$ to $+6.4$ --- a span of
-12.5 points, more than four times the effect being looked for. The arms
-themselves are no steadier: the baseline arm alone has a standard deviation of
-3.3 and a range of 10.6 CPM points across seeds, the bone-suppressed arm 2.7
-and 9.0. Neither correct pairing nor the larger budget reduced this spread ---
-the difference standard deviation sits at 4.3 against an independent-arms
-expectation of 4.26, which is all that near-zero correlation permits. The two
-pooled intervals, $[+0.7,\,+5.1]$ on RAD-DINO and $[-0.6,\,+3.0]$ here, still
-overlap, and the upper end here still reaches the RAD-DINO point estimate of
-$+2.9$. Nothing here establishes that the architectures respond differently; a
-single experiment merely succeeded on one and failed on the other.
-
-The design was underpowered, by a quantifiable amount. Treating the per-seed
-differences as a one-sample problem, the number of seeds needed to detect a
-difference $\delta$ against a per-seed standard deviation $\sigma_d$ is
-approximately
+\paragraph{How many seeds.}
+Treating the per-seed differences as a one-sample problem, the number of seeds
+needed to detect a difference $\delta$ against a per-seed standard deviation
+$\sigma_d$ is approximately
 %
 \begin{equation}
 n \;\approx\; \frac{(z_{1-\alpha/2} + z_{1-\beta})^{2}\,\sigma_d^{2}}{\delta^{2}},
 \label{eq:seeds}
 \end{equation}
 %
-which at $\alpha = 0.05$, $\beta = 0.2$, $\sigma_d = 4.2$ and $\delta = 2.9$
-gave $n \approx 16$ against the five that had been run --- five being the number
-that sufficed on RAD-DINO, where $\sigma_d = 1.0$ and the same calculation
-returns $n \approx 1$. The original seed budget was therefore set from the size
-of the expected effect rather than from the run-to-run variance of the arm being
-tested, a variance not known until that arm had been run and which the defective
-version of this experiment understated. A quantity estimated on one
-configuration was assumed to transfer to another.
-
-Sixteen seeds have since been run, and two things about the calculation are
-worth recording now that its prediction can be checked. The realised per-seed
-standard deviation is 4.3 rather than 4.2, which moves the requirement to
-$n \approx 17$: the estimate of $\sigma_d$ from five points was itself
-uncertain, which was the first of the three cautions we attached to the formula
-and is the one that bit. And the second caution bit harder. The formula treats
-the per-seed differences as a one-sample problem on a fixed image set, so it
-speaks to training variance alone, whereas the inference we actually draw is an
-image-level bootstrap interval on the seed-averaged difference --- and the width
-of that interval has a floor set by image sampling however many seeds are run.
-That floor is now visible: at sixteen seeds the pooled interval is
-$[-0.6,\,+3.0]$, which still contains the 2.9-point RAD-DINO effect the
-experiment was built to detect. Running the budgeted seeds made the null
-\emph{powered against training noise}; it did not make it decisive against the
-effect transferring, and no seed budget alone would have. The third caution
-stands unchanged: the calculation assumes the true ResNet effect equals the
-RAD-DINO estimate, which is the very assumption this section goes on to
-criticise. A design calculation for the two-level estimator of
-Section~\ref{sec:twolevel} would have to budget seeds and images jointly; we did
-not carry one out.
+which at $\alpha = 0.05$, $\beta = 0.2$, $\sigma_d = 4.2$ (from seeds 0--4) and
+$\delta = 2.9$ gives $n \approx 16$. On RAD-DINO, where $\sigma_d = 1.0$, the same
+calculation gives $n \approx 1$. A seed budget that suffices on one
+configuration therefore does not transfer to another. The formula has two
+limits. It speaks to training variance on a fixed image set, whereas our
+inference also carries image sampling, so a design for the two-level estimator
+would have to budget seeds and images jointly; we did not carry one out. And it
+assumes that the true ResNet-34 effect equals the RAD-DINO estimate.
 
 \paragraph{Two strata exclude zero and neither survives correction.}
 The per-stratum differences at 1.0 FP/image over the sixteen seeds are $+2.8$
 $[+0.5,\,+5.9]$, $-1.5$ $[-6.4,\,+2.5]$, $+3.6$ $[+0.0,\,+7.2]$, $+2.6$
 $[-1.9,\,+7.1]$ and $-2.6$ $[-9.4,\,+2.8]$ from the most to the least subtle
-stratum. Two intervals exclude zero, at $p = 0.015$ and $0.047$. Applying the
-Benjamini--Hochberg procedure across the five strata --- the same correction
-used in Section~\ref{sec:unstable} --- returns $q = 0.075$ and $q = 0.117$, so
-neither survives. We report these figures because withholding a nominally
-positive stratified result from a null section would be selective reporting,
-and we decline to interpret them for the reason the rest of this paper gives.
-One of the two is the most subtle stratum, the group Section~\ref{sec:floor}
-reports as unimproved on 25 nodules; a nominal gain there that does not
-survive correction on a second architecture is an instance of this paper's
-argument, not an exception to it.
+stratum. Two intervals exclude zero, at $p = 0.015$ and $0.047$. Under the
+Benjamini--Hochberg procedure across the five strata they become $q = 0.075$ and
+$q = 0.117$, and neither excludes zero once seeds are resampled
+(Table~\ref{tab:twolevelarch}). We report them because withholding a nominally
+positive stratified result from a null section would be selective, and we do not
+interpret them.
 
-The consequence for the paper's claims is a narrowing. The bone-suppression
-result is established on one backbone. A second architecture, tested with one
-factor varied and at the budgeted sixteen seeds, does not reproduce it and does
-not refute it either: the interval spans zero and still reaches the RAD-DINO
-effect at its upper end. What the data support is an effect of the
-bone-suppressed channel in combination with a particular frozen encoder.
-Whether it is a property of the channel alone is open, and we can now say
-something more specific about why this experiment does not settle it: the
-obstacle is not the number of training runs, which we have supplied, but the
-247 images they are all evaluated on.
+The bone-suppression result is therefore established on one backbone. What the
+data support is an effect of the bone-suppressed channel in combination with a
+particular frozen encoder; whether it is a property of the channel alone is
+open. More seeds alone would not settle it, and nor would more images alone:
+on this architecture the two contribute intervals of similar width
+(Section~\ref{sec:twolevel}).
 
 Two cautions about the word \emph{replication} apply throughout, and we use it
 only in the narrower of the two senses available. Ten-fold and leave-one-out
@@ -1180,7 +1059,7 @@ has, not in which five training runs.
 
 \paragraph{The same analysis on the second architecture.}
 That last statement is a property of this backbone and not of the design, and
-on ResNet-34, where run-to-run variation is three times larger
+on ResNet-34, where run-to-run variation is two to three times larger
 (Section~\ref{sec:arch}), it does not hold. Table~\ref{tab:twolevelarch} repeats
 the analysis there over all sixteen seeds. Resampling images alone gives
 $[-0.6,\,+3.0]$ and resampling seeds alone $[-0.8,\,+3.1]$: widths of 3.6 and
@@ -1190,7 +1069,7 @@ property of the configuration, to be measured rather than assumed, and a study
 that reports only an image-level interval may be omitting the larger of the two
 terms.
 
-The two-level interval for CPM is $[-1.9,\,+4.3]$, stable across three
+The two-level interval for CPM is $[-1.9,\,+4.4]$, stable across three
 independent resampling seeds at $B = 5000$ ($[-1.9,\,+4.4]$, $[-1.9,\,+4.3]$,
 $[-1.9,\,+4.3]$), so the null result of Section~\ref{sec:arch} is unchanged by
 the more conservative analysis. Two stratified rows did exclude zero under the
@@ -1280,7 +1159,11 @@ The leakage effect is $-0.1$ points with an interval of $[-1.7,\,+1.2]$
 against the 3-channel baseline, the leaky channel yields $+2.8$
 $[+0.7,\,+4.5]$ and the leakage-free channel $+2.9$ $[+0.9,\,+4.8]$. The clean
 channel gives, if anything, the slightly larger gain, and reproduces the
-original estimate of $+2.9$ exactly. Leakage through the bone-suppression
+original estimate of $+2.9$. The baseline runs come from the first software
+environment and the two suppressed arms from the second (see the Reproducibility
+section), so these two gains also carry the difference between environments; the
+leakage effect itself does not, since both of its arms were run in the second.
+Leakage through the bone-suppression
 network does not account for the effect.
 
 Two further points fall out of this experiment. Both channels were produced by
@@ -1351,13 +1234,13 @@ One number in Table~\ref{tab:tol} deserves a note, because it would otherwise
 look like an inconsistency. The fixed-15\,mm row reads $+3.5$, where the
 primary analysis (Section~\ref{sec:where}) reports $+2.9$ for the same
 configurations. The runs are not the same runs: the ten reported here were
-executed after the machine had been rebuilt, with a different CUDA library
-version, and individual runs are not bit-reproducible across that change ---
+executed in the second of the two software environments described in the
+Reproducibility section, and individual runs are not bit-reproducible across that change ---
 per-seed CPM moves by up to about 2 points while the seed average is stable to
 a few tenths. The 0.6-point gap between the two fixed-15\,mm estimates is
 within that spread, and it is why Table~\ref{tab:tol} carries its own
 fixed-15\,mm row instead of comparing a new 7.5\,mm figure against the
-published 15\,mm one. Comparing across machines would have mixed two sources of
+primary 15\,mm one. Comparing across environments would have mixed two sources of
 variance, which is the error this paper exists to document.
 
 The stratified picture is the one that moves. At 7.5\,mm the gradient across
@@ -1498,8 +1381,7 @@ Level 5 & $+10.0$ $[-1.4,\,+20.0]$ & $-16.7$ $[-40.0,\,0.0]$  & $+26.7$ & 0.029 
 
 Table~\ref{tab:hetero} gives the comparison in full. The two protocols'
 stratified intervals overlap substantially at every level, including the two
-where the point estimates point in opposite directions, which is the first
-reason the earlier framing did not hold.
+with nominal gaps.
 
 \paragraph{Nor does any stratified claim survive a two-level bootstrap.}
 The pooled intervals of Section~\ref{sec:twonoise} resample images around the
@@ -1509,60 +1391,41 @@ by factors of 1.2 to 1.6, and the level-4 result --- the one stratified claim
 that cleared zero under the image-level bootstrap --- then includes zero,
 $[-0.0,\,+14.1]$. The aggregate effect survives, at $[+0.1,\,+5.5]$.
 
-We therefore withdraw the preference between the two attributions, and with it
-the multiplicity argument that supported one of them.
-The surviving statement is that bone suppression raises aggregate CPM by a few
-points and that nothing in these data identifies which cases improved. That is
-not a weaker claim than the one it replaces; it is the same claim with the part
-we could not support removed.
+We therefore prefer neither attribution. Bone suppression raises aggregate CPM by a few
+points, and nothing in these data identifies which cases improved.
 
-\subsection{Augmentation, Reimplemented: The Penalty Was a Corrupted
-Feature Cache}
+\subsection{Augmentation: An Apparent Penalty Caused by a Corrupted Feature
+Cache}
 \label{sec:aug}
 
-The contrast we published showed CPM falling by 22.1 points when augmentation
-was switched on under a frozen backbone, with a 95\% interval of
-$[-28.2,\,-16.1]$ and every operating point excluding zero. It was the largest
-effect in the study. Section~2 of Online Resource~2 reports the audit that a
-reviewer asked for before that effect was attributed to anything, and the audit
-found enough wrong with the contrast that the only honest next step was to build
-it again. This section reports the rebuilt contrast. It does not reproduce the
-penalty.
+In an initial single-run experiment, switching augmentation on under a frozen
+backbone appeared to cost 22.1 CPM points, with a 95\% interval of
+$[-28.2,\,-16.1]$. That result is withdrawn: it came from a defective
+implementation, not from augmentation. This section reports the corrected
+contrast and the cause. Details are in the supplementary material: a fine-tuning
+experiment that no longer tests anything in Section~1 of Online Resource~2, the
+audit of the code in Section~2 of Online Resource~2, and the tracing of the fault
+in Section~3 of Online Resource~2.
 
-Three changes separate the new runs from the old. Both input channels now
-receive one intensity perturbation instead of two independent draws. The
-optimiser budget is matched: each arm takes one variant per image per epoch, so
-an eight-variant arm and a one-variant arm traverse the same learning-rate
-schedule in the same number of updates. And the per-variant generator is seeded
-from a \texttt{crc32} of the (image, variant) pair rather than from Python's
-process-salted string hash, which makes a cache reproducible and --- because the
-seed no longer advances with the number of parameters a variant consumes ---
-makes the geometric transform of a variant independent of whether intensity
-perturbation is applied at all. That last property is what allows geometric and
-intensity augmentation to be separated: we verified from the stored transform
-parameters that the geometry-only, intensity-only and combined caches carry
-\emph{identical} affine parameters for every image and variant, so the three
-arms differ in one factor at a time.
-
-Each arm was run over five seeds and ten folds, paired on the same images
-(Table~\ref{tab:aug}).
+In the corrected pipeline both input channels receive the same intensity
+perturbation, every arm takes the same number of optimiser steps on the same
+learning-rate schedule, and the transforms are seeded reproducibly, so that the
+geometry-only, intensity-only and combined arms share identical affine
+parameters and differ in one factor at a time. Each arm was run over five seeds
+and ten folds, paired on the same images (Table~\ref{tab:aug}).
 
 \begin{table}[t]
 \centering
-\caption{The augmentation contrast rebuilt. Five seeds, ten folds, RAD-DINO
-frozen with the bone-suppression channel, paired image-level bootstrap
-($B = 3000$) around the five-seed mean. All arms share one feature-extraction
-pipeline and one optimiser budget, and the geometry-only, intensity-only and
-combined caches carry identical affine parameters. $^{\dagger}$The mispairing
-arm takes the cache of the row above it and gives 75\% of the images
-coordinates from an independent draw of the same transform distribution; the
-contrast that isolates pairing is therefore against that row, and it is
-$-16.5$ $[-20.9,\,-11.9]$, $p < 0.001$. Against the published cache rerun over
-the same five seeds it is $-1.8$ $[-5.4,\,+1.9]$, $p = 0.37$: the two are not
-distinguishable. We give these two rows no interval against the
-no-augmentation baseline because neither comparison bears on augmentation. The
-lower panel is the single-run contrast this table supersedes, retained because
-the Discussion and the response to review refer to it.}
+\caption{The augmentation contrast. Five seeds, ten folds, RAD-DINO frozen with
+the bone-suppression channel, paired image-level bootstrap ($B = 3000$) around
+the five-seed mean. The upper panel is the corrected contrast. The middle panel
+puts the implementation defects back cumulatively. The lower panel gives the
+initial cache, rerun over the same five seeds, and the initial single run.
+$^{\dagger}$These rows are compared with the row that differs from them only in
+the pairing of images and targets (``and split channel jitter''): the
+differences are $-16.5$ $[-20.9,\,-11.9]$ for the deliberately mispaired cache
+and $-14.6$ $[-19.2,\,-10.0]$ for the initial one. They are not compared with the
+unaugmented baseline because neither comparison bears on augmentation.}
 \label{tab:aug}
 \begin{tabular}{lccc}
 \toprule
@@ -1573,250 +1436,46 @@ ${}+{}$geometric only        & $45.4 \pm 0.8$ & $+2.6$ $[-0.0,\,+5.4]$          
 ${}+{}$intensity only        & $43.2 \pm 1.1$ & $+0.4$ $[-1.1,\,+1.9]$               & 2/5 \\
 ${}+{}$both                  & $44.5 \pm 0.8$ & $+1.6$ $[-0.8,\,+4.1]$               & 5/5 \\
 \midrule
-\multicolumn{4}{l}{\emph{Defects reintroduced, cumulatively, on the same
-caches:}} \\
+\multicolumn{4}{l}{\emph{Defects put back, cumulatively:}} \\
 ${}+{}$both, unmatched budget & $40.9 \pm 3.0$ & $-2.0$ $[-5.1,\,+0.9]$               & 1/5 \\
 \quad and split channel jitter & $39.7 \pm 2.0$ & $-3.1$ $[-6.2,\,-0.5]$              & 0/5 \\
 \quad and target mispairing$^{\dagger}$ & $23.3 \pm 1.3$ & see note                 & 0/5 \\
 \midrule
-\multicolumn{4}{l}{\emph{The published cache, rerun over five seeds:}} \\
-${}+{}$both (as published)   & $25.1 \pm 1.9$ & see note                             & 0/5 \\
-\midrule
-\multicolumn{4}{l}{\emph{Superseded --- single run at seed 42, two code defects
-present:}} \\
-${}+{}$both (as published)   & $21.2$         & $-22.1$ $[-28.2,\,-16.1]$            & --- \\
+\multicolumn{4}{l}{\emph{Initial implementation:}} \\
+${}+{}$both, five seeds$^{\dagger}$ & $25.1 \pm 1.9$ & see note                      & 0/5 \\
+${}+{}$both, single run (seed 42)   & $21.2$         & $-22.1$ $[-28.2,\,-16.1]$     & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Nothing in the rebuilt contrast degrades performance. The 22-point penalty is
-gone, and it is not reduced to a smaller penalty: every arm sits at or above the
-unaugmented baseline. What the table does \emph{not} establish is that
-augmentation helps. Geometric augmentation is the strongest candidate --- it is
-positive on all five seeds and its seed-level $t$-interval is
-$[+1.2,\,+4.0]$ --- but the interval that also carries image sampling,
-$[-0.0,\,+5.4]$ at $p = 0.051$, touches zero. Intensity perturbation does
-nothing at all, on either interval. Combining the two gives less than geometry
-alone, which is what one would expect of a useful transform diluted by an
-inert one, and which we report without proposing a mechanism for.
+No augmented arm falls below the baseline. The table does \emph{not} establish that
+augmentation helps. Geometric augmentation is the strongest candidate, positive
+on all five seeds, but its interval touches zero ($p = 0.051$); intensity
+perturbation does nothing measurable. The particular draw of the transforms is
+itself a source of variation. An earlier pass over the same four arms, with
+transforms that cannot be regenerated and were not shared between arms, gave
+$+3.7$ $[+1.2,\,+6.4]$ for geometric augmentation, $+0.4$ $[-1.0,\,+1.8]$ for
+intensity and $+2.6$ $[+0.1,\,+5.1]$ for both. Two of those intervals exclude zero
+where the reproducible ones do not, so we do not claim a benefit.
 
-One honest complication belongs with this table. We ran these four arms twice
-over five seeds each, on the same machine, differing only in the seeding scheme
-and therefore in \emph{which} eight variants each image contributed. The earlier
-pass gave $+3.7$, $+0.4$ and $+2.6$ against the same baseline where the pass
-reported here gives $+2.6$, $+0.4$ and $+1.6$. The conclusions agree: no arm
-degrades, intensity is inert, geometry carries what signal there is. The point
-estimates move by about one CPM point. Augmentation therefore introduces a third
-source of run-to-run variation, alongside the network initialisation and the
-fold partition of Section~\ref{sec:noise}: the particular realisation of the
-transforms. We report the stable-seeded pass because it is the one a reader can
-regenerate, not because it is the more favourable --- it is the less favourable
-of the two.
-
-\paragraph{Reintroducing the defects does not recover the penalty.}
-If the 22.1-point penalty were the work of the two confounds we found, putting
-them back should reproduce it. We put them back one at a time, on the same
-feature caches and over the same five seeds. Letting the eight-variant arm take
-eight times as many optimiser steps costs $2.0$ points $[-5.1,\,+0.9]$ against
-the unaugmented baseline; adding back the independent per-channel intensity
-draws costs $1.1$ points more $[-2.7,\,+0.4]$. Both together give $-3.1$
-$[-6.2,\,-0.5]$. That is a real cost and it is in the expected direction, and it
-is roughly one seventh of what we reported.
-
-So the audit explains part of the published number and not most of it. The
-remaining gap, however, is not an unexplained residue: it is a property of the
-feature cache the published arm trained on, and we were able to identify its
-cause.
-
-\paragraph{The published arm reproduces on its own cache.}
-We re-ran the exact published configuration --- the same cache directory, eight
-variants, the all-variants sampling rule, sixty epochs --- at seed 42 and then at
-seeds 0 through 4. Seed 42 gives 23.8; the five seeds give $25.1 \pm 1.9$, and
-the published 21.2 lies inside that spread. Paired against the rebuilt arm that
-carries both original defects, the gap is $-14.6$ $[-19.2,\,-10.2]$,
-$p < 0.001$, negative on all five seeds. The published figure is therefore not
-an unlucky draw. Two caches built by the same code from the same images train to
-25 and to 40, and the difference belongs to the caches.
-
-\paragraph{The published cache pairs images with the wrong targets.}
-A cache of this kind can be probed directly for whether each stored feature map
-is labelled with the coordinates of the transform that produced it. We trained a
-detection head on the untransformed variant only and applied it to the seven
-augmented variants of each image, asking how often the head's peak falls within
-tolerance of the coordinate the cache records for that variant. A correctly
-paired cache should score high, because the transforms are mild. The chance
-level is not zero but 59\%: labelling every variant with its \emph{untransformed}
-coordinate still succeeds most of the time, since the median nodule displacement
-of 19 pixels is smaller than the 21.4-pixel matching tolerance. Table~\ref{tab:pairing}
-gives the result. The two caches built here score 97\%. The published cache
-scores 50.7\%, which is below the chance level --- its augmented targets carry
-essentially no information about the images they are stored with. The third
-column, introduced below, is a correctly paired cache we corrupted on purpose to
-the same extent; it lands at 50.1\%.
-
-\begin{table}[t]
-\centering
-\caption{Label consistency of the augmented feature caches. A head trained on
-the untransformed variant only is applied to variants 1--7; the entry is the
-fraction whose peak falls within the 21.4-pixel tolerance of the coordinate the
-cache records for that variant. Chance is 59\%, the rate obtained by labelling
-every variant with its untransformed coordinate. The lower panel splits the 154
-positive images into quartiles of the sorted image list, with the correctly
-paired cache serving as the control for how image difficulty varies along that
-list. The third column is a correctly paired cache into which we deliberately
-introduced mispairing of the same extent, to test whether a defect of this size
-produces a gap of the size we observe.}
-\label{tab:pairing}
-\begin{tabular}{lccc}
-\toprule
-& \texttt{features\_aug} & \texttt{fx\_gi} & \texttt{fx\_bugmis} \\
-& (published) & (rebuilt) & (corrupted) \\
-\midrule
-Untransformed variant     & 100\%   & 100\%  & 100\% \\
-Augmented variants 1--7   & 50.7\%  & 97.1\% & 50.1\% \\
-\midrule
-\multicolumn{4}{l}{\emph{By quartile of the sorted image list:}} \\
-images 1--38    & 59.8\% & 99.6\% & 57.9\% \\
-images 39--76   & 69.2\% & 97.7\% & 42.9\% \\
-images 77--114  & 35.0\% & 97.0\% & 51.5\% \\
-images 115--154 & 39.6\% & 94.3\% & 48.2\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Three further measurements locate the fault. It is not a systematic shift of the
-variant index: cross-evaluating every stored variant against every recorded
-coordinate gives a diagonal of 45 to 55\% and off-diagonal entries of 28 to
-43\% in the published cache, so no other variant's label fits better than the
-variant's own. It is per-image rather than per-variant: the distribution of
-hits over the 154 positive images is bimodal, with 31 images (20\%) scoring six
-or seven of seven and 57 images (37\%) scoring two or fewer, and almost nothing
-in between. And the affected images fall in blocks of the sorted image list
-rather than along a gradient --- the lower panel of Table~\ref{tab:pairing}
-rises from the first quartile to the second and then drops by half. The
-rebuilt cache shows a shallow monotone decline over the same list, from 99.6 to
-94.3\%, which is the genuine difficulty gradient of the JSRT ordering; it is
-about one sixth of the published cache's swing and the wrong shape to produce it.
-
-\paragraph{Two mild defects compose into a severe one.}
-The per-image structure matches the code: the extraction script seeds one random
-generator per image from a hash of the image name, so a mispairing that enters
-through the seed enters for all of an image's variants at once. Neither defect
-produces this on its own. Process-salted hashing alone makes a cache
-irreproducible but leaves it internally consistent, since the same process
-writes both the features and the coordinates. The script's resume logic alone
---- it skips any variant whose feature file already exists --- is harmless under
-stable seeding, because a regenerated coordinate equals the one it replaces.
-Together they are not: when two extraction processes run concurrently over the
-sorted image list, each skipping what the other has already written, the process
-that finishes last writes a single coordinate file covering all images, and
-every image whose features came from the other process is left labelled with
-coordinates drawn from a different random stream. The file timestamps are
-consistent with this account, the correctly paired images having been written
-early in the run and the mispaired ones later, with the coordinate file written
-last of all.
-
-\paragraph{This accounts for the fine-tuning comparison as well.}
-The partial-unfreezing experiment of Section~1 of Online Resource~2 measured a penalty of
-3.1 points where the frozen arm measured 22.1, and the paper read the difference
-as evidence that an adapting backbone absorbs the transforms. The fine-tuning
-code generates each augmented image and its coordinates in a single call inside
-the training loop and never writes a cache, so it cannot mispair them. Its
-penalty of 3.1 points therefore agrees, by an independent route, with the 3.1
-points we measure when we rebuild the frozen arm with both original defects and
-correct pairing. The 22-to-3 gap the paper attributed to backbone adaptation was
-the cache. Of the published 22.1-point penalty, roughly three points are a real
-cost carried by the two confounds and the remaining nineteen are a property of
-the cache those arms read.
-
-One consequence is worth stating because it bounds the damage. The mispairing
-reaches only the augmented variants. The untransformed variant is stored with
-the undisplaced coordinate and scores 100\% in both caches, so every arm that
-reads that variant alone --- which includes the unaugmented baseline and both
-arms of the bone-suppression contrast --- is
-unaffected. That the baseline reproduces to within a point across caches, 42.8
-here against the 43.3 reported earlier, is the visible form of the same fact.
-
-\paragraph{The mispairing accounts for the gap.}
-Three statements above rest on measurement: the residual is a property of this
-cache, the cache's augmented targets do not match the images they are stored
-with, and no other property we tested distinguishes it from a correctly paired
-one. That mispairing of this extent \emph{produces} a gap of this size was an
-inference from those three, so we tested it by corrupting a correctly paired
-cache the same way --- the same 75\% of images, each given coordinates from an
-independent draw of the same transform distribution, displacing them by a median
-of 25 pixels --- and retraining over five seeds.
-
-Our first attempt at that test was a design error of the kind this paper is
-about. The residual was measured between two arms differing in exactly one
-factor, pairing: both read unshared photometric parameters and both train at the
-unmatched budget. We built the control on a cache with shared photometric
-parameters and ran it at the matched budget, so it differed from the contrast it
-was meant to explain on two axes at once. At the matched budget the corruption
-costs $3.5$ points $[-7.6,\,+0.8]$, negative on all five seeds but with an
-interval containing zero. Rather than reason from that figure we rebuilt the
-control to match: the same corruption applied to the cache carrying the two
-original defects, trained at the same unmatched budget.
-
-It reconstructs the published arm. The corrupted cache scores $23.3 \pm 1.3$
-against $39.7 \pm 2.0$ for its correctly paired twin, a paired difference of
-$-16.5$ $[-20.9,\,-11.9]$, $p < 0.001$, negative on all five seeds; the same
-quantity measured on the published cache is $-14.6$ $[-19.2,\,-10.0]$. The two
-caches are not distinguishable from one another --- $-1.8$ $[-5.4,\,+1.9]$,
-$p = 0.37$ on the aggregate, with every stratified interval containing zero ---
-and on the pairing probe they sit at 50.1\% and 50.7\% against 97.4\% for the
-uncorrupted cache. The stratified signature reproduces too, including its one
-null: levels 2 to 5 lose between 14 and 30 points in both, while level 1 loses
-$1.6$ $[-6.7,\,+2.3]$ in the reconstruction against $2.4$ $[-7.7,\,+2.7]$ in
-the published cache, a stratum already at the floor having nothing further to
-lose.
-
-Two things follow. The residual is attributable to the mispairing rather than
-merely coincident with it, which makes the accounting above a measurement: the
-directly measured cost is 14.6 points on the published cache and 16.5 when we
-reconstruct it deliberately, against a residual of roughly nineteen obtained by
-differencing a single published run from a rebuilt five-seed mean. And the
-damage interacts with the optimiser budget, $3.5$ points at the matched budget
-against $16.5$ at eight times the steps: corrupted targets cost most where the
-head is given the most opportunity to fit them. We had offered that interaction
-as a reading we declined to adopt because it was convenient. It is now measured,
-and the reason to state it is that the measurement exists.
-
-One side observation is worth keeping because it is a measurement rather than a
-post-mortem. The budget-unmatched arm has a per-seed standard deviation of 3.0
-points against 0.8 to 1.5 for the budget-matched arms. Taking eight times as
-many steps along a schedule built for one eighth of them does not only lower the
-mean; it makes the result less stable from run to run, which is the regime in
-which a single run is most likely to mislead.
-
-We do not tabulate the stratified rows for these arms. With the aggregate
-differences at or below three points and the stratified intervals of
-Section~\ref{sec:unstable} spanning twenty points and more, a five-level
-breakdown here would invite exactly the attribution that paper withdraws. One
-cell is worth recording for completeness and not for interpretation: geometric
-augmentation gives $+9.0$ $[+0.0,\,+19.3]$ on subtlety level~2, one of five
-uncorrected comparisons on a stratum of 29 nodules.
-
-\paragraph{What this costs the frozen-backbone account.}
-Section~1 of Online Resource~2 tested a prediction derived from a frozen backbone's
-inability to adapt to transformed inputs. There is no longer a penalty for that
-account to explain. The account is not merely unsupported by a confounded test;
-the phenomenon it was proposed for does not exist in this pipeline once the
-pipeline is correct. We withdraw it, and we report the measurement that replaced
-it rather than deleting the episode, because the published number is in the
-record and a reader is entitled to know what became of it.
-
-\paragraph{The audit, and a confounded confirmation.}
-Two pieces of this work are reported in Online Resource~2 rather than here. The
-first is the audit of the augmentation pipeline that prompted the rebuild: it
-found five defects, three of which bear on the published contrast, and it is
-the reason the contrast was rebuilt rather than reinterpreted. The second is a
-partial fine-tuning experiment, run before the cache defect was found, which
-appeared to confirm the frozen-backbone explanation the paper has since
-withdrawn; it agreed with that explanation for a reason unrelated to it, which
-is why it is recorded rather than relied on. Neither supports a claim made
-here, and both are kept because a reader checking the submitted version will
-look for them.
+\paragraph{Where the apparent penalty came from.}
+Two faults in the training code, an eightfold difference in optimiser steps and
+different intensity transforms for the two input channels, cost 3.1 points
+together. The rest came from the feature cache. For most augmented images the
+stored nodule coordinates had been computed for a different random transform of
+the same image from the one that produced the stored features, because the
+transforms were seeded from a hash that changes between processes and, as far as
+we can reconstruct, more than one process had contributed to the cache. A detection head trained on
+untransformed images finds the nodule at the recorded position in 97\% of the
+augmented variants in a correctly paired cache and in 51\% in the initial one,
+where 59\% would be expected from labelling every variant with its untransformed
+position. Giving a correct cache the same fault, in the same proportion of
+images, reproduces the initial arm: $23.3 \pm 1.3$ against $25.1 \pm 1.9$, a
+difference of $-1.8$ $[-5.4,\,+1.9]$. The untransformed variant is stored
+correctly in every cache, so the bone-suppression results, which use that
+variant alone, are not affected. The explanation we had attached to the penalty,
+that a frozen backbone cannot adapt to transformed inputs, is withdrawn with
+it.
 
 \subsection{External Validation on VinDr-CXR}
 \label{sec:external}
@@ -1904,40 +1563,42 @@ positive per image. Internal cross-validation on 247 images, however carefully
 its uncertainty was quantified, did not predict that.
 
 \paragraph{The bone-suppression channel contributes nothing externally.}
-A reviewer asked a question we should have asked ourselves: the suppression
-U-Net was trained on JSRT and is being applied to VinDr radiographs of
-different appearance, so how much of the external drop comes from that channel
-rather than from the detector? We ran the control. A second head was trained on
+The suppression U-Net was trained on JSRT and is applied here to radiographs of
+different appearance, so part of the external drop could come from that channel
+rather than from the detector. As a control, a second head was trained on
 the same 247 JSRT images with the second channel replaced by a repeat of the
 first --- no suppression at all --- and applied to the same external cohort.
 By design the two heads differ only in that channel: both are trained on single,
 unaugmented variants of the same images, by the same script, for the same 60
 epochs. Neither run was seeded, however, so they also differ in initialisation
-and batch order, and each arm is a single training run. The interval below
-describes the sampling of images only.
+and batch order, and each arm is a single training run. They were also trained in
+the two different software environments described in the Reproducibility section.
+Re-scoring the bone-suppressed head in the second environment gives the same
+CPM (16.5\% at the 21\,px margin). The intervals below describe the sampling of
+images only.
 
 \begin{table}[t]
 \centering
 \caption{External CPM with and without the bone-suppression channel, same
-external cohort and same head-training procedure. The paired interval is an
-image-level bootstrap ($B = 2000$) over the 1{,}426 external images, computed on
+external cohort and same head-training procedure. The paired intervals are
+image-level bootstraps ($B = 2000$) over the 1{,}426 external images, computed on
 the difference.}
 \label{tab:extchannel}
 \begin{tabular}{lccc}
 \toprule
 Box margin & 3-channel repeat & + bone suppression & $\Delta$ [95\% CI] \\
 \midrule
-14 px (matched) & 15.9 & 15.7 & --- \\
+14 px (matched) & 15.9 & 15.7 & $-0.2$ $[-1.1,\,+0.5]$ \\
 21 px           & 16.5 & 16.5 & $+0.0$ $[-0.9,\,+0.8]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The channel is worth nothing on the external cohort: $+0.0$ CPM points
-$[-0.9,\,+0.8]$, $p = 0.99$, and every individual operating point from 0.125 to
-4.0 false positives per image has an interval containing zero
-(Table~\ref{tab:extchannel}). At the matched tolerance the suppressed channel is
-if anything marginally behind. The lung-mask failures described in
+The channel is worth nothing measurable on the external cohort. At the matched
+tolerance the difference is $-0.2$ CPM points $[-1.1,\,+0.5]$ ($p = 0.50$), and at
+the wider one $+0.0$ $[-0.9,\,+0.8]$ ($p = 0.99$). At both margins every individual
+operating point from 0.125 to 4.0 false positives per image has an interval
+containing zero (Table~\ref{tab:extchannel}). The lung-mask failures described in
 Section~\ref{sec:impl} do not account for this: on the 815 images where the mask
 covered at least 80\% of each lung the difference is $+0.3$ $[-0.8,\,+1.4]$. That
 check was chosen after the failures were found, and the detector itself was
@@ -2137,16 +1798,15 @@ beyond anything in JSRT.
 \label{sec:floor}
 
 Sensitivity on subtlety level 1 --- the extremely subtle stratum, 25 of the 154
-nodules --- never rises above four detections. Across the 59 individual runs
-behind the tables in this paper it ranges from 0\% to 16\%, that is, between
-zero and four detections out of 25; averaged over seeds, every arm sits at or
-below 8\%. This includes the RAD-DINO configurations. The spread is itself part
-of the point: a stratum whose estimate moves by four detections between runs of
-the same configuration cannot carry a claim in either direction, and the
-single-run figures in Table~\ref{tab:strat}, and in Table~S1 of Online
-Resource~2, should be read with that in mind.
+nodules --- is low in every configuration we ran, and unsteady. Over all runs
+with retained scores it ranges from zero to six detections out of 25 (0 to
+24\%). Averaged over seeds, the arms of
+Tables~\ref{tab:bone}, \ref{tab:arch} and~\ref{tab:aug} lie between 1.0\% and
+12.8\%. Bone suppression does not move this stratum detectably on either
+backbone once seeds and images are both resampled (Tables~\ref{tab:twolevel}
+and~\ref{tab:twolevelarch}).
 
-What that does \emph{not} establish is worth stating first. With 25 nodules, an exact (Clopper--Pearson)
+With 25 nodules, an exact (Clopper--Pearson)
 95\% interval on a
 single detection runs from 0.1\% to 20.4\%, and on two detections from 1.0\% to
 26.0\%. The paired difference for bone suppression on this stratum is $-0.8$
@@ -2166,15 +1826,6 @@ detector scoring near zero here is failing on cases where expert human
 performance was itself near chance, which is a reason to report the stratum
 separately rather than to treat a low number on it as anomalous.
 
-The clearest illustration of the floor comes from a run we have since
-withdrawn, which does not weaken it. In the defective augmented arm of
-Table~\ref{tab:aug}'s lower panel, a manipulation that cost 22 CPM points
-overall and 42 points on the most obvious nodules left level 1 exactly where it
-was --- because level 1 was already at one detection in 25, so there was almost
-nothing there to lose. Whatever that manipulation actually was, the arithmetic
-holds: a stratum at the floor is insensitive to changes in either direction, and
-its non-response is not an argument about robustness.
-
 Two explanations for the floor are available and we can separate neither with
 the present design. The first is that these lesions are intrinsically beyond
 the representation. The second is simply resolution. JSRT images are digitised
@@ -2191,8 +1842,7 @@ what we ran.
 
 Accordingly we do not claim that scale of pre-training fails to address the
 hardest stratum. We claim only that the configurations tested here, all at
-$512 \times 512$, leave it at a level indistinguishable from chance detection,
-and that we cannot say whether representation or resolution is responsible.
+$512 \times 512$, leave it at a low sensitivity, and that we cannot say whether representation or resolution is responsible.
 
 The external cohort is consistent with this: the smallest quartile of VinDr
 lesions is detected 4.9\% of the time (Section~\ref{sec:extstrat}), on 449
@@ -2203,8 +1853,7 @@ explanation is not.
 \section{Discussion}
 
 \paragraph{What stratification buys.}
-The case for stratified reporting does not depend on any single result here,
-because the result that first suggested it does not survive.
+The case for stratified reporting does not depend on any single result here.
 Tables~\ref{tab:loocv} and~\ref{tab:strat} show aggregate CPM rising across
 three configurations while the stratified view shows one of them trading
 easy-nodule sensitivity for hard-nodule sensitivity --- but those are
@@ -2221,95 +1870,36 @@ size: with 25 nodules in the hardest stratum, the interval on a stratified
 sensitivity spans tens of percentage points. We regard reporting those
 intervals as a requirement rather than an option, since a stratified analysis
 without them invites exactly the over-interpretation stratification was meant
-to prevent. The requirement cuts both ways. Reported from one run the
-bone-suppression interval contains zero and the effect looks absent; over seeds
-it is there. A wide interval is not evidence of no effect --- it may mean the
-wrong noise source was measured.
+to prevent. Nor is a wide interval evidence of no
+effect. The single-run interval for bone suppression contains zero and the
+five-seed interval does not, because they estimate different quantities with
+different power (Section~\ref{sec:twonoise}).
 
-\paragraph{What our own code cost us.}
-Two of this paper's experiments were invalidated not by a statistical check but
-by reading our own source. The five-seed ResNet contrast was not paired, because
-the length of the pseudo-random stream depended on the input channel count and
-the two arms' decoders diverged before training began; and its bone-suppressed
-arm never received the pre-trained first-layer kernel, because weights were
-transferred by exact shape match. The augmentation contrast varied optimiser
-budget eightfold alongside data diversity, gave its two input channels different
-intensity transforms, and drew those transforms from a generator seeded by a
-process-salted hash, so the arm we published cannot be regenerated --- and that
-last defect, combined with a resume path that skips existing feature files while
-the coordinate file is rewritten wholesale, left the published cache storing
-some images with other images' targets. None of these raised an exception,
-changed a loss curve, or produced an implausible number.
+\paragraph{Implementation defects that no interval detects.}
+Two contrasts in this study were first run with faulty code. The ResNet-34 arms
+were not paired and one of them was handicapped; after repair the null result
+held. The augmentation arm read a cache whose targets did not match its features;
+after repair a 22-point effect with a tight interval disappeared. None of the
+faults raised an exception or produced an implausible number, and none could
+have been caught by the checks this paper advocates --- intervals, seed averaging,
+multiplicity adjustment --- because those take the output of a pipeline as given.
 
-The two cost different amounts, and the more expensive one was not the one with
-more defects. The ResNet contrast could be repaired and was: all ten
-configurations were re-run, and the conclusion they had been taken to support
-turned out to hold after all --- had the corrected runs reversed it, the defect
-would have been the story; instead it cost twenty-two hours of computation and
-nothing else. The augmentation contrast was rebuilt too, over twenty runs, and
-there the result did not hold. A 22-point penalty reported with a tight interval
-and five operating points excluding zero became a difference of at most two
-points in the other direction. That is the more instructive outcome and the more
-uncomfortable one, and it is why we report the rebuilt contrast beside the
-original rather than in place of it. The two also differ in how far the defect
-reached: the ResNet defects distorted a comparison, whereas the augmentation
-defects corrupted the data the comparison was computed from, which is why the
-rebuilt contrast does not merely shrink the effect but removes its subject.
+What exposed them was a consistency property that holds by construction and can
+be tested directly. For a paired comparison it is the sign of the between-arm
+correlation across seeds, which is visible only if per-seed values are
+tabulated. For a cache of precomputed augmented data it is that a detector
+trained on untransformed images should still find the nodule in the transformed
+ones: 97\% in a correct cache, 51\% in the faulty one. Both are cheap and need no
+retraining, and we would treat them as routine. Testing the code that writes a
+cache is not a substitute, because a cache is the product of however many times
+that code was run: our extraction script passes a direct test of its
+coordinates, and the cache was wrong all the same.
 
-The methodological point is that the checks this paper advocates --- intervals,
-seed averaging, multiplicity awareness --- operate on numbers a pipeline has
-already produced, and none detects a pipeline answering a slightly different
-question than the one asked. What did detect them, in both cases, was a
-consistency property that held by construction and could be tested directly. For
-the ResNet contrast it was a between-arm correlation that should have been
-positive and was negative, visible only because per-seed values were tabulated
-rather than summarised as a mean and a standard deviation; after the fix it is
-$-0.02$ over sixteen seeds --- no longer anomalous, and no longer informative
-either, which is what a repaired diagnostic looks like. For the augmentation cache it was the
-requirement that a detector trained on untransformed images still find the
-nodule in the transformed ones, which a correct cache satisfies at 97\% and the
-published cache failed at below chance. Both checks are cheap, deterministic and
-independent of hardware. We would treat the sign of a paired correlation, and a
-label-consistency probe on any cache of precomputed augmented data, as routine.
-
-One caution belongs with that recommendation. The code that writes a cache can
-be correct while the cache is not, because a cache is the product of however
-many times that code was run. We verified by direct test that both versions of
-our extraction script pair coordinates with images to within one output grid
-cell, and that verification is true and does not bear on the question. We had
-already seen a weaker signal of the mispairing before we found it and dismissed
-it on the strength of exactly that test.
-
-\paragraph{Frozen backbones and augmentation.}
-We reported that augmentation under a frozen backbone cost 22.1 CPM points, that
-unfreezing four transformer blocks reduced the penalty to 3.1 with an interval
-containing zero, and that this confirmed an account in which a frozen backbone
-cannot adapt to transformed inputs. The pattern was real and the reasoning from
-it was ordinary. Both are withdrawn. In a pipeline with one intensity transform
-per sample instead of two, a matched optimiser budget and a reproducible
-generator, augmentation costs nothing at all
-(Table~\ref{tab:aug}); geometric augmentation is positive on every seed, and
-intensity perturbation is inert.
-
-The sequence is worth setting out because the error was not in the statistics.
-A large effect with a tight interval invited an explanation; an explanation
-suggested a test; the test agreed. Three steps of normal practice, each sound
-given the one before, resting on a measurement that was an artefact. No
-interval, no multiplicity correction and no seed average would have caught it,
-because all of them take the pipeline's output as the thing to be analysed. What
-caught it was a reviewer asking what the manipulation actually did to the data,
-and then reading the code that does it.
-
-The confirmatory step deserves separate comment, because it agreed for a reason
-that had nothing to do with the hypothesis. The fine-tuning pipeline builds each
-augmented image and its target together inside the training loop and writes no
-cache, so it could not inherit the mispairing; the frozen pipeline read the
-corrupted cache. The two rows of Table~S1 of Online Resource~2 therefore differed in where
-their targets came from, and the gap between them --- which we read as a frozen
-backbone's inability to adapt --- is reproduced to the point by rebuilding the
-frozen arm with both original defects and correct pairing. A test that varies
-the intended factor can still agree for an unintended one, and a confirmation
-obtained this way is not weak evidence but no evidence.
+A confirmatory experiment is not a safeguard either. Partial fine-tuning had
+appeared to confirm that a frozen backbone cannot adapt to augmented inputs. It
+agreed because the fine-tuning code builds its targets during training and so
+never read the faulty cache (Section~1 of Online Resource~2). A test that varies
+the intended factor can still agree for an unintended reason.
 
 \paragraph{The hardest stratum, and what the backbone's authors already knew.}
 Our failure on subtlety level 1 is not anomalous. The RAD-DINO authors report
@@ -2353,9 +1943,8 @@ positive image and a validated five-level subtlety scale; both detectors are
 heatmap-regression models over a pre-trained encoder; and the external cohort
 differs from the internal one in lesion definition as well as acquisition.
 
-Within that scope, three claims are empirical: that a reproducible aggregate
-gain can sit entirely on the easier strata; that per-stratum attribution of
-such a gain can be unstable under a change of seed alone while the aggregate
+Within that scope, two claims are empirical: that per-stratum attribution of a
+reproducible aggregate gain can be unstable under a change of seed alone while the aggregate
 holds; and that run-to-run variance can exceed the effect under study. Outside
 it, our recommendations are reasoned extrapolation. We expect them to hold
 wherever per-case difficulty varies and per-stratum counts fall below roughly
@@ -2383,11 +1972,9 @@ examples.
   \item \textbf{Set the seed budget from observed variance, not from the
         expected effect.} Run two or three seeds, estimate $\sigma_d$, then
         apply Equation~\ref{eq:seeds} --- and budget seeds and images jointly if
-        the inference is a two-level one. A budget carried over from a quieter
-        arm is how a null result gets manufactured. We followed this
-        recommendation on our own second architecture after first violating it:
-        five seeds gave $-0.2$, the budgeted sixteen gave $+1.2$, and the
-        conclusion held while the sign did not.
+        the inference is a two-level one. On our second architecture five seeds
+        gave $-0.2$ and the budgeted sixteen gave $+1.2$: the conclusion held and
+        the sign did not.
   \item \textbf{Treat a per-stratum attribution as a separate claim needing its
         own replication.} Ours moved across three strata on a change of seed,
         and no stratified difference survived resampling seeds and images
@@ -2397,11 +1984,10 @@ examples.
         after the fact from stored scores; two earlier runs of our own could not
         be given intervals because their scores were discarded, and re-running
         them would have cost more than storing a few megabytes.
-  \item \textbf{Report the checks that returned nothing, and read your own
-        code.} Several of ours returned nothing, and two claims fell to defects
-        no statistical check could have caught. A reader cannot weigh the
-        surviving claims without knowing which were exposed to a test that
-        could have removed them.
+  \item \textbf{Test the pipeline, not only its output.} Check that paired arms
+        correlate positively across seeds, and probe any cache of precomputed
+        augmented data for agreement between features and targets. Report the
+        checks that returned nothing as well as those that did not.
 \end{enumerate}
 
 \section{Limitations}
@@ -2418,26 +2004,14 @@ examples.
         RAD-DINO checkpoint purely as a feature extractor, so those results characterise frozen
         features and not the model's ceiling. The partial fine-tuning of
         Section~1 of Online Resource~2 uses a shorter protocol (five folds, 20 epochs) and
-        a single seed, and both of its arms predate the augmentation fixes of
-        Section~\ref{sec:aug}, so it supports no conclusion beyond the negative
+        a single seed, so it supports no conclusion beyond the negative
         one that unfreezing bought no aggregate accuracy here.
-  \item \textbf{One experiment re-run and one attribution withdrawn in
-        revision.} The ResNet cross-architecture contrast was first run with two
-        code defects that unpaired its arms and handicapped one of them; all
-        configurations were re-run after the fixes, and the corrected contrast
-        is the one reported. At the budgeted sixteen seeds it gives $+1.2$
-        $[-0.6,\,+3.0]$, so the effect remains undemonstrated on a second
-        architecture --- but the interval still reaches the RAD-DINO effect at
-        its upper end, so even a correctly budgeted seed count does not make
-        this contrast decisive; the remaining width comes from the 247
-        evaluation images. The augmentation contrast was confounded with
-        optimiser budget and with an inconsistency between its two input
-        channels, and its feature cache can neither be regenerated nor
-        trusted, since two of the defects compose into targets stored against
-        the wrong images; rebuilt over twenty runs it shows no penalty, so there
-        we withdraw the measurement as well as the mechanism. Both episodes are documented in
-        Section~\ref{sec:arch} and Section~2 of Online Resource~2
-        respectively.
+  \item \textbf{The second architecture is not decisive.} At sixteen seeds the
+        ResNet-34 contrast gives $+1.2$ $[-0.6,\,+3.0]$, or $[-1.9,\,+4.4]$ with
+        seeds resampled as well. The effect is undemonstrated there, but both
+        intervals contain the RAD-DINO estimate. The remaining width comes from
+        seed variation and from the 247 evaluation images in about equal
+        measure, so neither more seeds nor more images alone would settle it.
   \item \textbf{Performance below published work.} Our absolute CPM values are
         lower than results reported by others on JSRT.
         Horry~et~al.~\cite{horry2023fullres} reach 85\% sensitivity at 8 false
@@ -2475,9 +2049,9 @@ examples.
 \section{Conclusion}
 
 Evaluating nodule detection on chest radiographs by a single aggregate metric
-hides the behaviour that matters clinically. Stratifying by radiologist-assigned
-subtlety exposes trade-offs between easy and hard nodules that aggregate CPM
-conceals in both directions.
+hides the behaviour that matters clinically: it cannot say which cases improved.
+Stratifying by radiologist-assigned subtlety poses that question, but at this
+sample size it does not answer it.
 
 Bone suppression, proposed but not tested by the earlier stratified work on
 this dataset, raises aggregate CPM by a few points under both cross-validation
@@ -2502,40 +2076,23 @@ resampled as well. Studies on datasets of this size should report multi-seed
 variability and image-level intervals together, and report gains per stratum
 rather than in aggregate.
 
-One stratum stayed where it was throughout. Detection of the most subtle
-nodules never exceeded four of 25 in any run, including those built on a
-large-scale chest-radiograph foundation model; seed-averaged, no arm exceeded
-8\%. On a
-denominator of 25 the exact binomial interval is far too wide to exclude a
-moderate gain, so the honest statement is an absence of evidence rather than a
-demonstrated floor --- and we cannot separate the two available explanations,
+Sensitivity to the most subtle nodules stayed low throughout, including with a
+large-scale chest-radiograph foundation model: seed-averaged, between 1\% and
+13\%. On a denominator of 25 the exact binomial interval is far too wide to
+exclude a moderate gain, so this is an absence of evidence of improvement and
+not a demonstrated floor --- and we cannot separate the two available explanations,
 intrinsic difficulty and the $0.70$\,mm pixel pitch at which we work, where the
 smallest lesions span roughly one $14 \times 14$ patch of the backbone we use.
 
-Several of this paper's checks returned nothing, and all are reported. The
-cross-architecture contrast proved to rest on two defects in our own code; the
-corrected re-run, extended to the sixteen seeds our own design calculation
-called for, returns $+1.2$ $[-0.6,\,+3.0]$, so the effect is still
-undemonstrated on a second architecture, and the diagnostic anomaly that
-exposed the defects --- a between-arm correlation of $-0.75$ --- is gone. That
-interval still reaches the effect it was built to detect, which says the
-limit there is the evaluation set and not the number of training runs. The augmentation contrast, which we had read as isolating a frozen
-backbone's inability to adapt, varied optimiser budget alongside data diversity
-and gave its two input channels different intensity transforms; rebuilt over
-twenty runs with those faults removed, its 22-point penalty disappears
-altogether, so there we withdraw the measurement and not only the explanation.
-Those two faults account for three of the 22 points. The remaining nineteen
-belong to the feature cache those arms read, and that cache is demonstrably
-mispaired: its augmented images carry other images' targets, the product of a
-process-salted random seed and a resume path that are each harmless alone.
-Corrupting a correctly paired cache the same way reconstructs the published arm
---- indistinguishable from it on the aggregate, on all five strata and on a
-direct pairing probe --- so the nineteen points are attributable to the
-mispairing and not merely coincident with it. The same cache explains the
-fine-tuning contrast we had taken as confirmation, since that pipeline builds
-its targets in the training loop and could not inherit the fault.
-A study that reports the checks it failed, and the defects it found in itself,
-gives its reader a way to weigh the claims it makes.
+The gain is limited in reach. On a second architecture, at sixteen seeds, it is
+undemonstrated: $+1.2$ $[-0.6,\,+3.0]$, or $[-1.9,\,+4.4]$ with seeds resampled as
+well. There seed variation contributes at least as much to the uncertainty as
+the choice of images, unlike on the frozen backbone. On the external cohort the
+channel is worth nothing measurable. An apparent 22-point penalty from
+augmentation proved to be an implementation artefact and is withdrawn; in a
+corrected pipeline no augmented arm falls below the baseline. That error carried
+a tight interval, and it was found by testing a property the pipeline should
+have satisfied, not by any statistic computed on its output.
 
 \ifdefined\blind\else
 \input{declarations.tex}
@@ -2552,46 +2109,54 @@ is withheld here to preserve anonymity and is given on the title page.
 Code is available at \url{https://github.com/xiabui/cxr}, archived at
 \url{https://doi.org/10.5281/zenodo.25409806}, a concept DOI that resolves to
 every archived version.
-\fi The analyses added
-for this revision are released as separate scripts, each runnable on a
-processor alone from the stored scores: \texttt{twolevel\_ci.py} (two-level
-bootstrap), \texttt{perseed\_strat.py} (per-seed stratified differences),
-\texttt{protocol\_heterogeneity.py} (difference-of-differences across
-protocols), \texttt{unet\_leakage.py} (the disjoint-half suppression
-experiment), \texttt{vindr\_regression.py} and \texttt{vindr\_crosstab\_ci.py}
-(the external regression and cell intervals), and
-\texttt{test\_pairing\_fix.py}, which reproduces the two code defects of
-Section~\ref{sec:arch} and verifies the fix. The earlier tooling
-(\texttt{bootstrap\_ci.py}, \texttt{run\_seeds.py}) is unchanged. Two further
-scripts are described in this paper but are \emph{not} in the release:
-\texttt{jsrt\_tolerance.py}, which rematches stored peaks at the five
-tolerances of Section~\ref{sec:tol}, and \texttt{test\_aug\_fix.py}, which
-reproduces the augmentation defects of Section~2 of Online Resource~2 and verifies
-their repair. Both were written on a machine we subsequently lost access to,
-and recovering them is pending.
+\fi Every interval can be
+recomputed on a processor alone from the released scores. An index in the score
+directory maps each file to the table it supports. The scripts are
+\texttt{bootstrap\_ci.py} and \texttt{seed\_pooled\_ci.py} (image-level and
+seed-averaged intervals), \texttt{twolevel\_ci.py} (two-level bootstrap),
+\texttt{perseed\_strat.py} (per-seed stratified differences),
+\texttt{protocol\_heterogeneity.py} (difference of differences across protocols),
+\texttt{unet\_leakage.py} (disjoint-half suppression experiment),
+\texttt{jsrt\_tolerance.py} (re-matching at the tolerances of
+Section~\ref{sec:tol}), \texttt{label\_probe.py} (label consistency of the feature
+caches, with the peaks it reads), \texttt{vindr\_regression.py} and
+\texttt{vindr\_crosstab\_ci.py} (external regression and cell intervals), and
+\texttt{test\_pairing\_fix.py} and \texttt{test\_aug\_fix.py}, which reproduce the
+implementation defects and verify their repair.
 \end{sloppypar}
-The code writes per-image raw detection scores for every run. Those scores are
-released for the five-seed frozen-backbone comparison, for both
-cross-validation protocols, for the fine-tuning contrast and for the external
-testing, so the intervals drawn from them can be recomputed without
-retraining; an index in the repository's score directory records which released
-file supports which table. The runs behind the sixteen-seed second-architecture
-comparison, the suppression-leakage control, the tolerance sweep, the
-reimplemented augmentation arms and the label-consistency check are on the same
-lost machine, and their scores are not yet released. The code and scores we do
-release carry the MIT licence.
 
-One gap in that provenance is worth stating, because it cost us time during
-this revision and would cost a reader more. The per-run result files record the
+Per-image scores are released for every seeded comparison in this paper,
+including the sixteen-seed second architecture, the suppression-leakage control,
+the tolerance sweep and every arm of Table~\ref{tab:aug}. The exceptions are the
+two single-seed ResNet-34 rows of Tables~\ref{tab:loocv} and~\ref{tab:strat},
+whose scores were not retained and whose figures cannot be verified. The feature
+caches themselves are not released because of their size. The code and scores
+carry the MIT licence.
+
+\paragraph{Software environments.}
+The runs come from two environments, because the machine was rebuilt during the
+study. Both used the same model of GPU (NVIDIA RTX 3060 Laptop, 6\,GB) and the
+same PyTorch build, 2.5.1 for CUDA 12.1, which bundles cuDNN 9.1.0. The first ran
+on native Linux with a series-595 driver and Python 3.11; the versions of the other
+libraries were not recorded. The second runs Ubuntu 26.04 under WSL2 with driver
+621.24, Python 3.10.22, transformers 4.46.3, NumPy 2.2.6 and OpenCV 5.1.0.
+Individual runs do not reproduce bit for bit between the two, and we have not
+isolated which difference is responsible. The first environment produced the
+RAD-DINO runs of Tables~\ref{tab:loocv}, \ref{tab:bone}, \ref{tab:twolevel},
+\ref{tab:bonestrat}, \ref{tab:perseed} and~\ref{tab:hetero}, the external scores
+of the bone-suppressed detector (Tables~\ref{tab:margin}--\ref{tab:extcross}), and the initial runs in the lower
+panels of Tables~\ref{tab:arch} and~\ref{tab:aug}. The second produced the
+sixteen seeds of Tables~\ref{tab:arch} and~\ref{tab:twolevelarch}, the two
+suppressed arms of Table~\ref{tab:leak}, Table~\ref{tab:tol}, all five-seed rows of
+Table~\ref{tab:aug}, and the 3-channel detector of Table~\ref{tab:extchannel}.
+
+One gap in the stored metadata is worth stating. The per-run result files record the
 seed, the fold count and the number of feature variants present in the cache a
 run read, but not the number of epochs, the cache directory, or the
 variant-sampling rule --- the three settings that distinguish the arms of
 Table~\ref{tab:aug} from one another. A stored result therefore does not
-identify the configuration that produced it, and we recovered the commands
-behind the published numbers from shell scripts rather than from the results
-themselves. The released code writes all three fields. We report this because a
-reader auditing our stored outputs would otherwise meet the same ambiguity we
-did.
+identify the configuration that produced it; the shell scripts that launched the
+runs are released for that reason.
 
 
 

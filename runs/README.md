@@ -20,41 +20,54 @@ identical image indices.
 
 ## What maps to which table
 
-| Files | Configuration | Table |
-|---|---|---|
-| `scores_loocv_*`, `results_loocv_baseline`, `results_loocv_bonesup_attention` | leave-one-out protocol, all configurations | 1, 2 |
-| `scores_plain_s0..4`, `scores_unet_s0..4` | RAD-DINO, three-channel repeat vs. + bone suppression, five seeds | 3, 8 |
-| `ci_compare_plain_sN_vs_unet_sN` | the same contrast, per seed | 9 |
-| `seed_pooled_ci` | seed-averaged, image-bootstrapped | 3 |
-| `twolevel_ci` | two-level (seed + image) bootstrap | 5 |
-| `protocol_heterogeneity` | difference-of-differences across protocols | 10 |
-| `scores_unet_kfold`, `scores_unetaug_kfold`, `ci_compare_unet_kfold_vs_unetaug_kfold` | the **superseded** augmentation contrast | 11 (lower panel) |
-| `scores_ft_noaug`, `results_ft_aug` | partial fine-tuning | 13 |
-| `scores_vindr_m21`, `scores_plain_m14`, `scores_plain_m21` | VinDr-CXR external testing, and the bone-suppression channel contrast | 14, 15 |
-| `vindr_strat_ci`, `vindr_regression`, `vindr_crosstab_ci` | VinDr stratification, regression, cross-tabulation | 16, 17, 18 |
+Numbers refer to the second revision. *Env* is the software environment that
+produced the runs (1 = original machine, 2 = rebuilt machine; both PyTorch
+2.5.1 for CUDA 12.1, details in the Reproducibility section of the paper).
 
-## Three honest caveats about these files
+| Files | Configuration | Table | Env |
+|---|---|---|---|
+| `scores_loocv_*` | RAD-DINO, leave-one-out | 1 (upper), 11 | 1 |
+| `scores_plain_s0..4`, `scores_unet_s0..4` | RAD-DINO, 3-channel vs. + bone suppression, five seeds | 3, 5, 9, 10, 11 | 1 |
+| `ci_compare_plain_sN_vs_unet_sN` | the same contrast, per seed | 10 | 1 |
+| `seed_pooled_ci` | seed-averaged, image-bootstrapped | 3 | 1 |
+| `twolevel_ci` | two-level (seed + image) bootstrap, RAD-DINO | 5 | 1 |
+| `scores_resnet2_{base,bs}_s0..15` | ResNet-34, corrected code, sixteen seeds | 4, 6 | 2 |
+| `scores_resnet_{base,bs}_s0..4` | ResNet-34, initial run with both defects | 4 (lower) | 1 |
+| `twolevel_resnet2_rng*` | two-level bootstrap, ResNet-34 | 6 | 2 |
+| `scores_unet_{thay,chuathay}_s0..4` | suppression network that saw / did not see the image | 7 | 2 |
+| `scores_tol{A,B}_s*` | tolerance sweep, A = 3-channel, B = + bone suppression | 8 | 2 |
+| `protocol_heterogeneity` | difference of differences across protocols | 11 | 1 |
+| `scores_aug3_{none,geo,int,both,bothall,bug}_s0..4` | corrected augmentation contrast, then defects put back | 12 | 2 |
+| `scores_bugmis_s0..4` | the same with deliberate target mispairing | 12 | 2 |
+| `scores_pub_s0..4`, `scores_pub_s42` | initial cache rerun | 12 (lower) | 2 |
+| `scores_unet_kfold`, `scores_unetaug_kfold` and their `ci_compare` | initial single-run augmentation contrast (withdrawn) | 12 (last row) | 1 |
+| `scores_aug2_*` | earlier pass with transforms that cannot be regenerated | text of 4.11 | 2 |
+| `scores_mis_s0..4` | mispairing at the matched step budget | Online Resource 2, section 3 | 2 |
+| `scores_ft_noaug`, `scores_ft_aug` | partial fine-tuning | Online Resource 2, S1 | 1 |
+| `label_probe_features_{aug,fx_gi,fx_bug,fx_bugmis}` | probe peaks and stored labels (initial / corrected / first two defects / corrupted cache) | Online Resource 2, S2 | 2 |
+| `scores_vindr*` | VinDr-CXR, bone-suppressed detector, by box margin | 13, 14, 15 | 1 |
+| `scores_plain_m14`, `scores_plain_m21` | VinDr-CXR, 3-channel detector | 14 | 2 |
+| `ci_compare_plain_m14_vs_vindr_m14` | external channel contrast at the matched margin | 14 | - |
+| `vindr_strat_ci`, `vindr_regression`, `vindr_crosstab_ci` | VinDr stratification, regression, cross-tabulation | 15, 16, 17 | 1 |
+
+Not here: the two single-seed ResNet-34 rows of Tables 1 and 2, whose per-image
+scores were not retained.
+
+```bash
+python label_probe.py report runs/label_probe_features_aug.json
+```
+
+## Two notes about these files
 
 **1. The `variants` field records what was available, not what was used.**
 A `results_*.json` carrying `"variants": 8` means eight augmented variants
-existed in the feature directory, not that eight were drawn. The five-seed
-bone-suppression arm ran with `--max-variants 1`, so it used one. The released
-code records the epoch count, the feature directory and the variant-sampling
-rule; the files here predate that fix. This is the provenance gap the manuscript
-discloses, visible in the artefacts themselves.
+existed in the feature directory. Arms run with `--max-variants 1` used one.
+The files here also do not record the epoch count, the feature directory or the
+variant-sampling rule. The training scripts now write all of them, but every
+file here predates that change; the launch scripts (`*.sh`) carry the settings.
 
 **2. `seed_pooled_ci.json` differs from the paper by 0.1 points at each bound.**
-It was regenerated here at `--B 3000 --seed 0` and gives
-CPM $+2.9$ $[+0.6, +5.0]$, $p = 0.013$; the manuscript reports
-$[+0.7, +5.1]$, $p = 0.012$ from a run whose bootstrap RNG seed was not
-recorded. That is the width of bootstrap RNG drift at this B, the same drift the
-manuscript already reports for the two-level analysis across three RNG seeds. We
-did not search for an RNG seed that reproduces the published bound — doing so
-would be the selection error this paper is about.
-
-**3. The revision's runs are not here yet.** The sixteen-seed ResNet comparison,
-the thirty reimplemented augmentation runs, the published-cache reproduction, the
-deliberate-mispairing control and the tolerance sweep were produced on a machine
-we have since lost access to. Their score files are not in this snapshot. What is
-here covers the RAD-DINO five-seed result, both protocols, the external testing,
-and every derived interval listed above.
+It was regenerated at `--B 3000 --seed 0` and gives CPM +2.9 [+0.6, +5.0],
+p = 0.013; the manuscript reports [+0.7, +5.1], p = 0.012 from a run whose
+bootstrap RNG seed was not recorded. That is the size of bootstrap RNG drift at
+this B. We did not search for a seed that reproduces the published bound.

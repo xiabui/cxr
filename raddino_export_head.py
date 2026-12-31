@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from src.model import focal_mse_loss
 from raddino_train3 import HeatmapHead, build_heatmap   # tái dùng, tránh lệch định nghĩa
 
-FEAT_DIR = "features_aug"
+FEAT_DIR = "features_aug"   # mac dinh; ghi de bang --feat-dir
 
 
 def main(a):
@@ -25,11 +25,12 @@ def main(a):
     size = cfg["data"]["image_size"]; stride = cfg["model"]["heatmap_stride"]
     sigma = cfg["model"].get("gaussian_sigma", 8); hs = size // stride
 
-    meta = json.load(open(os.path.join(FEAT_DIR, "coords.json")))
+    FEAT = a.feat_dir or FEAT_DIR
+    meta = json.load(open(os.path.join(FEAT, "coords.json")))
     coords = meta["coords"]
     stems = sorted({k.rsplit("_v", 1)[0] for k in coords})
-    stems = [s for s in stems if os.path.exists(os.path.join(FEAT_DIR, f"{s}_v0.npy"))]
-    probe = np.load(os.path.join(FEAT_DIR, f"{stems[0]}_v0.npy"))
+    stems = [s for s in stems if os.path.exists(os.path.join(FEAT, f"{s}_v0.npy"))]
+    probe = np.load(os.path.join(FEAT, f"{stems[0]}_v0.npy"))
     in_ch = probe.shape[0]
     print(f"{len(stems)} ảnh | đặc trưng {in_ch}×{probe.shape[1]}×{probe.shape[2]}")
 
@@ -45,7 +46,7 @@ def main(a):
         for i in range(0, len(keys), 8):
             kk = keys[i:i + 8]
             x = torch.from_numpy(np.stack([
-                np.load(os.path.join(FEAT_DIR, k + ".npy")).astype(np.float32)
+                np.load(os.path.join(FEAT, k + ".npy")).astype(np.float32)
                 for k in kk])).to(device)
             y = torch.from_numpy(np.stack([HM[k][None] for k in kk])).to(device)
             opt.zero_grad()
@@ -60,7 +61,7 @@ def main(a):
             print(f"  epoch {ep+1:3d}/{a.epochs}  loss={tot/max(nb,1):.4f}")
 
     os.makedirs("checkpoints", exist_ok=True)
-    out = "checkpoints/raddino_head.pt"
+    out = a.out or "checkpoints/raddino_head.pt"
     torch.save({"state": head.state_dict(), "in_ch": in_ch, "out_size": hs,
                 "size": size, "stride": stride}, out)
     print(f"\nĐã lưu {out}")
@@ -73,4 +74,8 @@ if __name__ == "__main__":
     p.add_argument("--config", default="configs/jsrt_10fold.yaml")
     p.add_argument("--epochs", type=int, default=60)
     p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--feat-dir", default=None,
+                   help="thu muc dac trung; mac dinh features_aug")
+    p.add_argument("--out", default=None,
+                   help="duong dan checkpoint head")
     main(p.parse_args())

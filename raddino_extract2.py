@@ -51,6 +51,25 @@ def make_affine(rng, size, first):
     return M.astype(np.float32)
 
 
+def variant_rng(stem, v):
+    """RandomState ON DINH cho tung (anh, bien the).
+
+    Ban cu dung np.random.RandomState(abs(hash(stem)) % 2**31). hash() cua
+    CHUOI trong Python bi NGAU NHIEN HOA theo tung tien trinh (PYTHONHASHSEED),
+    nen moi lan trich xuat cho mot hien thuc tang cuong HOAN TOAN KHAC. Khong
+    the tai lap, va hai thu muc dac trung sinh o hai tien trinh khong he dung
+    chung tham so bien hinh.
+
+    Ngoai ra gieo theo TUNG BIEN THE (khong phai mot dong chung cho ca anh)
+    de so bien rut cua bien the truoc khong lam lech bien the sau. Nho vay
+    doi che do shared/unshared chi doi THAM SO QUANG HOC, con bien hinh giu
+    y nguyen -> tuong phan mot yeu to that su.
+    """
+    import zlib
+    key = f"{stem}#v{v}".encode()
+    return np.random.RandomState(zlib.crc32(key) % (2 ** 31))
+
+
 def apply_affine_pts(M, pts):
     """pts: list [(x,y)] -> list [(x',y')]."""
     out = []
@@ -61,8 +80,35 @@ def apply_affine_pts(M, pts):
     return out
 
 
+def draw_photometric(rng, first):
+    """Rut THAM SO quang hoc MOT LAN, de dung CHUNG cho moi kenh.
+
+    Ban cu goi photometric(g, rng) roi photometric(b, rng) tren CUNG mot rng
+    da chay tiep, nen kenh 1 lay so 1-3 va kenh 2 lay so 4-6: kenh khu xuong
+    khong con la ban khu xuong cua kenh 1. Tach phan RUT ra khoi phan AP la
+    cach duy nhat buoc hai kenh nhan dung mot bo tham so.
+    """
+    if first:
+        return None
+    gain = rng.uniform(0.90, 1.10)
+    bias = rng.uniform(-0.05, 0.05)
+    gamma = rng.uniform(0.85, 1.18)
+    return (gain, bias, gamma)
+
+
+def apply_photometric(img_u8, par):
+    """Ap tham so da rut. par=None -> khong doi gi."""
+    if par is None:
+        return img_u8
+    gain, bias, gamma = par
+    x = img_u8.astype(np.float32) / 255.0
+    x = np.clip(x * gain + bias, 0, 1)
+    x = np.power(x, gamma)
+    return (x * 255).astype(np.uint8)
+
+
 def photometric(img_u8, rng, first):
-    """Nhiễu độ sáng/tương phản/gamma. Không đổi tọa độ."""
+    """Duong cu, giu nguyen de tai lap ket qua da cong bo."""
     if first:
         return img_u8
     x = img_u8.astype(np.float32) / 255.0
@@ -125,23 +171,36 @@ def main(args):
 
     model, proc = load_model(device)
 
+    shared = bool(args.shared_photometric)
+    do_geom = args.aug_mode in ("both", "geom")
+    do_int = args.aug_mode in ("both", "intensity")
+
     def build_rgb(stem, M, rng, first):
         g = cv2.imread(os.path.join(img_dir, stem + ".png"), cv2.IMREAD_GRAYSCALE)
         if g is None:
             return None
         if g.shape[0] != size:
             g = cv2.resize(g, (size, size))
-        g = cv2.warpAffine(g, M, (size, size), flags=cv2.INTER_LINEAR,
-                           borderMode=cv2.BORDER_REPLICATE)
-        g = photometric(g, rng, first)
+        if do_geom:
+            g = cv2.warpAffine(g, M, (size, size), flags=cv2.INTER_LINEAR,
+                               borderMode=cv2.BORDER_REPLICATE)
+        par = draw_photometric(rng, first or not do_int) if shared else None
+        if shared:
+            g = apply_photometric(g, par)
+        elif do_int:
+            g = photometric(g, rng, first)
         if use_bs:
             b = cv2.imread(os.path.join(bs_dir, stem + ".png"), cv2.IMREAD_GRAYSCALE)
             if b is not None:
                 if b.shape[0] != size:
                     b = cv2.resize(b, (size, size))
-                b = cv2.warpAffine(b, M, (size, size), flags=cv2.INTER_LINEAR,
-                                   borderMode=cv2.BORDER_REPLICATE)
-                b = photometric(b, rng, first)
+                if do_geom:
+                    b = cv2.warpAffine(b, M, (size, size), flags=cv2.INTER_LINEAR,
+                                       borderMode=cv2.BORDER_REPLICATE)
+                if shared:
+                    b = apply_photometric(b, par)
+                elif do_int:
+                    b = photometric(b, rng, first)
             else:
                 b = g
         else:
@@ -176,9 +235,17 @@ def main(args):
         rng = np.random.RandomState(abs(hash(stem)) % (2**31))
         nods = by_stem.get(stem, [])
         for v in range(K):
+            if args.stable_rng:
+                rng = variant_rng(stem, v)
             key = f"{stem}_v{v}"
             out = os.path.join(OUT_DIR, key + ".npy")
+            # Luon RUT tham so affine de dong ngau nhien giong nhau o moi che
+            # do, roi moi bo hinh hoc di neu che do la intensity. Nho vay
+            # "both" dung bang "geom" cong "intensity" tren CUNG bo tham so,
+            # thay vi ba dong ngau nhien khac nhau.
             M = make_affine(rng, size, first=(v == 0))
+            if args.aug_mode == "intensity":
+                M = np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], np.float32)
             pts = apply_affine_pts(M, [(a, b) for a, b, _, _ in nods])
             coords[key] = [
                 {"x": pts[j][0], "y": pts[j][1],
@@ -196,6 +263,9 @@ def main(args):
 
     with open(os.path.join(OUT_DIR, "coords.json"), "w") as f:
         json.dump({"variants": K, "size": size, "use_bs": use_bs,
+                   "aug_mode": args.aug_mode,
+                   "shared_photometric": bool(args.shared_photometric),
+                   "stable_rng": bool(args.stable_rng),
                    "coords": coords}, f)
     print(f"\nXong -> {os.path.abspath(OUT_DIR)}")
     print("Bước tiếp: python raddino_train3.py --config configs/jsrt_10fold.yaml")
@@ -207,6 +277,17 @@ if __name__ == "__main__":
     ap.add_argument("--variants", type=int, default=8,
                     help="số biến thể mỗi ảnh (biến thể 0 là bản gốc)")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--aug-mode", default="both",
+                    choices=["both", "geom", "intensity"],
+                    help="both = nhu cu; geom = chi bien hinh; "
+                         "intensity = chi nhieu cuong do")
+    ap.add_argument("--stable-rng", action="store_true",
+                    help="gieo on dinh theo (anh, bien the) thay vi "
+                         "abs(hash(stem)) — xem variant_rng(). Mac dinh TAT "
+                         "de giu hanh vi cu.")
+    ap.add_argument("--shared-photometric", action="store_true",
+                    help="dung CUNG tham so quang hoc cho moi kenh (ban sua). "
+                         "Mac dinh TAT de giu hanh vi cu.")
     ap.add_argument("--bs-dir", default=None,
                     help="thu muc kenh khu xuong; mac dinh <processed_dir>/images_bs")
     ap.add_argument("--out-dir", default=None,

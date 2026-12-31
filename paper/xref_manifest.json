@@ -17,29 +17,11 @@
       "file": "esm2.tex",
       "text": "4.11",
       "label": "sec:aug",
-      "why": "co che lech cap"
+      "why": "tuong phan tang cuong da sua"
     },
     {
       "file": "esm2.tex",
-      "text": "4.3",
-      "label": "sec:noise",
-      "why": "khiem khuyet gieo hat"
-    },
-    {
-      "file": "esm2.tex",
-      "text": "4.6",
-      "label": "sec:twolevel",
-      "why": "bootstrap hai tang"
-    },
-    {
-      "file": "esm2.tex",
-      "text": "4.7",
-      "label": "sec:leak",
-      "why": "thi nghiem ro ri"
-    },
-    {
-      "file": "esm2.tex",
-      "text": "12",
+      "text": "Table~12",
       "label": "tab:aug",
       "why": "bang tang cuong"
     },
@@ -48,28 +30,42 @@
       "text": "Section~1 of Online Resource~2",
       "label": "esm:ft",
       "aux": "esm2.aux",
-      "why": "thi nghiem tinh chinh mot phan"
-    },
-    {
-      "file": "main.tex",
-      "text": "Section~2 of Online Resource~2",
-      "label": "esm:audit",
-      "aux": "esm2.aux",
-      "why": "kiem toan ma tang cuong"
+      "why": "tinh chinh mot phan"
     },
     {
       "file": "main_vi.tex",
       "text": "Mục~1 của Tài liệu trực tuyến~2",
       "label": "esm:ft",
       "aux": "esm2_vi.aux",
-      "why": "thi nghiem tinh chinh mot phan (ban Viet)"
+      "why": "tinh chinh mot phan (ban Viet)"
+    },
+    {
+      "file": "main.tex",
+      "text": "Section~2 of Online Resource~2",
+      "label": "esm:audit",
+      "aux": "esm2.aux",
+      "why": "kiem toan ma"
     },
     {
       "file": "main_vi.tex",
       "text": "Mục~2 của Tài liệu trực tuyến~2",
       "label": "esm:audit",
       "aux": "esm2_vi.aux",
-      "why": "kiem toan ma tang cuong (ban Viet)"
+      "why": "kiem toan ma (ban Viet)"
+    },
+    {
+      "file": "main.tex",
+      "text": "Section~3 of Online Resource~2",
+      "label": "esm:cache",
+      "aux": "esm2.aux",
+      "why": "truy loi bo dac trung"
+    },
+    {
+      "file": "main_vi.tex",
+      "text": "Mục~3 của Tài liệu trực tuyến~2",
+      "label": "esm:cache",
+      "aux": "esm2_vi.aux",
+      "why": "truy loi bo dac trung (ban Viet)"
     }
   ]
 }

@@ -36,6 +36,7 @@ from src.froc import extract_peaks
 from src.model import focal_mse_loss
 
 FEAT_DIR = "features_raddino"
+DUMP_GEOM = False   # bat boi --dump-geom
 
 
 class HeatmapHead(nn.Module):
@@ -149,12 +150,26 @@ def eval_fold(head, cache_test, cfg):
         fp_scores += fps_img
         for gi, (_, _, sub) in enumerate(gt):
             nod_scores.append((best[gi], sub))
-        recs.append({
+        rec = {
             "image": os.path.splitext(os.path.basename(str(meta["filename"])))[0],
             "nodules": [{"score": float(best[gi]), "subtlety": int(gt[gi][2])}
                         for gi in range(len(gt))],
             "fps": [float(v) for v in fps_img],
-        })
+        }
+        if DUMP_GEOM:
+            # Xem ghi chu o raddino_train3.py. mm_per_px o day la THEO TUNG ANH
+            # (meta), khac train3 dung mot gia tri chung; luu dung gia tri da dung.
+            rec["peaks"] = [[float(px), float(py), float(sc)]
+                            for px, py, sc in peaks[:64]]
+            rec["gt"] = [{"x": float(nd["x"]) / stride,
+                          "y": float(nd["y"]) / stride,
+                          "subtlety": int(nd["subtlety"]),
+                          "diameter_mm": float(nd.get("diameter_mm",
+                                                      float("nan")))}
+                         for nd in nods]
+            rec["stride"] = int(stride)
+            rec["mm_per_px"] = float(mm)
+        recs.append(rec)
     return nod_scores, fp_scores, recs
 
 
@@ -279,7 +294,10 @@ def main(config, epochs, lr, seed=None, tag=None):
 
     os.makedirs("runs", exist_ok=True)
     tg = tag or f"raddino_plain_{proto}_seed{seed}"
+    prov = {"epochs": int(epochs), "lr": float(lr), "feat_dir": FEAT_DIR,
+            "variants_available": 1, "variants_used": 1}
     json.dump({"backbone": "rad-dino-frozen", "protocol": proto, "cpm": cpm,
+               **prov,
                "seed": seed,
                "sens_at": {str(k): v for k, v in sens_at.items()},
                "subtlety_cpm": {str(k): v for k, v in by_sub_cpm.items()},
@@ -291,7 +309,9 @@ def main(config, epochs, lr, seed=None, tag=None):
                "protocol": proto, "seed": seed,
                "config": os.path.basename(config),
                "fp_rates": list(fp_rates), "n_images": n, "n_nodules": tot,
-               "images": all_recs}, open(f"runs/scores_{tg}.json", "w"))
+               "geom": bool(DUMP_GEOM),
+               "hit_radius_mm": float(cfg["eval"]["hit_radius_mm"]),
+               **prov, "images": all_recs}, open(f"runs/scores_{tg}.json", "w"))
     print(f"Đã lưu runs/scores_{tg}.json  (dùng cho bootstrap_ci.py)")
 
 
@@ -303,5 +323,8 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=None,
                     help="gieo hạt cho torch VÀ numpy; bắt buộc khi chạy nhiều seed")
     ap.add_argument("--tag", default=None)
+    ap.add_argument("--dump-geom", action="store_true",
+                    help="luu toa do dinh + hinh hoc not")
     a = ap.parse_args()
+    DUMP_GEOM = a.dump_geom
     main(a.config, a.epochs, a.lr, a.seed, a.tag)
