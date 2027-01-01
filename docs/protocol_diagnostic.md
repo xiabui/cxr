@@ -41,5 +41,6 @@ Bộ phát hiện ResNet thêm đường nối tắt chỉ xét sau cùng, vì n
 
 ## Ràng buộc chung
 
-Mọi nhánh đã chạy đều được khai trong bài hoặc phụ lục, kể cả nhánh âm. Ngừng thí nghiệm mới sau 07/02/2027 để còn
-thời gian viết và kiểm bài trước hạn cuối tháng 2.
+Mọi nhánh đã chạy đều được khai trong bài hoặc phụ lục, kể cả nhánh âm. Hạn nộp là 13/02/2027 (Editorial Manager). Ngừng
+thí nghiệm mới sau 24/01/2027; nộp trước 10/02/2027. Nếu không kịp, bỏ theo thứ tự: ResNet thêm đường nối tắt,
+ảnh 1024, rồi Bước 2. Giữ Bước 1 và Bước 3.
