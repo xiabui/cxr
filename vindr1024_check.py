@@ -11,9 +11,11 @@ def one(f):                                    # moi luong mo zip rieng: ZipFile
     if y.ndim == 3: y = y[..., 0]
     s = cv2.resize(x, (512, 512), interpolation=cv2.INTER_AREA).astype(np.float32); y = y.astype(np.float32)
     u = cv2.resize(y, (1024, 1024), interpolation=cv2.INTER_CUBIC); net = lambda a: cv2.Laplacian(a.astype(np.float32), cv2.CV_32F).var()
-    return x.shape == (1024, 1024), np.abs(s - y).mean(), np.corrcoef(s.ravel(), y.ravel())[0, 1], net(x) / max(net(u), 1e-6)
+    c = np.corrcoef(s.ravel(), y.ravel())[0, 1]; s = s if c > 0 else 255 - s   # hai bo nguoc sang toi thi dua ve cung chieu roi moi so
+    return x.shape == (1024, 1024), np.abs(s - y).mean(), c, net(x) / max(net(u), 1e-6)
 with ThreadPoolExecutor(4) as ex: R = list(ex.map(one, [f for f in F if f in N]))
 R = np.array(R, float); G = [f for f in F if f in N]
 print('dung 1024x1024:', int(R[:, 0].sum()), '/', len(R)); print('lech TB voi ban 512 (muc xam): trung vi %.2f, lon nhat %.2f' % (np.median(R[:, 1]), R[:, 1].max()))
-print('tuong quan: trung vi %.5f, nho nhat %.5f' % (np.median(R[:, 2]), R[:, 2].min()), '| anh < 0,99:', [G[i] for i in np.where(R[:, 2] < .99)[0]][:10])
+print('nguoc sang toi:', int((R[:, 2] < 0).sum()), '| cung chieu:', [G[i] for i in np.where(R[:, 2] > 0)[0]])
+print('|tuong quan|: trung vi %.5f, nho nhat %.5f' % (np.median(abs(R[:, 2])), abs(R[:, 2]).min()), '| duoi 0,99:', [G[i] for i in np.where(abs(R[:, 2]) < .99)[0]][:10])
 print('do net so voi ban 512 phong len: trung vi %.2f lan' % np.median(R[:, 3])); print('XONG')

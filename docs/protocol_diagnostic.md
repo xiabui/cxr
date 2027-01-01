@@ -72,4 +72,11 @@ không làm nốt rõ hơn (+0,008 [−0,022; +0,039]). Về phát hiện, đã 
 trong khoảng 0,80–1,25; xem 12 ảnh JSRT và 30 ảnh VinDr chọn ngẫu nhiên (hạt giống 0) không thấy vân giả, mảng trắng hay
 đảo sáng tối ở quá 2 ảnh. Lý do ưu tiên Qure khi ngang nhau: không thể rò rỉ từ JSRT. Nếu không đủ: theo Bước 2 cũ.
 
-Bước 1 không đổi. Ảnh VinDr của ta chỉ có 512 px, phải phóng lên 1024 cho Qure; đây là hạn chế phải nêu.
+Bước 1 không đổi. Ảnh VinDr cho Qure lấy từ bản 1024 px của cùng người chuyển ảnh (`xhlulu`), tải tối 01/01/2027; chiều sáng
+tối của từng ảnh xác định bằng tương quan với ảnh 512 px đang dùng trong bài. (Bản đầu của mục này ghi phải phóng từ 512 px.)
+
+## Lỗi nhỏ tìm ra 01/01/2027 khi đối chiếu ảnh VinDr 1024 px
+
+Cả 1.426 ảnh gốc đều có phổi TỐI. `lung_is_bright` nhận nhầm 9 ảnh (3 nốt) là phổi sáng nên không đảo; 9 ảnh này đi vào
+phép kiểm ngoài của bài với chiều sáng tối sai. Bài đang ghi nguồn "trộn hai quy ước" và 9 ảnh "có thể" sai chiều: phải sửa
+thành đúng như trên. VIỆC CẦN LÀM: đảo lại 9 ảnh, chạy lại phép kiểm ngoài, cập nhật số nếu đổi, trước khi làm Bước 3.

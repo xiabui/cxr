@@ -15,7 +15,6 @@ files = [f for f in sorted(os.listdir(idir)) if f.lower().endswith(('.img', '.pn
 rd = lambda p: cv2.imread(p, 0).astype(np.float32) / 255
 prep = lambda x: cv2.resize(apply_clahe(x, pp['clahe_clip'], pp['clahe_grid']), (512, 512))
 vin = sorted(os.listdir('data/vindr/images')); vin = [vin[i] for i in np.random.RandomState(0).permutation(len(vin))[:30]]
-phoi_sang = lambda x: np.median(x[200:330, 110:200]) > np.median(x[200:330, 236:276])   # phoi so voi trung that, anh 512
 
 if a.stage == 'infer':
     import torch
@@ -39,8 +38,9 @@ if a.stage == 'infer':
             for f, raw in ex.map(load, todo[i:i + 12]): J.append(ex.submit(save, f, raw, *bone(1 - raw)))
             [j.result() for j in J]; print('JSRT', min(i + 12, len(todo)), '/', len(todo), flush=True)
     for f in vin:
-        x = rd('data/vindr/images/' + f); inv = phoi_sang(x); x = 1 - x if inv else x; b, s = bone(x)
-        y = np.clip(x - s * cv2.resize(b, (512, 512), interpolation=cv2.INTER_AREA), 0, 1)
+        # bo 1024 px: ca 1.426 anh deu phoi TOI, xuong SANG, dung quy uoc cua Qure (1.417 nguoc voi anh 512 cua bai;
+        # 9 anh con lai da xem bang mat 01/01/2027, chinh anh 512 cua bai moi la ban chua duoc dao)
+        x = rd('data/vindr/images_1024/' + f); b, s = bone(x); y = np.clip(x - s * b, 0, 1)
         cv2.imwrite(f'{VO}/{f}', (np.hstack([x, y]) * 255).astype(np.uint8))
     print('XONG', len(os.listdir(OUT)), len(os.listdir(VO)))
 else:

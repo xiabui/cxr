@@ -42,11 +42,11 @@ def jobs(now):
     J.append(job('Tải mô hình khử xương Qure.ai', 'done' if ok else 'run' if a else 'wait', round(100 * a / A), 'Đủ 417 MB, mã kiểm tra khớp bản gốc.' if ok else f'{a / 1e6:.0f}/417 MB'))
     b, B = sz('~/ext/vindr1024/vinbigdata-chest-xray-resized-png-1024x1024.zip'), 7887318550; up = subprocess.run(['pgrep', '-f', 'kaggle datasets download'], capture_output=True).returncode == 0
     prev.append((now, b)); del prev[:-7]; v = (b - prev[0][1]) / (now - prev[0][0]) if now > prev[0][0] else 0
-    st1 = 'done' if b >= B and not up else 'run' if up else 'fail' if b else 'wait'
+    st1 = 'done' if b >= B else 'run' if up else 'fail' if b else 'wait'
     J.append(job('Tải ảnh VinDr 1024 px', st1, int(100 * b / B), 'Đủ 7,9 GB.' if st1 == 'done' else f'{vn(b / 1e9)}/7,9 GB' + (f', {v / 1e6:.0f} MB/giây' if v > 0 else ''), now + (B - b) / v if st1 == 'run' and v > 0 else None))
     t = rt(W + '/logs/vindr1024.log'); n = cnt(W + '/data/vindr/images_1024'); end = 'KET THUC' in t; good = 'XONG\n' in t and 'TAI CHUA XONG' not in t
-    m, l, h = re.search(r'thieu (\d+)', t), re.search(r'muc xam\): trung vi ([\d.]+)', t), re.search(r'phong len: trung vi ([\d.]+)', t)
-    note = f'Thiếu {m[1]} ảnh. Lệch trung vị {l[1].replace(".", ",")} mức xám so với bản 512. Nét hơn {h[1].replace(".", ",")} lần.' if good and m and l and h else f'{n}/1.426 ảnh' if n else 'Tự chạy khi tải xong.'
+    m, l, h = re.search(r'thieu (\d+)', t), re.search(r'muc xam\): trung vi ([\d.]+)', t), re.search(r'nguoc sang toi: (\d+)', t)
+    note = f'Thiếu {m[1]} ảnh. Cùng nội dung với bản 512, lệch {l[1].replace(".", ",")}/255 mức xám. {h[1]} ảnh ngược sáng tối, đã xử lý khi đọc.' if good and m and l and h else f'{n}/1.426 ảnh' if n else 'Tự chạy khi tải xong.'
     J.append(job('Đối chiếu 1.426 ảnh với bản 512 px', 'done' if good else 'fail' if end else 'run' if n else 'wait', round(100 * n / 1426), note))
     t = rt(W + '/logs/qure_infer.log'); n = cnt(W + '/data/jsrt/processed/images_bs_qure')
     try: k = json.load(open(W + '/runs/qure_qc.json'))['kq']; x, y = k['Qure']['mean'], k['U-Net manh, CHUA thay anh']['mean']
