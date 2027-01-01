@@ -294,8 +294,8 @@ def main(config, epochs, lr, seed=None, tag=None):
 
     os.makedirs("runs", exist_ok=True)
     tg = tag or f"raddino_plain_{proto}_seed{seed}"
-    prov = {"epochs": int(epochs), "lr": float(lr), "feat_dir": FEAT_DIR,
-            "variants_available": 1, "variants_used": 1}
+    prov = {"script": os.path.basename(__file__), "epochs": int(epochs), "lr": float(lr), "feat_dir": FEAT_DIR,
+            "variants_available": 1, "variants_used": 1, "drop": 0.0}
     json.dump({"backbone": "rad-dino-frozen", "protocol": proto, "cpm": cpm,
                **prov,
                "seed": seed,

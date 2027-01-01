@@ -336,9 +336,9 @@ if [ -f "$cl" ]; then
   # mat, va phan dau dac trung cua tieu de CU phai vang.
   clt=$(pdftotext "$cl" - | tr '\n' ' ' | tr -s ' ')
   gate "thư nêu tiêu đề MỚI" \
-       "$( printf '%s' "$clt" | grep -c 'A Reproducible Aggregate Gain with No Stable' || true )" 1
+       "$( printf '%s' "$clt" | grep -c 'A Reproducible Gain Explained by an Unmatched' || true )" 1
   gate "thư không dùng tiêu đề CŨ làm tiêu đề bài" \
-       "$( printf '%s' "$clt" | grep -c 'Subtlety-Stratified Evaluation of Nodule Detection' || true )" 0
+       "$( printf '%s' "$clt" | grep -c 'No Stable Stratified Attribution' || true )" 0
 else
   ylw "  CẢNH BÁO: chưa dựng được cover_letter.pdf"
 fi
@@ -354,7 +354,7 @@ if [ -f "$rr" ]; then
   # (dong "Title:" mang tieu de nao) chu khong do SU CO MAT cua chuoi — dung cai
   # bay da mac voi cover letter hom qua.
   gate "dòng Title: của thư mang tiêu đề MỚI" \
-       "$( grep -c '^\*\*Title:\*\* Bone Suppression for Nodule Detection' \
+       "$( grep -c '^\*\*Title:\*\* .*Unmatched Detection Head' \
             $PAPER/response_to_reviewers_r2.md || true )" 1
   gate "thư phản hồi không còn hai bảng đối chiếu" \
        "$( grep -c '^| R1 | This revision |' $PAPER/response_to_reviewers_r2.md || true )" 1
@@ -420,19 +420,35 @@ latexdiff --flatten --encoding=utf8 --math-markup=whole --graphics-markup=none \
 # Bang va muc DA CHUYEN sang phu luc chi con duoc \ref tu phan GACH BO, nen
 # chung treo. Gan lai dung so chung mang o ban DA NOP (R1), de nguoi phan bien
 # doi chieu duoc voi ban ho da doc.
-python3 - "$D/tracked_changes.tex" <<'PYFIX'
-import sys, io
+# So cu doc tu .aux cua chinh ban R1, KHONG go tay.
+( cd $D/old && cp -r ../fig ../refs.bib . 2>/dev/null
+  git -C "$OLDPWD" show $BASE:paper/refs.bib > refs.bib
+  pdflatex -interaction=nonstopmode main.tex >/dev/null 2>&1; bibtex main >/dev/null 2>&1
+  pdflatex -interaction=nonstopmode main.tex >/dev/null 2>&1 )
+python3 - "$D/tracked_changes.tex" "$D/old/main.aux" "$D/refs.bib" <<'PYFIX'
+import sys, io, re
 p = sys.argv[1]
 s = io.open(p, encoding="utf-8").read()
-# \newlabel la lenh CHI DUNG DUOC TRONG PREAMBLE (LaTeX dua no vao
-# @onlypreamble sau khi doc .aux o \begin{document}). Chen sau
-# \begin{document} thi ra "Can be used only in preamble".
-inject = ("\\makeatletter\n"
-          "\\newlabel{tab:pairing}{{12}{1}{}{}{}}\n"
-          "\\newlabel{tab:ft}{{13}{1}{}{}{}}\n"
-          "\\newlabel{sec:ft}{{4.12}{1}{}{}{}}\n"
-          "\\newlabel{sec:augaudit}{{4.13}{1}{}{}{}}\n"
-          "\\makeatother\n")
+old = dict(re.findall(r"\\newlabel\{([^}]+)\}\{\{([^}]+)\}",
+                      io.open(sys.argv[2], encoding="utf-8", errors="replace").read()))
+# Nhan con SONG la nhan khong nam trong khoi bi bo. latexdiff comment hoa bang cu
+# (%DIFDELCMD) nen \label o do khong duoc dinh nghia.
+live = "\n".join(l for l in s.split("\n") if not l.lstrip().startswith("%"))
+have = set(re.findall(r"\\label\{([^}]+)\}", live))
+need = sorted(set(re.findall(r"\\(?:eq)?ref\{([^}]+)\}", live)) - have)
+miss = [r for r in need if r not in old]
+if miss: print("    KHONG CO SO CU:", miss)
+# \newlabel chi dung duoc TRONG PREAMBLE.
+inject = "\\makeatletter\n" + "".join(
+    "\\newlabel{%s}{{%s}{1}{}{}{}}\n" % (r, old[r]) for r in need if r in old) + "\\makeatother\n"
+# Trich dan chi con o phan GACH BO: in so cu cua R1, khong keo muc do tro lai
+# danh muc tai lieu (se lam lech so giua ban nay va ban sach).
+bib = set(re.findall(r"@\w+\{([^,]+),", io.open(sys.argv[3], encoding="utf-8").read()))
+num = dict(re.findall(r"\\bibcite\{([^}]+)\}\{([^}]+)\}",
+                      io.open(sys.argv[2], encoding="utf-8", errors="replace").read()))
+for key in sorted({x.strip() for m in re.findall(r"\\cite\{([^}]+)\}", live) for x in m.split(",")} - bib):
+    print("    trich dan chi con o R1:", key, "->", num.get(key, "KHONG CO SO CU"))
+    if key in num: s = s.replace("\\cite{%s}" % key, "[R1:~%s]" % num[key])
 k = s.index("\\begin{document}")
 io.open(p, "w", encoding="utf-8").write(s[:k] + inject + s[k:])
 PYFIX
@@ -605,7 +621,7 @@ para = int('without reading its caption' in en and 'không đọc chú thích' i
 def abstract(s):
     return s[s.index(r'\begin{abstract}'):s.index(r'\end{abstract}')]
 ea, va = abstract(en), abstract(vi)
-abs_ok = int(all(k in ea for k in ('RAD-DINO', 'ResNet-34', 'convolutional'))
+abs_ok = int(all(k.lower() in ea.lower() for k in ('RAD-DINO', 'ResNet-34', 'convolutional'))
              and all(k in va for k in ('RAD-DINO', 'ResNet-34', 'tích chập')))
 
 print(nfig, capg, para, abs_ok)
@@ -838,6 +854,8 @@ rm -rf $EM
 
 gate "thư mục nộp không lẫn hình tiếng Việt" \
      "$( ls -R $UP | grep -c '_vi\.' || true )" 0
+gate "không file nào còn ô số chưa điền (??)" \
+     "$( for f in $UP/*.pdf; do pdftotext "$f" - ; done | grep -cE '\?\?|<<' || true )" 0
 gate "thư mục nộp không còn chỗ trống ngày" \
      "$( for f in $UP/3_cover_letter.pdf $UP/4_response_to_reviewers.pdf; do pdftotext "$f" - ; done | grep -c '\[DATE\]' || true )" 0
 

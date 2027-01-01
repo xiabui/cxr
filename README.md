@@ -13,7 +13,8 @@
 | `raddino_extract2.py` | Trích xuất đặc trưng RAD-DINO có augmentation + kênh khử xương |
 | `raddino_train3.py` | Train head, ngưỡng nhất quán, chia fold theo ảnh |
 | `raddino_extract.py` | Bản trích xuất đơn giản (3 kênh lặp) |
-| `raddino_train2.py` | Bản train đơn giản, dùng cho cấu hình 36,5% |
+| `raddino_train2.py` | Bản train cũ, KHÔNG có dropout trong đầu phát hiện. **Đừng so kết quả của nó với `raddino_train3.py`** (dropout 0,1): chênh lệch ~4 điểm CPM là do dropout |
+| `matched_analysis.py` | Mọi con số của tương phản khử xương đã đồng nhất đầu phát hiện |
 | `bootstrap_ci.py` | **Khoảng tin cậy bootstrap** (mục 8.1) — lấy mẫu lại theo ảnh, có chế độ so sánh bắt cặp |
 | `run_seeds.py` | Chạy nhiều seed rồi tổng hợp trung bình ± độ lệch chuẩn (mục 8.3) |
 

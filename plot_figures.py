@@ -26,7 +26,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from bootstrap_ci import load_scores, evaluate
 
 # Okabe–Ito: xanh dương / cam đỏ / xanh lục
 COLORS = {"plain": "#0072B2", "unet": "#D55E00", "aug": "#009E73"}
@@ -45,13 +44,13 @@ T = {
         "delta": "Change from bone suppression (points)",
         "plain": "RAD-DINO, 3-channel", "unet": "+ bone suppression",
         "aug": "+ augmentation", "sub": SUB_EN, "cpm": "CPM (aggregate)",
-        "subt": "Subtlety {}"},
+        "subt": "Subtlety {}", "ini": "initial, heads unmatched", "mat": "matched heads"},
  "vi": {"fp": "Dương tính giả mỗi ảnh", "sens": "Độ nhạy (%)",
         "sens1": "Độ nhạy tại 1,0 FP/ảnh (%)", "lev": "Mức độ khó thấy",
         "delta": "Mức thay đổi do khử bóng xương (điểm)",
         "plain": "RAD-DINO, 3 kênh lặp", "unet": "+ khử bóng xương",
         "aug": "+ tăng cường dữ liệu", "sub": SUB_VI, "cpm": "CPM (tổng thể)",
-        "subt": "Mức {}"},
+        "subt": "Mức {}", "ini": "ban đầu, đầu khác nhau", "mat": "đầu đã đồng nhất"},
 }
 
 
@@ -66,20 +65,23 @@ def style():
     })
 
 
-def boot_curves(d, B, rng):
-    """Trả về (quan sát, mảng bootstrap) cho độ nhạy tại từng mức FP."""
-    packed, rates = d["packed"], d["fp_rates"]
-    n = len(packed)
-    subs = sorted({int(s) for _, sb, _ in packed for s in sb if s > 0})
-    obs = evaluate(packed, np.arange(n), rates, subs)
-    out = {k: np.empty(B) for k in [f"sens@{f}" for f in rates]
-           + [f"sub{s}@1.0" for s in subs]}
-    for b in range(B):
-        idx = rng.randint(0, n, n)
-        m = evaluate(packed, idx, rates, subs)
-        for k in out:
-            out[k][b] = m.get(k, np.nan)
-    return obs, out, rates, subs
+def boot_curves(ds, B, rng):
+    """Trung binh qua cac hat giong; cung chi so anh cho moi lan chay."""
+    from matched_analysis import RATES, Run
+    runs = [Run(p) for p in ds]
+    n, rates = runs[0].n, RATES
+    subs = [1, 2, 3, 4, 5]
+    def ev(W):
+        acc = []
+        for r in runs:
+            sens = r.metrics(W, full=True)
+            acc.append(sens)
+        m = np.mean(acc, axis=0) / 100
+        return {**{f"sens@{f}": m[:, k] for k, f in enumerate(rates)},
+                **{f"sub{s}@1.0": m[:, len(rates) + s - 1] for s in subs}}
+    W = np.stack([np.bincount(rng.randint(0, n, n), minlength=n) for _ in range(B)])
+    obs = {k: float(v[0]) for k, v in ev(np.ones((1, n), int)).items()}
+    return obs, ev(W), rates, subs
 
 
 def band(arr):
@@ -164,88 +166,44 @@ def fig_strat(runs, out, B, seed, L):
 
 
 # ------------------------------------------------------------------ hình 3
-def fig_forest(pairs, out, B, seed, L):
-    """Hiệu số do khử xương, trung bình qua các seed, bootstrap theo ảnh."""
-    ids = pairs[0][0]["ids"]
-    def repack(d):
-        m = dict(zip(d["ids"], d["packed"]))
-        return [m[i] for i in ids]
-    PA = [repack(a) for a, _ in pairs]
-    PB = [repack(b) for _, b in pairs]
-    n = len(ids)
-    rates = pairs[0][0]["fp_rates"]
-    subs = sorted({int(s) for _, sb, _ in PA[0] for s in sb if s > 0})
-    keys = [f"sub{s}@1.0" for s in subs] + ["cpm"]
-
-    full = np.arange(n)
-    oa = [evaluate(p, full, rates, subs) for p in PA]
-    ob = [evaluate(p, full, rates, subs) for p in PB]
-    obs = {k: float(np.nanmean([ob[i][k] - oa[i][k] for i in range(len(PA))]))
-           for k in keys}
-
-    rng = np.random.RandomState(seed)
-    bt = {k: np.empty(B) for k in keys}
-    for b in range(B):
-        idx = rng.randint(0, n, n)
-        ev_a = [evaluate(p, idx, rates, subs) for p in PA]
-        ev_b = [evaluate(p, idx, rates, subs) for p in PB]
-        for k in keys:
-            bt[k][b] = np.nanmean([ev_b[i].get(k, np.nan) - ev_a[i].get(k, np.nan)
-                                   for i in range(len(PA))])
-
-    labels = [L["subt"].format(s) for s in subs] + [L["cpm"]]
+def fig_forest(out, R, L):
+    """Hieu so do khu xuong: lan so sanh ban dau (dau khac nhau) va lan da dong nhat.
+    So lay thang tu runs/matched_analysis.json, khong tinh lai o day."""
+    keys = [f"sub{s}@1.0" for s in range(1, 6)] + ["cpm"]
+    labels = [L["subt"].format(s) for s in range(1, 6)] + [L["cpm"]]
     ys = np.arange(len(keys))[::-1]
-    fig, ax = plt.subplots(figsize=(3.6, 2.5))
+    fig, ax = plt.subplots(figsize=(3.6, 3.0))
     ax.axvline(0, color="#888888", linewidth=0.8, zorder=1)
-    for y, k in zip(ys, keys):
-        lo, hi = band(bt[k])
-        d = 100 * obs[k]
-        sig = (lo > 0 or hi < 0)
-        c = "#D55E00" if sig else "#555555"
-        ax.plot([100*lo, 100*hi], [y, y], color=c, linewidth=1.1, zorder=2)
-        ax.plot([100*lo, 100*hi], [y, y], "|", color=c, markersize=3.5, zorder=2)
-        ax.plot(d, y, "D" if k == "cpm" else "o", color=c,
-                markersize=4.2 if k == "cpm" else 3.6,
-                markeredgecolor="white", markeredgewidth=0.5, zorder=3)
+    for name, dy, c, face, lab in (("initial", 0.16, "#777777", "white", L["ini"]),
+                                   ("matched", -0.16, "#0072B2", "#0072B2", L["mat"])):
+        for y, k in zip(ys, keys):
+            (lo, hi), d = R[name][k]["image"], R[name][k]["d"]
+            ax.plot([lo, hi], [y + dy] * 2, color=c, linewidth=1.1, zorder=2)
+            ax.plot([lo, hi], [y + dy] * 2, "|", color=c, markersize=3.5, zorder=2)
+            ax.plot(d, y + dy, "D" if k == "cpm" else "o", color=c, markersize=4,
+                    markerfacecolor=face, markeredgewidth=0.9, zorder=3,
+                    label=lab if k == "cpm" else None)
     ax.set_yticks(ys); ax.set_yticklabels(labels, fontsize=7)
-    ax.set_xlabel(L["delta"])
-    ax.grid(axis="y", visible=False)
+    ax.set_xlabel(L["delta"]); ax.grid(axis="y", visible=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.45, 1.13), ncol=2, fontsize=7,
+              handletextpad=0.3, columnspacing=1.2)
     fig.tight_layout(pad=0.3)
+    fig.subplots_adjust(left=0.27)
     _save(fig, out, "fig_forest", L)
-    for k, l in zip(keys, labels):
-        lo, hi = band(bt[k])
-        print(f"     {l:<20} {100*obs[k]:+6.1f}  [{100*lo:+6.1f}, {100*hi:+6.1f}]")
 
 
 def main(a):
+    """Hai nhanh RAD-DINO da dong nhat dau phat hien, trung binh qua moi hat giong.
+    Ban nop truoc ve hai nhanh co dau phat hien KHAC nhau: xem sec:initial."""
+    import json
     os.makedirs(a.out, exist_ok=True)
     style()
-    # CẢ BA phải cùng một seed. Bản trước lấy plain/unet ở seed 0 nhưng
-    # augmentation ở seed 42 — trộn seed trong cùng một hình thì phần chênh
-    # lệch giữa các đường lẫn cả nhiễu khởi tạo, không còn đọc được.
     L = T[a.lang]
-    runs = {
-        "plain": (L["plain"], load_scores("runs/scores_raddino_plain.json")),
-        "unet":  (L["unet"],  load_scores("runs/scores_unet_kfold.json")),
-    }
-    # Nhánh tăng cường KHÔNG được vẽ mặc định. `scores_unetaug_kfold.json` là
-    # lần chạy trên cache `features_aug` bị LỆCH CẶP (ảnh nhận toạ độ của ảnh
-    # khác; xem mục kiểm toán trong bài). Nó tái lập được trên chính cache ấy,
-    # nên nó là một phép đo hợp lệ VỀ CÁI CACHE ĐÓ — nhưng vẽ nó cạnh hai cấu
-    # hình lành lặn, dưới nhãn "+ augmentation", là dán nhãn sai: người đọc
-    # lướt hình sẽ đọc ra "tăng cường làm xấu 22 điểm", kết luận bài đã RÚT
-    # LẠI. Cờ dưới đây chỉ để dựng lại hình của bản nộp lần đầu.
-    if a.with_superseded_aug:
-        runs["aug"] = (L["aug"], load_scores("runs/scores_unetaug_kfold.json"))
-    seeds = {k: d.get("seed") for k, (_, d) in runs.items()}
-    assert len(set(seeds.values())) == 1, f"LỆCH SEED giữa các cấu hình: {seeds}"
-    print(f"Tất cả cấu hình dùng seed {next(iter(seeds.values()))}")
-    print("Đang vẽ:")
+    runs = {k: (L[k], [f"runs/scores_ctl_{t}_d10_s{i}.json" for i in range(a.seeds)])
+            for k, t in (("plain", "plain"), ("unet", "bone"))}
     fig_froc(runs, a.out, a.B, a.seed, L)
     fig_strat(runs, a.out, a.B, a.seed, L)
-    pairs = [(load_scores(f"runs/scores_plain_s{i}.json"),
-              load_scores(f"runs/scores_unet_s{i}.json")) for i in range(5)]
-    fig_forest(pairs, a.out, a.B, a.seed, L)
+    fig_forest(a.out, json.load(open(a.analysis)), L)
 
 
 if __name__ == "__main__":
@@ -257,9 +215,8 @@ if __name__ == "__main__":
     p.add_argument("--formats", default="pdf",
                    help="danh sách ngăn cách bằng dấu phẩy: pdf,eps,tiff,png. PDF vector là mặc định và là lựa chọn tốt nhất; chỉ thêm tiff/eps khi tạp chí bắt buộc.")
     p.add_argument("--dpi", type=int, default=600)
-    p.add_argument("--with-superseded-aug", action="store_true",
-                   help="vẽ thêm nhánh tăng cường chạy trên cache lệch cặp. "
-                        "CHỈ để dựng lại hình của bản nộp lần đầu; mặc định TẮT.")
+    p.add_argument("--seeds", type=int, default=16)
+    p.add_argument("--analysis", default="runs/matched_analysis.json")
     a = p.parse_args()
     globals()["FORMATS"] = [x.strip().lower()
                             for x in a.formats.split(",") if x.strip()]

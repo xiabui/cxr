@@ -285,7 +285,7 @@ def main(a):
     tag = a.tag or f"raddino_aug_{proto}_seed{seed}"
     res_p = f"runs/results_{tag}.json"
     # Xuat xu: ghi ca cau hinh DA DUNG, khong chi so bien the CO SAN.
-    prov = {"variants_available": K, "variants_used": int(min(K, a.max_variants)),
+    prov = {"script": os.path.basename(__file__), "variants_available": K, "variants_used": int(min(K, a.max_variants)),
             "variant_sampling": a.variant_sampling, "epochs": int(a.epochs),
             "lr": float(a.lr), "drop": float(a.drop), "feat_dir": FEAT_DIR}
     json.dump({"backbone": "rad-dino-frozen+aug+bs", "protocol": proto,
