@@ -58,6 +58,8 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:4px;display:none;z-index:9;white-space:nowrap}
 .cool{margin-bottom:20px}.cool .v{font-size:19px;font-weight:600;margin:2px 0 2px}.cool .v.ok{color:var(--ok)}.cool .v.bad{color:var(--bad)}
 .cool table{margin-top:10px}.cool td,.cool th{padding-right:16px}.cool td b{font-weight:600}.cool .up{color:var(--ok)}.cool .dn{color:var(--bad)}
+.res p{margin:0}.big{font-size:19px;font-weight:600}.dv{position:relative;height:14px;min-width:96px;width:100%}.dv:before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--ink3)}.dv i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--acc)}.dv i.neg{background:var(--warn)}
+#res td{padding-block:5px}#res table{margin-top:12px}#res tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:600}details{margin-top:12px}summary{cursor:pointer;color:var(--ink2)}#ctabs{display:flex;flex-wrap:wrap;gap:6px}
 .banner{margin:16px 0 0;padding:10px 14px;border:1px solid var(--bad);border-radius:6px;color:var(--bad)}
 @media (max-width:980px){.cols,.now{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.wrap{padding-inline:16px}.charts{grid-template-columns:minmax(0,1fr)}.facts{gap:4px 20px}.facts dd{font-size:20px}.now h2{font-size:21px}}
@@ -67,13 +69,14 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
 <div class="wrap">
 <header>
   <h1>Giám sát CXR</h1><span class="ink2" id="conn"><span class="dot warn"></span>Đang kết nối</span>
-  <span class="sp"></span><span class="muted" id="host"></span><button id="theme" type="button">Đổi nền</button><a href="/assets/classic.html">Giao diện cũ và cài đặt</a>
+  <span class="sp"></span><span class="muted" id="host"></span><button id="theme" type="button">Đổi nền</button><a href="/assets/anh.html">Xem ảnh khử xương</a><a href="/assets/classic.html">Giao diện cũ và cài đặt</a>
 </header>
 <div id="banner" role="alert"></div>
 <div class="now"><div><h2 id="title">Đang tải dữ liệu</h2><p id="why"></p><div class="bar" id="bar"></div></div><dl class="facts" id="facts"></dl></div>
 <section class="cool" id="cool"></section>
 <div class="cols">
   <div class="stack">
+    <section><div class="sh"><h3>Kết quả theo hạt giống</h3><span class="sp"></span><span id="ctabs"></span></div><div id="res"></div></section>
     <section><div class="sh"><h3>Các lần huấn luyện</h3><span class="sp"></span><span class="muted">mỗi ô là một hạt giống</span></div><div id="queues"></div>
       <div class="key"><span><i class="c done"></i>Xong, số phút đã chạy</span><span><i class="c run"></i>Đang chạy, ước tính theo thời gian</span><span><i class="c"></i>Chờ</span><span><i class="c fail"></i>Lỗi</span></div></section>
     <section><div class="sh"><h3>Đang chạy</h3></div><div class="scroll" id="procs"></div></section>
@@ -149,7 +152,19 @@ function alerts(){
   $('alerts').innerHTML=Object.values(G).sort((x,y)=>y.a.timestamp-x.a.timestamp).map(({n,a})=>`<div class="al"><span>${E(nm[a.category]||a.title)}</span><span class="muted">${n>=40?'từ 40':n} lần</span><small class="muted">${E(a.message)}</small><small class="muted">${hm(a.timestamp)} ${day(a.timestamp)}</small></div>`).join('')||'<span class="muted">Không có cảnh báo.</span>';
   const e=S.hardware.environment,g=S.hardware.gpus[0];$('host').textContent=[e.hostname,g?.name.replace('NVIDIA GeForce ','')].filter(Boolean).join(', ');
 }
- function avg(H){const m=i=>{const v=H.map(h=>h[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null};return {t:H[0]?.[0],clock:m(4),power:m(3),temp:m(2),hot:m(8)}}
+ let cs=null;const sg=(v,d=1)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d),mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
+function results(){
+  const K=C.comps||[];if(!K.length){$('res').innerHTML='<span class="muted">Chưa có lần nào xong.</span>';$('ctabs').innerHTML='';return}
+  const act=C.queues.find(q=>q.state==='run')?.id,k=K.find(c=>c.b+c.a===cs)||K.find(c=>c.q===act)||K[0],R=k.rows,n=R.length,d=R.map(r=>r.b.cpm-r.a.cpm),m=mean(d);
+  $('ctabs').innerHTML=K.length>1?K.map(c=>`<button type="button" data-c="${E(c.b+c.a)}" aria-pressed="${c===k}">${E(c.b)}</button>`).join(''):'';
+  const mx=Math.max(6,...d.map(Math.abs)),bar=v=>`<div class="dv"><i class="${v<0?'neg':''}" style="${v<0?'right':'left'}:50%;width:${50*Math.abs(v)/mx}%"></i></div>`;
+  const op=document.querySelector('#res details')?.open;
+  $('res').innerHTML=`<p class="big">${n<16?'Sơ bộ: chênh':'Đủ 16 lần: chênh'} ${sg(m)} điểm CPM</p><p class="ink2">${E(k.b)} so với ${E(k.a.toLowerCase())}. Cao hơn ở ${d.filter(v=>v>0).length}/${n} hạt giống. ${n<16?`Mới ${n}/16 lần, từng lần dao động vài điểm nên chưa kết luận được.`:'Kết luận dựa vào khoảng tin cậy trong phần phân tích, không chỉ con số này.'}</p>
+  <div class="scroll"><table><thead><tr><th>Hạt giống</th><th class="r">${E(k.a)}</th><th class="r">${E(k.b)}</th><th class="r">Chênh</th><th></th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>${r.seed}</td><td class="r">${nf(r.a.cpm,1)}</td><td class="r">${nf(r.b.cpm,1)}</td><td class="r">${sg(d[i])}</td><td style="width:34%">${bar(d[i])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Trung bình</td><td class="r">${nf(mean(R.map(r=>r.a.cpm)),1)}</td><td class="r">${nf(mean(R.map(r=>r.b.cpm)),1)}</td><td class="r">${sg(m)}</td><td></td></tr></tfoot></table></div>
+  <details${op?' open':''}><summary>Theo mức độ khó thấy của nốt</summary><div class="scroll"><table><thead><tr><th>Mức</th><th class="r">${E(k.a)}</th><th class="r">${E(k.b)}</th><th class="r">Chênh</th></tr></thead><tbody>${['1, cực khó thấy','2, rất khó thấy','3, trung bình','4, tương đối rõ','5, rõ ràng'].map((t,j)=>{const a=mean(R.map(r=>r.a.lv[j])),b=mean(R.map(r=>r.b.lv[j]));return `<tr><td>${t}</td><td class="r">${nf(a,1)}</td><td class="r">${nf(b,1)}</td><td class="r">${sg(b-a)}</td></tr>`}).join('')}</tbody></table></div></details>`;
+}
+$('ctabs').onclick=e=>{if(e.target.dataset.c){cs=e.target.dataset.c;results()}};
+function avg(H){const m=i=>{const v=H.map(h=>h[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null};return {t:H[0]?.[0],clock:m(4),power:m(3),temp:m(2),hot:m(8)}}
 function cool(){
   const now=Date.now()/1000,N=(C.hist||[]).filter(h=>h[0]>now-300&&h[1]>80),el=$('cool');let B=null;try{B=JSON.parse(localStorage.getItem('moc'))}catch(e){}
   const own=!!B;B=B||(C.base?.clock?C.base:null);
@@ -174,7 +189,7 @@ document.addEventListener('pointermove',e=>{
 async function tick(){
   if(!document.hidden||!C){try{
     const [a,b]=await Promise.all(['/api/state','/assets/cxr.json?t='+Date.now()].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()})));
-    S=a;C=b;okAt=Date.now()/1000;queues();side();alerts();cool();if(!document.querySelector('svg[data-p]:hover'))charts();
+    S=a;C=b;okAt=Date.now()/1000;queues();results();side();alerts();cool();if(!document.querySelector('svg[data-p]:hover'))charts();
   }catch(e){}}
   head();setTimeout(tick,5000)}
 ranges();tick();addEventListener('resize',()=>C&&charts());

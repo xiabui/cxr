@@ -1,6 +1,7 @@
 """trainmon_push.py -- thu thap tien do hang doi CXR cho trang giam sat (monitor_ui/index.html), 20 giay mot lan.
 Ghi assets/cxr.json cho trang moi va gui ban tom tat toi TrainMon. Chi doc file va danh sach tien trinh; khong cham vao
-viec huan luyen. KHONG dua CPM ra giua chung: giao thuc chi cho xem ket qua khi du 16 hat giong."""
+viec huan luyen. Diem CPM tung hat giong hien ngay khi xong theo yeu cau tac gia (01/01/2027); so lan chay va cach
+phan tich da chot truoc nen viec xem khong duoc dung de dung som hay doi cau hinh."""
 import os, re, json, time, subprocess, urllib.request, statistics as st
 H = os.path.expanduser('~'); W = H + '/workspace/cancer-detection/cxr_nodule'
 OUT = H + '/wsl-ai-monitor/wsl_ai_monitor/static/dist/assets/cxr.json'; MEM = W + '/logs/monitor_mem.json'; LOG = W + '/logs/claude_status.log'
@@ -11,6 +12,18 @@ Q = [dict(id='cxr-full', name='Khử xương mạnh', why='Kênh khử xương m
           arms=[('o2', 'Chỉ ảnh khử xương'), ('o3', 'Hai luồng: gốc và khử xương'), ('o3c', 'Hai luồng đối chứng: gốc và gốc'), ('o1', 'Trộn kênh như trong bài')],
           done='DIAG1_DONE', fail='DIAG1_FAIL', sh='diagrun1.sh')]
 SEEDS = range(16); SLOTS = 2
+NM = {'plain': 'Ảnh gốc', 'full': 'Khử xương mạnh', 'o2': 'Chỉ ảnh khử xương', 'o3': 'Hai luồng: gốc và khử xương', 'o3c': 'Hai luồng: gốc và gốc', 'o1': 'Trộn kênh, ảnh chuẩn'}
+COMP = [('cxr-full', 'plain', 'full'), ('cxr-diag1', 'plain', 'o2'), ('cxr-diag1', 'o3c', 'o3'), ('cxr-diag1', 'plain', 'o1'), ('cxr-diag1', 'plain', 'o3c')]
+def res(a, s):
+    try: d = json.load(open(f'{W}/runs/results_ctl_{a}_d10_s{s}.json'))
+    except (OSError, ValueError): return None
+    return dict(cpm=100 * d['cpm'], s1=100 * d['sens_at']['1.0'], lv=[100 * d['subtlety_cpm'][str(i)] for i in range(1, 6)])
+def comps():
+    out = []
+    for q, a, b in COMP:
+        R = [dict(seed=s, a=x, b=y) for s in SEEDS for x, y in [(res(a, s), res(b, s))] if x and y]
+        if R: out.append(dict(q=q, a=NM[a], b=NM[b], rows=R))
+    return out
 def sh(*c): return subprocess.run(c, capture_output=True, text=True).stdout
 def post(**k):
     urllib.request.urlopen(urllib.request.Request(API + '/api/runs/ingest', json.dumps(k).encode(), {'Content-Type': 'application/json'}), timeout=8).read()
@@ -67,7 +80,7 @@ def step():
     except OSError: log = []
     try: plan = json.load(open(W + '/logs/claude_plan.json'))
     except Exception: plan = {}
-    for p, o in ((OUT, dict(t=now, queues=queues, procs=plist, hist=hist, log=log, plan=plan, base=base)), (MEM, dict(start=start, hist=hist, ended=sorted(ended), base=base))):
+    for p, o in ((OUT, dict(t=now, queues=queues, procs=plist, hist=hist, log=log, plan=plan, base=base, comps=comps())), (MEM, dict(start=start, hist=hist, ended=sorted(ended), base=base))):
         open(p + '.tmp', 'w').write(json.dumps(o, ensure_ascii=False)); os.replace(p + '.tmp', p)
 while True:
     try: step()

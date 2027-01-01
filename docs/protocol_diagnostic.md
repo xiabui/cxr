@@ -44,3 +44,8 @@ Bộ phát hiện ResNet thêm đường nối tắt chỉ xét sau cùng, vì n
 Mọi nhánh đã chạy đều được khai trong bài hoặc phụ lục, kể cả nhánh âm. Hạn nộp là 13/02/2027 (Editorial Manager). Ngừng
 thí nghiệm mới sau 24/01/2027; nộp trước 10/02/2027. Nếu không kịp, bỏ theo thứ tự: ResNet thêm đường nối tắt,
 ảnh 1024, rồi Bước 2. Giữ Bước 1 và Bước 3.
+
+## Ghi chú 01/01/2027, khoảng 21:10
+
+Theo yêu cầu của tác giả, điểm CPM từng hạt giống được hiển thị ngay khi mỗi lần chạy xong. Số lần chạy, cấu hình và
+phép phân tích đã chốt từ trước và không đổi theo các con số giữa chừng: không dừng sớm, không thêm hạt giống.
