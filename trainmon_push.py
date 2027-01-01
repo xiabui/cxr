@@ -16,7 +16,7 @@ def post(**k):
     urllib.request.urlopen(urllib.request.Request(API + '/api/runs/ingest', json.dumps(k).encode(), {'Content-Type': 'application/json'}), timeout=8).read()
 try: mem = json.load(open(MEM))
 except Exception: mem = {}
-start, hist, ended = mem.get('start', {}), mem.get('hist', []), set(mem.get('ended', []))
+start, hist, ended, base = mem.get('start', {}), mem.get('hist', []), set(mem.get('ended', [])), mem.get('base', {})
 
 def step():
     now = time.time(); procs = {}
@@ -58,12 +58,16 @@ def step():
             if state in ('done', 'fail'): post(event='finish', exit_code=0 if state == 'done' and not failed else 1, eta='', **b); ended.add(q['id'])
             else: post(event='update', status='running', eta='%dg%02dp' % (left // 3600, left % 3600 // 60), **b)
     d = json.load(urllib.request.urlopen(API + '/api/state', timeout=8))['hardware']; g = d['gpus'][0] if d['gpus'] else {}; s = d['system']
-    hist.append([round(now)] + [g.get(k) for k in ('utilization_gpu', 'temperature_c', 'power_draw_w', 'clock_sm_mhz', 'memory_used_mb')] + [s['cpu_pct'], s['ram_used_gb']]); del hist[:-4320]
+    try: hot = int('Not' not in sh('/usr/lib/wsl/lib/nvidia-smi', '--query-gpu=clocks_throttle_reasons.sw_thermal_slowdown', '--format=csv,noheader'))
+    except Exception: hot = None
+    hist.append([round(now)] + [g.get(k) for k in ('utilization_gpu', 'temperature_c', 'power_draw_w', 'clock_sm_mhz', 'memory_used_mb')] + [s['cpu_pct'], s['ram_used_gb'], hot]); del hist[:-4320]
+    b = [h for h in hist if (h[1] or 0) > 80][:15]                 # moc ban dau: 5 phut dau co tai, giu nguyen ve sau
+    if not base and len(b) == 15: base.update(t=b[0][0], clock=st.mean(h[4] for h in b), power=st.mean(h[3] for h in b), temp=st.mean(h[2] for h in b))
     try: log = [x.rstrip('\n') for x in open(LOG) if x.strip()][-60:]
     except OSError: log = []
     try: plan = json.load(open(W + '/logs/claude_plan.json'))
     except Exception: plan = {}
-    for p, o in ((OUT, dict(t=now, queues=queues, procs=plist, hist=hist, log=log, plan=plan)), (MEM, dict(start=start, hist=hist, ended=sorted(ended)))):
+    for p, o in ((OUT, dict(t=now, queues=queues, procs=plist, hist=hist, log=log, plan=plan, base=base)), (MEM, dict(start=start, hist=hist, ended=sorted(ended), base=base))):
         open(p + '.tmp', 'w').write(json.dumps(o, ensure_ascii=False)); os.replace(p + '.tmp', p)
 while True:
     try: step()

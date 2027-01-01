@@ -56,6 +56,8 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
 .log{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}.log li{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line2)}.log li:last-child{border:0}.log time{color:var(--ink3);font-size:13px}
 .al{display:grid;grid-template-columns:1fr auto;gap:2px 12px}.al+.al{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:4px;display:none;z-index:9;white-space:nowrap}
+.cool{margin-bottom:20px}.cool .v{font-size:19px;font-weight:600;margin:2px 0 2px}.cool .v.ok{color:var(--ok)}.cool .v.bad{color:var(--bad)}
+.cool table{margin-top:10px}.cool td,.cool th{padding-right:16px}.cool td b{font-weight:600}.cool .up{color:var(--ok)}.cool .dn{color:var(--bad)}
 .banner{margin:16px 0 0;padding:10px 14px;border:1px solid var(--bad);border-radius:6px;color:var(--bad)}
 @media (max-width:980px){.cols,.now{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.wrap{padding-inline:16px}.charts{grid-template-columns:minmax(0,1fr)}.facts{gap:4px 20px}.facts dd{font-size:20px}.now h2{font-size:21px}}
@@ -69,6 +71,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
 </header>
 <div id="banner" role="alert"></div>
 <div class="now"><div><h2 id="title">Đang tải dữ liệu</h2><p id="why"></p><div class="bar" id="bar"></div></div><dl class="facts" id="facts"></dl></div>
+<section class="cool" id="cool"></section>
 <div class="cols">
   <div class="stack">
     <section><div class="sh"><h3>Các lần huấn luyện</h3><span class="sp"></span><span class="muted">mỗi ô là một hạt giống</span></div><div id="queues"></div>
@@ -146,6 +149,20 @@ function alerts(){
   $('alerts').innerHTML=Object.values(G).sort((x,y)=>y.a.timestamp-x.a.timestamp).map(({n,a})=>`<div class="al"><span>${E(nm[a.category]||a.title)}</span><span class="muted">${n>=40?'từ 40':n} lần</span><small class="muted">${E(a.message)}</small><small class="muted">${hm(a.timestamp)} ${day(a.timestamp)}</small></div>`).join('')||'<span class="muted">Không có cảnh báo.</span>';
   const e=S.hardware.environment,g=S.hardware.gpus[0];$('host').textContent=[e.hostname,g?.name.replace('NVIDIA GeForce ','')].filter(Boolean).join(', ');
 }
+ function avg(H){const m=i=>{const v=H.map(h=>h[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null};return {t:H[0]?.[0],clock:m(4),power:m(3),temp:m(2),hot:m(8)}}
+function cool(){
+  const now=Date.now()/1000,N=(C.hist||[]).filter(h=>h[0]>now-300&&h[1]>80),el=$('cool');let B=null;try{B=JSON.parse(localStorage.getItem('moc'))}catch(e){}
+  const own=!!B;B=B||(C.base?.clock?C.base:null);
+  const top=`<div class="sh"><h3>Làm mát có tác dụng không?</h3><span class="sp"></span><button type="button" data-moc="1">Đặt mốc mới từ bây giờ</button>${own?'<button type="button" data-moc="0">Về mốc ban đầu</button>':''}</div>`;
+  if(!B||N.length<5){el.innerHTML=top+`<p class="muted" style="margin:0">${N.length<5?'GPU đang nghỉ hoặc chưa đủ số đo. Cần khoảng 2 phút có tải.':'Đang lấy mốc ban đầu, cần khoảng 5 phút.'}</p>`;return}
+  const A=avg(N),d=100*(A.clock/B.clock-1),fresh=now-B.t<600&&own;
+  const v=fresh&&Math.abs(d)<2?['','Vừa đặt mốc, chờ khoảng 5 phút']:d>=2?['ok',`Có cải thiện: GPU nhanh hơn khoảng ${nf(d,1)}%`]:d<=-2?['bad',`GPU chậm hơn khoảng ${nf(-d,1)}%`]:['','Chưa thấy khác biệt'];
+  const row=(n,a,b,u,dg,good)=>{const k=b-a,c=Math.abs(k)<(dg?.5:a*.02)?'':(k>0)===good?'up':'dn';return `<tr><td>${n}</td><td class="r">${nf(a,dg)} ${u}</td><td class="r"><b>${nf(b,dg)} ${u}</b></td><td class="r ${c}">${k>0?'+':k<0?'−':''}${nf(Math.abs(k),dg)}</td></tr>`};
+  const h=A.hot==null?'':A.hot>.5?'Máy vẫn đang tự giảm tốc vì nóng.':A.hot>.05?'Máy thỉnh thoảng tự giảm tốc vì nóng.':'Máy không còn phải giảm tốc vì nóng.';
+  el.innerHTML=top+`<p class="v ${v[0]}">${v[1]}</p><p class="ink2" style="margin:0">${h} Xung nhịp càng cao thì huấn luyện càng nhanh, tối đa 2.100 MHz.</p>
+  <div class="scroll"><table><thead><tr><th>Trung bình</th><th class="r">Mốc ${hm(B.t)}</th><th class="r">5 phút qua</th><th class="r">Chênh</th></tr></thead><tbody>${row('Xung nhịp',B.clock,A.clock,'MHz',0,true)}${row('Công suất',B.power,A.power,'W',0,true)}${row('Nhiệt độ',B.temp,A.temp,'°C',1,false)}</tbody></table></div>`;
+}
+$('cool').onclick=e=>{const m=e.target.dataset.moc;if(m==='1'){const H=(C.hist||[]).filter(h=>h[0]>Date.now()/1000-300&&h[1]>80);if(H.length>=5)localStorage.setItem('moc',JSON.stringify({...avg(H),t:Date.now()/1000}))}else if(m==='0')localStorage.removeItem('moc');if(m)cool()};
 const R=[[60,'1 giờ'],[180,'3 giờ'],[720,'12 giờ'],[1440,'24 giờ']];
 function ranges(){$('ranges').innerHTML=R.map(r=>`<button type="button" aria-pressed="${r[0]===range}" data-r="${r[0]}">${r[1]}</button>`).join(' ')}
 $('ranges').onclick=e=>{const r=e.target.dataset.r;if(r){range=+r;ranges();charts()}};
@@ -157,7 +174,7 @@ document.addEventListener('pointermove',e=>{
 async function tick(){
   if(!document.hidden||!C){try{
     const [a,b]=await Promise.all(['/api/state','/assets/cxr.json?t='+Date.now()].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()})));
-    S=a;C=b;okAt=Date.now()/1000;queues();side();alerts();if(!document.querySelector('svg[data-p]:hover'))charts();
+    S=a;C=b;okAt=Date.now()/1000;queues();side();alerts();cool();if(!document.querySelector('svg[data-p]:hover'))charts();
   }catch(e){}}
   head();setTimeout(tick,5000)}
 ranges();tick();addEventListener('resize',()=>C&&charts());
