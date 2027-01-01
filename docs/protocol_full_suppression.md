@@ -44,3 +44,22 @@ Tác giả yêu cầu tìm thuật toán khử xương tốt hơn vì còn thờ
 Hệ số 0,58 (tương quan 0,55), so với 0,09 (0,37) của cách cũ đo cùng kiểu. Thấp hơn 0,77 đo trên ảnh đã thấy;
 mạng chia nửa chỉ học 120–121 cặp, nên phần sụt này gộp cả "chưa thấy ảnh" lẫn "ít dữ liệu hơn".
 Mọi thuật toán khác phải so với mốc 0,58 (0,55) này. Chưa huấn luyện bộ phát hiện nào.
+
+### Chốt thuật toán (01/01/2027, trước khi huấn luyện bộ phát hiện)
+
+Đã thử BS-LDM (trọng số SZCH-X-Rays công khai, `bsldm_jsrt_qc.py`) trên 21 cặp JSRT. Số: hệ số khử / tương
+quan / sai số tương đối (1 = như không khử gì).
+
+| Cách | Hệ số | Tương quan | Sai số |
+|---|---|---|---|
+| BS-LDM, 1 lần | 0,35 | 0,21 | 1,74 |
+| BS-LDM, trung bình 4 lần | 0,34 | 0,26 | 1,44 |
+| U-Net chưa thấy ảnh | 0,56 | 0,55 | 0,98 |
+| U-Net đầy đủ | 0,76 | 0,65 | 0,93 |
+
+BS-LDM còn tạo vệt sáng và vân phổi không có trong ảnh gốc. Trên 3 cặp ví dụ của chính tác giả nó đạt
+0,53–0,67, nên nhiều khả năng đây là lệch miền (phim số hoá so với ảnh số). Lưu ý: thước đo lấy BSE-JSRT làm
+chuẩn, mà U-Net học đúng chuẩn đó, nên thước đo có lợi cho U-Net. Chỉ thử 20 bước lấy mẫu trên JSRT.
+
+**Chọn: U-Net đầy đủ (`images_bs_full`, `features_bsfull_v0`).** Chạy `fullbsrun.sh`, hạt giống 0–15.
+Kênh kiểm rò rỉ nếu kết quả dương: `images_bs_full_hold`.
