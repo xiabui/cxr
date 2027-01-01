@@ -63,3 +63,16 @@ chuẩn, mà U-Net học đúng chuẩn đó, nên thước đo có lợi cho U-
 
 **Chọn: U-Net đầy đủ (`images_bs_full`, `features_bsfull_v0`).** Chạy `fullbsrun.sh`, hạt giống 0–15.
 Kênh kiểm rò rỉ nếu kết quả dương: `images_bs_full_hold`.
+
+---
+
+## Kết quả (01/01/2027, đủ 16/16 lần, `python diag_analysis.py full`, B = 5000)
+
+| Đối chiếu | CPM | Hiệu | Hai tầng 95% | p | Dương |
+|---|---|---|---|---|---|
+| **Chính:** 3 kênh → khử xương đầy đủ | 44,0 ± 1,3 → 44,5 ± 1,6 | **+0,55** | **[−2,48; +3,47]** | 0,736 | 8/16 |
+| Kênh cũ → khử xương đầy đủ | 43,2 ± 1,5 → 44,5 ± 1,6 | +1,26 | [−1,47; +3,79] | 0,375 | 12/16 |
+
+Khoảng hai tầng chứa 0: **không tuyên bố có mức tăng**. Không nhóm độ khó nào qua Benjamini–Hochberg
+(nhóm 4: +6,1 [−1,3; +14,1], q = 0,297). Vì chỉ số chính không dương nên không chạy bản U-Net chưa thấy ảnh.
+Theo cam kết ở trên: không thêm hạt giống, và kết quả này vào bài.
