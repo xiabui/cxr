@@ -1,0 +1,9 @@
+{"deadline": "2027-02-13", "steps": [
+ {"from": "2027-01-01", "to": "2027-01-01", "date": "01/01", "name": "Khử xương mạnh", "note": "16 lần huấn luyện", "queue": "cxr-full"},
+ {"from": "2027-01-02", "to": "2027-01-03", "date": "02–03/01", "name": "Bước 1: ảnh khử xương chuẩn", "note": "64 lần, tìm cách nạp kênh", "queue": "cxr-diag1"},
+ {"from": "2027-01-04", "to": "2027-01-06", "date": "04–06/01", "name": "Bước 2: mạng khử xương tốt hơn", "note": "Chỉ làm nếu bước 1 có ích"},
+ {"from": "2027-01-07", "to": "2027-01-12", "date": "07–12/01", "name": "Bước 3: xác nhận trên VinDr", "note": "1.795 nốt, dữ liệu độc lập"},
+ {"from": "2027-01-24", "to": "2027-01-24", "date": "24/01", "name": "Ngừng thí nghiệm mới", "note": "13–24/01 là dự phòng"},
+ {"from": "2027-01-25", "to": "2027-02-05", "date": "25/01–05/02", "name": "Viết lại bài, thư phản hồi", "note": ""},
+ {"from": "2027-02-05", "to": "2027-02-09", "date": "05–09/02", "name": "Đồng tác giả duyệt", "note": "Tạo bản phát hành mới"},
+ {"from": "2027-02-10", "to": "2027-02-10", "date": "trước 10/02", "name": "Nộp bài", "note": "Hạn cuối 13/02"}]}

@@ -3,6 +3,7 @@
 set -u
 cd ~/workspace/cancer-detection/cxr_nodule
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export PYTHONUNBUFFERED=1   # de trang giam sat doc duoc fold dang chay
 ulimit -n 65535
 rm -f ~/DIAG1_DONE ~/DIAG1_FAIL
 one() {

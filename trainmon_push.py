@@ -1,30 +1,71 @@
-"""trainmon_push.py -- gui tien do hang doi CXR toi TrainMon (http://127.0.0.1:8765), 30 giay mot lan.
-Chi doc file trong runs/ va co bao; khong cham vao tien trinh huan luyen. Khong gui CPM giua chung:
-giao thuc chi cho xem ket qua khi du 16 hat giong."""
-import os, re, glob, json, time, subprocess, urllib.request
-H = os.path.expanduser('~'); W = H + '/workspace/cancer-detection/cxr_nodule'; LOG = W + '/logs/claude_status.log'
-# ma, ten hien thi, mau ten file, so lan, co xong, co loi, script, phut moi cap (uoc luong ban dau)
-Q = [('cxr-full', 'CXR - Khử xương mạnh (16 lần)', 'ctl_full_d10_s*', 16, 'FULL_DONE', 'FULL_FAIL', 'fullbsrun.sh', 24),
-     ('cxr-diag1', 'CXR - Bước 1: ảnh khử xương chuẩn (64 lần)', 'ctl_o[123]*_d10_s*', 64, 'DIAG1_DONE', 'DIAG1_FAIL', 'diagrun1.sh', 24)]
-def alive(s): return subprocess.run(['pgrep', '-f', r'bash \./' + re.escape(s)], capture_output=True).returncode == 0
+"""trainmon_push.py -- thu thap tien do hang doi CXR cho trang giam sat (monitor_ui/index.html), 20 giay mot lan.
+Ghi assets/cxr.json cho trang moi va gui ban tom tat toi TrainMon. Chi doc file va danh sach tien trinh; khong cham vao
+viec huan luyen. KHONG dua CPM ra giua chung: giao thuc chi cho xem ket qua khi du 16 hat giong."""
+import os, re, json, time, subprocess, urllib.request, statistics as st
+H = os.path.expanduser('~'); W = H + '/workspace/cancer-detection/cxr_nodule'
+OUT = H + '/wsl-ai-monitor/wsl_ai_monitor/static/dist/assets/cxr.json'; MEM = W + '/logs/monitor_mem.json'; LOG = W + '/logs/claude_status.log'
+API = 'http://127.0.0.1:8765'
+Q = [dict(id='cxr-full', name='Khử xương mạnh', why='Kênh khử xương mạnh (mức 0,76 so với 0,20 trong bài) có giúp RAD-DINO tìm nốt tốt hơn không?',
+          arms=[('full', 'Khử xương mạnh, mạng U-Net')], done='FULL_DONE', fail='FULL_FAIL', sh='fullbsrun.sh'),
+     dict(id='cxr-diag1', name='Bước 1: ảnh khử xương chuẩn', why='Với ảnh khử xương chuẩn BSE-JSRT, cách nạp kênh nào giúp được RAD-DINO?',
+          arms=[('o2', 'Chỉ ảnh khử xương'), ('o3', 'Hai luồng: gốc và khử xương'), ('o3c', 'Hai luồng đối chứng: gốc và gốc'), ('o1', 'Trộn kênh như trong bài')],
+          done='DIAG1_DONE', fail='DIAG1_FAIL', sh='diagrun1.sh')]
+SEEDS = range(16); SLOTS = 2
+def sh(*c): return subprocess.run(c, capture_output=True, text=True).stdout
 def post(**k):
-    r = urllib.request.Request('http://127.0.0.1:8765/api/runs/ingest', json.dumps(k).encode(), {'Content-Type': 'application/json'})
-    urllib.request.urlopen(r, timeout=8).read()
-ended = set()
+    urllib.request.urlopen(urllib.request.Request(API + '/api/runs/ingest', json.dumps(k).encode(), {'Content-Type': 'application/json'}), timeout=8).read()
+try: mem = json.load(open(MEM))
+except Exception: mem = {}
+start, hist, ended = mem.get('start', {}), mem.get('hist', []), set(mem.get('ended', []))
+
+def step():
+    now = time.time(); procs = {}
+    for l in sh('ps', '-eo', 'pid,etimes,pcpu,rss,args').splitlines():
+        m = re.match(r'\s*(\d+)\s+(\d+)\s+([\d.]+)\s+(\d+)\s+python raddino_train3\.py .*--seed (\d+).*--tag ctl_(\w+?)_d10_s\d+', l)
+        if m: procs[f'{m[6]}_{m[5]}'] = dict(pid=int(m[1]), elapsed=int(m[2]), cpu=float(m[3]), ram_mb=int(m[4]) // 1024, seed=int(m[5]), arm=m[6])
+    for k, p in procs.items(): start[k] = now - p['elapsed']
+    queues, plist = [], []
+    for q in Q:
+        up = subprocess.run(['pgrep', '-f', r'bash \./' + re.escape(q['sh'])], capture_output=True).returncode == 0
+        cells, dur = {}, []
+        for a, _ in q['arms']:
+            for s in SEEDS:
+                k = f'{a}_{s}'; f = f'{W}/runs/scores_ctl_{a}_d10_s{s}.json'
+                if os.path.exists(f):
+                    e = os.path.getmtime(f); b = start.get(k); cells[k] = dict(seed=s, state='done', start=b, end=e)
+                    if b and e > b: dur.append(e - b)
+                elif k in procs: cells[k] = dict(seed=s, state='run', start=start[k])
+                elif start.get(k): cells[k] = dict(seed=s, state='fail', start=start[k])   # da chay ma khong con tien trinh, khong co ket qua
+                else: cells[k] = dict(seed=s, state='wait')
+        per = st.median(dur) if dur else 24 * 60; done = sum(c['state'] == 'done' for c in cells.values()); free = []
+        for k, c in cells.items():
+            if c['state'] != 'run': continue
+            p = procs[k]
+            try: fo = len(re.findall(r'^=== Fold \d+/10', open(f'{W}/logs/ctl_{k.rsplit("_", 1)[0]}_d10_s{c["seed"]}.log').read(), re.M))
+            except OSError: fo = 0
+            c['pct'] = round(min(99, 100 * p['elapsed'] / per)); c['finish'] = max(now + 30, start[k] + per); free.append(c['finish'])
+            plist.append({**p, 'name': dict(q['arms'])[p['arm']], 'fold': fo or None, 'pct': c['pct'], 'finish': c['finish'], 'start': start[k]})
+        free = sorted(free + [now] * max(0, SLOTS - len(free))); wait = sum(c['state'] == 'wait' for c in cells.values())
+        for _ in range(wait): free[0] += per; free.sort()
+        tot = len(cells); failed = sum(c['state'] == 'fail' for c in cells.values()) or int(os.path.exists(f'{H}/{q["fail"]}') and (up or done > 0))
+        state = 'done' if done == tot else 'run' if up else 'fail' if (done or failed) else 'wait'
+        queues.append(dict(id=q['id'], name=q['name'], why=q['why'], state=state, total=tot, done=done, running=len([1 for c in cells.values() if c['state'] == 'run']), failed=failed,
+                           per_sec=per, measured=len(dur), finish=max(free) if state == 'run' else None, work_sec=tot / SLOTS * per,
+                           arms=[dict(id=a, name=n, cells=[cells[f'{a}_{s}'] for s in SEEDS]) for a, n in q['arms']]))
+        if (up or done) and q['id'] not in ended:
+            left = max(0, max(free) - now); b = dict(run_id=q['id'], name='CXR - ' + q['name'], framework='RAD-DINO', cwd=W, log_path=LOG, source='claude', step=done, total_steps=tot,
+                progress_pct=round(100 * done / tot, 1), speed=f'{per / 60:.0f} phút/lần', command=q['why'])
+            if state in ('done', 'fail'): post(event='finish', exit_code=0 if state == 'done' and not failed else 1, eta='', **b); ended.add(q['id'])
+            else: post(event='update', status='running', eta='%dg%02dp' % (left // 3600, left % 3600 // 60), **b)
+    d = json.load(urllib.request.urlopen(API + '/api/state', timeout=8))['hardware']; g = d['gpus'][0] if d['gpus'] else {}; s = d['system']
+    hist.append([round(now)] + [g.get(k) for k in ('utilization_gpu', 'temperature_c', 'power_draw_w', 'clock_sm_mhz', 'memory_used_mb')] + [s['cpu_pct'], s['ram_used_gb']]); del hist[:-4320]
+    try: log = [x.rstrip('\n') for x in open(LOG) if x.strip()][-60:]
+    except OSError: log = []
+    try: plan = json.load(open(W + '/logs/claude_plan.json'))
+    except Exception: plan = {}
+    for p, o in ((OUT, dict(t=now, queues=queues, procs=plist, hist=hist, log=log, plan=plan)), (MEM, dict(start=start, hist=hist, ended=sorted(ended)))):
+        open(p + '.tmp', 'w').write(json.dumps(o, ensure_ascii=False)); os.replace(p + '.tmp', p)
 while True:
-    for rid, name, pat, tot, df, ff, sh, per in Q:
-        try:
-            up, fs = alive(sh), sorted(glob.glob(f'{W}/runs/scores_{pat}.json'), key=os.path.getmtime)
-            if rid in ended or not (up or fs): continue
-            n = len(fs); done = os.path.exists(f'{H}/{df}') and not up; fail = os.path.exists(f'{H}/{ff}')
-            if n >= 4: per = (os.path.getmtime(fs[-1]) - os.path.getmtime(fs[1])) / 60 / (n - 2) * 2   # toc do do that
-            now = [re.search(r'--tag (\S+)', l)[1] for l in subprocess.run(['pgrep', '-af', '^python raddino_train3'], capture_output=True, text=True).stdout.splitlines() if '--tag' in l]
-            b = dict(run_id=rid, name=name, framework='RAD-DINO', cwd=W, log_path=LOG, source='claude', step=n, total_steps=tot, progress_pct=round(100 * n / tot, 1),
-                     speed=f'~{per:.0f} phút/cặp', command='đang chạy: ' + (', '.join(now) or 'không có'))
-            if done and n == tot and not fail: post(event='finish', exit_code=0, eta='xong', **b); ended.add(rid)
-            elif done or not up: post(event='finish', exit_code=1, **b); ended.add(rid)
-            else:
-                left = (tot - n) / 2 * per * 60; ref = max([os.path.getmtime(fs[-1])] if fs else [0]) or time.time()
-                post(event='update', status='running', eta='còn ~%dg%02dp' % (left // 3600, left % 3600 // 60), **b)
-        except Exception as e: print(time.strftime('%d/%m %H:%M:%S'), rid, repr(e), flush=True)
-    time.sleep(30)
+    try: step()
+    except Exception as e: print(time.strftime('%d/%m %H:%M:%S'), repr(e), flush=True)
+    time.sleep(20)
