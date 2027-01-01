@@ -8,12 +8,14 @@ OUT = H + '/wsl-ai-monitor/wsl_ai_monitor/static/dist/assets/cxr.json'; MEM = W 
 API = 'http://127.0.0.1:8765'
 Q = [dict(id='cxr-full', name='Khử xương mạnh', why='Kênh khử xương mạnh (mức 0,76 so với 0,20 trong bài) có giúp RAD-DINO tìm nốt tốt hơn không?',
           arms=[('full', 'Khử xương mạnh, mạng U-Net')], done='FULL_DONE', fail='FULL_FAIL', sh='fullbsrun.sh'),
+     dict(id='cxr-qure', name='Khử xương Qure', why='Kênh khử xương bằng mô hình Qure.ai có giúp RAD-DINO tìm nốt tốt hơn không? Đây là nhánh thăm dò.',
+          arms=[('qure', 'Khử xương Qure')], done='QURE_DONE', fail='QURE_FAIL', sh='qurerun.sh'),
      dict(id='cxr-diag1', name='Bước 1: ảnh khử xương chuẩn', why='Với ảnh khử xương chuẩn BSE-JSRT, cách nạp kênh nào giúp được RAD-DINO?',
           arms=[('o2', 'Chỉ ảnh khử xương'), ('o3', 'Hai luồng: gốc và khử xương'), ('o3c', 'Hai luồng đối chứng: gốc và gốc'), ('o1', 'Trộn kênh như trong bài')],
           done='DIAG1_DONE', fail='DIAG1_FAIL', sh='diagrun1.sh')]
 SEEDS = range(16); SLOTS = 2
-NM = {'plain': 'Ảnh gốc', 'full': 'Khử xương mạnh', 'o2': 'Chỉ ảnh khử xương', 'o3': 'Hai luồng: gốc và khử xương', 'o3c': 'Hai luồng: gốc và gốc', 'o1': 'Trộn kênh, ảnh chuẩn'}
-COMP = [('cxr-full', 'plain', 'full'), ('cxr-diag1', 'plain', 'o2'), ('cxr-diag1', 'o3c', 'o3'), ('cxr-diag1', 'plain', 'o1'), ('cxr-diag1', 'plain', 'o3c')]
+NM = {'plain': 'Ảnh gốc', 'full': 'Khử xương mạnh', 'qure': 'Khử xương Qure', 'o2': 'Chỉ ảnh khử xương', 'o3': 'Hai luồng: gốc và khử xương', 'o3c': 'Hai luồng: gốc và gốc', 'o1': 'Trộn kênh, ảnh chuẩn'}
+COMP = [('cxr-full', 'plain', 'full'), ('cxr-qure', 'plain', 'qure'), ('cxr-diag1', 'plain', 'o2'), ('cxr-diag1', 'o3c', 'o3'), ('cxr-diag1', 'plain', 'o1'), ('cxr-diag1', 'plain', 'o3c')]
 def res(a, s):
     try: d = json.load(open(f'{W}/runs/results_ctl_{a}_d10_s{s}.json'))
     except (OSError, ValueError): return None
