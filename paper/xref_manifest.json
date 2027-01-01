@@ -3,25 +3,25 @@
  "entries": [
   {
    "file": "claim_checklist.tex",
-   "text": "Section~4.12",
+   "text": "Section~4.9",
    "label": "sec:external",
    "why": "buoc chon 1.426 anh VinDr"
   },
   {
    "file": "claim_checklist.tex",
-   "text": "Section~4.5",
+   "text": "Section~4.4",
    "label": "sec:arch",
    "why": "phep tinh ngan sach hat giong"
   },
   {
    "file": "esm2.tex",
-   "text": "4.11",
+   "text": "Section~4.8",
    "label": "sec:aug",
    "why": "tuong phan tang cuong da sua"
   },
   {
    "file": "esm2.tex",
-   "text": "Table~12",
+   "text": "Table~10",
    "label": "tab:aug",
    "why": "bang tang cuong"
   },
@@ -79,20 +79,17 @@
   "3.5": "Evaluation Protocol",
   "3.6": "Uncertainty Quantification",
   "4": "Results",
-  "4.1": "Aggregate Performance",
-  "4.2": "An Illustration, Without Inference",
+  "4.1": "An Apparent Gain, and What It Withstood",
+  "4.2": "With Matched Heads the Gain Disappears",
   "4.3": "Run-to-Run Variability",
-  "4.4": "Separating Training Noise from Sampling Noise",
-  "4.5": "A Second Architecture: A Null Result at Sixteen Seeds",
-  "4.6": "What the Pooled Interval Leaves Out",
-  "4.7": "The Gain Is Not an Artefact of Leakage Through the Bone-Suppression Network",
-  "4.8": "The Aggregate Gain Does Not Depend on the Hit Tolerance",
-  "4.9": "Where the Gain Actually Falls",
-  "4.10": "Which Stratum Benefits Is Not Stable at This Sample Size",
-  "4.11": "Augmentation: An Apparent Penalty Caused by a Corrupted Feature Cache",
-  "4.12": "External Validation on VinDr-CXR",
-  "4.13": "The Difficulty Gradient Replicates on the External Cohort",
-  "4.14": "No Evidence of Improvement in the Most Subtle Stratum",
+  "4.4": "A Second Architecture: A Null Result at Sixteen Seeds",
+  "4.5": "No Leakage Through the Bone-Suppression Network",
+  "4.6": "The Result Does Not Depend on the Hit Tolerance",
+  "4.7": "Per-Stratum Attribution Is Not Stable at This Sample Size",
+  "4.8": "Augmentation: An Apparent Penalty Caused by a Corrupted Feature Cache",
+  "4.9": "External Validation on VinDr-CXR",
+  "4.10": "The Difficulty Gradient Replicates on the External Cohort",
+  "4.11": "No Evidence of Improvement in the Most Subtle Stratum",
   "5": "Discussion",
   "6": "Limitations",
   "7": "Conclusion"
@@ -105,6 +102,9 @@
  ],
  "section_allow": {
   "response_to_reviewers_r2.md": [
+   "4.12",
+   "4.13",
+   "4.14",
    "4.15",
    "4.16"
   ]

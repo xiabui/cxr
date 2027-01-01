@@ -1,14 +1,20 @@
 # Quy trình nộp bài — làm theo đúng thứ tự
 
-> **ĐÃ NỘP R1 — 20/12/2026.** JDIM-D-26-04244, qua luồng Revise Submission,
-> sớm hơn hạn 09/01/2027 hai mươi ngày. PDF hệ thống dựng đã kiểm trước khi
-> duyệt: bản thảo 44 trang, 17 mục tài liệu, 0 chỗ `[?]`, 4 hình trong thân
-> bài, 0 lộ danh tính ở trang 4–47.
+> **ĐANG CHUẨN BỊ R2 (01/01/2027).** JDIM-D-26-04244. Kết luận chính đã đổi:
+> mức tăng +2,9 của R1 là do dropout chỉ có ở một nhánh; khi hai đầu phát hiện
+> đồng nhất, hiệu số là −0,7 [−2,2; +0,8] qua 16 hạt giống. Tiêu đề và abstract
+> cũng đổi theo.
 >
-> Danh sách dưới đây giữ lại cho vòng sau. Hai việc PHẢI làm nếu có R2:
-> đổi `BASE=13ddaef` sang commit của lần nộp này, và dựng lại `ESM_1` CÓ tên
-> tác giả khi bài được chấp nhận.
-
+> Thứ tự bắt buộc cho R2:
+> 1. Tác giả gửi `paper/note_to_editor_r2.md` cho ban biên tập, chờ hướng dẫn.
+> 2. Đẩy mã và điểm thô lên GitHub, tạo release mới (thư phản hồi nói kho đã có
+>    các file này, nên phải làm TRƯỚC khi nộp).
+> 3. Chạy lại `./make_submission.sh`, rồi làm theo
+>    `submission/upload_to_editorial_manager/0_HUONG_DAN_TAI_LEN.md`. File đó là
+>    danh sách đúng cho R2; bảng file ở mục 2.0 dưới đây là của R1.
+>
+> R1 đã nộp 20/12/2026 (commit `d00f428`, là `BASE` của bản tracked-changes).
+> Khi bài được chấp nhận phải dựng lại `ESM_1` và `ESM_2` CÓ tên tác giả.
 
 `./make_submission.sh` lo phần dựng và kiểm tra tự động. File này là phần
 **máy không làm thay được**.
@@ -80,10 +86,7 @@ Kho `https://github.com/xiabui/cxr` public từ 16/09, và từ **19/12 đã có
       khi dựng: xuất hiện ở `1_title_page.pdf` (ban biên tập đọc), **0 lần** ở
       cả bốn file người phản biện đọc và 0 lần trong PDF mà EM dựng từ
       `source/`.
-- [ ] Lấy các file điểm còn thiếu từ máy chủ (`resnet2_*`, `aug3_*`, `pub_*`,
-      `bugmis_*`, `tol*`) và hai script `jsrt_tolerance.py`, `test_aug_fix.py`.
-      **Không còn chặn việc nộp**: bài nay nêu thẳng chúng không có trong gói
-      phát hành, thay vì hứa là có.
+- [x] Các file điểm và script còn thiếu ở R1 đã lấy từ máy chủ về `runs/`.
 - [x] Mở link ở cửa sổ ẩn danh — đã kiểm qua API không đăng nhập.
 
 ### 0.3 Phản biện kín hai chiều — ĐÃ XỬ LÝ, không còn việc

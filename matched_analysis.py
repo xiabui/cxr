@@ -108,7 +108,7 @@ def contrast(A, B, rs=0, ids=None):
         w1, w2 = ci(m[:, k]), ci(two[:, k])
         out[key] = {"d": float(dp[:, k].mean()), "image": w1, "p": pval(m[:, k]),
                     "two": w2, "p_two": pval(two[:, k]), "seeds_only": ci(so[:, k]),
-                    "widening": (w2[1] - w2[0]) / (w1[1] - w1[0]),
+                    "widening": (w2[1] - w2[0]) / (w1[1] - w1[0]) if w1[1] > w1[0] else None,
                     "per_seed": dp[:, k].tolist(),
                     "a": float(A[0][:, k].mean()), "b": float(B[0][:, k].mean())}
     for v, q in zip(KEYS[1:], bh([out[k]["p"] for k in KEYS[1:]])):

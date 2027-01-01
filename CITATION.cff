@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this code or these detection scores, please cite the work below."
 title: >-
   Analysis code and per-image detection scores for "Bone Suppression for Nodule
-  Detection in Chest Radiographs: A Reproducible Aggregate Gain with No Stable
-  Stratified Attribution"
+  Detection in Chest Radiographs: A Reproducible Gain Explained by an Unmatched
+  Detection Head"
 type: software
 authors:
   - family-names: "Bui Van"
@@ -23,14 +23,12 @@ abstract: >-
   rather than by nodule and recomputes the FROC operating threshold inside each
   resample, so every released interval can be recalculated without retraining.
   No imaging is redistributed here, only the authors' own detection scores and
-  analysis code. Scores are included for the five-seed frozen-backbone
-  comparison, both cross-validation protocols, the partial fine-tuning contrast
-  and the external testing on VinDr-CXR; an index in the score directory records
-  which file supports which table in the manuscript. Scores for the sixteen-seed
-  second-architecture comparison, the suppression-leakage control, the tolerance
-  sweep, the reimplemented augmentation arms and the label-consistency check
-  were produced on a machine the authors subsequently lost access to and are not
-  included.
+  analysis code. Scores are included for the initial frozen-backbone comparison, whose arms had
+  different detection heads, the matched comparison that replaces it, both
+  cross-validation protocols, the second architecture, the suppression-leakage
+  control, the tolerance sweep, the augmentation arms, the partial fine-tuning
+  contrast and the external testing on VinDr-CXR. An index in the score directory
+  records which file supports which table in the manuscript.
 keywords:
   - chest radiography
   - pulmonary nodule detection

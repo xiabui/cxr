@@ -722,7 +722,7 @@ của R1 sang: phải xoá từng file cũ rồi mới tải file mới.
 | `3_cover_letter.pdf` | **không tải lên** — dán nội dung vào ô Comments | Chỉ ban biên tập |
 
 Ô Comments và trang Manuscript Data mang sẵn nội dung cũ: xoá hết rồi dán mới.
-**Abstract đã đổi**, nên phải dán lại abstract mới vào Manuscript Data.
+**Cả tiêu đề lẫn abstract đã đổi**, nên phải dán lại cả hai vào Manuscript Data.
 
 Không tải: `main.tex`, `main.bbl`, `declarations.tex`, `claim_checklist.tex`,
 `esm2.tex` (nhiều `\documentclass` cùng lúc thì hệ thống có thể dựng nhầm file),

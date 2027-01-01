@@ -1,5 +1,10 @@
 # Bản thảo bài báo — việc còn phải làm
 
+> **01/01/2027:** file này viết cho các vòng trước. Kết luận hiện hành là của bản
+> R2: không có bằng chứng khử xương cải thiện bộ phát hiện (RAD-DINO −0,7
+> [−2,2; +0,8]; ResNet-34 +1,2 [−1,9; +4,4] hai tầng). Mọi chỗ dưới đây nói khử
+> xương có lợi đều đã bị thay thế.
+
 ## LINK NỘP BÀI
 
 | | |
