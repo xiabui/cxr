@@ -47,7 +47,7 @@ section>h3,.sh h3{font-size:15px;font-weight:600;margin:0}
 table{border-collapse:collapse;width:100%}th{font-weight:500;color:var(--ink3);font-size:12px;text-align:left;padding:4px 12px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowrap}tr:last-child td{border-bottom:0}td.w{white-space:normal;min-width:150px}
 .r{text-align:right}th:last-child,td:last-child{padding-right:0}
-.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ch .t{display:flex;gap:10px;align-items:baseline}.ch .t b{font-size:20px;font-weight:600}.ch .t span{color:var(--ink3);font-size:12px}.ch .t .l{color:var(--ink2);font-size:13px;flex:1}
 .ch svg{display:block;width:100%;height:92px;margin-top:4px;touch-action:pan-y}.ch text{fill:var(--ink3);font-size:11px}
 .plan{list-style:none;margin:0;padding:0}.plan li{display:grid;grid-template-columns:14px 1fr auto;gap:0 10px;padding:7px 0;border-bottom:1px solid var(--line2)}.plan li:last-child{border:0}
@@ -62,6 +62,10 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
 #res td{padding-block:5px}#res table{margin-top:12px}#res tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:600}details{margin-top:12px}summary{cursor:pointer;color:var(--ink2)}#ctabs{display:flex;flex-wrap:wrap;gap:6px}
 .jobs{list-style:none;margin:0;padding:0}.jobs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:10px 0;border-top:1px solid var(--line)}.jobs li:first-child{border-top:0;padding-top:0}
 .jobs strong{font-weight:500}.jobs .s{color:var(--ink2);text-align:right}.jobs .done .s{color:var(--ok)}.jobs .fail .s{color:var(--bad)}.jobs small{grid-column:1/-1;font-size:13px;color:var(--ink2)}.jobs .bar{grid-column:1/-1;margin-top:6px}
+:root{--tl:95%;--ts:52%;--bl:87%;--ll:36%}:root[data-theme="dark"]{--tl:17%;--ts:30%;--bl:27%;--ll:70%}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tl:17%;--ts:30%;--bl:27%;--ll:70%}}
+.tile{background:hsl(var(--h) var(--ts) var(--tl));border:1px solid hsl(var(--h) var(--ts) var(--bl));border-radius:8px;padding:12px 14px;min-width:0;--acc:hsl(var(--h) 50% var(--ll));--line:hsl(var(--h) var(--ts) var(--bl));--hollow:hsl(var(--h) var(--ts) var(--bl));--ink3:var(--ink2)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin-bottom:12px}.spec h4{margin:0 0 6px;font-size:14px;font-weight:600}.spec dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:13px}.spec dt{color:var(--ink2)}.spec dd{margin:0;text-align:right;white-space:nowrap}
+.cores{display:flex;gap:3px;height:28px;align-items:flex-end;margin-top:10px}.cores i{flex:1;background:var(--hollow);height:100%;position:relative;border-radius:2px;overflow:hidden}.cores i:after{content:"";position:absolute;inset:auto 0 0;height:var(--h);background:var(--acc)}
 .banner{margin:16px 0 0;padding:10px 14px;border:1px solid var(--bad);border-radius:6px;color:var(--bad)}
 @media (max-width:980px){.cols,.now{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.wrap{padding-inline:16px}.charts{grid-template-columns:minmax(0,1fr)}.facts{gap:4px 20px}.facts dd{font-size:20px}.now h2{font-size:21px}}
@@ -83,7 +87,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
     <section><div class="sh"><h3>Các lần huấn luyện</h3><span class="sp"></span><span class="muted">mỗi ô là một hạt giống</span></div><div id="queues"></div>
       <div class="key"><span><i class="c done"></i>Xong, số phút đã chạy</span><span><i class="c run"></i>Đang chạy, ước tính theo thời gian</span><span><i class="c"></i>Chờ</span><span><i class="c fail"></i>Lỗi</span></div></section>
     <section><div class="sh"><h3>Đang chạy</h3></div><div class="scroll" id="procs"></div></section>
-    <section><div class="sh"><h3>Phần cứng</h3><span class="sp"></span><span id="ranges"></span></div><div class="charts" id="charts"></div></section>
+    <section><div class="sh"><h3>Phần cứng</h3><span class="sp"></span><span id="ranges"></span></div><div class="spec" id="spec"></div><div class="charts" id="charts"></div></section>
   </div>
   <div class="stack">
     <section><div class="sh"><h3>Nhật ký công việc</h3></div><ul class="log" id="log"></ul></section>
@@ -127,8 +131,18 @@ function queues(){
   const now=Date.now()/1000;
   $('procs').innerHTML=C.procs.length?`<table><thead><tr><th>Cấu hình</th><th class="r">Hạt giống</th><th class="r">Fold</th><th class="r">Đã chạy</th><th class="r">Dự kiến xong</th><th class="r">CPU</th><th class="r">RAM</th><th class="r">PID</th></tr></thead><tbody>${C.procs.map(p=>`<tr><td class="w">${E(p.name)}</td><td class="r">${p.seed}</td><td class="r">${p.fold?p.fold+'/10':'≈ '+Math.min(10,1+Math.floor(p.pct/10))+'/10'}</td><td class="r">${dur(now-p.start)}</td><td class="r">${hm(p.finish)}</td><td class="r">${nf(p.cpu)}%</td><td class="r">${nf(p.ram_mb/1024,1)} GB</td><td class="r muted">${p.pid}</td></tr>`).join('')}</tbody></table>`:'<span class="muted">Không có lần huấn luyện nào đang chạy.</span>';
 }
-const CH=[['GPU đang dùng','%',1,0,0,100],['Nhiệt độ GPU','°C',2,1,40,100],['Công suất GPU','W',3,0,0,null],['Xung nhịp GPU','MHz',4,0,0,null],['Bộ nhớ GPU','GB',5,1,0,'vram'],['CPU','%',6,0,0,100],['RAM','GB',7,1,0,'ram'],['Ổ đĩa','GB',-1,0,0,null]];
+const HU={1:205,2:12,3:42,4:265,5:172,6:228,7:315,9:132,10:88,11:345,12:60,13:285,disk:28};
+const CH=[['GPU đang dùng','%',1,0,0,100],['Nhiệt độ GPU','°C',2,1,40,100],['Công suất GPU','W',3,0,0,null],['Xung nhịp GPU','MHz',4,0,0,null],['VRAM','GB',5,1,0,'vram'],['CPU','%',6,0,0,100],['Nhiệt độ CPU','°C',11,0,40,100],['Quạt CPU','vòng/phút',12,0,0,null],['Quạt GPU','vòng/phút',13,0,0,null],['RAM','GB',7,1,0,'ram'],['Mạng tải xuống','MB/s',9,2,0,null],['Mạng tải lên','MB/s',10,2,0,null],['Ổ đĩa','GB',-1,0,0,null]];
+function spec(){
+  const h=C.hw;if(!h||!h.gpu){$('spec').style.display='none';return}$('spec').style.display='';
+  const g=S.hardware.gpus[0]||{},vu=g.memory_used_mb??h.vram_used,vt=h.vram_total;
+  const gb=x=>x==null?'–':nf(x/1024,1)+' GB',by=x=>x>=1e9?nf(x/1e9,1)+' GB':nf(x/1e6,0)+' MB',dl=L=>`<dl>${L.filter(x=>x[1]!=null).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`;
+  $('spec').innerHTML=`<div class="tile" style="--h:190"><h4>GPU</h4>${dl([['Tên',E(h.gpu.replace(/NVIDIA GeForce | GPU/g,''))],['Số nhân CUDA',h.cuda&&nf(h.cuda)],['VRAM đang dùng',gb(vu)],['VRAM còn trống',gb(vt-vu)],['VRAM tổng',gb(h.vram_total)],['Quạt',h.fan?.[1]!=null?nf(h.fan[1])+' vòng/phút':null],['Băng thông VRAM',nf(g.utilization_mem??h.vram_bw)+'%'],['Xung nhịp VRAM',h.mem_clock&&nf(h.mem_clock)+' MHz'],['PCIe',h.pcie[0]&&`thế hệ ${h.pcie[0]}, x${h.pcie[1]}`]])}</div>
+  <div class="tile" style="--h:245"><h4>CPU</h4>${dl([['Tên',E((h.cpu||'–').replace('AMD ',''))],['Nhân của máy','8 nhân, 16 luồng'],['Cấp cho WSL',`${h.cores} nhân, ${h.threads} luồng`],['Nhiệt độ',h.cpu_temp==null?'–':nf(h.cpu_temp)+' °C'],['Quạt CPU',h.fan?.[0]!=null?nf(h.fan[0])+' vòng/phút':null],['Xung nhịp',h.cpu_freq&&nf(h.cpu_freq)+' MHz'],['Tải 1 phút',nf(h.load,1)]])}${h.per_core?.length?`<div class="cores" aria-label="Mức dùng từng luồng CPU">${h.per_core.map((v,i)=>`<i style="--h:${v}%" data-tip="Luồng ${i}: ${v}%"></i>`).join('')}</div><div class="muted" style="font-size:12px;margin-top:4px">mức dùng của từng luồng</div>`:''}</div>
+  <div class="tile" style="--h:150"><h4>Mạng</h4>${dl([['Đang tải xuống',h.down==null?'–':nf(h.down,2)+' MB/s'],['Đang tải lên',h.up==null?'–':nf(h.up,2)+' MB/s'],['Kết nối',h.nic&&E(h.nic.replace(/Intel\[R\] |Realtek | Family Controller| \d+MHz/g,''))],['WSL đã nhận',by(h.rx)],['WSL đã gửi',by(h.tx)],['Tính từ',`${hm(h.boot)} ${day(h.boot)}`]])}</div>`;
+}
 function charts(){
+  spec();
   const g=S?.hardware.gpus[0],s=S?.hardware.system,thr=S?.config.alerts.gpu_temp_threshold_c;
   const live={1:g?.utilization_gpu,2:g?.temperature_c,3:g?.power_draw_w,4:g?.clock_sm_mhz,5:g&&g.memory_used_mb/1024,6:s?.cpu_pct,7:s?.ram_used_gb};
   const t1=Date.now()/1000,h0=C?.hist?.[0]?.[0]??t1,vt=g?.memory_total_mb||0,rt=s?.ram_total_gb||0,H=(S?.hardware.history||[]).filter((h,i)=>h.t<h0&&i%6===0).map(h=>[h.t,h.gpu_util,h.gpu_temp,null,null,h.vram_pct*vt/100,h.cpu_pct,h.ram_pct*rt/100]).concat(C?.hist||[]).filter(h=>h[0]>t1-range*60);
@@ -136,12 +150,12 @@ function charts(){
     const P=H.map(h=>[h[0],i===5&&h[i]!=null?h[i]/1024:h[i]]).filter(p=>p[1]!=null),v=P.map(p=>p[1]);
     const top=hi==='vram'?g?.memory_total_mb/1024:hi==='ram'?s?.ram_total_gb:hi??Math.max(1,...v)*1.15,mx=top||1,cur=live[i]??v.at(-1);
     const hot=i===2&&thr&&cur>=thr,sub=v.length?`thấp nhất ${nf(Math.min(...v),d)}, cao nhất ${nf(Math.max(...v),d)}`:'chưa có dữ liệu';
-    const t=`<div class="ch" data-i="${i}"><div class="t"><span class="l">${n}</span><b${hot?' style="color:var(--warn)"':''}>${nf(cur,d)} ${u}${hi==='vram'||hi==='ram'?` <span>/ ${nf(mx,1)}</span>`:''}</b></div><div class="muted" style="font-size:12px">${sub}${i===2&&thr?`, ngưỡng cảnh báo ${thr}`:''}</div>`;
+    const t=`<div class="ch tile" style="--h:${HU[i]}" data-i="${i}"><div class="t"><span class="l">${n}</span><b${hot?' style="color:var(--warn)"':''}>${nf(cur,d)} ${u}${hi==='vram'||hi==='ram'?` <span>/ ${nf(mx,1)}</span>`:''}</b></div><div class="muted" style="font-size:12px">${sub}${i===2&&thr?`, ngưỡng cảnh báo ${thr}`:''}</div>`;
     if(P.length<2)return t+'<svg></svg></div>';
-    const W=Math.max(220,($('charts').clientWidth-(innerWidth>600?28:0))/(innerWidth>600?2:1)),a=P[0][0],b=P.at(-1)[0],X=x=>4+(W-8)*(x-a)/(b-a||1),Y=y=>72-64*(Math.min(mx,Math.max(lo,y))-lo)/(mx-lo);
+    const W=Math.max(200,($('charts').clientWidth-(innerWidth>600?12:0))/(innerWidth>600?2:1)-30),a=P[0][0],b=P.at(-1)[0],X=x=>4+(W-8)*(x-a)/(b-a||1),Y=y=>72-64*(Math.min(mx,Math.max(lo,y))-lo)/(mx-lo);
     let line='',pv=0;P.forEach(p=>{line+=(pv&&p[0]-pv<300?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);pv=p[0]});
     return t+`<svg viewBox="0 0 ${W} 92" data-p='${JSON.stringify(P.map(p=>[p[0],+p[1].toFixed(1),Math.round(X(p[0]))]))}' data-u="${u}" data-d="${d}"><path d="M4 72H${W-4}M4 8H${W-4}" stroke="var(--line)" fill="none"/>${i===2&&thr?`<path d="M4 ${Y(thr)}H${W-4}" stroke="var(--warn)" stroke-dasharray="4 4" fill="none"/>`:''}<path d="${line}" fill="none" stroke="var(--acc)" stroke-width="1.75" stroke-linejoin="round"/><path class="x" d="" stroke="var(--ink3)" fill="none"/><text x="4" y="88">${hm(a)}</text><text x="${W-4}" y="88" text-anchor="end">${hm(b)}</text></svg></div>`}).join('')
-   +(s?`<div class="ch"><div class="t"><span class="l">Ổ đĩa</span><b>${nf(s.disk_used_gb)} GB <span>/ ${nf(s.disk_total_gb)}</span></b></div><div class="bar" style="margin-top:10px"><i style="width:${s.disk_pct}%"></i></div></div>`:'');
+   +(s?`<div class="ch tile" style="--h:${HU.disk}"><div class="t"><span class="l">Ổ đĩa</span><b>${nf(s.disk_used_gb)} GB <span>/ ${nf(s.disk_total_gb)}</span></b></div><div class="bar" style="margin-top:10px"><i style="width:${s.disk_pct}%"></i></div></div>`:'');
 }
 function jobs(){
   const T={done:'xong',fail:'lỗi',wait:'đang chờ'};
