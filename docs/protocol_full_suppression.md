@@ -38,3 +38,9 @@ Tác giả yêu cầu tìm thuật toán khử xương tốt hơn vì còn thờ
 2. Chỉ MỘT thuật toán được đưa vào thí nghiệm phát hiện trên JSRT, theo đúng thiết kế và chỉ số chính ở trên.
 3. Kết quả trên 120 cặp của `gen_bs_full.py`: hệ số 0,77 (tương quan 0,65), so với 0,20 (0,53) của kênh cũ.
    Đây là số đo trên ảnh mạng đã thấy, nên phải đo lại theo điểm 1 trước khi so với thuật toán khác.
+
+### Số đo trên ảnh mạng CHƯA thấy (01/01/2027, `gen_bs_full.py --heldout`, 120 cặp)
+
+Hệ số 0,58 (tương quan 0,55), so với 0,09 (0,37) của cách cũ đo cùng kiểu. Thấp hơn 0,77 đo trên ảnh đã thấy;
+mạng chia nửa chỉ học 120–121 cặp, nên phần sụt này gộp cả "chưa thấy ảnh" lẫn "ít dữ liệu hơn".
+Mọi thuật toán khác phải so với mốc 0,58 (0,55) này. Chưa huấn luyện bộ phát hiện nào.
