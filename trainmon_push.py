@@ -24,6 +24,36 @@ def comps():
         R = [dict(seed=s, a=x, b=y) for s in SEEDS for x, y in [(res(a, s), res(b, s))] if x and y]
         if R: out.append(dict(q=q, a=NM[a], b=NM[b], rows=R))
     return out
+def rt(p):
+    try: return open(os.path.expanduser(p), errors='ignore').read()
+    except OSError: return ''
+def sz(p):
+    try: return os.path.getsize(os.path.expanduser(p))
+    except OSError: return 0
+def cnt(p):
+    try: return len(os.listdir(p))
+    except OSError: return 0
+def job(name, state, pct=None, note='', finish=None): return dict(name=name, state=state, pct=pct, note=note, finish=finish)
+prev = []
+def jobs(now):
+    """Cac viec ngoai huan luyen: tai du lieu, tai va thu mo hinh. Suy tu tep tren dia, khong dung den GPU."""
+    J = []; vn = lambda x, k=1: f'{x:.{k}f}'.replace('.', ',')
+    a, A = sz('~/ext/qure/bone_suppression.ts'), 417479853; ok = a == A and 'XONG' in rt('~/ext/qure/dl.log')
+    J.append(job('Tải mô hình khử xương Qure.ai', 'done' if ok else 'run' if a else 'wait', round(100 * a / A), 'Đủ 417 MB, mã kiểm tra khớp bản gốc.' if ok else f'{a / 1e6:.0f}/417 MB'))
+    b, B = sz('~/ext/vindr1024/vinbigdata-chest-xray-resized-png-1024x1024.zip'), 7887318550; up = subprocess.run(['pgrep', '-f', 'kaggle datasets download'], capture_output=True).returncode == 0
+    prev.append((now, b)); del prev[:-7]; v = (b - prev[0][1]) / (now - prev[0][0]) if now > prev[0][0] else 0
+    st1 = 'done' if b >= B and not up else 'run' if up else 'fail' if b else 'wait'
+    J.append(job('Tải ảnh VinDr 1024 px', st1, int(100 * b / B), 'Đủ 7,9 GB.' if st1 == 'done' else f'{vn(b / 1e9)}/7,9 GB' + (f', {v / 1e6:.0f} MB/giây' if v > 0 else ''), now + (B - b) / v if st1 == 'run' and v > 0 else None))
+    t = rt(W + '/logs/vindr1024.log'); n = cnt(W + '/data/vindr/images_1024'); end = 'KET THUC' in t; good = 'XONG\n' in t and 'TAI CHUA XONG' not in t
+    m, l, h = re.search(r'thieu (\d+)', t), re.search(r'muc xam\): trung vi ([\d.]+)', t), re.search(r'phong len: trung vi ([\d.]+)', t)
+    note = f'Thiếu {m[1]} ảnh. Lệch trung vị {l[1].replace(".", ",")} mức xám so với bản 512. Nét hơn {h[1].replace(".", ",")} lần.' if good and m and l and h else f'{n}/1.426 ảnh' if n else 'Tự chạy khi tải xong.'
+    J.append(job('Đối chiếu 1.426 ảnh với bản 512 px', 'done' if good else 'fail' if end else 'run' if n else 'wait', round(100 * n / 1426), note))
+    t = rt(W + '/logs/qure_infer.log'); n = cnt(W + '/data/jsrt/processed/images_bs_qure')
+    try: k = json.load(open(W + '/runs/qure_qc.json'))['kq']; x, y = k['Qure']['mean'], k['U-Net manh, CHUA thay anh']['mean']
+    except Exception: x = None
+    if x: J.append(job('Thử Qure trên ảnh', 'done', 100, f'Khử xương {vn(x[0], 2)} (kênh mạnh {vn(y[0], 2)}). Giữ chi tiết {vn(x[1], 2)} (kênh mạnh {vn(y[1], 2)}).'))
+    else: J.append(job('Thử Qure trên ảnh', 'fail' if 'Traceback' in t else 'run' if t else 'wait', round(100 * n / 247), f'{n}/247 ảnh JSRT' if t else 'Chờ 16 lần huấn luyện xong để có GPU.'))
+    return J
 def sh(*c): return subprocess.run(c, capture_output=True, text=True).stdout
 def post(**k):
     urllib.request.urlopen(urllib.request.Request(API + '/api/runs/ingest', json.dumps(k).encode(), {'Content-Type': 'application/json'}), timeout=8).read()
@@ -80,7 +110,7 @@ def step():
     except OSError: log = []
     try: plan = json.load(open(W + '/logs/claude_plan.json'))
     except Exception: plan = {}
-    for p, o in ((OUT, dict(t=now, queues=queues, procs=plist, hist=hist, log=log, plan=plan, base=base, comps=comps())), (MEM, dict(start=start, hist=hist, ended=sorted(ended), base=base))):
+    for p, o in ((OUT, dict(t=now, queues=queues, procs=plist, hist=hist, log=log, plan=plan, base=base, comps=comps(), jobs=jobs(now))), (MEM, dict(start=start, hist=hist, ended=sorted(ended), base=base))):
         open(p + '.tmp', 'w').write(json.dumps(o, ensure_ascii=False)); os.replace(p + '.tmp', p)
 while True:
     try: step()

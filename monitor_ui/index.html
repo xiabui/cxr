@@ -60,6 +60,8 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
 .cool table{margin-top:10px}.cool td,.cool th{padding-right:16px}.cool td b{font-weight:600}.cool .up{color:var(--ok)}.cool .dn{color:var(--bad)}
 .res p{margin:0}.big{font-size:19px;font-weight:600}.dv{position:relative;height:14px;min-width:96px;width:100%}.dv:before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--ink3)}.dv i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--acc)}.dv i.neg{background:var(--warn)}
 #res td{padding-block:5px}#res table{margin-top:12px}#res tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:600}details{margin-top:12px}summary{cursor:pointer;color:var(--ink2)}#ctabs{display:flex;flex-wrap:wrap;gap:6px}
+.jobs{list-style:none;margin:0;padding:0}.jobs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:10px 0;border-top:1px solid var(--line)}.jobs li:first-child{border-top:0;padding-top:0}
+.jobs strong{font-weight:500}.jobs .s{color:var(--ink2);text-align:right}.jobs .done .s{color:var(--ok)}.jobs .fail .s{color:var(--bad)}.jobs small{grid-column:1/-1;font-size:13px;color:var(--ink2)}.jobs .bar{grid-column:1/-1;margin-top:6px}
 .banner{margin:16px 0 0;padding:10px 14px;border:1px solid var(--bad);border-radius:6px;color:var(--bad)}
 @media (max-width:980px){.cols,.now{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.wrap{padding-inline:16px}.charts{grid-template-columns:minmax(0,1fr)}.facts{gap:4px 20px}.facts dd{font-size:20px}.now h2{font-size:21px}}
@@ -77,6 +79,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
 <div class="cols">
   <div class="stack">
     <section><div class="sh"><h3>Kết quả theo hạt giống</h3><span class="sp"></span><span id="ctabs"></span></div><div id="res"></div></section>
+    <section><div class="sh"><h3>Dữ liệu và mô hình</h3></div><ul class="jobs" id="jobs"></ul></section>
     <section><div class="sh"><h3>Các lần huấn luyện</h3><span class="sp"></span><span class="muted">mỗi ô là một hạt giống</span></div><div id="queues"></div>
       <div class="key"><span><i class="c done"></i>Xong, số phút đã chạy</span><span><i class="c run"></i>Đang chạy, ước tính theo thời gian</span><span><i class="c"></i>Chờ</span><span><i class="c fail"></i>Lỗi</span></div></section>
     <section><div class="sh"><h3>Đang chạy</h3></div><div class="scroll" id="procs"></div></section>
@@ -140,6 +143,10 @@ function charts(){
     return t+`<svg viewBox="0 0 ${W} 92" data-p='${JSON.stringify(P.map(p=>[p[0],+p[1].toFixed(1),Math.round(X(p[0]))]))}' data-u="${u}" data-d="${d}"><path d="M4 72H${W-4}M4 8H${W-4}" stroke="var(--line)" fill="none"/>${i===2&&thr?`<path d="M4 ${Y(thr)}H${W-4}" stroke="var(--warn)" stroke-dasharray="4 4" fill="none"/>`:''}<path d="${line}" fill="none" stroke="var(--acc)" stroke-width="1.75" stroke-linejoin="round"/><path class="x" d="" stroke="var(--ink3)" fill="none"/><text x="4" y="88">${hm(a)}</text><text x="${W-4}" y="88" text-anchor="end">${hm(b)}</text></svg></div>`}).join('')
    +(s?`<div class="ch"><div class="t"><span class="l">Ổ đĩa</span><b>${nf(s.disk_used_gb)} GB <span>/ ${nf(s.disk_total_gb)}</span></b></div><div class="bar" style="margin-top:10px"><i style="width:${s.disk_pct}%"></i></div></div>`:'');
 }
+function jobs(){
+  const T={done:'xong',fail:'lỗi',wait:'đang chờ'};
+  $('jobs').innerHTML=(C.jobs||[]).map(j=>`<li class="${j.state}"><strong>${E(j.name)}</strong><span class="s">${j.state==='run'?`${j.pct}%${j.finish?`, xong ${hm(j.finish)}`:''}`:T[j.state]}</span>${j.note?`<small>${E(j.note)}</small>`:''}${j.state==='run'?`<div class="bar"><i style="width:${j.pct}%"></i></div>`:''}</li>`).join('');
+}
 function side(){
   $('log').innerHTML=[...C.log].reverse().map(l=>{const m=l.match(/^(\d\d\/\d\d \d\d:\d\d)\s+(.*)$/);return m?`<li><time>${m[1]}</time><span>${E(m[2])}</span></li>`:`<li><time>Sắp tới</time><span>${E(l.replace(/^TIẾP THEO\s*/,''))}</span></li>`}).join('')||'<li>Chưa có ghi chép.</li>';
   const P=C.plan||{},td=new Date(),iso=`${td.getFullYear()}-${p2(td.getMonth()+1)}-${p2(td.getDate())}`;
@@ -189,7 +196,7 @@ document.addEventListener('pointermove',e=>{
 async function tick(){
   if(!document.hidden||!C){try{
     const [a,b]=await Promise.all(['/api/state','/assets/cxr.json?t='+Date.now()].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()})));
-    S=a;C=b;okAt=Date.now()/1000;queues();results();side();alerts();cool();if(!document.querySelector('svg[data-p]:hover'))charts();
+    S=a;C=b;okAt=Date.now()/1000;queues();jobs();results();side();alerts();cool();if(!document.querySelector('svg[data-p]:hover'))charts();
   }catch(e){}}
   head();setTimeout(tick,5000)}
 ranges();tick();addEventListener('resize',()=>C&&charts());
