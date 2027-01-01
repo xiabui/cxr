@@ -57,11 +57,11 @@ def jobs(now):
 SMI = '/usr/lib/wsl/lib/nvidia-smi'; CUDA = {'RTX 3060 Laptop': 3840, 'RTX 3060': 3584}   # nvidia-smi khong bao so nhan, lay theo ten (30 khoi SM x 128)
 last, WIN = {}, {}
 def windows():
-    """Xung nhip CPU va mang ca may, doc tu Windows bang typeperf, 20 giay mot dong; tu chay lai sau 20 phut."""
+    """Xung nhip CPU va mang ca may, doc tu Windows bang typeperf, 2 giay mot dong; tu chay lai sau 20 phut."""
     C = [r'\Processor Information(_Total)\Actual Frequency', r'\Processor Information(_Total)\% Processor Utility', r'\Network Interface(*)\Bytes Received/sec', r'\Network Interface(*)\Bytes Sent/sec']
     while True:
         try:
-            p = subprocess.Popen(['/mnt/c/Windows/System32/typeperf.exe', *C, '-si', '20', '-sc', '60'], cwd='/mnt/c', stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors='ignore'); H = []
+            p = subprocess.Popen(['/mnt/c/Windows/System32/typeperf.exe', *C, '-si', '2', '-sc', '600'], cwd='/mnt/c', stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors='ignore'); H = []
             for row in csv.reader(p.stdout):
                 if len(row) < 3: continue
                 if 'PDH-CSV' in row[0]: H = row[1:]; continue
@@ -76,9 +76,9 @@ def windows():
         time.sleep(5)
 ASUS = {}
 def asus():
-    """Nhiet do CPU va toc do quat tu giao dien ASUS (WMI, lenh DSTS chi doc), 20 giay mot lan. Vung nhiet ACPI cua Windows dung yen nen khong dung."""
-    Q = ("$w=Get-CimInstance -Namespace root/wmi -ClassName AsusAtkWmi_WMNB -ErrorAction Stop; 1..60|%{$r=foreach($d in 0x00120094,0x00110013,0x00110014)"
-         "{(Invoke-CimMethod -InputObject $w -MethodName DSTS -Arguments @{Device_ID=[uint32]$d}).device_status}; [Console]::WriteLine($r -join ' '); Start-Sleep 20}")
+    """Nhiet do CPU va toc do quat tu giao dien ASUS (WMI, lenh DSTS chi doc), 2 giay mot lan. Vung nhiet ACPI cua Windows dung yen nen khong dung."""
+    Q = ("$w=Get-CimInstance -Namespace root/wmi -ClassName AsusAtkWmi_WMNB -ErrorAction Stop; 1..600|%{$r=foreach($d in 0x00120094,0x00110013,0x00110014)"
+         "{(Invoke-CimMethod -InputObject $w -MethodName DSTS -Arguments @{Device_ID=[uint32]$d}).device_status}; [Console]::WriteLine($r -join ' '); Start-Sleep 2}")
     while True:
         try:
             p = subprocess.Popen(['/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe', '-NoProfile', '-Command', Q], cwd='/mnt/c', stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors='ignore')
@@ -88,6 +88,28 @@ def asus():
             p.wait()
         except Exception as e: print('asus', repr(e), flush=True)
         time.sleep(15)
+def live():
+    """So do tuc thoi, moi giay mot lan, ghi assets/live.json. Mot tien trinh nvidia-smi chay lien tuc nen gan nhu khong ton CPU."""
+    F = 'utilization.gpu,temperature.gpu,power.draw,clocks.sm,memory.used,utilization.memory,clocks.mem,clocks_throttle_reasons.sw_thermal_slowdown'
+    o, f = {}, OUT.replace('cxr.json', 'live.json')
+    while True:
+        try:
+            p = subprocess.Popen([SMI, '--query-gpu=' + F, '--format=csv,noheader,nounits', '--loop-ms=1000'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            for l in p.stdout:
+                now = time.time(); x = [k.strip() for k in l.split(',')]
+                if len(x) != 8: continue
+                g = [float(k) if re.fullmatch(r'[\d.]+', k) else None for k in x[:7]]; c = []
+                for r in open('/proc/stat'):
+                    if not r.startswith('cpu'): break
+                    k, *v = r.split(); v = list(map(int, v[:8])); q = o.get(k); o[k] = v; t = sum(v) - sum(q) if q else 0
+                    c.append(round(100 * (1 - (v[3] + v[4] - q[3] - q[4]) / t), 1) if t else None)
+                m = {r.split(':')[0]: int(r.split()[1]) for r in open('/proc/meminfo') if r.startswith(('MemTotal', 'MemAvailable'))}
+                z = ASUS if now - ASUS.get('t', 0) < 15 else {}; w = WIN if now - WIN.get('t', 0) < 15 else {}
+                d = dict(t=round(now, 1), row=[now, *g[:5], c[0], (m['MemTotal'] - m['MemAvailable']) / 1048576, x[7] == 'Active', w.get('down'), w.get('up'), z.get('temp'), *(z.get('fan') or [None, None])], bw=g[5], mclk=g[6], cores=c[1:], freq=w.get('freq'), load=os.getloadavg()[0])
+                open(f + '.tmp', 'w').write(json.dumps(d)); os.replace(f + '.tmp', f)
+            p.wait()
+        except Exception as e: print('live', repr(e), flush=True)
+        time.sleep(3)
 def hw(now):
     """Chi tiet phan cung: GPU, tung luong CPU, mang cua WSL (eth0), o dia."""
     K = 'name,clocks.mem,clocks.max.sm,memory.used,memory.free,memory.total,utilization.memory,power.limit,pstate,pcie.link.gen.current,pcie.link.width.current,driver_version,clocks_throttle_reasons.sw_thermal_slowdown'.split(',')
@@ -163,7 +185,7 @@ def step():
     except Exception: plan = {}
     for p, o in ((OUT, dict(t=now, queues=queues, procs=plist, hist=hist, log=log, plan=plan, base=base, comps=comps(), jobs=jobs(now), hw=X)), (MEM, dict(start=start, hist=hist, ended=sorted(ended), base=base))):
         open(p + '.tmp', 'w').write(json.dumps(o, ensure_ascii=False)); os.replace(p + '.tmp', p)
-for f in (windows, asus): threading.Thread(target=f, daemon=True).start()
+for f in (windows, asus, live): threading.Thread(target=f, daemon=True).start()
 while True:
     try: step()
     except Exception as e: print(time.strftime('%d/%m %H:%M:%S'), repr(e), flush=True)
