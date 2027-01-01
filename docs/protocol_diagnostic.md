@@ -99,3 +99,26 @@ Theo quy tắc đã chốt (phải đạt cả ba), **Qure không được chọ
 hơn con số 0,26 gợi ra, nên thước đo 1 có thể chưa tốt. Không đổi ngưỡng lúc này. Nếu Bước 1 qua cổng và muốn
 dùng lại Qure thì phải có một sửa đổi công khai, viết trước khi huấn luyện bất kỳ bộ phát hiện nào trên kênh Qure.
 
+---
+
+## Sửa đổi 3 — 01/01/2027, 23:55, TRƯỚC khi huấn luyện bất kỳ bộ phát hiện nào trên kênh Qure
+
+**Ai quyết và vì sao.** Tác giả quyết định chạy Qure trước Bước 1, sau khi đã biết: (a) khử xương mạnh bằng U-Net
+cho +0,55 [−2,48; +3,47]; (b) Qure KHÔNG đạt tiêu chí 1 (0,26 so với ngưỡng 0,29); (c) nhìn ảnh thì Qure khử sạch.
+
+**Không đổi ngưỡng.** Qure vẫn bị ghi là trượt tiêu chí chọn. Nhánh này là **THĂM DÒ, thêm sau**, nằm ngoài quy tắc
+"chỉ một thuật toán vào thí nghiệm phát hiện" của `protocol_full_suppression.md`; bài phải nói rõ cả hai điều.
+
+**Thiết kế.** Giống hệt `ctl_full_d10_s*`, chỉ đổi kênh thứ hai thành `images_bs_qure` (thư mục đặc trưng
+`features_qure_v0`). RAD-DINO đóng băng, 10-fold, dropout 0,1, 60 epoch, hạt giống 0–15, tag `ctl_qure_d10_s*`.
+So bắt cặp với `ctl_plain_d10_s0..15`.
+
+**Chỉ số chính.** Hiệu số CPM, bootstrap hai tầng, B = 5000. Phụ: so với `ctl_full`, năm mức độ khó kèm BH.
+
+**Cách đọc.** Đây là kênh khử xương thứ ba được thử trên cùng 247 ảnh, nên báo p đã hiệu chỉnh Holm cho ba kênh
+(kênh trong bài, U-Net mạnh, Qure) cạnh p gốc. Dù dương cũng chỉ là gợi ý, phải xác nhận trên VinDr (Bước 3) trước
+khi viết là có tác dụng. Rỗng hay âm đều vào bài. Không thêm hạt giống, không đổi cấu hình sau khi thấy kết quả.
+
+**Bước 1** giữ nguyên thiết kế, chạy lại từ đầu sau khi Qure xong. Hai lần đang chạy dở (o2 và o3, hạt giống 0, khoảng
+4 phút, chưa có điểm CPM nào) bị huỷ và không dùng.
+
