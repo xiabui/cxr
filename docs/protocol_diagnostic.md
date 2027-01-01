@@ -49,3 +49,27 @@ thí nghiệm mới sau 24/01/2027; nộp trước 10/02/2027. Nếu không kị
 
 Theo yêu cầu của tác giả, điểm CPM từng hạt giống được hiển thị ngay khi mỗi lần chạy xong. Số lần chạy, cấu hình và
 phép phân tích đã chốt từ trước và không đổi theo các con số giữa chừng: không dừng sớm, không thêm hạt giống.
+
+## Sửa đổi 2 — 01/01/2027, trước khi chạy Qure trên bất kỳ ảnh nào của ta
+
+Thêm một ứng viên cho Bước 2: mô hình khử xương của Qure.ai (arXiv:2609.24937, trọng số
+`qureaiorg/bone-suppression`, bản `9c8222ce`), học từ ảnh chiếu CT, không dùng JSRT hay VinDr để huấn luyện.
+
+**Đã biết gì khi viết.** Một ảnh mẫu JSRT do tác giả công bố (trông sạch); số của họ trên JSRT: giữ chi tiết 1,05,
+không làm nốt rõ hơn (+0,008 [−0,022; +0,039]). Về phát hiện, đã thấy hai hạt giống đầu của U-Net đầy đủ
+(+0,8 và +1,1). Chưa có kết quả phát hiện nào với Qure.
+
+**Đo trên JSRT** (120 cặp, cùng cách chọn với `gen_bs_full.py`), sau CLAHE, ở 512 px. So với U-Net chưa thấy ảnh:
+
+1. Mức khử ở chỗ có xương: phần năng lượng dải tần cỡ bờ xương sườn bị mất đi, trong 30% điểm ảnh mà BSE-JSRT thay
+   đổi nhiều nhất.
+2. Giữ chi tiết ở chỗ không có xương: tỉ số phương sai Laplace so với ảnh gốc, trong 30% điểm ảnh BSE-JSRT thay đổi
+   ít nhất (1 là giữ nguyên).
+3. Hệ số khử và tương quan với BSE-JSRT: chỉ báo cáo. Thước này thiên vị U-Net, mạng học từ chính BSE-JSRT, nên
+   không dùng mốc 0,58 để loại Qure. Mặt nạ ở điểm 1–2 cũng lấy từ BSE-JSRT nên thiên vị còn lại, nhưng nhỏ hơn.
+
+**Chọn Qure cho Bước 2 và 3 nếu đủ cả ba:** mức khử (1) không kém U-Net chưa thấy ảnh quá 0,05; giữ chi tiết (2)
+trong khoảng 0,80–1,25; xem 12 ảnh JSRT và 30 ảnh VinDr chọn ngẫu nhiên (hạt giống 0) không thấy vân giả, mảng trắng hay
+đảo sáng tối ở quá 2 ảnh. Lý do ưu tiên Qure khi ngang nhau: không thể rò rỉ từ JSRT. Nếu không đủ: theo Bước 2 cũ.
+
+Bước 1 không đổi. Ảnh VinDr của ta chỉ có 512 px, phải phóng lên 1024 cho Qure; đây là hạn chế phải nêu.
