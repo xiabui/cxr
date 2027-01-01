@@ -82,3 +82,20 @@ phép kiểm ngoài của bài với chiều sáng tối sai. Bài đang ghi ngu
 thành đúng như trên. VIỆC CẦN LÀM: đảo lại 9 ảnh, chạy lại phép kiểm ngoài, cập nhật số nếu đổi, trước khi làm Bước 3.
 
 **Đã xong 01/01/2027 (9 ảnh VinDr ngược chiều).** Đảo lại 9 ảnh, giữ bản cũ ở `data/vindr/images_sai_chieu`, tính lại toàn bộ phép kiểm ngoài; CPM ở biên 21 px đổi từ 16,5 xuống 16,4, không kết luận nào đổi. Đã sửa trong bài và khai ở mục (n) của thư R2.
+
+### Kết quả chấm Qure (01/01/2027, 120 cặp JSRT, chưa huấn luyện bộ phát hiện nào trên kênh này)
+
+| Kênh | Khử tại chỗ có xương | Giữ chi tiết |
+|---|---|---|
+| U-Net trong bài | 0,12 | 0,97 |
+| U-Net mạnh, chưa thấy ảnh | 0,34 | 0,71 |
+| **Qure** | **0,26 [0,24; 0,28]** | **0,92 [0,91; 0,92]** |
+| BSE-JSRT (chuẩn) | 0,38 | 1,53 |
+
+1. Mức khử phải ≥ 0,29: **KHÔNG đạt** (0,26). 2. Giữ chi tiết 0,80–1,25: đạt. 3. Xem 12 ảnh JSRT và 30 ảnh
+VinDr (thu nhỏ): đạt, không thấy mảng trắng, vân giả hay đảo sáng tối; xương sườn mờ đi rõ.
+
+Theo quy tắc đã chốt (phải đạt cả ba), **Qure không được chọn**. Ghi nhận thẳng: mắt nhìn thấy Qure khử sạch
+hơn con số 0,26 gợi ra, nên thước đo 1 có thể chưa tốt. Không đổi ngưỡng lúc này. Nếu Bước 1 qua cổng và muốn
+dùng lại Qure thì phải có một sửa đổi công khai, viết trước khi huấn luyện bất kỳ bộ phát hiện nào trên kênh Qure.
+
