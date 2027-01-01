@@ -59,8 +59,8 @@ nhau, và chỉ nhánh khử xương có dropout trong đầu phát hiện. Khi 
 số là $-0{,}7$ $[-2{,\,}2;\,+0{,\,}8]$ qua mười sáu hạt giống và $-0{,}6$
 $[-4{,\,}0;\,+3{,\,}0]$ dưới bỏ-một; riêng dropout cộng thêm $+4{,}0$
 $[+2{,\,}5;\,+5{,\,}8]$. Trên ResNet-34 hiệu ứng là $+1{,}2$ (hai tầng $[-1{,\,}9;\,+4{,\,}4]$), và
-ngoài tập là $+0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$. Dù vậy, từng lần chạy đơn lẻ vẫn đặt mức tăng vào những
-nhóm độ khó khác nhau. CPM ngoài tập là 16,5\% so với 43,3\% nội bộ.
+ngoài tập là $0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$. Dù vậy, từng lần chạy đơn lẻ vẫn đặt mức tăng vào những
+nhóm độ khó khác nhau. CPM ngoài tập là 16,4\% so với 43,3\% nội bộ.
 
 \textbf{Kết luận.} Chúng tôi không tìm thấy bằng chứng rằng khử bóng xương cải thiện các bộ
 phát hiện này. Lặp lại hạt giống, thêm một giao thức và khoảng tin cậy không thể làm lộ một
@@ -442,7 +442,7 @@ thể. Không có mạng phân đoạn nào được huấn luyện cho nó, và
 phổi nào được dùng ở bất kỳ bước nào. Chúng tôi kiểm lại nó về sau bằng
 một phép tách phổi tự động chặt hơn, loại các vùng chạm mép ảnh. Mặt nạ phủ chưa
 tới một nửa của ít nhất một lá phổi ở 16 trong 247 ảnh JSRT (một ảnh mất cả hai lá)
-và ở 327 trong 1.426 ảnh VinDr-CXR (89 ảnh mất cả hai lá); 284 ảnh VinDr-CXR nữa
+và ở 333 trong 1.426 ảnh VinDr-CXR (92 ảnh mất cả hai lá); 280 ảnh VinDr-CXR nữa
 không kiểm được vì phép tách chặt hơn thất bại trên chúng. Ở lá phổi bị bỏ sót,
 kênh thứ hai gần như là ảnh gốc chưa khử xương. Mọi kết quả khử xương trong bài
 đều dùng mặt nạ này, kể cả phép đối chứng rò rỉ. Bỏ 16 ảnh JSRT ấy khỏi phép đánh giá, không huấn luyện lại, thì hiệu số RAD-DINO đã đồng nhất ở Mục~\ref{sec:dongnhat-vi} đổi từ $-0{,}7$ thành $-1{,}3$ điểm CPM $[-2{,\,}7;\,+0{,\,}1]$. Chúng tôi chưa đo hiệu số với mặt nạ đúng.
@@ -1151,8 +1151,8 @@ không phải ảnh nào cũng bình thường: 315 ảnh được cả ba bác 
 giãn động mạch chủ (208 ảnh) và tim to (161 ảnh). Trong toàn bản phát hành,
 74,8\% ảnh không có nốt là \texttt{No finding}, còn ở đây là 52,5\%, nên ca âm
 tính có bất thường bị lấy dư. Nếu bốc lại có hoàn lại 600 ca âm tính từ đúng 315
-ảnh ấy thì CPM là 17,0\% $[15{,\,}3;\,19{,\,}0]$ ở mức nới biên 21 px, thay cho
-16,5\% báo cáo dưới đây. Bản phát hành này được ba bác sĩ
+ảnh ấy thì CPM là 16,9\% $[15{,\,}2;\,18{,\,}8]$ ở mức nới biên 21 px, thay cho
+16,4\% báo cáo dưới đây. Bản phát hành này được ba bác sĩ
 chú thích độc lập, nên một tổn thương có thể mang tới ba hộp; các hộp cùng lớp
 chồng nhau với IoU từ 0,3 trở lên được gộp lại bằng trung bình toạ độ, giảm 2.580 hộp còn 1.795 tổn thương.
 Chúng tôi dùng bản huấn luyện thay vì tập kiểm tra đồng thuận năm người đọc sạch
@@ -1194,16 +1194,16 @@ hiệu ứng của tiêu chí từ phía trên.}
 \toprule
 Nới biên hộp & Dung sai hiệu dụng & CPM (\%) & Độ nhạy @ 1,0 FP (\%) \\
 \midrule
-0 điểm ảnh (chặt) & $\approx$ 7,6 & 13,7 & 15,2 \\
+0 điểm ảnh (chặt) & $\approx$ 7,6 & 13,6 & 15,2 \\
 7 điểm ảnh        & $\approx$ 14,6 & 14,8 & 16,5 \\
-14 điểm ảnh       & $\approx$ 21,6 & 15,7 & 17,4 \\
-21 điểm ảnh       & $\approx$ 28,6 & 16,5 $[14{,\,}7;\,18{,\,}3]$ & 18,1 $[16{,\,}0;\,20{,\,}4]$ \\
+14 điểm ảnh       & $\approx$ 21,6 & 15,6 & 17,4 \\
+21 điểm ảnh       & $\approx$ 28,6 & 16,4 $[14{,\,}7;\,18{,\,}2]$ & 18,0 $[15{,\,}9;\,20{,\,}3]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Ở dung sai khớp (14 điểm ảnh, $\approx$ 21,6 so với 21,4 của JSRT) CPM là
-15,7\%; nới thêm, tới một dung sai rộng hơn cả JSRT, đạt 16,5\%. Vậy tiêu chí
+15,6\%; nới thêm, tới một dung sai rộng hơn cả JSRT, đạt 16,4\%. Vậy tiêu chí
 giải thích được \emph{nhiều nhất} 2,8 điểm, và 2,0 điểm ở mức khớp. Con số nội bộ của cùng cấu hình, từ năm hạt giống trong cùng môi trường, là 43,3\%, nên trong một khoảng cách chừng 28 điểm thì tiêu chí
 chiếm khoảng 2. Điều phép quét xác lập là một mức bó cho riêng yếu tố gây lẫn đó,
 và không hơn: 26 điểm còn lại KHÔNG vì thế được quy cho mô hình, bởi mọi chênh
@@ -1225,7 +1225,7 @@ cùng nhóm dữ liệu ngoài. Theo thiết kế, hai head chỉ khác nhau ở
 cùng 60 epoch. Tuy nhiên cả hai lần chạy đều không gieo hạt giống, nên chúng còn
 khác nhau ở khởi tạo và thứ tự lô, và mỗi nhánh chỉ là một lần huấn luyện. Chúng
 cũng được huấn luyện ở hai môi trường phần mềm khác nhau, nêu ở phần khả dụng của
-mã nguồn. Chấm lại head khử xương ở môi trường thứ hai cho cùng CPM (16,5\% ở mức
+mã nguồn. Chấm lại head khử xương ở môi trường thứ hai cho cùng CPM (16,4\% ở mức
 nới 21\,px). Các khoảng tin cậy dưới đây chỉ mô tả việc lấy mẫu ảnh.
 
 \begin{table}[t]
@@ -1238,19 +1238,19 @@ quy trình huấn luyện head. Khoảng bắt cặp là bootstrap theo ảnh ($
 \toprule
 Nới biên hộp & 3 kênh lặp & + khử xương & $\Delta$ [KTC 95\%] \\
 \midrule
-14 px (khớp) & 15,9 & 15,7 & $-0{,}2$ $[-1{,\,}1;\,+0{,\,}5]$ \\
-21 px        & 16,5 & 16,5 & $+0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$ \\
+14 px (khớp) & 15,9 & 15,6 & $-0{,}3$ $[-1{,\,}1;\,+0{,\,}5]$ \\
+21 px        & 16,4 & 16,4 & $0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Kênh này không đáng gì đo được trên nhóm dữ liệu ngoài. Ở dung sai khớp, hiệu số
-là $-0{,}2$ điểm CPM $[-1{,\,}1;\,+0{,\,}5]$ ($p = 0{,}50$), và ở dung sai rộng hơn là
-$+0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$ ($p = 0{,}99$). Ở cả hai mức nới, mọi điểm vận hành
+là $-0{,}3$ điểm CPM $[-1{,\,}1;\,+0{,\,}5]$ ($p = 0{,}46$), và ở dung sai rộng hơn là
+$0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$ ($p = 0{,}93$). Ở cả hai mức nới, mọi điểm vận hành
 riêng lẻ từ 0,125 tới 4,0 dương tính giả mỗi ảnh đều có khoảng chứa số không
 (Bảng~\ref{tab:kenhngoai-vi}). Các lỗi mặt nạ phổi nêu ở Mục~\ref{sec:caidat-vi} không giải
-thích được điều này: trên 815 ảnh mà mặt nạ phủ ít nhất 80\% mỗi lá phổi, hiệu số
-là $+0{,}3$ $[-0{,\,}8;\,+1{,\,}4]$. Phép kiểm này được chọn sau khi đã thấy lỗi, và
+thích được điều này: trên 813 ảnh mà mặt nạ phủ ít nhất 80\% mỗi lá phổi, hiệu số
+là $+0{,}3$ $[-0{,\,}8;\,+1{,\,}3]$. Phép kiểm này được chọn sau khi đã thấy lỗi, và
 bản thân bộ phát hiện cũng học trên kênh sinh bằng cùng mặt nạ đó.
 
 Hai đầu phát hiện ở đây vốn luôn đồng nhất: một script huấn luyện cả hai, đều có dropout. Khi chạy
@@ -1302,20 +1302,20 @@ Tầng & Số nốt & Độ nhạy (\%) & KTC 95\% \\
 \multicolumn{4}{l}{\emph{Theo số người đọc đã đánh dấu tổn thương}} \\
 1 trên 3 & 1.224 & 13,6 & $[11{,\,}5;\,\ 15{,\,}8]$ \\
 2 trên 3 &    361  & 21,6 & $[17{,\,}3;\,\ 26{,\,}7]$ \\
-3 trên 3 &    207  & 37,7 & $[30{,\,}5;\,\ 44{,\,}2]$ \\
+3 trên 3 &    207  & 37,2 & $[30{,\,}3;\,\ 43{,\,}9]$ \\
 \midrule
 \multicolumn{4}{l}{\emph{Theo cạnh tương đương, tứ phân vị}} \\
 $<11$ px    & 449 &  4,9 & $[3{,\,}1;\,\ 7{,\,}2]$ \\
 11--17 px   & 448 &  9,8 & $[7{,\,}0;\,\ 12{,\,}9]$ \\
-17--36 px   & 449 & 25,6 & $[21{,\,}3;\,\ 30{,\,}3]$ \\
-$>36$ px    & 449 & 31,8 & $[27{,\,}7;\,\ 36{,\,}1]$ \\
+17--36 px   & 449 & 25,6 & $[21{,\,}3;\,\ 30{,\,}2]$ \\
+$>36$ px    & 449 & 31,6 & $[27{,\,}6;\,\ 35{,\,}9]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Cả hai gradient đều đơn điệu và đều trải rộng khoảng ba tới sáu lần
 (Bảng~\ref{tab:ngoaiphantang-vi}). Tổn thương được cả ba người đọc đánh dấu bị
-phát hiện với tần suất gấp $2{,}8$ lần tổn thương chỉ một người đánh dấu, và
+phát hiện với tần suất gấp $2{,}7$ lần tổn thương chỉ một người đánh dấu, và
 khoảng tin cậy của hai tầng đó rời nhau. Gradient kích thước còn dốc hơn: tứ
 phân vị nhỏ nhất chỉ được phát hiện 4,9\% số lần.
 Hình~\ref{fig:vindrcases-vi} cho thấy các tầng này trông ra sao ở từng ca.
@@ -1344,8 +1344,8 @@ bootstrap theo cụm ảnh với ngưỡng vận hành được tính lại tron
 \toprule
 Hiệp biến & Tỉ số chênh & KTC 95\% \\
 \midrule
-Số bác sĩ đánh dấu ($+1$)      & 1,61 & $[1{,\,}37;\,1{,\,}91]$ \\
-$\log$ cạnh tương đương ($+1$) & 2,05 & $[1{,\,}80;\,2{,\,}33]$ \\
+Số bác sĩ đánh dấu ($+1$)      & 1,59 & $[1{,\,}35;\,1{,\,}89]$ \\
+$\log$ cạnh tương đương ($+1$) & 2,04 & $[1{,\,}78;\,2{,\,}33]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1378,13 +1378,13 @@ $[0{,\,}0;\,43{,\,}8]$ và không nên dựa vào nó.}
 Cạnh tương đương & 1 trên 3 & 2 trên 3 & 3 trên 3 \\
 \midrule
 $[0;\,12)$ px
-  & 4,4 $[2{,\,}5;\,6{,\,}2]$    & 10,0 $[4{,\,}7;\,16{,\,}1]$  & 18,8 $[0{,\,}0;\,43{,\,}8]$ \\
+  & 4,4 $[2{,\,}5;\,6{,\,}3]$    & 10,0 $[4{,\,}7;\,16{,\,}1]$  & 18,8 $[0{,\,}0;\,43{,\,}8]$ \\
   & \footnotesize $n=481$ & \footnotesize $n=100$ & \footnotesize $n=16$ \\
 $[12;\,25)$ px
-  & 11,2 $[7{,\,}8;\,15{,\,}2]$  & 24,6 $[16{,\,}1;\,34{,\,}5]$ & 32,4 $[19{,\,}7;\,44{,\,}8]$ \\
+  & 11,2 $[7{,\,}9;\,15{,\,}3]$  & 24,6 $[16{,\,}1;\,34{,\,}5]$ & 32,4 $[19{,\,}7;\,44{,\,}8]$ \\
   & \footnotesize $n=393$ & \footnotesize $n=134$ & \footnotesize $n=71$ \\
 $[25;\,\infty)$ px
-  & 29,1 $[24{,\,}5;\,34{,\,}1]$ & 27,6 $[18{,\,}8;\,34{,\,}9]$ & 43,3 $[35{,\,}3;\,52{,\,}2]$ \\
+  & 29,1 $[24{,\,}5;\,34{,\,}1]$ & 27,6 $[19{,\,}1;\,35{,\,}0]$ & 42,5 $[34{,\,}5;\,51{,\,}6]$ \\
   & \footnotesize $n=350$ & \footnotesize $n=127$ & \footnotesize $n=120$ \\
 \midrule
 Trung vị kích thước & 14,9 px & 18,0 px & 31,4 px \\
@@ -1632,9 +1632,10 @@ liệu của bài làm ví dụ.
         NODE21, nên so sánh với các mô hình đã huấn luyện trên NODE21 là không có
         ý nghĩa.
   \item \textbf{Nhóm dữ liệu ngoại.} Ảnh VinDr đến với chúng tôi ở dạng PNG đã
-        dựng sẵn với quy ước độ sáng không đồng nhất; chúng tôi phát hiện và
-        chuẩn hoá theo từng ảnh, nhưng 9 trên 1.426 ảnh (0,6\%, mang 3 trên 1.795
-        nốt) nằm sát ranh giới quyết định và có thể bị chuẩn hoá sai chiều.
+        dựng sẵn, và chúng tôi đảo sáng tối để trường phổi là vùng sáng. Phép xét
+        từng ảnh đã bỏ sót 9 trên 1.426 ảnh (0,6\%, mang 3 trên 1.795 nốt), để
+        nguyên không đảo, ở bản trước của bài này. Chúng tôi đã sửa các ảnh ấy và
+        tính lại mọi số ngoài tập ở đây; không kết luận nào thay đổi.
   \item \textbf{Một cách khử xương, áp dụng một phần.} Kênh khử xương là đầu ra của một U-Net, pha ở trọng số 0,7
         bên trong một mặt nạ phổi thô bỏ sót một phần của một số lá phổi (Mục~\ref{sec:caidat-vi}). Một phương pháp
         mạnh hơn, hoặc chụp hai mức năng lượng, có thể cho kết quả khác.
@@ -1658,7 +1659,7 @@ JSRT~\cite{horry2023fullres}, và lợi ích của nó chủ yếu được ch�
 Chúng tôi không tìm thấy bằng chứng rằng nó cải thiện các bộ phát hiện được nghiên cứu ở đây. Khi hai đầu phát
 hiện đã đồng nhất, hiệu số trên một mô hình nền đóng băng là $-0{,}7$ điểm CPM $[-2{,\,}2;\,+0{,\,}8]$ qua
 mười sáu hạt giống, $[-2{,\,}5;\,+1{,\,}2]$ khi lấy mẫu lại cả hạt giống; trên ResNet-34 là $+1{,}2$ $[-0{,\,}6;\,+3{,\,}0]$ và
-$[-1{,\,}9;\,+4{,\,}4]$; trên nhóm dữ liệu ngoài là $+0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$. Các khoảng này chừa chỗ cho một hiệu ứng vừa
+$[-1{,\,}9;\,+4{,\,}4]$; trên nhóm dữ liệu ngoài là $0{,}0$ $[-0{,\,}9;\,+0{,\,}8]$. Các khoảng này chừa chỗ cho một hiệu ứng vừa
 phải và không chống đỡ cho hiệu ứng nào.
 
 Câu trả lời đầu tiên của chúng tôi thì khác. Một mức tăng $+2{,}9$ điểm lặp lại qua năm hạt giống và hai giao thức,

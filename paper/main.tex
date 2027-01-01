@@ -77,8 +77,8 @@ different scripts, and only the bone-suppressed one used dropout in its detectio
 matched heads the difference was $-0.7$ $[-2.2,\,+0.8]$ over sixteen seeds and
 $-0.6$ $[-4.0,\,+3.0]$ under leave-one-out; dropout alone added
 $+4.0$ $[+2.5,\,+5.8]$. On ResNet-34 the effect was $+1.2$
-(two-level $[-1.9,\,+4.4]$), and externally $+0.0$ $[-0.9,\,+0.8]$. Single runs
-nevertheless placed gains in different subtlety strata. External CPM was 16.5\% against
+(two-level $[-1.9,\,+4.4]$), and externally $0.0$ $[-0.9,\,+0.8]$. Single runs
+nevertheless placed gains in different subtlety strata. External CPM was 16.4\% against
 43.3\% internally.
 
 \textbf{Conclusions.} We find no evidence that bone suppression improves these detectors.
@@ -476,8 +476,8 @@ include air outside the body. No segmentation network was trained for it, and
 no lung-mask annotations were used at any point. We
 checked it afterwards against a stricter automatic segmentation that discards
 regions touching the image border. It covered less than half of at least one
-lung in 16 of the 247 JSRT images (both lungs in one of them) and in 327 of the
-1{,}426 VinDr-CXR images (both lungs in 89); a further 284 VinDr-CXR images
+lung in 16 of the 247 JSRT images (both lungs in one of them) and in 333 of the
+1{,}426 VinDr-CXR images (both lungs in 92); a further 280 VinDr-CXR images
 could not be checked, because the stricter segmentation failed on them. In a
 lung the mask missed, the second channel is largely the unsuppressed original.
 Every bone-suppression result in this paper uses this mask, including the
@@ -1241,8 +1241,8 @@ three radiologists, and 285 carry at least one other annotated abnormality, most
 often aortic enlargement (208 images) or cardiomegaly (161). In the release as a
 whole 74.8\% of nodule-free images are \texttt{No finding}, against 52.5\% here,
 so abnormal negatives are over-represented. Redrawing the 600 negatives with
-replacement from those 315 images gives a CPM of 17.0\% $[15.3,\,19.0]$ at the
-21 px margin, in place of the 16.5\% reported below. The release is annotated
+replacement from those 315 images gives a CPM of 16.9\% $[15.2,\,18.8]$ at the
+21 px margin, in place of the 16.4\% reported below. The release is annotated
 independently by three radiologists, so one lesion may carry up to three boxes;
 boxes of the same class overlapping at IoU of at least 0.3 were merged by averaging their coordinates, reducing
 2{,}580 boxes to 1{,}795 lesions. We used the training release rather than the
@@ -1285,17 +1285,17 @@ than JSRT and bounds the effect of the criterion from above.}
 \toprule
 Box margin & Effective tolerance & CPM (\%) & Sens @ 1.0 FP (\%) \\
 \midrule
-0 px (strict) & $\approx$ 7.6 px  & 13.7 & 15.2 \\
+0 px (strict) & $\approx$ 7.6 px  & 13.6 & 15.2 \\
 7 px          & $\approx$ 14.6 px & 14.8 & 16.5 \\
-14 px         & $\approx$ 21.6 px & 15.7 & 17.4 \\
-21 px         & $\approx$ 28.6 px & 16.5 $[14.7,\,18.3]$ & 18.1 $[16.0,\,20.4]$ \\
+14 px         & $\approx$ 21.6 px & 15.6 & 17.4 \\
+21 px         & $\approx$ 28.6 px & 16.4 $[14.7,\,18.2]$ & 18.0 $[15.9,\,20.3]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 At the matched tolerance (14 px, $\approx$ 21.6 px against JSRT's 21.4 px) CPM
-is 15.7\%; relaxing further, to a tolerance more generous than JSRT's, reaches
-16.5\%. The criterion therefore accounts for at most 2.8 points, and for 2.0
+is 15.6\%; relaxing further, to a tolerance more generous than JSRT's, reaches
+16.4\%. The criterion therefore accounts for at most 2.8 points, and for 2.0
 points at the matched setting. The internal figure for the same configuration, from five seeds in the same environment, is 43.3\%, so of a gap of roughly 28 points the criterion
 explains about 2. What the sweep establishes is a bound on that one confound,
 and no more: the remaining 26 points are not thereby attributed to the model,
@@ -1319,7 +1319,7 @@ epochs. Neither run was seeded, however, so they also differ in initialisation
 and batch order, and each arm is a single training run. They were also trained in
 the two different software environments described in the Reproducibility section.
 Re-scoring the bone-suppressed head in the second environment gives the same
-CPM (16.5\% at the 21\,px margin). The intervals below describe the sampling of
+CPM (16.4\% at the 21\,px margin). The intervals below describe the sampling of
 images only.
 
 \begin{table}[t]
@@ -1333,19 +1333,19 @@ the difference.}
 \toprule
 Box margin & 3-channel repeat & + bone suppression & $\Delta$ [95\% CI] \\
 \midrule
-14 px (matched) & 15.9 & 15.7 & $-0.2$ $[-1.1,\,+0.5]$ \\
-21 px           & 16.5 & 16.5 & $+0.0$ $[-0.9,\,+0.8]$ \\
+14 px (matched) & 15.9 & 15.6 & $-0.3$ $[-1.1,\,+0.5]$ \\
+21 px           & 16.4 & 16.4 & $0.0$ $[-0.9,\,+0.8]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The channel is worth nothing measurable on the external cohort. At the matched
-tolerance the difference is $-0.2$ CPM points $[-1.1,\,+0.5]$ ($p = 0.50$), and at
-the wider one $+0.0$ $[-0.9,\,+0.8]$ ($p = 0.99$). At both margins every individual
+tolerance the difference is $-0.3$ CPM points $[-1.1,\,+0.5]$ ($p = 0.46$), and at
+the wider one $0.0$ $[-0.9,\,+0.8]$ ($p = 0.93$). At both margins every individual
 operating point from 0.125 to 4.0 false positives per image has an interval
 containing zero (Table~\ref{tab:extchannel}). The lung-mask failures described in
-Section~\ref{sec:impl} do not account for this: on the 815 images where the mask
-covered at least 80\% of each lung the difference is $+0.3$ $[-0.8,\,+1.4]$. That
+Section~\ref{sec:impl} do not account for this: on the 813 images where the mask
+covered at least 80\% of each lung the difference is $+0.3$ $[-0.8,\,+1.3]$. That
 check was chosen after the failures were found, and the detector itself was
 trained on channels made with the same mask.
 
@@ -1393,20 +1393,20 @@ Stratum & Nodules & Sensitivity (\%) & 95\% CI \\
 \multicolumn{4}{l}{\emph{By number of readers who marked the lesion}} \\
 1 of 3   & 1{,}224 & 13.6 & $[11.5,\,15.8]$ \\
 2 of 3   &    361  & 21.6 & $[17.3,\,26.7]$ \\
-3 of 3   &    207  & 37.7 & $[30.5,\,44.2]$ \\
+3 of 3   &    207  & 37.2 & $[30.3,\,43.9]$ \\
 \midrule
 \multicolumn{4}{l}{\emph{By equivalent side, quartiles}} \\
 $[0,\,11)$ px   & 449 &  4.9 & $[3.1,\,7.2]$ \\
 $[11,\,17)$ px  & 448 &  9.8 & $[7.0,\,12.9]$ \\
-$[17,\,36)$ px  & 449 & 25.6 & $[21.3,\,30.3]$ \\
-$[36, \infty)$ px & 449 & 31.8 & $[27.7,\,36.1]$ \\
+$[17,\,36)$ px  & 449 & 25.6 & $[21.3,\,30.2]$ \\
+$[36, \infty)$ px & 449 & 31.6 & $[27.6,\,35.9]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Both gradients are monotone and both span a factor of roughly three to six
 (Table~\ref{tab:extstrat}). Lesions all three readers marked are detected
-$2.8\times$ as often as lesions only one reader marked, and the intervals for
+$2.7\times$ as often as lesions only one reader marked, and the intervals for
 those two strata are disjoint. The size gradient is steeper still: the smallest
 quartile is detected 4.9\% of the time. Figure~\ref{fig:vindrcases} shows what
 these strata look like case by case.
@@ -1437,8 +1437,8 @@ by image with the operating threshold recomputed inside each replicate.}
 \toprule
 Covariate & Odds ratio & 95\% CI \\
 \midrule
-Readers marking the lesion ($+1$) & 1.61 & $[1.37,\,1.91]$ \\
-$\log$ equivalent side ($+1$)     & 2.05 & $[1.80,\,2.33]$ \\
+Readers marking the lesion ($+1$) & 1.59 & $[1.35,\,1.89]$ \\
+$\log$ equivalent side ($+1$)     & 2.04 & $[1.78,\,2.33]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1472,13 +1472,13 @@ functions of the sample. Cell counts are small and the intervals say so: the
 Equivalent side & 1 of 3 readers & 2 of 3 & 3 of 3 \\
 \midrule
 $[0,\,12)$ px
-  &  4.4 $[2.5,\,6.2]$    & 10.0 $[4.7,\,16.1]$  & 18.8 $[0.0,\,43.8]$ \\
+  &  4.4 $[2.5,\,6.3]$    & 10.0 $[4.7,\,16.1]$  & 18.8 $[0.0,\,43.8]$ \\
   & \footnotesize $n=481$ & \footnotesize $n=100$ & \footnotesize $n=16$ \\
 $[12,\,25)$ px
-  & 11.2 $[7.8,\,15.2]$   & 24.6 $[16.1,\,34.5]$ & 32.4 $[19.7,\,44.8]$ \\
+  & 11.2 $[7.9,\,15.3]$   & 24.6 $[16.1,\,34.5]$ & 32.4 $[19.7,\,44.8]$ \\
   & \footnotesize $n=393$ & \footnotesize $n=134$ & \footnotesize $n=71$ \\
 $[25, \infty)$ px
-  & 29.1 $[24.5,\,34.1]$  & 27.6 $[18.8,\,34.9]$ & 43.3 $[35.3,\,52.2]$ \\
+  & 29.1 $[24.5,\,34.1]$  & 27.6 $[19.1,\,35.0]$ & 42.5 $[34.5,\,51.6]$ \\
   & \footnotesize $n=350$ & \footnotesize $n=127$ & \footnotesize $n=120$ \\
 \midrule
 Median size & 14.9 px & 18.0 px & 31.4 px \\
@@ -1752,10 +1752,10 @@ examples.
         training data, so comparison against NODE21-trained models is not
         meaningful.
   \item \textbf{External cohort caveats.} VinDr images reached us as
-        pre-rendered PNGs whose photometric convention is mixed; we detect and
-        normalise it per image, but 9 of 1{,}426 images (0.6\%, carrying 3 of
-        1{,}795 nodules) sit close to the decision boundary and may be
-        normalised the wrong way.
+        pre-rendered PNGs, which we invert so that lung fields are bright. Our
+        per-image test left 9 of 1{,}426 images (0.6\%, carrying 3 of 1{,}795
+        nodules) uninverted in the previous version of this paper. We corrected
+        them, and every external number here is recomputed; no conclusion changed.
   \item \textbf{One suppression method, partially applied.} The suppressed channel is the output of one U-Net, blended at weight 0.7 inside a rough lung mask that misses part of some lungs (Section~\ref{sec:impl}). A stronger method, or dual-energy imaging, could behave differently.
   \item \textbf{No stratified claim is supported.} The stratified comparisons
         span five strata per protocol. Primary intervals are uncorrected. On RAD-DINO no stratum of the matched contrast excludes zero even without correction; on ResNet-34 two do, and neither survives it. We report the stratified numbers to show how unstable they are, not because any one of them is established. Comparisons at operating points other than 1.0
@@ -1770,7 +1770,7 @@ JSRT~\cite{horry2023fullres}, and its benefit has been shown mainly for human re
 evidence that it improves the detectors studied here. With matched
 detection heads the difference on a frozen foundation model is $-0.7$ CPM points
 $[-2.2,\,+0.8]$ over sixteen seeds, $[-2.5,\,+1.2]$ with seeds resampled as well; on
-ResNet-34 it is $+1.2$ $[-0.6,\,+3.0]$ and $[-1.9,\,+4.4]$; on an external cohort it is $+0.0$
+ResNet-34 it is $+1.2$ $[-0.6,\,+3.0]$ and $[-1.9,\,+4.4]$; on an external cohort it is $0.0$
 $[-0.9,\,+0.8]$. These intervals leave room for a modest effect and do not support one.
 
 Our first answer was different. A gain of $+2.9$ points reproduced over five seeds and two

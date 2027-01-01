@@ -160,11 +160,11 @@ The Abstract is rewritten. It no longer mentions the review process, and says on
 **(a) External negatives (Section 4.9).** R1 said that the 600 negative VinDr-CXR
 images were annotated *No finding*. Only 315 were. The other 285 carry no nodule
 or mass but at least one other abnormality. With negatives redrawn from the 315,
-the external CPM is 17.0% [15.3, 19.0] in place of 16.5%.
+the external CPM is 16.9% [15.2, 18.8] in place of 16.4%.
 
 **(b) Lung-mask coverage (Section 3.4).** Checking the mask for your comment 4, we found that
-it covers less than half of at least one lung in 16 of the 247 JSRT images and in 327 of the
-1,426 VinDr-CXR images; a further 284 could not be checked. Without the 16 JSRT images the
+it covers less than half of at least one lung in 16 of the 247 JSRT images and in 333 of the
+1,426 VinDr-CXR images; a further 280 could not be checked. Without the 16 JSRT images the
 matched RAD-DINO difference is −1.3 [−2.7, +0.1] instead of
 −0.7. We have not retrained with a corrected mask.
 
@@ -261,6 +261,14 @@ showed the following. None of these changes a result.
   equalisation and resizing on each data set; the epoch selection of the suppression network, and the fact that it was
   trained on images without contrast equalisation; and the IoU threshold of 0.3 used
   to merge VinDr-CXR boxes.
+
+**(n) Nine inverted external images (Section 4.9 and Limitations).** R1 said that
+nine of the 1,426 VinDr-CXR images might have been normalised the wrong way. They had been:
+compared with a higher-resolution release of the same images, all nine had been left with dark
+lung fields where the detector expects bright ones. We corrected them and recomputed every
+external number. CPM at the 21 px margin changes from 16.5% to 16.4%, the channel contrast from
++0.0 to 0.0 with the same interval [−0.9, +0.8], and the other entries of Tables 11 to 15 by at
+most 0.8 points (odds ratios by at most 0.02). No conclusion changes.
 
 ## Where things have moved
 

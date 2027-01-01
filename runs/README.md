@@ -50,6 +50,7 @@ produced the runs (1 = original machine, 2 = rebuilt machine; both PyTorch
 | `scores_plain_m14`, `scores_plain_m21` | VinDr-CXR, 3-channel detector | 12 | 2 |
 | `ci_compare_plain_m14_vs_vindr_m14` | external channel contrast at the matched margin | 12 | - |
 | `vindr_strat_ci`, `vindr_regression`, `vindr_crosstab_ci` | VinDr stratification, regression, cross-tabulation | 13, 14, 15 | - |
+| `vindr_fix9_peaks` | detector peaks on the nine VinDr-CXR images whose polarity was wrong in R1, before and after correction (`vindr_fix9.py`, merged into the external score files by `vindr_fix9_merge.py`) | 11-15 | - |
 | `raddino_overlap` | search of the RAD-DINO image list for JSRT and VinDr-CXR | Related Work | - |
 
 `python matched_analysis.py` recomputes every number of the matched contrast. Table 8 also

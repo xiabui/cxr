@@ -1,7 +1,7 @@
 {
   "scores": "runs/scores_vindr_m21.json",
   "rate": 1.0,
-  "threshold": 0.05219761282205582,
+  "threshold": 0.05201924592256546,
   "n_images": 1426,
   "n_nodules": 1795,
   "cases": {

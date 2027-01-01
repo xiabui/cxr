@@ -80,3 +80,5 @@ tối của từng ảnh xác định bằng tương quan với ảnh 512 px đa
 Cả 1.426 ảnh gốc đều có phổi TỐI. `lung_is_bright` nhận nhầm 9 ảnh (3 nốt) là phổi sáng nên không đảo; 9 ảnh này đi vào
 phép kiểm ngoài của bài với chiều sáng tối sai. Bài đang ghi nguồn "trộn hai quy ước" và 9 ảnh "có thể" sai chiều: phải sửa
 thành đúng như trên. VIỆC CẦN LÀM: đảo lại 9 ảnh, chạy lại phép kiểm ngoài, cập nhật số nếu đổi, trước khi làm Bước 3.
+
+**Đã xong 01/01/2027 (9 ảnh VinDr ngược chiều).** Đảo lại 9 ảnh, giữ bản cũ ở `data/vindr/images_sai_chieu`, tính lại toàn bộ phép kiểm ngoài; CPM ở biên 21 px đổi từ 16,5 xuống 16,4, không kết luận nào đổi. Đã sửa trong bài và khai ở mục (n) của thư R2.
