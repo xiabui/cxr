@@ -172,3 +172,11 @@ Qure dự đoán từ ảnh 1024 px, thu về 512 px, trừ khỏi CHÍNH ảnh 
 **Cổng trước khi huấn luyện:** đủ 1.426 ảnh, cả hai kênh; chiều sáng tối đúng ở mọi ảnh; nhãn hai nhánh trùng; không giá trị hỏng; xem
 bằng mắt 12 ảnh có thay đổi lớn nhất và 12 ảnh ngẫu nhiên. **Cổng khi chấm:** giới hạn 64 đỉnh mỗi ảnh không chạm ngưỡng 4 FP/ảnh.
 
+**Cổng trước khi huấn luyện: ĐẠT (02/01/2027, 08:27), trước khi có bất kỳ kết quả nào của nhánh Qure trên VinDr.** 1.426 ảnh, 1.795 hộp; chiều sáng
+tối đúng ở mọi ảnh; nhãn hai nhánh trùng; không giá trị hỏng (`runs/vcv_gate.json`). Xem 12 ảnh đặc trưng đổi nhiều nhất và 12 ảnh ngẫu nhiên:
+không có mảng trắng, vân giả hay đảo chiều. Chạy thử đường ống bằng riêng nhánh 3 kênh (3 epoch, hạt giống 999): CPM 23,7 theo thước mm của
+JSRT, không dùng vào phân tích. Mã chấm trùng từng ảnh với `external_vindr.py` trên 1.426 ảnh.
+
+**Sự cố 02/01/2027, 07:58–08:08.** Chạy việc thứ ba trên GPU lúc đang có hai lần huấn luyện; driver GPU treo, phải khởi động lại máy. Mất hai lần chạy
+dở của Bước 1 (o2 và o3, hạt giống 6), chạy lại từ đầu. 88 tệp điểm đã có trên máy chủ đều đọc được. Từ đó mỗi lúc chỉ một việc dùng GPU ngoài huấn luyện.
+
