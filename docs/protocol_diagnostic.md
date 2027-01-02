@@ -187,3 +187,27 @@ Theo yêu cầu của tác giả, trang giám sát nay hiện cả khoảng tin 
 cho Bước 1 (lúc đó 50/64) và cho VinDr khi chạy. Khoảng này chỉ để xem. Số lần chạy, cấu hình, chỉ số chính và quy tắc kết
 luận không đổi: không dừng sớm, không thêm hạt giống. Kết luận chỉ lấy từ `diag_analysis.py` và `vcv_analysis.py` khi đủ số lần
 chạy; Bước 1 còn phải hiệu chỉnh Holm cho hai phép so chính, điều mà khoảng trên trang chưa làm.
+
+## Kết quả Bước 1 — 02/01/2027, 16:35 (đủ 64/64 lần, không lần nào hỏng)
+
+Chạy `python diag_analysis.py step1`, đúng phép phân tích đã chốt. CPM, bootstrap hai tầng, B = 5000.
+
+| Phép so | CPM | Hiệu | Khoảng 95% | p | Holm (2 phép) | Hạt giống dương |
+|---|---|---|---|---|---|---|
+| **O2** (chính): 3 kênh gốc → chỉ ảnh khử xương | 44,0 → 33,8 | **−10,17** | [−16,16; −4,26] | 0,001 | 0,002 | 0/16 |
+| **O3** (chính): O3c → ảnh gốc + ảnh khử xương | 43,6 → 45,8 | **+2,22** | [−1,39; +6,01] | 0,224 | 0,224 | 16/16 |
+| O1 (phụ): 3 kênh gốc → [g, b*, g] | 44,0 → 42,6 | −1,39 | [−4,49; +1,84] | 0,398 | – | 4/16 |
+| O3c (đối chứng): 3 kênh gốc → ảnh gốc hai lần | 44,0 → 43,6 | −0,33 | [−1,67; +1,02] | 0,612 | – | 6/16 |
+
+Trên 241 ảnh có cặp thật, kết luận không đổi: O2 −8,84 [−14,61; −3,00], O3 +2,22 [−1,28; +5,89], O1 −0,74
+[−3,90; +2,39].
+
+**Cổng: KHÔNG QUA.** Không phép chính nào dương sau Holm. Bỏ Bước 2; Bước 3 vẫn chạy như đã định, theo Sửa đổi 4.
+
+**Được phép viết:** thay hẳn ảnh gốc bằng BSE-JSRT làm phát hiện kém đi rõ; thêm BSE-JSRT bên cạnh ảnh gốc chưa
+chứng minh được là có ích. **Không được viết:** O3 "có xu hướng có ích" như một kết quả, hay 16/16 hạt giống như một
+bằng chứng có ý nghĩa: 16 lần chạy dùng chung 247 ảnh, nên con số đó không nói gì về bất định do mẫu ảnh. Vì sao O2
+kém đi thì chưa đo (bộ đặc trưng học từ ảnh thường, hoặc BSE-JSRT làm mờ nốt); chỉ nêu như giả thuyết.
+
+Ghi nhận về lực: với O3, khoảng chỉ lấy mẫu ảnh là [−1,19; +5,78], gần bằng khoảng hai tầng. Bất định đến từ 247 ảnh,
+không phải từ số hạt giống, nên thêm hạt giống trên JSRT không giúp được.
