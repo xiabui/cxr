@@ -1,11 +1,11 @@
 #!/bin/bash
-# Thi nghiem xac nhan VinDr (docs/protocol_diagnostic.md, Sua doi 4): 16 hat giong x 2 nhanh. Cho demrun2.sh (Buoc 1) xong roi moi chay.
+# Thi nghiem xac nhan VinDr (docs/protocol_diagnostic.md, Sua doi 4): 16 hat giong x 2 nhanh. Cho tiep.sh (Buoc 1) xong roi moi chay.
 set -u
 cd ~/workspace/cancer-detection/cxr_nodule
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONUNBUFFERED=1
 ulimit -n 65535
 noi() { echo "$(date '+%d/%m %H:%M')  $*"; local n=$(grep -n '^TIẾP THEO' logs/claude_status.log | head -n 1 | cut -d: -f1); echo "$(date '+%d/%m %H:%M')  $*" > /tmp/noi2.txt; sed -i "$((n-1))r /tmp/noi2.txt" logs/claude_status.log; }
-while pgrep -f '/bin/bash ./demrun2.sh' > /dev/null; do sleep 20; done
+while pgrep -f '/bin/bash ./tiep.sh' > /dev/null; do sleep 20; done
 [ -f runs/vcv_gate.json ] || { noi "VinDr: thiếu cổng kiểm đặc trưng, không chạy."; touch ~/VCV_FAIL; exit 1; }
 rm -f ~/VCV_DONE ~/VCV_FAIL
 one() {
