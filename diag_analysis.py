@@ -1,6 +1,7 @@
 """diag_analysis.py -- phan tich chot truoc cho kenh khu xuong day du va Buoc 1.
 Dung nguyen Run/contrast/weights cua matched_analysis.py. CPU.
     python diag_analysis.py full     # docs/protocol_full_suppression.md
+    python diag_analysis.py qure     # docs/protocol_diagnostic.md, Sua doi 3 (tham do)
     python diag_analysis.py step1    # docs/protocol_diagnostic.md, Buoc 1
 """
 import sys, json, numpy as np
@@ -18,6 +19,15 @@ if mode == "full":
     R["main"] = contrast(P, F); R["vs_old"] = contrast(O, F)
     show("CHINH: 3 kenh -> khu day du", R["main"]); show("kenh cu -> khu day du", R["vs_old"])
     for k in KEYS[1:]: v = R["main"][k]; print("  ", k, f"{v['d']:+.1f} [{v['two'][0]:+.1f}, {v['two'][1]:+.1f}] q={v['q']:.3f}")
+elif mode == "qure":
+    P, O, F, Q = T("plain"), T("bone"), T("full"), T("qure")
+    R["main"], R["vs_full"], R["vs_old"] = contrast(P, Q), contrast(F, Q), contrast(O, Q)
+    show("CHINH: 3 kenh -> Qure", R["main"]); show("U-Net manh -> Qure", R["vs_full"]); show("kenh trong bai -> Qure", R["vs_old"])
+    for k in KEYS[1:]: v = R["main"][k]; print("  ", k, f"{v['d']:+.1f} [{v['two'][0]:+.1f}, {v['two'][1]:+.1f}] p_anh={v['p']:.3f} q_anh={v['q']:.3f}")
+    ps = sorted([(contrast(P, O)["cpm"]["p_two"], "bai"), (contrast(P, F)["cpm"]["p_two"], "unet_manh"), (R["main"]["cpm"]["p_two"], "qure")])
+    h, m = {}, 0
+    for i, (p, k) in enumerate(ps): m = max(m, min(1, (3 - i) * p)); h[k] = m
+    R["holm3"] = h; R["p_goc"] = {k: p for p, k in ps}; print("p goc", R["p_goc"], "| Holm 3 kenh", h)
 else:
     from bootstrap_ci import load_scores; non = set(json.load(open("runs/diag_step1_nopair.json"))["no_pair"])
     ids = set(load_scores(f("plain")[0])["ids"])

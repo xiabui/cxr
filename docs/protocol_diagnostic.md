@@ -122,3 +122,18 @@ khi viết là có tác dụng. Rỗng hay âm đều vào bài. Không thêm h�
 **Bước 1** giữ nguyên thiết kế, chạy lại từ đầu sau khi Qure xong. Hai lần đang chạy dở (o2 và o3, hạt giống 0, khoảng
 4 phút, chưa có điểm CPM nào) bị huỷ và không dùng.
 
+### Kết quả nhánh Qure (02/01/2027, đủ 16/16, phân tích đúng như Sửa đổi 3)
+
+| So sánh | CPM | Hiệu | Hai tầng 95% | p | Dương |
+|---|---|---|---|---|---|
+| **3 kênh → Qure (chính)** | 44,0 ± 1,3 → 46,4 ± 1,5 | **+2,47** | **[−0,99; +6,06]** | 0,161 | 16/16 |
+| U-Net mạnh → Qure | 44,5 → 46,4 | +1,92 | [−1,06; +4,97] | 0,197 | 15/16 |
+| kênh trong bài → Qure | 43,2 → 46,4 | +3,19 | [−0,17; +6,63] | 0,061 | 16/16 |
+
+Holm cho ba kênh: p = 0,48. Năm mức độ khó: +0,8 / −2,6 / +2,6 / +5,9 / +5,2, mọi khoảng chứa 0.
+Tính lại bằng mã độc lập từ điểm thô: +2,47; hai tầng (B = 600) [−0,60; +5,91].
+
+**Kết luận: chưa chứng minh được.** Khoảng của phép so sánh chính chứa 0. Dương ở 16/16 hạt giống (khoảng t theo hạt giống
+[+1,8; +3,1]) chỉ nói hiệu số ổn định khi huấn luyện lại TRÊN CÙNG 247 ảnh; nó không nói gì về bệnh nhân khác. Bất định còn lại
+gần như hoàn toàn do chỉ có 154 nốt, nên thêm hạt giống không giúp được; cần thêm ảnh, tức là VinDr. Không thêm hạt giống.
+
