@@ -180,3 +180,10 @@ JSRT, không dùng vào phân tích. Mã chấm trùng từng ảnh với `exter
 **Sự cố 02/01/2027, 07:58–08:08.** Chạy việc thứ ba trên GPU lúc đang có hai lần huấn luyện; driver GPU treo, phải khởi động lại máy. Mất hai lần chạy
 dở của Bước 1 (o2 và o3, hạt giống 6), chạy lại từ đầu. 88 tệp điểm đã có trên máy chủ đều đọc được. Từ đó mỗi lúc chỉ một việc dùng GPU ngoài huấn luyện.
 
+
+## Ghi chú 02/01/2027, khoảng 14:00
+
+Theo yêu cầu của tác giả, trang giám sát nay hiện cả khoảng tin cậy hai tầng tạm tính (`mon_ci.py`) khi chưa đủ 16 hạt giống,
+cho Bước 1 (lúc đó 50/64) và cho VinDr khi chạy. Khoảng này chỉ để xem. Số lần chạy, cấu hình, chỉ số chính và quy tắc kết
+luận không đổi: không dừng sớm, không thêm hạt giống. Kết luận chỉ lấy từ `diag_analysis.py` và `vcv_analysis.py` khi đủ số lần
+chạy; Bước 1 còn phải hiệu chỉnh Holm cho hai phép so chính, điều mà khoảng trên trang chưa làm.
