@@ -137,3 +137,38 @@ Tính lại bằng mã độc lập từ điểm thô: +2,47; hai tầng (B = 60
 [+1,8; +3,1]) chỉ nói hiệu số ổn định khi huấn luyện lại TRÊN CÙNG 247 ảnh; nó không nói gì về bệnh nhân khác. Bất định còn lại
 gần như hoàn toàn do chỉ có 154 nốt, nên thêm hạt giống không giúp được; cần thêm ảnh, tức là VinDr. Không thêm hạt giống.
 
+---
+
+## Sửa đổi 4 — 02/01/2027, khoảng 08:00: thí nghiệm XÁC NHẬN trên VinDr (thay Bước 2 và 3 cũ)
+
+**Ai quyết.** Tác giả đồng ý dùng Qure cho VinDr sau khi biết kết quả thăm dò trên JSRT và biết Qure trượt tiêu chí 1. Vì đã có
+Qure, không huấn luyện mạng khử xương riêng nữa (Bước 2 cũ).
+
+**Đã biết gì khi viết.** JSRT: Qure +2,47 [−0,99; +6,06]; U-Net mạnh +0,55; kênh trong bài −0,7. VinDr: kênh U-Net trong bài,
+với đầu phát hiện học trên JSRT, cho 0,0 [−0,9; +0,8]. CHƯA có kết quả phát hiện nào với Qure trên VinDr, và chưa có đầu phát
+hiện nào được huấn luyện trên VinDr. Bước 1 đang chạy dở (24/64), chưa phân tích; kết quả của nó KHÔNG đổi thiết kế dưới đây.
+
+**Dữ liệu.** Đúng 1.426 ảnh của phép kiểm ngoài trong bài (826 có nốt, 600 không), 1.795 hộp (`vindr_gt.json`), 9 ảnh ngược
+chiều đã sửa. Ảnh không có mã bệnh nhân nên chia và lấy mẫu lại theo ảnh.
+
+**Hai nhánh, khác nhau đúng kênh thứ hai.** `[g,g,g]` và `[g,q,g]`. g: ảnh 512 px của bài, CLAHE như cũ. q: thành phần xương do
+Qure dự đoán từ ảnh 1024 px, thu về 512 px, trừ khỏi CHÍNH ảnh 512 px đó, rồi cùng CLAHE. Vì vậy q không nét hơn g.
+
+**Huấn luyện.** `raddino_train3.py` không sửa: RAD-DINO đóng băng, 10-fold theo ảnh, dropout 0,1, 60 epoch, lr 1e-3, đích Gauss
+ở tâm hộp. **16 hạt giống (0–15), cả hai nhánh, tag `vcv_plain_s*` và `vcv_qure_s*`.** Số này thay cho quy tắc "3 hạt giống thử"
+ở Bước 3 cũ. Không thêm, không bớt, không dừng sớm.
+
+**Chấm.** Đỉnh nằm trong hộp nới 14 px (khớp dung sai JSRT), quy tắc ghép của `external_vindr.py`, tính từ toạ độ đỉnh đã lưu.
+
+**Chỉ số chính, duy nhất một.** Hiệu số CPM (Qure − 3 kênh), bootstrap hai tầng hạt giống × ảnh, B = 5000, khoảng 95%.
+**Phụ, chỉ mô tả:** biên 0 và 21 px; nhãn `vindr_gt_v2`; độ nhạy ở 1,0 FP/ảnh theo số bác sĩ đánh dấu 1/2/3 (BH cho ba mức).
+
+**Quy tắc viết bài, chốt trước.**
+- Khoảng nằm hẳn trên 0: bài được viết "khử xương bằng Qure cải thiện phát hiện nốt trên VinDr", kèm cỡ hiệu ứng và khoảng. Vẫn phải
+  nói: trên JSRT mới chỉ là gợi ý; hai kênh khử xương khác không có tác dụng rõ; Qure là kênh thứ ba được thử và trượt tiêu chí 1.
+- Khoảng chứa 0: viết là không chứng minh được, nêu cận trên của khoảng. Khoảng nằm hẳn dưới 0: viết là có hại.
+- Cả ba trường hợp đều vào bài. Đây là kiểm chứng chéo TRONG VinDr, không phải kiểm định ngoài của đầu phát hiện học trên JSRT.
+
+**Cổng trước khi huấn luyện:** đủ 1.426 ảnh, cả hai kênh; chiều sáng tối đúng ở mọi ảnh; nhãn hai nhánh trùng; không giá trị hỏng; xem
+bằng mắt 12 ảnh có thay đổi lớn nhất và 12 ảnh ngẫu nhiên. **Cổng khi chấm:** giới hạn 64 đỉnh mỗi ảnh không chạm ngưỡng 4 FP/ảnh.
+
