@@ -12,19 +12,22 @@ Q = [dict(id='cxr-full', name='Khử xương mạnh', why='Kênh khử xương m
           arms=[('qure', 'Khử xương Qure')], done='QURE_DONE', fail='QURE_FAIL', sh='qurerun.sh'),
      dict(id='cxr-diag1', name='Bước 1: ảnh khử xương chuẩn', why='Với ảnh khử xương chuẩn BSE-JSRT, cách nạp kênh nào giúp được RAD-DINO?',
           arms=[('o2', 'Chỉ ảnh khử xương'), ('o3', 'Hai luồng: gốc và khử xương'), ('o3c', 'Hai luồng đối chứng: gốc và gốc'), ('o1', 'Trộn kênh như trong bài')],
-          done='DIAG1_DONE', fail='DIAG1_FAIL', sh='diagrun1.sh')]
+          done='DIAG1_DONE', fail='DIAG1_FAIL', sh='diagrun1.sh'),
+     dict(id='cxr-vcv', name='Xác nhận trên VinDr', why='Kênh khử xương Qure có giúp tìm nốt tốt hơn trên 1.426 ảnh VinDr (1.795 nốt) không? Đây là phép kiểm quyết định.',
+          arms=[('vplain', 'VinDr, ảnh gốc'), ('vqure', 'VinDr, khử xương Qure')], done='VCV_DONE', fail='VCV_FAIL', sh='vcvrun.sh', per=130 * 60)]
+def tg(a, s): return f'vcv_{a[1:]}_s{s}' if a in ('vplain', 'vqure') else f'ctl_{a}_d10_s{s}'   # ten tep cua tung nhanh
 SEEDS = range(16); SLOTS = 2
-NM = {'plain': 'Ảnh gốc', 'full': 'Khử xương mạnh', 'qure': 'Khử xương Qure', 'o2': 'Chỉ ảnh khử xương', 'o3': 'Hai luồng: gốc và khử xương', 'o3c': 'Hai luồng: gốc và gốc', 'o1': 'Trộn kênh, ảnh chuẩn'}
-COMP = [('cxr-full', 'plain', 'full'), ('cxr-qure', 'plain', 'qure'), ('cxr-diag1', 'plain', 'o2'), ('cxr-diag1', 'o3c', 'o3'), ('cxr-diag1', 'plain', 'o1'), ('cxr-diag1', 'plain', 'o3c')]
+NM = {'plain': 'Ảnh gốc', 'full': 'Khử xương mạnh', 'qure': 'Khử xương Qure', 'o2': 'Chỉ ảnh khử xương', 'o3': 'Hai luồng: gốc và khử xương', 'o3c': 'Hai luồng: gốc và gốc', 'o1': 'Trộn kênh, ảnh chuẩn', 'vplain': 'Ảnh gốc', 'vqure': 'VinDr: khử xương Qure'}
+COMP = [('cxr-full', 'plain', 'full'), ('cxr-qure', 'plain', 'qure'), ('cxr-diag1', 'plain', 'o2'), ('cxr-diag1', 'o3c', 'o3'), ('cxr-diag1', 'plain', 'o1'), ('cxr-diag1', 'plain', 'o3c'), ('cxr-vcv', 'vplain', 'vqure')]
 def res(a, s):
-    try: d = json.load(open(f'{W}/runs/results_ctl_{a}_d10_s{s}.json'))
+    try: d = json.load(open(f'{W}/runs/results_{tg(a, s).replace("vcv_", "vcvm14_")}.json'))
     except (OSError, ValueError): return None
-    return dict(cpm=100 * d['cpm'], s1=100 * d['sens_at']['1.0'], lv=[100 * d['subtlety_cpm'][str(i)] for i in range(1, 6)])
+    return dict(cpm=100 * d['cpm'], s1=100 * d['sens_at']['1.0'], lv=[100 * d['subtlety_cpm'][str(i)] for i in range(1, 6) if str(i) in d['subtlety_cpm']])
 def comps():
     out = []
     for q, a, b in COMP:
         R = [dict(seed=s, a=x, b=y) for s in SEEDS for x, y in [(res(a, s), res(b, s))] if x and y]
-        if R: out.append(dict(q=q, a=NM[a], b=NM[b], rows=R))
+        if R: out.append(dict(q=q, a=NM[a], b=NM[b], rows=R, **({'lvn': ['1 trên 3 bác sĩ đánh dấu', '2 trên 3 bác sĩ', 'cả 3 bác sĩ']} if q == 'cxr-vcv' else {})))
     return out
 def rt(p):
     try: return open(os.path.expanduser(p), errors='ignore').read()
@@ -139,8 +142,9 @@ start, hist, ended, base = mem.get('start', {}), mem.get('hist', []), set(mem.ge
 def step():
     now = time.time(); procs = {}
     for l in sh('ps', '-eo', 'pid,etimes,pcpu,rss,args').splitlines():
-        m = re.match(r'\s*(\d+)\s+(\d+)\s+([\d.]+)\s+(\d+)\s+python raddino_train3\.py .*--seed (\d+).*--tag ctl_(\w+?)_d10_s\d+', l)
-        if m: procs[f'{m[6]}_{m[5]}'] = dict(pid=int(m[1]), elapsed=int(m[2]), cpu=float(m[3]), ram_mb=int(m[4]) // 1024, seed=int(m[5]), arm=m[6])
+        m = re.match(r'\s*(\d+)\s+(\d+)\s+([\d.]+)\s+(\d+)\s+python raddino_train3\.py .*--seed (\d+).*--tag (?:ctl_(\w+?)_d10|vcv_(\w+?))_s\d+', l)
+        arm = m and (m[6] or 'v' + m[7])
+        if m: procs[f'{arm}_{m[5]}'] = dict(pid=int(m[1]), elapsed=int(m[2]), cpu=float(m[3]), ram_mb=int(m[4]) // 1024, seed=int(m[5]), arm=arm)
     for k, p in procs.items(): start[k] = now - p['elapsed']
     queues, plist = [], []
     for q in Q:
@@ -148,18 +152,18 @@ def step():
         cells, dur = {}, []
         for a, _ in q['arms']:
             for s in SEEDS:
-                k = f'{a}_{s}'; f = f'{W}/runs/scores_ctl_{a}_d10_s{s}.json'
+                k = f'{a}_{s}'; f = f'{W}/runs/scores_{tg(a, s)}.json'
                 if os.path.exists(f):
                     e = os.path.getmtime(f); b = start.get(k); cells[k] = dict(seed=s, state='done', start=b, end=e)
                     if b and e > b: dur.append(e - b)
                 elif k in procs: cells[k] = dict(seed=s, state='run', start=start[k])
                 elif start.get(k): cells[k] = dict(seed=s, state='fail', start=start[k])   # da chay ma khong con tien trinh, khong co ket qua
                 else: cells[k] = dict(seed=s, state='wait')
-        per = st.median(dur) if dur else 24 * 60; done = sum(c['state'] == 'done' for c in cells.values()); free = []
+        per = st.median(dur) if dur else q.get('per', 24 * 60); done = sum(c['state'] == 'done' for c in cells.values()); free = []
         for k, c in cells.items():
             if c['state'] != 'run': continue
             p = procs[k]
-            try: fo = len(re.findall(r'^=== Fold \d+/10', open(f'{W}/logs/ctl_{k.rsplit("_", 1)[0]}_d10_s{c["seed"]}.log').read(), re.M))
+            try: fo = len(re.findall(r'^=== Fold \d+/10', open(f'{W}/logs/{tg(k.rsplit("_", 1)[0], c["seed"])}.log').read(), re.M))
             except OSError: fo = 0
             c['pct'] = round(min(99, 100 * p['elapsed'] / per)); c['finish'] = max(now + 30, start[k] + per); free.append(c['finish'])
             plist.append({**p, 'name': dict(q['arms'])[p['arm']], 'fold': fo or None, 'pct': c['pct'], 'finish': c['finish'], 'start': start[k]})

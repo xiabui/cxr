@@ -32,13 +32,17 @@ def rescore(path):
         f = np.sort(np.concatenate([r['fps'] for r in R]))[::-1]; thr = f[4 * len(R) - 1]
         cut = max([r['peaks'][-1][2] for r in S['images'] if len(r['peaks']) >= 64], default=0.0); assert cut < thr, ('CHAM GIOI HAN 64 DINH', name, cut, thr); note.append(round(float(cut / thr), 2))
         json.dump({**{k: v for k, v in S.items() if k != 'images'}, 'tag': f'vcv{lab}_{name}', 'margin': m, 'gt_file': gtf, 'n_images': len(R), 'n_nodules': sum(len(r['nodules']) for r in R), 'images': R}, open(f'runs/scores_vcv{lab}_{name}.json', 'w'))
+        sc = np.array([n['score'] for r in R for n in r['nodules']]); lv = np.array([n['subtlety'] for r in R for n in r['nodules']])   # CPM: cung quy tac nguong voi raddino_train3.py
+        H = {q: (sc >= f[int(round(len(R) * q)) - 1]) & (sc > 0) for q in (.125, .25, .5, 1.0, 2.0, 4.0)}; mean = lambda m: float(np.mean([h[m].mean() for h in H.values()]))
+        json.dump({'cpm': mean(lv >= 0), 'sens_at': {str(q): float(h.mean()) for q, h in H.items()}, 'subtlety_cpm': {str(l): mean(lv == l) for l in (1, 2, 3)}, 'margin': m, 'gt_file': gtf, 'seed': S['seed'], 'feat_dir': S['feat_dir'],
+                   'epochs': S['epochs'], 'drop': S['drop'], 'n_images': len(R), 'n_nodules': len(sc)}, open(f'runs/results_vcv{lab}_{name}.json', 'w'), indent=1)
     return name, note
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--stage', required=True, choices=['channel', 'features', 'gate', 'rescore']); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--stage', required=True, choices=['channel', 'features', 'gate', 'rescore']); ap.add_argument('--only', default='*_s*', help='vd plain_s0'); a = ap.parse_args()
     if a.stage == 'rescore':
         with ProcessPoolExecutor(6) as ex:
-            for r in ex.map(rescore, sorted(glob.glob('runs/scores_vcv_*_s*.json'))): print(*r, flush=True)
+            for r in ex.map(rescore, sorted(glob.glob(f'runs/scores_vcv_{a.only}.json'))): print(*r, flush=True)
         return
     GT = json.load(open(f'{V}/vindr_gt.json'))['gt']; ids = sorted(GT); assert len(ids) == 1426
     if a.stage == 'channel':

@@ -10,11 +10,12 @@ while pgrep -f '/bin/bash ./demrun2.sh' > /dev/null; do sleep 20; done
 rm -f ~/VCV_DONE ~/VCV_FAIL
 one() {
   local T=vcv_$1_s$2 L=logs/vcv_$1_s$2.log
-  [ -f runs/scores_$T.json ] && { echo "$T da co"; return 0; }
+  [ -f runs/results_vcvm14_$1_s$2.json ] && { echo "$T da co"; return 0; }
   python raddino_train3.py --config configs/jsrt_10fold.yaml --epochs 60 --seed $2 --feat-dir features_vcv_$1 \
      --max-variants 1 --variant-sampling all --drop 0.1 --dump-geom --tag $T > $L 2>&1
   local rc=$?
-  if [ $rc -ne 0 ] || [ ! -f runs/scores_$T.json ]; then
+  [ $rc -eq 0 ] && { python vindr_cv.py --stage rescore --only $1_s$2 >> $L 2>&1; rc=$?; }
+  if [ $rc -ne 0 ] || [ ! -f runs/results_vcvm14_$1_s$2.json ]; then
     echo "### HONG $T ($rc)"; tail -n 15 $L; touch ~/VCV_FAIL; return 1; fi
   echo "$T xong $(date '+%d/%m %H:%M:%S')"
 }
@@ -23,5 +24,5 @@ vong() { for s in $(seq 0 15); do echo "plain $s"; echo "qure $s"; done | xargs 
 noi "Bắt đầu thí nghiệm xác nhận trên VinDr, 32 lần."
 vong
 [ -f ~/VCV_FAIL ] && { noi "VinDr: có lần hỏng, thử lại một lần."; rm -f ~/VCV_FAIL; vong; }
-noi "VinDr: xong $(ls runs | grep -cE '^scores_vcv_(plain|qure)_s[0-9]+\.json$')/32, chờ Claude phân tích."
+noi "VinDr: xong $(ls runs | grep -cE '^results_vcvm14_(plain|qure)_s[0-9]+\.json$')/32, chờ Claude phân tích."
 date > ~/VCV_DONE
