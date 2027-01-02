@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Giám sát CXR</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#f3f5f7;--panel:#fff;--line:#dce2e8;--line2:#e9edf1;--ink:#17212b;--ink2:#4c5b69;--ink3:#72808d;--acc:#1f6f9f;--acc-soft:#d5e7f1;--ok:#2a7d55;--warn:#9a6200;--bad:#b93636;--hollow:#eef1f4}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161c;--panel:#171f27;--line:#2a3641;--line2:#212b35;--ink:#e6ecf1;--ink2:#a9b6c2;--ink3:#81909d;--acc:#67b1da;--acc-soft:#1e3a4b;--ok:#63bd90;--warn:#dfa649;--bad:#ec7f7f;--hollow:#1f2933}}
-:root[data-theme="dark"]{--bg:#10161c;--panel:#171f27;--line:#2a3641;--line2:#212b35;--ink:#e6ecf1;--ink2:#a9b6c2;--ink3:#81909d;--acc:#67b1da;--acc-soft:#1e3a4b;--ok:#63bd90;--warn:#dfa649;--bad:#ec7f7f;--hollow:#1f2933}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1016;--panel:#121a22;--line:#2a3641;--line2:#212b35;--ink:#e6ecf1;--ink2:#a9b6c2;--ink3:#81909d;--acc:#67b1da;--acc-soft:#1e3a4b;--ok:#63bd90;--warn:#dfa649;--bad:#ec7f7f;--hollow:#1f2933}}
+:root[data-theme="dark"]{--bg:#0a1016;--panel:#121a22;--line:#2a3641;--line2:#212b35;--ink:#e6ecf1;--ink2:#a9b6c2;--ink3:#81909d;--acc:#67b1da;--acc-soft:#1e3a4b;--ok:#63bd90;--warn:#dfa649;--bad:#ec7f7f;--hollow:#1f2933}
 *{box-sizing:border-box}
 :root{color-scheme:light dark;scrollbar-color:var(--line) transparent}:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="light"]{color-scheme:light}
 .log,.scroll{scrollbar-width:thin}
@@ -23,12 +23,34 @@ button[aria-pressed=true]{background:var(--acc-soft);color:var(--ink);border-col
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
 .dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
-.now{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;padding:6px 0 4px}
-.now h2{font-size:26px;line-height:1.25;font-weight:600;margin:0 0 6px;text-wrap:balance}
-.now p{margin:0;max-width:62ch;color:var(--ink2)}
-.facts{display:grid;grid-template-columns:repeat(3,auto);gap:4px 28px;align-content:start;justify-content:start}
-.facts dt{color:var(--ink3);font-size:13px;grid-row:1}.facts dd{margin:0;font-size:22px;font-weight:600;line-height:1.2;grid-row:2;white-space:nowrap}
-.facts .s{grid-row:3;font-size:13px;color:var(--ink3);margin:0;font-weight:400}
+.cd,.pct,.facts dd,.big,.lane b,.ch .t b,.col span{font-family:"Barlow Condensed","IBM Plex Sans",system-ui,sans-serif}
+.now{display:grid;gap:20px 32px;grid-template-columns:minmax(0,1fr)}.now>*{min-width:0}
+.film{position:relative;aspect-ratio:1;background:#000;border-radius:6px;overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none;--x:0%}
+.film img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}
+.film .top{clip-path:inset(0 calc(100% - var(--x)) 0 0)}.film.ease .top{transition:clip-path .8s}.film.ease .ln{transition:left .8s}
+.film .ln{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#9fdcff;box-shadow:0 0 18px 5px rgba(110,195,245,.5);animation:glow 3s ease-in-out infinite}
+.film .rg{position:absolute;border:2px solid #ffd15c;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}.film .rg:after{content:"";position:absolute;inset:-2px;border:2px solid #ffd15c;border-radius:50%;animation:ping 2.8s ease-out infinite}
+.film .tg{position:absolute;bottom:8px;background:rgba(0,0,0,.66);color:#dfe9f1;padding:2px 8px;border-radius:4px;font-size:12px}
+.cap{font-size:12px;color:var(--ink3);margin:8px 0 0}
+.hero{display:flex;flex-direction:column}.pct{font-size:104px;line-height:.86;font-weight:600;letter-spacing:-.01em}.pct small{font-size:.45em;font-weight:500;color:var(--ink2);margin-left:.08em}
+.now h2{font-size:24px;line-height:1.25;font-weight:600;margin:14px 0 4px;text-wrap:balance}.now .why{margin:0;max-width:58ch;color:var(--ink2)}
+.ticks{display:flex;gap:3px;height:26px;margin:20px 0 18px}.ticks i{flex:1;min-width:0;border-radius:2px;background:var(--hollow)}.ticks .d{background:var(--acc)}.ticks .r{background:var(--run);animation:glow 1.8s ease-in-out infinite}
+.facts{display:grid;grid-template-columns:repeat(3,auto);gap:0 32px;justify-content:start;margin:0}
+.facts dt{color:var(--ink3);font-size:13px;grid-row:1}.facts dd{margin:0;font-size:30px;font-weight:600;line-height:1.15;grid-row:2;white-space:nowrap}
+.facts .s{grid-row:3;font:13px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink3)}
+.lanes{display:grid;gap:14px;align-content:start}.lane{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.lane .t{display:flex;justify-content:space-between;gap:16px;align-items:start}.lane .t span{min-width:0}.lane b{font-size:36px;line-height:1;font-weight:600;white-space:nowrap}
+.lane p{margin:0;color:var(--ink2);font-size:13px}.folds{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px 0 8px}
+.folds i{height:16px;border-radius:3px;background:var(--hollow);position:relative;overflow:hidden}.folds .d{background:var(--run)}.folds .r{box-shadow:inset 0 0 0 1.5px var(--run)}
+.folds .r:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--run),transparent);opacity:.7;animation:sweep 1.9s linear infinite}
+@keyframes glow{50%{opacity:.45}}@keyframes ping{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.9);opacity:0}}@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.cols{position:relative;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;height:190px;margin-top:22px}.cols:before{content:"";position:absolute;left:0;right:0;top:var(--z);height:1px;background:var(--ink3)}
+.col{position:relative}.col i{position:absolute;left:10%;right:10%;border-radius:3px 3px 0 0;background:var(--acc)}.col i.neg{border-radius:0 0 3px 3px;background:var(--run)}.col span{position:absolute;left:-6px;right:-6px;text-align:center;font-size:13px;font-weight:500;line-height:16px;color:var(--ink2);z-index:1}.col span b{background:var(--panel);padding:0 2px;font-weight:500}
+.col em{position:absolute;left:50%;top:var(--z);width:5px;height:5px;margin:-2px;border-radius:50%;background:var(--panel);border:1px solid var(--ink3)}
+.mline{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink);opacity:.6;pointer-events:none}.seeds{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;text-align:center;font-size:11px;color:var(--ink3);margin-top:6px}
+#toast{position:fixed;right:20px;bottom:20px;z-index:10;display:grid;gap:8px;max-width:min(360px,calc(100vw - 32px))}#toast div{background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 16px;animation:up .35s ease-out}#toast strong{display:block;font-weight:600}@keyframes up{from{transform:translateY(16px);opacity:0}}
+.q details{margin:0}.q summary{list-style-position:outside}.q summary .qh{display:inline-flex;margin:0}.q details[open] .qh{margin-bottom:10px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bar{height:8px;border-radius:4px;background:var(--hollow);overflow:hidden;display:flex;margin-top:18px}
 .bar i{background:var(--acc)}.bar b{background:var(--acc);opacity:.4}
 .page{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;padding-top:18px}.page>*{min-width:0}
@@ -43,7 +65,7 @@ section>h3,.sh h3{font-size:15px;font-weight:600;margin:0}
 .grid .h{font-size:12px;color:var(--ink3);text-align:center}.grid .n{font-size:13px;color:var(--ink2);padding-right:8px;line-height:1.3}
 .c{height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;border:1px solid var(--line);background:var(--hollow);color:var(--ink3);position:relative;overflow:hidden}
 .c.done{background:var(--acc);border-color:var(--acc);color:var(--panel);font-weight:600}
-.c.run{border:1.5px solid var(--acc);color:var(--ink);font-weight:600}.c.run i{position:absolute;inset:0 auto 0 0;background:var(--acc-soft)}.c.run span{position:relative}
+.c.run{border:1.5px solid var(--run);color:var(--ink);font-weight:600}.c.run i{position:absolute;inset:0 auto 0 0;background:var(--run);opacity:.3}.c.run span{position:relative}
 .c.fail{background:var(--bad);border-color:var(--bad);color:var(--panel);font-weight:600}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink3);margin-top:12px}.key .c{width:18px;height:14px;display:inline-flex;vertical-align:-2px;margin-right:6px}
 table{border-collapse:collapse;width:100%}th{font-weight:500;color:var(--ink3);font-size:12px;text-align:left;padding:4px 12px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -64,18 +86,21 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
 #res td{padding-block:5px}#res table{margin-top:12px}#res tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:600}details{margin-top:12px}summary{cursor:pointer;color:var(--ink2)}#ctabs{display:flex;flex-wrap:wrap;gap:6px}
 .jobs{list-style:none;margin:0;padding:0}.jobs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:10px 0;border-top:1px solid var(--line)}.jobs li:first-child{border-top:0;padding-top:0}
 .jobs strong{font-weight:500}.jobs .s{color:var(--ink2);text-align:right}.jobs .done .s{color:var(--ok)}.jobs .fail .s{color:var(--bad)}.jobs small{grid-column:1/-1;font-size:13px;color:var(--ink2)}.jobs .bar{grid-column:1/-1;margin-top:6px}
+:root{--run:#b8721a}:root[data-theme="dark"]{--run:#eeb04f}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--run:#eeb04f}}
 :root{--tl:95%;--ts:52%;--bl:87%;--ll:36%}:root[data-theme="dark"]{--tl:17%;--ts:30%;--bl:27%;--ll:70%}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tl:17%;--ts:30%;--bl:27%;--ll:70%}}
 .tile{background:hsl(var(--h) var(--ts) var(--tl));border:1px solid hsl(var(--h) var(--ts) var(--bl));border-radius:8px;padding:12px 14px;min-width:0;--acc:hsl(var(--h) 50% var(--ll));--line:hsl(var(--h) var(--ts) var(--bl));--hollow:hsl(var(--h) var(--ts) var(--bl));--ink3:var(--ink2)}
 .cur{font-style:normal}.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.spec .wide{grid-column:1/-1}.spec .stack{gap:12px;align-content:stretch;grid-template-rows:1fr auto}
 .spec h4{margin:0 0 6px;font-size:14px;font-weight:600}.spec dl{margin:0;font-size:13px}.spec .two dl{columns:2;column-gap:28px}.spec dl div{display:flex;justify-content:space-between;gap:12px;padding:1.5px 0;break-inside:avoid}.spec dt{color:var(--ink2);white-space:nowrap}.spec dd{margin:0;text-align:right;white-space:nowrap}
 .spec .tile.two{display:flex;flex-direction:column}.cores{display:flex;gap:3px;min-height:28px;flex:1;align-items:flex-end;margin-top:10px}.cores i{flex:1;background:var(--hollow);height:100%;position:relative;border-radius:2px;overflow:hidden}.cores i:after{content:"";position:absolute;inset:auto 0 0;height:var(--h);background:var(--acc)}
 .banner{margin:16px 0 0;padding:10px 14px;border:1px solid var(--bad);border-radius:6px;color:var(--bad)}
-@media (max-width:980px){.now{grid-template-columns:minmax(0,1fr)}}
-@media (min-width:981px){.page{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-areas:"now now" "cool cool" "a c" "b c" "hw hw"}.now{grid-area:now}.cool{grid-area:cool}.ca{grid-area:a}.cb{grid-area:b}.cc{grid-area:c}.hw{grid-area:hw}}
-@media (min-width:1300px){.page{grid-template-areas:"now cool" "hw hw" "a c" "b c"}.now{grid-template-columns:minmax(0,1fr)}.charts{grid-template-columns:repeat(4,minmax(0,1fr))}.spec{grid-template-columns:1.45fr 1.45fr 1fr}.spec .wide{grid-column:auto}}
-@media (min-width:1700px){.page{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"now now cool" "hw hw hw" "a b c"}.charts{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cc{display:block;columns:3 340px;column-gap:20px}.cc>section{break-inside:avoid;margin-bottom:20px}
+@media (max-width:640px){.hero{order:1}.lanes{order:2}.filmbox{order:3}.ticks{gap:1.5px}}
+@media (min-width:641px){.now{grid-template-columns:260px minmax(0,1fr)}.lanes{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1200px){.now{grid-template-columns:300px minmax(0,1.25fr) minmax(0,1fr)}.lanes{grid-column:auto;grid-template-columns:minmax(0,1fr)}.page{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.now,.hw,.cc{grid-column:1/-1}.charts{grid-template-columns:repeat(4,minmax(0,1fr))}.spec{grid-template-columns:1.45fr 1.45fr 1fr}.spec .wide{grid-column:auto}}
+@media (min-width:1700px){.now{grid-template-columns:340px minmax(0,1.25fr) minmax(0,1fr)}.charts{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (min-width:2200px){.wrap{zoom:1.2}}
-@media (max-width:600px){.wrap{padding-inline:16px}.charts,.spec{grid-template-columns:minmax(0,1fr)}.spec .two dl{columns:1}.facts{gap:4px 20px}.facts dd{font-size:20px}.now h2{font-size:21px}}
+@media (max-width:600px){.wrap{padding-inline:16px}.charts,.spec{grid-template-columns:minmax(0,1fr)}.spec .two dl{columns:1}.facts{gap:0 20px}.facts dd{font-size:25px}.now h2{font-size:21px}.pct{font-size:88px}}
+@media (prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -86,26 +111,29 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line2);white-space:nowra
 </header>
 <div id="banner" role="alert"></div>
 <div class="page">
-<div class="now"><div><h2 id="title">Đang tải dữ liệu</h2><p id="why"></p><div class="bar" id="bar"></div></div><dl class="facts" id="facts"></dl></div>
-<section class="cool" id="cool"></section>
+<div class="now">
+  <div class="filmbox"><div class="film ease" id="film"><img id="fa" alt="X-quang ngực gốc"><img id="fb" class="top" alt="Cùng ảnh, đã khử xương"><span class="ln"></span><span class="rg" id="fr" hidden></span><span class="tg" style="left:8px">Đã khử xương</span><span class="tg" style="right:8px">Ảnh gốc</span></div><p class="cap" id="cap"></p></div>
+  <div class="hero"><div class="pct" id="pct">–</div><h2 id="title">Đang tải dữ liệu</h2><p class="why" id="why"></p><div class="ticks" id="bar"></div><dl class="facts" id="facts"></dl></div>
+  <div class="lanes" id="procs"></div>
+</div>
 <div class="stack ca">
   <section><div class="sh"><h3>Kết quả theo hạt giống</h3><span class="sp"></span><span id="ctabs"></span></div><div id="res"></div></section>
 </div>
 <div class="stack cb">
   <section><div class="sh"><h3>Các lần huấn luyện</h3><span class="sp"></span><span class="muted">mỗi ô là một hạt giống</span></div><div id="queues"></div>
     <div class="key"><span><i class="c done"></i>Xong, số phút đã chạy</span><span><i class="c run"></i>Đang chạy, ước tính theo thời gian</span><span><i class="c"></i>Chờ</span><span><i class="c fail"></i>Lỗi</span></div></section>
-  <section><div class="sh"><h3>Đang chạy</h3></div><div class="scroll" id="procs"></div></section>
-  <section><div class="sh"><h3>Dữ liệu và mô hình</h3></div><ul class="jobs" id="jobs"></ul></section>
 </div>
 <section class="hw"><div class="sh"><h3>Phần cứng</h3><span class="sp"></span><span id="ranges"></span></div><div class="spec" id="spec"></div><div class="charts" id="charts"></div></section>
 <div class="stack cc">
+  <section class="cool" id="cool"></section>
   <section><div class="sh"><h3>Nhật ký công việc</h3></div><ul class="log" id="log"></ul></section>
   <section><div class="sh"><h3>Lịch tới hạn nộp</h3><span class="sp"></span><span class="muted" id="dead"></span></div><ul class="plan" id="plan"></ul></section>
+  <section><div class="sh"><h3>Dữ liệu và mô hình</h3></div><ul class="jobs" id="jobs"></ul></section>
   <section><div class="sh"><h3>Cảnh báo</h3></div><div id="alerts"></div></section>
 </div>
 </div>
 </div>
-<div id="tip"></div>
+<div id="tip"></div><div id="toast" role="status"></div>
 <script>
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0'),D=t=>new Date(t*1000),hm=t=>p2(D(t).getHours())+':'+p2(D(t).getMinutes());
@@ -122,23 +150,37 @@ function head(){
   const q=C.queues.find(x=>x.state==='run')||C.queues.find(x=>x.state==='fail')||[...C.queues].reverse().find(x=>x.state==='done')||C.queues[0];
   const bad=C.queues.filter(x=>x.failed||x.state==='fail');
   $('banner').innerHTML=bad.map(x=>`<div class="banner">${E(x.name)}: có lần huấn luyện lỗi hoặc hàng đợi đã dừng khi mới xong ${x.done}/${x.total}.</div>`).join('');
-  const sd=C.procs.map(p=>p.seed).join(' và ');
-  $('title').textContent=q.state==='run'?`${q.name}: đang chạy hạt giống ${sd||'…'}`:q.state==='done'?`${q.name}: đã xong, chờ bước tiếp theo`:q.state==='fail'?`${q.name}: đã dừng`:`${q.name}: chưa bắt đầu`;
-  $('why').textContent=q.why;
-  $('bar').innerHTML=`<i style="width:${100*q.done/q.total}%"></i><b style="width:${100*q.running/q.total}%"></b>`;
+  const pc=Math.round(100*q.done/q.total);
+  $('pct').innerHTML=`${pc}<small>%</small>`;$('title').textContent=q.name+(q.state==='done'?': đã xong, chờ bước tiếp theo':q.state==='fail'?': đã dừng':q.state==='wait'?': chưa bắt đầu':'');
+  $('why').textContent=q.why;document.title=`${pc}% ${q.name}`;icon(pc);film(q);
+  const tk=q.total+'/'+q.done+'/'+q.running;if($('bar').dataset.k!==tk){$('bar').dataset.k=tk;$('bar').innerHTML=Array.from({length:q.total},(_,i)=>`<i class="${i<q.done?'d':i<q.done+q.running?'r':''}"></i>`).join('')}
   const f=[['Đã xong',`${q.done}/${q.total}`,q.running?`${q.running} lần đang chạy`:''],['Còn lại',q.finish?dur(q.finish-now):'–',q.finish?'ước tính':''],['Xong lúc',q.finish?hm(q.finish):'–',q.finish?day(q.finish):'']];
   $('facts').innerHTML=f.map(x=>`<dt>${x[0]}</dt>`).join('')+f.map(x=>`<dd>${x[1]}</dd>`).join('')+f.map(x=>`<dd class="s">${x[2]}</dd>`).join('');
 }
+let ik=-1;function icon(p){if(p===ik)return;ik=p;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.lineWidth=12;g.strokeStyle='#5b6b78';g.beginPath();g.arc(32,32,24,0,7);g.stroke();g.strokeStyle='#67b1da';g.beginPath();g.arc(32,32,24,-Math.PI/2,-Math.PI/2+2*Math.PI*p/100);g.stroke();let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.append(l)}l.href=c.toDataURL()}
+let IX=null,fk='',fx=0,hold=false;fetch('/assets/bs/index.json').then(r=>r.json()).then(d=>{IX=d.filter(e=>e.ref&&e.x);if(C)head()}).catch(()=>{});
+function film(q){
+  fx=100*(q.done+.0)/q.total;if(!hold)$('film').style.setProperty('--x',fx+'%');
+  if(!IX?.length)return;const n=C.queues.reduce((a,b)=>a+b.done,0),e=IX[(n*37)%IX.length];if(fk===e.id)return;fk=e.id;
+  $('fa').src='/assets/bs/g/'+e.id+'.jpg';$('fb').src='/assets/bs/chuan/'+e.id+'.jpg';
+  const R=$('fr'),w=Math.max(7,100*(e.mm/.7+14)/512);R.hidden=false;R.style.cssText=`left:${e.x/5.12}%;top:${e.y/5.12}%;width:${w}%;height:${w}%`;
+  $('cap').textContent=`Ảnh ${e.id}, nốt ${nf(e.mm)} mm, độ khó mức ${e.sub}/5. Xương tan dần theo tiến độ và mỗi lần chạy xong sẽ đổi ảnh. Rê ngang để so sánh.`}
+{const f=$('film'),mv=e=>{const b=f.getBoundingClientRect();hold=true;f.classList.remove('ease');f.style.setProperty('--x',Math.min(100,Math.max(0,100*(e.clientX-b.left)/b.width))+'%')};f.onpointermove=mv;f.onpointerdown=mv;f.onpointerleave=()=>{hold=false;f.classList.add('ease');f.style.setProperty('--x',fx+'%')}}
+const cd=t=>{const k=Math.round(t-Date.now()/1000);if(k<=0)return 'sắp xong';const h=Math.floor(k/3600);return (h?h+':'+p2(Math.floor(k/60)%60):Math.floor(k/60))+':'+p2(k%60)};
+setInterval(()=>document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=cd(+e.dataset.cd)),1000);
+let seen=null;function news(){const now=new Set(),nm={};C.queues.forEach(q=>q.arms.forEach(a=>a.cells.forEach(c=>{if(c.state==='done'){const k=q.id+a.name+c.seed;now.add(k);nm[k]=[a.name,c,q]}})));
+  if(seen)[...now].filter(k=>!seen.has(k)).forEach(k=>{const [a,c,q]=nm[k],d=document.createElement('div');d.innerHTML=`<strong>Vừa xong hạt giống ${c.seed}</strong>${E(a)}. ${E(q.name)} đã được ${q.done}/${q.total}.`;$('toast').append(d);setTimeout(()=>d.remove(),15000)});seen=now}
+const opn=new Set();document.addEventListener('toggle',e=>{const k=e.target.dataset?.q;if(k)e.target.open?opn.add(k):opn.delete(k)},true);
 function queues(){
   const lab={run:'đang chạy',wait:'chưa bắt đầu',done:'đã xong',fail:'đã dừng'};
   const x=$('queues').querySelector('.scroll')?.scrollLeft||0;
-  $('queues').innerHTML=C.queues.map(q=>`<div class="q"><div class="qh"><strong>${E(q.name)}</strong><span class="ink2">${lab[q.state]}, ${q.done}/${q.total}</span><span class="muted">${q.measured?`trung vị ${nf(q.per_sec/60)} phút mỗi lần, 2 lần song song`:`dự kiến ${nf(q.per_sec/60)} phút mỗi lần, cả nhóm khoảng ${dur(q.work_sec)}`}</span></div>
+  $('queues').innerHTML=[...C.queues].sort((a,b)=>(a.state==='done')-(b.state==='done')).map(q=>{const dn=q.state==='done';return `<div class="q">${dn?`<details data-q="${q.id}"${opn.has(q.id)?' open':''}><summary>`:''}<div class="qh"><strong>${E(q.name)}</strong><span class="ink2">${lab[q.state]}, ${q.done}/${q.total}</span><span class="muted">${q.measured?`trung vị ${nf(q.per_sec/60)} phút mỗi lần, 2 lần song song`:`dự kiến ${nf(q.per_sec/60)} phút mỗi lần, cả nhóm khoảng ${dur(q.work_sec)}`}</span></div>${dn?'</summary>':''}
   <div class="scroll"><div class="grid"><span></span>${q.arms[0].cells.map(c=>`<span class="h">${c.seed}</span>`).join('')}${q.arms.map(a=>`<span class="n">${E(a.name)}</span>`+a.cells.map(c=>{
     const m=c.start&&c.end?nf((c.end-c.start)/60):'✓',t=c.state==='done'?`Hạt giống ${c.seed}: xong lúc ${hm(c.end)} ${day(c.end)}`:c.state==='run'?`Hạt giống ${c.seed}: bắt đầu ${hm(c.start)}, dự kiến xong ${hm(c.finish)}`:c.state==='fail'?`Hạt giống ${c.seed}: dừng khi chưa xong`:`Hạt giống ${c.seed}: chờ`;
-    return `<span class="c ${c.state}" data-tip="${E(t)}" aria-label="${E(t)}">${c.state==='done'?m:c.state==='run'?`<i style="width:${c.pct}%"></i><span>${c.pct}%</span>`:c.state==='fail'?'!':''}</span>`}).join('')).join('')}</div></div></div>`).join('');
+    return `<span class="c ${c.state}" data-tip="${E(t)}" aria-label="${E(t)}">${c.state==='done'?m:c.state==='run'?`<i style="width:${c.pct}%"></i><span>${c.pct}%</span>`:c.state==='fail'?'!':''}</span>`}).join('')).join('')}</div></div>${dn?'</details>':''}</div>`}).join('');
   const s=$('queues').querySelector('.scroll');if(s)s.scrollLeft=x;
   const now=Date.now()/1000;
-  $('procs').innerHTML=C.procs.length?`<table><thead><tr><th>Cấu hình</th><th class="r">Hạt giống</th><th class="r">Fold</th><th class="r">Đã chạy</th><th class="r">Dự kiến xong</th><th class="r">CPU</th><th class="r">RAM</th><th class="r">PID</th></tr></thead><tbody>${C.procs.map(p=>`<tr><td class="w">${E(p.name)}</td><td class="r">${p.seed}</td><td class="r">${p.fold?p.fold+'/10':'≈ '+Math.min(10,1+Math.floor(p.pct/10))+'/10'}</td><td class="r">${dur(now-p.start)}</td><td class="r">${hm(p.finish)}</td><td class="r">${nf(p.cpu)}%</td><td class="r">${nf(p.ram_mb/1024,1)} GB</td><td class="r muted">${p.pid}</td></tr>`).join('')}</tbody></table>`:'<span class="muted">Không có lần huấn luyện nào đang chạy.</span>';
+  $('procs').innerHTML=C.procs.length?C.procs.map(p=>{const f=p.fold||Math.min(10,1+Math.floor(p.pct/10));return `<div class="lane"><div class="t"><span><strong>${E(p.name)}</strong><p>Hạt giống ${p.seed}</p></span><b data-cd="${p.finish}">${cd(p.finish)}</b></div><div class="folds" aria-label="Fold ${f} trên 10">${Array.from({length:10},(_,i)=>`<i class="${i<f-1?'d':i===f-1?'r':''}"></i>`).join('')}</div><p>Fold ${f}/10, đã chạy ${dur(now-p.start)}, dự kiến xong ${hm(p.finish)}</p><p class="muted">CPU ${nf(p.cpu)}%, RAM ${nf(p.ram_mb/1024,1)} GB</p></div>`}).join(''):'<div class="lane muted">Không có lần huấn luyện nào đang chạy.</div>';
 }
 const HU={1:205,2:12,3:42,4:265,5:172,6:228,7:315,9:132,10:88,11:345,12:60,13:285,disk:28};
 const CH=[['GPU đang dùng','%',1,0,0,100],['Nhiệt độ GPU','°C',2,1,40,100],['Công suất GPU','W',3,0,0,null],['Xung nhịp GPU','MHz',4,0,0,null],['VRAM','GB',5,1,0,'vram'],['CPU','%',6,0,0,100],['Nhiệt độ CPU','°C',11,0,40,100],['Quạt CPU','vòng/phút',12,0,0,null],['Quạt GPU','vòng/phút',13,0,0,null],['RAM','GB',7,1,0,'ram'],['Mạng tải xuống','MB/s',9,2,0,null],['Mạng tải lên','MB/s',10,2,0,null],['Ổ đĩa','GB',-1,0,0,null]];
@@ -166,8 +208,8 @@ function charts(){
     const t=`<div class="ch tile" style="--h:${HU[i]}" data-i="${i}"><div class="t"><span class="l">${n}</span><b${hot?' style="color:var(--warn)"':''}><i class="cur">${nf(cur,d)}</i> ${u}${hi==='vram'||hi==='ram'?` <span>/ ${nf(mx,1)}</span>`:''}</b></div><div class="muted" style="font-size:12px">${sub}${i===2&&thr?`, ngưỡng cảnh báo ${thr}`:''}</div>`;
     if(P.length<2)return t+'<svg></svg></div>';
     const W=Math.max(150,($('charts').clientWidth-12*(nc-1))/nc-30),a=P[0][0],b=P.at(-1)[0],X=x=>4+(W-8)*(x-a)/(b-a||1),Y=y=>72-64*(Math.min(mx,Math.max(lo,y))-lo)/(mx-lo);
-    let line='',pv=0;P.forEach(p=>{line+=(pv&&p[0]-pv<300?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);pv=p[0]});
-    return t+`<svg viewBox="0 0 ${W} 92" data-p='${JSON.stringify(P.map(p=>[p[0],+p[1].toFixed(1),Math.round(X(p[0]))]))}' data-u="${u}" data-d="${d}"><path d="M4 72H${W-4}M4 8H${W-4}" stroke="var(--line)" fill="none"/>${i===2&&thr?`<path d="M4 ${Y(thr)}H${W-4}" stroke="var(--warn)" stroke-dasharray="4 4" fill="none"/>`:''}<path d="${line}" fill="none" stroke="var(--acc)" stroke-width="1.75" stroke-linejoin="round"/><path class="x" d="" stroke="var(--ink3)" fill="none"/><text x="4" y="88">${RT?nf((b-a)/60,1)+' phút trước':hm(a)}</text><text x="${W-4}" y="88" text-anchor="end">${RT?'bây giờ':hm(b)}</text></svg></div>`}).join('');
+    let line='',pv=0,gap=0;P.forEach(p=>{if(pv&&p[0]-pv>=300)gap=1;line+=(pv&&p[0]-pv<300?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);pv=p[0]});
+    return t+`<svg viewBox="0 0 ${W} 92" data-p='${JSON.stringify(P.map(p=>[p[0],+p[1].toFixed(1),Math.round(X(p[0]))]))}' data-u="${u}" data-d="${d}"><path d="M4 72H${W-4}M4 8H${W-4}" stroke="var(--line)" fill="none"/>${i===2&&thr?`<path d="M4 ${Y(thr)}H${W-4}" stroke="var(--warn)" stroke-dasharray="4 4" fill="none"/>`:''}${gap?'':`<path d="${line}L${X(b).toFixed(1)} 72L${X(a).toFixed(1)} 72Z" fill="var(--acc)" opacity=".16"/>`}<circle cx="${X(b).toFixed(1)}" cy="${Y(P.at(-1)[1]).toFixed(1)}" r="3.2" fill="var(--acc)"/><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="1.75" stroke-linejoin="round"/><path class="x" d="" stroke="var(--ink3)" fill="none"/><text x="4" y="88">${RT?nf((b-a)/60,1)+' phút trước':hm(a)}</text><text x="${W-4}" y="88" text-anchor="end">${RT?'bây giờ':hm(b)}</text></svg></div>`}).join('');
 }
 function jobs(){
   const T={done:'xong',fail:'lỗi',wait:'đang chờ'};
@@ -190,11 +232,12 @@ function results(){
   const K=C.comps||[];if(!K.length){$('res').innerHTML='<span class="muted">Chưa có lần nào xong.</span>';$('ctabs').innerHTML='';return}
   const act=C.queues.find(q=>q.state==='run')?.id,k=K.find(c=>c.b+c.a===cs)||K.find(c=>c.q===act)||K[0],R=k.rows,n=R.length,d=R.map(r=>r.b.cpm-r.a.cpm),m=mean(d);
   $('ctabs').innerHTML=K.length>1?K.map(c=>`<button type="button" data-c="${E(c.b+c.a)}" aria-pressed="${c===k}">${E(c.b)}</button>`).join(''):'';
-  const mx=Math.max(6,...d.map(Math.abs)),bar=v=>`<div class="dv"><i class="${v<0?'neg':''}" style="${v<0?'right':'left'}:50%;width:${50*Math.abs(v)/mx}%"></i></div>`;
-  const op=document.querySelector('#res details')?.open;
+  const up=Math.max(.4,...d)*1.02,lo=Math.max(.4,...d.map(v=>-v))*1.02,H=154,sc=H/(up+lo),z=18+up*sc,by=Object.fromEntries(R.map((r,i)=>[r.seed,i]));
+  const cols=`<div class="cols" style="--z:${z}px">${Array.from({length:16},(_,j)=>{const i=by[j];if(i==null)return `<div class="col" data-tip="Hạt giống ${j}: chờ"><em></em></div>`;const v=d[i],h=Math.max(1.5,Math.abs(v)*sc),t=`Hạt giống ${j}: ${nf(R[i].b.cpm,1)} so với ${nf(R[i].a.cpm,1)}, chênh ${sg(v)}`;return `<div class="col" data-tip="${t}" aria-label="${t}"><i class="${v<0?'neg':''}" style="top:${v<0?z:z-h}px;height:${h}px"></i><span style="top:${v<0?z+h+1:z-h-17}px"><b>${sg(v)}</b></span></div>`}).join('')}<div class="mline" style="top:${z-m*sc}px"></div></div><div class="seeds">${Array.from({length:16},(_,j)=>`<span>${j}</span>`).join('')}</div><p class="cap">Mỗi cột là một hạt giống, chênh lệch tính bằng điểm CPM. Nét đứt là trung bình ${sg(m)}.</p>`;
+  const op=[...document.querySelectorAll('#res details')].map(x=>x.open);
   $('res').innerHTML=`<p class="big">${n<16?'Sơ bộ: chênh':'Đủ 16 lần: chênh'} ${sg(m)} điểm CPM</p><p class="ink2">${E(k.b)} so với ${E(k.a.toLowerCase())}. Cao hơn ở ${d.filter(v=>v>0).length}/${n} hạt giống. ${n<16?`Mới ${n}/16 lần, từng lần dao động vài điểm nên chưa kết luận được.`:'Kết luận dựa vào khoảng tin cậy trong phần phân tích, không chỉ con số này.'}</p>
-  <div class="scroll"><table><thead><tr><th>Hạt giống</th><th class="r">${E(k.a)}</th><th class="r">${E(k.b)}</th><th class="r">Chênh</th><th></th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>${r.seed}</td><td class="r">${nf(r.a.cpm,1)}</td><td class="r">${nf(r.b.cpm,1)}</td><td class="r">${sg(d[i])}</td><td style="width:34%">${bar(d[i])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Trung bình</td><td class="r">${nf(mean(R.map(r=>r.a.cpm)),1)}</td><td class="r">${nf(mean(R.map(r=>r.b.cpm)),1)}</td><td class="r">${sg(m)}</td><td></td></tr></tfoot></table></div>
-  <details${op?' open':''}><summary>${k.lvn?'Theo số bác sĩ đánh dấu nốt':'Theo mức độ khó thấy của nốt'}</summary><div class="scroll"><table><thead><tr><th>Mức</th><th class="r">${E(k.a)}</th><th class="r">${E(k.b)}</th><th class="r">Chênh</th></tr></thead><tbody>${(k.lvn||['1, cực khó thấy','2, rất khó thấy','3, trung bình','4, tương đối rõ','5, rõ ràng']).map((t,j)=>{const a=mean(R.map(r=>r.a.lv[j])),b=mean(R.map(r=>r.b.lv[j]));return `<tr><td>${t}</td><td class="r">${nf(a,1)}</td><td class="r">${nf(b,1)}</td><td class="r">${sg(b-a)}</td></tr>`}).join('')}</tbody></table></div></details>`;
+  ${cols}<details${op[0]?' open':''}><summary>Bảng số từng hạt giống</summary><div class="scroll"><table><thead><tr><th>Hạt giống</th><th class="r">${E(k.a)}</th><th class="r">${E(k.b)}</th><th class="r">Chênh</th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>${r.seed}</td><td class="r">${nf(r.a.cpm,1)}</td><td class="r">${nf(r.b.cpm,1)}</td><td class="r">${sg(d[i])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Trung bình</td><td class="r">${nf(mean(R.map(r=>r.a.cpm)),1)}</td><td class="r">${nf(mean(R.map(r=>r.b.cpm)),1)}</td><td class="r">${sg(m)}</td></tr></tfoot></table></div></details>
+  <details${op[1]?' open':''}><summary>${k.lvn?'Theo số bác sĩ đánh dấu nốt':'Theo mức độ khó thấy của nốt'}</summary><div class="scroll"><table><thead><tr><th>Mức</th><th class="r">${E(k.a)}</th><th class="r">${E(k.b)}</th><th class="r">Chênh</th></tr></thead><tbody>${(k.lvn||['1, cực khó thấy','2, rất khó thấy','3, trung bình','4, tương đối rõ','5, rõ ràng']).map((t,j)=>{const a=mean(R.map(r=>r.a.lv[j])),b=mean(R.map(r=>r.b.lv[j]));return `<tr><td>${t}</td><td class="r">${nf(a,1)}</td><td class="r">${nf(b,1)}</td><td class="r">${sg(b-a)}</td></tr>`}).join('')}</tbody></table></div></details>`;
 }
 $('ctabs').onclick=e=>{if(e.target.dataset.c){cs=e.target.dataset.c;results()}};
 function avg(H){const m=i=>{const v=H.map(h=>h[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null};return {t:H[0]?.[0],clock:m(4),power:m(3),temp:m(2),hot:m(8)}}
@@ -214,18 +257,19 @@ $('cool').onclick=e=>{const m=e.target.dataset.moc;if(m==='1'){const H=(C.hist||
 const R=[[2,'Trực tiếp'],[60,'1 giờ'],[180,'3 giờ'],[720,'12 giờ'],[1440,'24 giờ']];
 function ranges(){$('ranges').innerHTML=R.map(r=>`<button type="button" aria-pressed="${r[0]===range}" data-r="${r[0]}">${r[1]}</button>`).join(' ')}
 $('ranges').onclick=e=>{const r=e.target.dataset.r;if(r){range=+r;ranges();charts()}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)LB=[]});
-document.addEventListener('pointermove',e=>{
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;LB=[];okAt=0;$('conn').innerHTML='<span class="dot warn"></span>Đang tải số mới';load()});
+const tipAt=e=>{
   const T=$('tip'),c=e.target.closest?.('[data-tip]'),v=e.target.closest?.('svg[data-p]');document.querySelectorAll('.x').forEach(x=>x.setAttribute('d',''));
   if(c)T.textContent=c.dataset.tip;else if(v){const b=v.getBoundingClientRect(),x=(e.clientX-b.left)*v.viewBox.baseVal.width/b.width,P=JSON.parse(v.dataset.p),q=P.reduce((m,p)=>Math.abs(p[2]-x)<Math.abs(m[2]-x)?p:m);T.textContent=`${hm(q[0])}: ${nf(q[1],+v.dataset.d)} ${v.dataset.u}`;v.querySelector('.x').setAttribute('d',`M${q[2]} 8V72`)}
   else{T.style.display='none';return}
-  T.style.display='block';const w=T.offsetWidth;T.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';T.style.top=Math.max(4,e.clientY-32)+'px'});
-async function tick(){
+  T.style.display='block';const w=T.offsetWidth;T.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';T.style.top=Math.max(4,e.clientY-32)+'px'};document.addEventListener('pointermove',tipAt);document.addEventListener('pointerdown',tipAt);
+async function load(){
   if(!document.hidden||!C){try{
     const [a,b]=await Promise.all(['/api/state','/assets/cxr.json?t='+Date.now()].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()})));
-    S=a;C=b;okAt=Date.now()/1000;queues();jobs();results();side();alerts();cool();if(!document.querySelector('svg[data-p]:hover'))charts();
-  }catch(e){}}
-  head();setTimeout(tick,5000)}
+    S=a;C=b;okAt=Date.now()/1000;C.queues.forEach(q=>{if(q.state==='run'&&!q.done&&!q.running)q.state='wait'});news();queues();jobs();results();side();alerts();cool();if(!document.querySelector('svg[data-p]:hover'))charts();
+  }catch(e){if(!(e instanceof TypeError&&/fetch/i.test(e.message)))console.error(e)}}
+  head()}
+async function tick(){await load();setTimeout(tick,5000)}
 async function fast(){
   const t0=Date.now();if(!document.hidden&&C&&S)try{const r=await fetch('/assets/live.json?t='+t0,{cache:'no-store'});if(!r.ok)throw r.status;const d=await r.json();if(d.t!==L?.t){L=d;lAt=Date.now()/1000;LB.push(d.row);if(LB.length>150)LB.shift();if(range===2&&!document.querySelector('svg[data-p]:hover'))charts();else{spec();nums()}}}catch(e){}
   setTimeout(fast,Math.max(200,1000-(Date.now()-t0)))}
